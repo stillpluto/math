@@ -1,4 +1,6 @@
 """由目标和当前事实生成候选推理。这里只提出证据，正确性由 logic 逐步检查。"""
+import math
+import random
 from fractions import Fraction
 from itertools import combinations, combinations_with_replacement, islice, permutations, product
 from math import lcm
@@ -407,8 +409,166 @@ def _samples(problem):
                 yield {x: values[i] for x, i in zip(problem.names, indices)}
 
 
+def _float_terms(poly, names):
+    index = {c: i for i, c in enumerate(names)}
+    if any(c not in index for term in poly for c in term):
+        return None
+    return [(float(v), tuple((index[c], term.count(c)) for c in set(term)))
+            for term, v in poly.items()]
+
+
+def _eval_float(terms, x):
+    total = scale = 0.0
+    for coeff, exps in terms:
+        v = coeff
+        for idx, e in exps:
+            v *= x[idx] ** e
+        total += v
+        scale += abs(v)
+    return total, scale
+
+
+def _nelder_mead(f, x0, max_evals, target):
+    n = len(x0)
+    pts = [x0[:]]
+    for i in range(n):
+        p = x0[:]
+        p[i] += 0.7
+        pts.append(p)
+    evals = 0
+
+    def ev(p):
+        nonlocal evals
+        evals += 1
+        return f(p)
+
+    vals = [ev(p) for p in pts]
+    while evals < max_evals:
+        order = sorted(range(n + 1), key=lambda i: vals[i])
+        pts = [pts[i] for i in order]
+        vals = [vals[i] for i in order]
+        if vals[0] < target:
+            break
+        cent = [sum(p[i] for p in pts[:-1]) / n for i in range(n)]
+        xr = [cent[i] + (cent[i] - pts[-1][i]) for i in range(n)]
+        vr = ev(xr)
+        if vr < vals[0]:
+            if evals >= max_evals:
+                pts[-1], vals[-1] = xr, vr
+                break
+            xe = [cent[i] + 2 * (cent[i] - pts[-1][i]) for i in range(n)]
+            ve = ev(xe)
+            pts[-1], vals[-1] = (xe, ve) if ve < vr else (xr, vr)
+        elif vr < vals[-2]:
+            pts[-1], vals[-1] = xr, vr
+        else:
+            if evals >= max_evals:
+                break
+            xc = [cent[i] + 0.5 * (pts[-1][i] - cent[i]) for i in range(n)]
+            vc = ev(xc)
+            if vc < vals[-1]:
+                pts[-1], vals[-1] = xc, vc
+            else:
+                for i in range(1, n + 1):
+                    if evals >= max_evals:
+                        break
+                    pts[i] = [pts[0][j] + 0.5 * (pts[i][j] - pts[0][j]) for j in range(n)]
+                    vals[i] = ev(pts[i])
+    best = min(range(len(vals)), key=lambda i: vals[i])
+    return pts[best], vals[best], evals
+
+
+def _round_exact(problem, x):
+    names = list(problem.names)
+    if problem.domain == 'positive':
+        candidates = [[Fraction(max(1, round(v * s))) for v in x]
+                      for s in (1, 100, 10000, 1000000)]
+    elif problem.domain == 'natural':
+        candidates = [[Fraction(max(0, round(v * s))) for v in x]
+                      for s in (1, 100, 10000, 1000000)]
+    elif problem.domain == 'integer':
+        candidates = [[Fraction(round(v)) for v in x]]
+    else:
+        candidates = [[Fraction(v).limit_denominator(d) for v in x]
+                      for d in (1000, 100000, 10000000)]
+    for cand in candidates:
+        env = dict(zip(names, cand))
+        try:
+            if (all(s.fact.holds(env) for s in problem.given)
+                    and not problem.goal.fact.holds(env)):
+                return {k: str(v) for k, v in env.items()}
+        except (KeyError, ValueError, ZeroDivisionError):
+            continue
+    return None
+
+
+def _optimize_witness(problem, eval_budget):
+    """浮点 Nelder-Mead 最小化归一化目标；命中后有理化并精确核验才返回。
+
+    只搜索不裁决：浮点近似的成败不影响声音性，最终见证必须通过精确代入。
+    """
+    names = list(problem.names)
+    if (not names or problem.sums or problem.goal.fact.op not in ('>=', '>')
+            or any(s.fact.op == '|' for s in problem.given)):
+        return None, 0
+    goal_terms = _float_terms(problem.goal.fact.p, names)
+    given_terms = [(_float_terms(s.fact.p, names), s.fact.op) for s in problem.given]
+    if goal_terms is None or any(t is None for t, _ in given_terms):
+        return None, 0
+    total_terms = len(goal_terms) + sum(len(t) for t, _ in given_terms)
+    max_evals = min(eval_budget, max(600, 400000 // max(1, total_terms)))
+    if max_evals < 50:
+        return None, 0
+    exponential = problem.domain in ('positive', 'natural')
+
+    def to_x(y):
+        if exponential:
+            return [math.exp(max(-12.0, min(12.0, v))) for v in y]
+        return [max(-1e6, min(1e6, v)) for v in y]
+
+    def objective(y):
+        x = to_x(y)
+        gv, gs = _eval_float(goal_terms, x)
+        score = gv / (gs + 1e-300)
+        penalty = 0.0
+        for terms, op in given_terms:
+            v, sc = _eval_float(terms, x)
+            if op in ('>=', '>'):
+                penalty += max(0.0, -v) / (sc + 1e-300)
+            elif op == '=':
+                penalty += abs(v) / (sc + 1e-300)
+        return score + 1e4 * penalty
+
+    rng = random.Random(987654321)
+    n = len(names)
+    alt = [8.0 if i % 2 == 0 else 1.0 for i in range(n)]
+    starts = [[a * math.exp(rng.gauss(0, 0.5)) for a in alt], alt,
+              [1.0 if i % 2 == 0 else 8.0 for i in range(n)], [1.0] * n,
+              [math.exp(rng.uniform(-1, 2)) if exponential else rng.gauss(0, 1.5)
+               for _ in range(n)]]
+    if not exponential:
+        starts.insert(1, [8.0 if i % 2 == 0 else -1.0 for i in range(n)])
+    used = 0
+    per_start = max(200, max_evals // 3)
+    for sx in starts:
+        if used >= max_evals:
+            break
+        y0 = [math.log(max(1e-9, v)) if exponential else v for v in sx]
+        ybest, _score, evals = _nelder_mead(objective, y0,
+                                            min(per_start, max_evals - used), -1e-4)
+        used += evals
+        found = _round_exact(problem, to_x(ybest))
+        if found:
+            return found, used
+    return None, used
+
+
 def witness(problem, *, limit=4096):
-    """有限枚举只用于否证。没有见证不携带任何真假信息。"""
+    """有限枚举只用于否证。没有见证不携带任何真假信息。
+
+    穷举小取值失败后，再用有界浮点优化探索较大取值的见证；
+    优化相只提名候选，最终仍须精确代入核验。
+    """
     cost = sum(sum(len(k) + 1 for k in s.fact.p) for s in [*problem.given, problem.goal])
     budget = min(limit, max(32, 250000 // max(1, cost)))
     if problem.sums:
@@ -419,4 +579,10 @@ def witness(problem, *, limit=4096):
         env = environment(problem, values)
         if all(s.fact.holds(env) for s in problem.given) and not problem.goal.fact.holds(env):
             return {k: str(v) for k, v in values.items()}, count
+    remaining = limit - count
+    if remaining > 0:
+        found, extra = _optimize_witness(problem, remaining)
+        count += extra
+        if found:
+            return found, count
     return None, count
