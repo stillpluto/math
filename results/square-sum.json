@@ -1,0 +1,24 @@
+{
+  "schema": "elementary/1",
+  "domain": "positive",
+  "given": [],
+  "goal": "x^2+y^2!=3*z^2",
+  "method": "SCALE_DOWN",
+  "steps": [
+    {
+      "op": "SCALE_DOWN",
+      "refs": [],
+      "stages": [
+        {
+          "modulus": 4,
+          "divisors": [
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "factor": 2
+    }
+  ]
+}

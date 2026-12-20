@@ -1,0 +1,719 @@
+{
+  "goal": "x^3 + y^3 = z^3",
+  "candidate": "x^3 + y^3 = A^3",
+  "map": {
+    "A": "z"
+  },
+  "rules": [
+    "CASE",
+    "COP",
+    "DIV",
+    "EQ",
+    "FACTOR",
+    "GCD",
+    "MIN",
+    "MOD",
+    "NORM",
+    "ORD",
+    "POW",
+    "POWER",
+    "PY",
+    "SQ"
+  ],
+  "tree": {
+    "facts": [
+      {
+        "id": 1,
+        "fact": "x^3 + y^3 = A^3",
+        "by": "MIN",
+        "from": []
+      }
+    ],
+    "action": [
+      "GCD",
+      1
+    ],
+    "branches": {
+      "=1": {
+        "facts": [
+          {
+            "id": 2,
+            "fact": "gcd(x, y) = 1",
+            "by": "GCD",
+            "from": [
+              1
+            ]
+          },
+          {
+            "id": 3,
+            "fact": "gcd(A, x) = 1",
+            "by": "COP",
+            "from": [
+              1,
+              2
+            ]
+          },
+          {
+            "id": 4,
+            "fact": "gcd(A, y) = 1",
+            "by": "COP",
+            "from": [
+              1,
+              2
+            ]
+          }
+        ],
+        "action": [
+          "ORIENT",
+          1,
+          3
+        ],
+        "branches": {
+          "next": {
+            "facts": [
+              {
+                "id": 5,
+                "fact": "3 | D, 0 < D <= A",
+                "by": "MOD",
+                "from": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              },
+              {
+                "id": 6,
+                "fact": "gcd(B, C) = 1",
+                "by": "COP",
+                "from": [
+                  5,
+                  2,
+                  3,
+                  4
+                ]
+              },
+              {
+                "id": 7,
+                "fact": "B^3 + C^3 = D^3",
+                "by": "CASE",
+                "from": [
+                  1,
+                  5
+                ]
+              }
+            ],
+            "action": [
+              "DISTRIBUTE",
+              7,
+              5
+            ],
+            "branches": {
+              "next": {
+                "facts": [
+                  {
+                    "id": 8,
+                    "fact": "B + C = 9*E^3",
+                    "by": "FACTOR",
+                    "from": [
+                      7,
+                      5,
+                      6
+                    ]
+                  },
+                  {
+                    "id": 9,
+                    "fact": "B^2 - B*C + C^2 = 3*F^3",
+                    "by": "FACTOR",
+                    "from": [
+                      7,
+                      5,
+                      6
+                    ]
+                  },
+                  {
+                    "id": 10,
+                    "fact": "gcd(F, 3) = 1",
+                    "by": "MOD",
+                    "from": [
+                      9,
+                      7,
+                      5,
+                      6
+                    ]
+                  },
+                  {
+                    "id": 11,
+                    "fact": "3*E*F = D",
+                    "by": "POW",
+                    "from": [
+                      8,
+                      9,
+                      7
+                    ]
+                  }
+                ],
+                "action": [
+                  "NORM",
+                  9
+                ],
+                "branches": {
+                  "(1,-1)": {
+                    "facts": [
+                      {
+                        "id": 12,
+                        "fact": "B = G^3 + 3*G^2*H - 6*G*H^2 + H^3, C = -G^3 + 6*G^2*H - 3*G*H^2 - H^3",
+                        "by": "NORM",
+                        "from": [
+                          9,
+                          6,
+                          10
+                        ]
+                      },
+                      {
+                        "id": 13,
+                        "fact": "gcd(G, H) = 1",
+                        "by": "COP",
+                        "from": [
+                          12,
+                          6
+                        ]
+                      },
+                      {
+                        "id": 14,
+                        "fact": "G^2 - G*H + H^2 = F",
+                        "by": "NORM",
+                        "from": [
+                          12
+                        ]
+                      }
+                    ],
+                    "action": [
+                      "COMPOSE",
+                      8,
+                      12
+                    ],
+                    "branches": {
+                      "next": {
+                        "facts": [
+                          {
+                            "id": 15,
+                            "fact": "9*G^2*H - 9*G*H^2 = 9*E^3",
+                            "by": "EQ",
+                            "from": [
+                              8,
+                              12
+                            ]
+                          }
+                        ],
+                        "action": [
+                          "ABS",
+                          15
+                        ],
+                        "branches": {
+                          "next": {
+                            "facts": [
+                              {
+                                "id": 16,
+                                "fact": "gcd(I, J) = 1",
+                                "by": "COP",
+                                "from": [
+                                  15,
+                                  13
+                                ]
+                              },
+                              {
+                                "id": 17,
+                                "fact": "gcd(I, K) = 1",
+                                "by": "COP",
+                                "from": [
+                                  15,
+                                  13
+                                ]
+                              },
+                              {
+                                "id": 18,
+                                "fact": "gcd(J, K) = 1",
+                                "by": "COP",
+                                "from": [
+                                  15,
+                                  13
+                                ]
+                              },
+                              {
+                                "id": 19,
+                                "fact": "I*J*K = E^3",
+                                "by": "FACTOR",
+                                "from": [
+                                  15,
+                                  13
+                                ]
+                              },
+                              {
+                                "id": 20,
+                                "fact": "I + J = K",
+                                "by": "EQ",
+                                "from": [
+                                  15,
+                                  13
+                                ]
+                              }
+                            ],
+                            "action": [
+                              "POWER",
+                              19
+                            ],
+                            "branches": {
+                              "next": {
+                                "facts": [
+                                  {
+                                    "id": 21,
+                                    "fact": "L^3 = I",
+                                    "by": "POWER",
+                                    "from": [
+                                      19,
+                                      16,
+                                      17,
+                                      18
+                                    ]
+                                  },
+                                  {
+                                    "id": 22,
+                                    "fact": "M^3 = J",
+                                    "by": "POWER",
+                                    "from": [
+                                      19,
+                                      16,
+                                      17,
+                                      18
+                                    ]
+                                  },
+                                  {
+                                    "id": 23,
+                                    "fact": "N^3 = K",
+                                    "by": "POWER",
+                                    "from": [
+                                      19,
+                                      16,
+                                      17,
+                                      18
+                                    ]
+                                  },
+                                  {
+                                    "id": 24,
+                                    "fact": "L*M*N = E",
+                                    "by": "POW",
+                                    "from": [
+                                      19,
+                                      21,
+                                      22,
+                                      23
+                                    ]
+                                  },
+                                  {
+                                    "id": 25,
+                                    "fact": "gcd(J, L) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      16,
+                                      21
+                                    ]
+                                  },
+                                  {
+                                    "id": 26,
+                                    "fact": "gcd(K, L) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      17,
+                                      21
+                                    ]
+                                  },
+                                  {
+                                    "id": 27,
+                                    "fact": "gcd(I, M) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      16,
+                                      22
+                                    ]
+                                  },
+                                  {
+                                    "id": 28,
+                                    "fact": "gcd(K, M) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      18,
+                                      22
+                                    ]
+                                  },
+                                  {
+                                    "id": 29,
+                                    "fact": "gcd(L, M) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      25,
+                                      22
+                                    ]
+                                  },
+                                  {
+                                    "id": 30,
+                                    "fact": "gcd(I, N) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      17,
+                                      23
+                                    ]
+                                  },
+                                  {
+                                    "id": 31,
+                                    "fact": "gcd(J, N) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      18,
+                                      23
+                                    ]
+                                  },
+                                  {
+                                    "id": 32,
+                                    "fact": "gcd(L, N) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      26,
+                                      23
+                                    ]
+                                  },
+                                  {
+                                    "id": 33,
+                                    "fact": "gcd(M, N) = 1",
+                                    "by": "COP",
+                                    "from": [
+                                      28,
+                                      23
+                                    ]
+                                  }
+                                ],
+                                "action": [
+                                  "SUB",
+                                  20,
+                                  21
+                                ],
+                                "branches": {
+                                  "next": {
+                                    "facts": [
+                                      {
+                                        "id": 34,
+                                        "fact": "J + L^3 = K",
+                                        "by": "EQ",
+                                        "from": [
+                                          20,
+                                          21
+                                        ]
+                                      }
+                                    ],
+                                    "action": [
+                                      "SUB",
+                                      34,
+                                      22
+                                    ],
+                                    "branches": {
+                                      "next": {
+                                        "facts": [
+                                          {
+                                            "id": 35,
+                                            "fact": "L^3 + M^3 = K",
+                                            "by": "EQ",
+                                            "from": [
+                                              34,
+                                              22
+                                            ]
+                                          }
+                                        ],
+                                        "action": [
+                                          "SUB",
+                                          35,
+                                          23
+                                        ],
+                                        "branches": {
+                                          "next": {
+                                            "facts": [
+                                              {
+                                                "id": 36,
+                                                "fact": "L^3 + M^3 = N^3",
+                                                "by": "EQ",
+                                                "from": [
+                                                  35,
+                                                  23
+                                                ]
+                                              }
+                                            ],
+                                            "action": [
+                                              "MIN",
+                                              36,
+                                              [
+                                                [
+                                                  "N",
+                                                  "<=",
+                                                  "L*M*N",
+                                                  0
+                                                ],
+                                                [
+                                                  "L*M*N",
+                                                  "=",
+                                                  "E",
+                                                  24
+                                                ],
+                                                [
+                                                  "E",
+                                                  "<",
+                                                  "3*E*F",
+                                                  0
+                                                ],
+                                                [
+                                                  "3*E*F",
+                                                  "=",
+                                                  "D",
+                                                  11
+                                                ],
+                                                [
+                                                  "D",
+                                                  "<=",
+                                                  "A",
+                                                  5
+                                                ]
+                                              ]
+                                            ],
+                                            "branches": {}
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "(1,2)": {
+                    "facts": [
+                      {
+                        "id": 12,
+                        "fact": "B = G^3 - 6*G^2*H + 3*G*H^2 + H^3, C = 2*G^3 - 3*G^2*H - 3*G*H^2 + 2*H^3",
+                        "by": "NORM",
+                        "from": [
+                          9,
+                          6,
+                          10
+                        ]
+                      },
+                      {
+                        "id": 13,
+                        "fact": "gcd(G, H) = 1",
+                        "by": "COP",
+                        "from": [
+                          12,
+                          6
+                        ]
+                      },
+                      {
+                        "id": 14,
+                        "fact": "G^2 - G*H + H^2 = F",
+                        "by": "NORM",
+                        "from": [
+                          12
+                        ]
+                      }
+                    ],
+                    "action": [
+                      "COMPOSE",
+                      8,
+                      12
+                    ],
+                    "branches": {
+                      "next": {
+                        "facts": [
+                          {
+                            "id": 15,
+                            "fact": "3*G^3 - 9*G^2*H + 3*H^3 = 9*E^3",
+                            "by": "EQ",
+                            "from": [
+                              8,
+                              12
+                            ]
+                          },
+                          {
+                            "id": 16,
+                            "fact": "左侧模 9 只能为 3、6，右侧为 0",
+                            "by": "MOD",
+                            "from": [
+                              15,
+                              14,
+                              10
+                            ]
+                          }
+                        ],
+                        "action": [
+                          "FALSE",
+                          16
+                        ],
+                        "branches": {}
+                      }
+                    }
+                  },
+                  "(2,1)": {
+                    "facts": [
+                      {
+                        "id": 12,
+                        "fact": "B = 2*G^3 - 3*G^2*H - 3*G*H^2 + 2*H^3, C = G^3 + 3*G^2*H - 6*G*H^2 + H^3",
+                        "by": "NORM",
+                        "from": [
+                          9,
+                          6,
+                          10
+                        ]
+                      },
+                      {
+                        "id": 13,
+                        "fact": "gcd(G, H) = 1",
+                        "by": "COP",
+                        "from": [
+                          12,
+                          6
+                        ]
+                      },
+                      {
+                        "id": 14,
+                        "fact": "G^2 - G*H + H^2 = F",
+                        "by": "NORM",
+                        "from": [
+                          12
+                        ]
+                      }
+                    ],
+                    "action": [
+                      "COMPOSE",
+                      8,
+                      12
+                    ],
+                    "branches": {
+                      "next": {
+                        "facts": [
+                          {
+                            "id": 15,
+                            "fact": "3*G^3 - 9*G*H^2 + 3*H^3 = 9*E^3",
+                            "by": "EQ",
+                            "from": [
+                              8,
+                              12
+                            ]
+                          },
+                          {
+                            "id": 16,
+                            "fact": "左侧模 9 只能为 3、6，右侧为 0",
+                            "by": "MOD",
+                            "from": [
+                              15,
+                              14,
+                              10
+                            ]
+                          }
+                        ],
+                        "action": [
+                          "FALSE",
+                          16
+                        ],
+                        "branches": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      ">1": {
+        "facts": [
+          {
+            "id": 2,
+            "fact": "gcd(x, y) = B > 1",
+            "by": "GCD",
+            "from": [
+              1
+            ]
+          }
+        ],
+        "action": [
+          "SCALE",
+          1,
+          2
+        ],
+        "branches": {
+          "next": {
+            "facts": [
+              {
+                "id": 3,
+                "fact": "B*C = x",
+                "by": "DIV",
+                "from": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": 4,
+                "fact": "B*D = y",
+                "by": "DIV",
+                "from": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": 5,
+                "fact": "B*E = A",
+                "by": "POW",
+                "from": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "id": 6,
+                "fact": "C^3 + D^3 = E^3",
+                "by": "EQ",
+                "from": [
+                  1,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            ],
+            "action": [
+              "MIN",
+              6,
+              [
+                [
+                  "E",
+                  "<",
+                  "B*E",
+                  2
+                ],
+                [
+                  "B*E",
+                  "=",
+                  "A",
+                  5
+                ]
+              ]
+            ],
+            "branches": {}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>初等证明搜索器</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="identity">
+      <svg class="symbol" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+        <path d="M6 28 18 6l12 22H6Zm6-11h12M18 6v22"/>
+        <g fill="currentColor" stroke="none"><circle cx="18" cy="6" r="3.8"/><circle cx="6" cy="28" r="3.8"/><circle cx="30" cy="28" r="3.8"/><circle cx="18" cy="17" r="3.2"/></g>
+      </svg>
+      <h1>初等证明搜索器</h1>
+    </div>
+    <div class="tools">
+      <span id="engine" role="status"><i></i><span>连接中</span></span>
+      <button id="help-open" type="button"><i data-icon="help"></i>使用说明</button>
+    </div>
+  </header>
+
+  <main>
+    <form id="settings" novalidate>
+      <div class="sidebar">
+        <div class="section-head">
+          <h2>搜索设置</h2>
+        </div>
+        <label class="field-label" for="domain">变量范围</label>
+        <div class="select-wrap">
+          <select id="domain">
+            <option value="real" selected>实数 ℝ</option>
+            <option value="integer">整数 ℤ</option>
+            <option value="natural">非负整数 ℕ₀</option>
+            <option value="positive">正整数 ℕ⁺</option>
+          </select>
+          <i data-icon="down"></i>
+        </div>
+        <div class="section-head depth-head">
+          <label for="depth">搜索深度</label>
+          <div class="stepper">
+            <button id="less" type="button" aria-label="减小深度"><i data-icon="minus"></i></button>
+            <input id="depth" type="number" value="11" min="0" max="30" step="1" aria-label="搜索深度">
+            <button id="more" type="button" aria-label="增大深度"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+        <input type="range" id="depth-range" aria-label="深度上限" min="0" max="30" value="11">
+        <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span></div>
+        <hr>
+        <div class="section-head">
+          <h2>推理规则 <span id="count"></span></h2>
+          <button class="link" type="button" id="select-rules">全不选</button>
+        </div>
+        <div id="rules"></div>
+        <details id="descent-settings">
+          <summary>无穷递降专用规则 <span id="descent-count"></span></summary>
+          <div class="hint">仅在使用无穷递降时生效。</div>
+          <div id="descent-rules"></div>
+          <label class="switch-row">生成更强的递降目标<input type="checkbox" id="generalize" role="switch" checked></label>
+        </details>
+        <hr>
+        <label class="switch-row">反向尝试规则<input type="checkbox" id="reverse" role="switch"></label>
+      </div>
+      <div class="form-bottom">
+        <button id="reset" class="outlined" type="button"><i data-icon="reset"></i>恢复默认设置</button>
+      </div>
+    </form>
+
+    <section class="workspace" aria-label="搜索工作区">
+      <section id="editor" aria-label="题目编辑区">
+        <div class="editor-head">
+          <h2>题目</h2>
+          <div class="input-modes" aria-label="输入方式">
+            <button type="button" data-mode="whole" aria-pressed="true">整题输入</button>
+            <button type="button" data-mode="split" aria-pressed="false">分栏输入</button>
+          </div>
+          <div class="editor-tools">
+            <button type="button" id="undo-clear" class="link" hidden>撤销清空</button>
+            <button type="button" id="clear" class="link">清空</button>
+            <div class="menu-box">
+              <button class="outlined" id="examples-open" type="button" aria-expanded="false" aria-controls="examples">选择示例<i data-icon="down"></i></button>
+              <div class="menu" id="examples" hidden></div>
+            </div>
+          </div>
+        </div>
+        <div id="whole-input">
+          <textarea id="text" rows="2" aria-label="整题输入" aria-describedby="input-tip parse-error" placeholder="例如 已知三角形 ABC，∠C = 90°，求证 AC² + BC² = AB²" autocomplete="off" spellcheck="false">已知三角形 ABC，∠C = 90°，求证 AC² + BC² = AB²</textarea>
+        </div>
+        <div id="split-input" hidden>
+          <div>
+            <label class="field-label" for="given">已知条件 <span>可留空</span></label>
+            <textarea id="given" rows="2" aria-describedby="parse-error" spellcheck="false" autocomplete="off" placeholder="逐行输入已知条件">三角形 ABC，∠C = 90°</textarea>
+          </div>
+          <div>
+            <label class="field-label" for="goal">待证结论</label>
+            <textarea id="goal" rows="2" aria-describedby="parse-error" spellcheck="false" autocomplete="off" placeholder="输入待证结论">AC² + BC² = AB²</textarea>
+          </div>
+        </div>
+        <div class="editor-actions">
+          <div id="symbols" aria-label="插入数学符号">
+            <button type="button" data-insert="≥" title="大于等于" aria-label="插入大于等于">≥</button>
+            <button type="button" data-insert="≤" title="小于等于" aria-label="插入小于等于">≤</button>
+            <button type="button" data-insert="≠" title="不等于" aria-label="插入不等于">≠</button>
+            <button type="button" data-insert="²" data-wrap="power" title="平方" aria-label="输入平方">x²</button>
+            <button type="button" data-insert="³" data-wrap="power" title="立方" aria-label="输入立方">x³</button>
+            <button type="button" data-insert="^" data-wrap="power" title="输入指数" aria-label="输入自定义指数">xⁿ</button>
+            <button type="button" data-insert="()" data-wrap="pair" title="括号" aria-label="插入括号">( )</button>
+            <button type="button" data-insert="∣" title="整除" aria-label="插入整除">∣</button>
+            <button type="button" data-insert="sum(k,1,n,k^2)" title="有限和" aria-label="插入求和公式">∑</button>
+            <button type="button" data-insert="∠" title="角度" aria-label="插入角">∠</button>
+            <button type="button" data-insert="°" title="度数" aria-label="插入度数">°</button>
+            <button type="button" data-insert=" ⇒ " title="推导结论" aria-label="插入推导符号">⇒</button>
+          </div>
+          <button id="start" form="settings" type="submit" class="primary" disabled><i data-icon="play"></i><span>开始搜索</span><kbd id="key">⌘ ↵</kbd></button>
+        </div>
+        <p id="input-tip" class="hint">支持直接粘贴中文题目或常用 LaTeX，用“已知…求证…”、⇒ 或最后一行表示结论。</p>
+        <div id="parse-preview" aria-live="polite">
+          <span id="parse-status">等待识别</span>
+          <div id="parse-result" hidden></div>
+          <div id="parse-error" hidden role="alert"><span id="parse-error-text"></span><button id="suggest-domain" type="button" class="link" hidden></button></div>
+        </div>
+      </section>
+      <div class="summary">
+        <div class="outcome">
+          <div class="headline">
+            <h2 id="result-caption">搜索结果</h2>
+            <div id="equation" aria-label="当前命题"></div>
+            <span id="state" role="status">准备搜索</span>
+          </div>
+          <div class="menu-box">
+            <button id="export-open" type="button" class="outlined" aria-expanded="false" aria-controls="export-menu" disabled>
+              <i data-icon="download"></i>导出结果<i data-icon="down"></i>
+            </button>
+            <div class="menu" id="export-menu" hidden>
+              <button type="button" data-download="md"><i data-icon="doc"></i>可读报告（Markdown）</button>
+              <button type="button" data-download="json"><i data-icon="code"></i>核验记录（JSON）</button>
+            </div>
+          </div>
+        </div>
+        <div id="hypotheses" aria-label="当前命题的条件" hidden></div>
+        <div id="stats">
+          <span><i data-icon="nodes"></i>访问状态 <b id="visits">0</b></span>
+          <span><i data-icon="undo"></i>回溯 <b id="backs">0</b></span>
+          <span><i data-icon="layers"></i>最深分支 <b id="reached">0</b></span>
+          <span><i data-icon="timer"></i>搜索耗时 <b id="time">—</b></span>
+        </div>
+      </div>
+      <div id="message" role="status" hidden></div>
+
+      <div class="workbench">
+        <div class="tabbar">
+          <nav aria-label="查看搜索结果">
+            <button type="button" data-view="tree" aria-pressed="true"><i data-icon="tree"></i>搜索树</button>
+            <button type="button" data-view="log" aria-pressed="false"><i data-icon="list"></i>推理记录</button>
+            <button type="button" data-view="proof" aria-pressed="false"><i data-icon="doc"></i><span id="proof-tab">完整证明</span><span id="proof-dot" hidden></span></button>
+          </nav>
+          <div class="round-control">
+            <select id="round" aria-label="选择搜索轮次"></select>
+            <i data-icon="down"></i>
+          </div>
+          <button id="copy" class="link" type="button" hidden><i data-icon="copy"></i><span>复制证明</span></button>
+        </div>
+        <section id="tree" class="panel" aria-label="实时搜索树">
+          <div id="plot">
+            <div class="legend">
+              <span><i class="dot pass"></i><span id="path-key">证明路径</span></span>
+              <span><i class="dot fail"></i><span id="excluded-key">排除分支</span></span>
+              <span><i class="dot dead"></i><span id="other-key">回溯路径</span></span>
+              <button type="button" id="density" class="link" hidden>展开回溯</button>
+            </div>
+            <div id="drawing"></div>
+            <div id="tip" hidden></div>
+            <div class="zoom">
+              <button type="button" aria-label="放大" title="放大" id="zoom-in"><i data-icon="plus"></i></button>
+              <button type="button" aria-label="缩小" title="缩小" id="zoom-out"><i data-icon="minus"></i></button>
+              <button type="button" aria-label="适应画布" title="适应画布" id="fit"><i data-icon="fit"></i></button>
+            </div>
+          </div>
+          <div class="player">
+            <button id="play" type="button" aria-label="回放本轮" title="回放本轮"><i data-icon="play"></i></button>
+            <button id="prev" type="button" aria-label="上个状态" title="上个状态"><i data-icon="prev"></i></button>
+            <button id="next" type="button" aria-label="下个状态" title="下个状态"><i data-icon="next"></i></button>
+            <input type="range" id="cursor" min="0" max="0" value="0" aria-label="本轮访问位置">
+            <output id="position" class="numeric">0 / 0</output>
+            <select id="speed" aria-label="回放速度">
+              <option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option>
+            </select>
+            <button type="button" class="link" id="follow" hidden>回到实时</button>
+          </div>
+          <section id="inspector" aria-label="节点详情">
+            <div id="node-head"></div>
+            <div id="node-facts"></div>
+          </section>
+        </section>
+        <section id="log" class="panel" aria-label="推理记录" hidden>
+          <div class="log-head"><span>访问</span><span>深度</span><span>动作</span><span>新增事实与回溯原因</span></div>
+          <div id="events"></div>
+        </section>
+        <section id="proof" class="panel" hidden aria-label="完整证明"><article id="article"></article></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="section-head"><h2 id="help-title">使用说明</h2><button type="button" class="square" id="help-close" aria-label="关闭"><i data-icon="x"></i></button></div>
+    <div class="guide">
+      <h3>输入条件与结论</h3>
+      <p>可以直接粘贴整道题，例如“已知三角形 ABC，∠C = 90°，求证 AC² + BC² = AB²”。用“已知…求证…”、⇒、=&gt; 或最后一行表示结论。也可切换分栏输入，单独编辑条件和结论。</p>
+      <p>编辑时下方会显示识别到的题目，确认后点击“开始搜索”或按 Ctrl/⌘ + Enter。符号按钮会向光标位置插入符号，也可以先选中文字再点击平方或括号。</p>
+      <p>使用 <code>^</code> 表示幂，<code>2ab</code> 和 <code>2*a*b</code> 等价。<code>a(b+c)</code> 表示相乘。只可除以非零常数，如 <code>(1/2)*x</code>。结论支持 <code>=</code>、<code>!=</code>、<code>&gt;=</code>、<code>&lt;=</code>、<code>&gt;</code> 和 <code>&lt;</code>。</p>
+      <p>整数范围可写 <code>6 | n^3-n</code> 表示整除。选择非负整数或正整数后，<code>sum(k,1,n,k^2)</code> 表示从 1 到 n 的平方和。代数变量用单个字母表示。</p>
+      <p>三角形的边长取实数。可以写 <code>AC 垂直于 BC ⇒ AC²+BC²=AB²</code>。在 <code>△ABC</code> 中，小写 a、b、c 分别表示 A、B、C 的对边。请先核对预览中的边名和直角顶点。</p>
+      <p>要证明正整数方程无解，应选择正整数范围并输入如 <code>x^4 + y^4 != z^4</code>。示例仅填入条件与结论，点击“开始搜索”运行。</p>
+      <h3>调整搜索范围</h3>
+      <p>深度限制一条推理链上的步数。并列的步骤可处在同一深度。无穷递降可以尝试更强的目标。反向尝试规则会改变动作顺序。关闭一条规则后，依赖它的推理也可能不可用。</p>
+      <h3>观察与回放</h3>
+      <p>每一轮对应一个搜索目标和深度上限。顶部统计累计所有轮次。选择节点查看新增事实，拖动时间轴或点击播放回看本轮。拖动画布平移，放大后可查看密集节点。</p>
+      <h3>理解搜索结果</h3>
+      <p>程序尝试用选中的初等推理规则推出结论，也可通过搜索反例否定结论。发现反例会显示满足条件、违背结论的变量取值。未找到证明表示本次搜索未解决命题，手动停止或异常中断则保留已访问状态。</p>
+      <h3>推理规则</h3><dl id="glossary"></dl>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript 以使用交互界面。</noscript>
+</body>
+</html>

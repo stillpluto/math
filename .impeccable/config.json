@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "descent/static/index.html"
+        ],
+        "createdAt": "2026-12-19T21:42:01.543Z",
+        "reason": "Codex 实测并判断为误报。工作台主标题是动态命题公式 35px，条件公式 16px，正文 14px。证明页标题 21px、正文 15px。检测把设置栏与隐藏帮助标题当作主体层级，未计入动态公式与证明标题。"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "elementary/1",
+  "domain": "real",
+  "given": [
+    "a+b+c=0"
+  ],
+  "goal": "(a^2+b^2+c^2)^3>=54*a^2*b^2*c^2",
+  "method": "FACTORIZE",
+  "steps": [
+    {
+      "op": "FACTORIZE",
+      "refs": [
+        1
+      ],
+      "multipliers": [
+        {
+          "aaaaa": "1",
+          "aaaab": "-1",
+          "aaaac": "-1",
+          "aaabb": "4",
+          "aaacc": "4",
+          "aaabc": "2",
+          "aabbb": "-4",
+          "aabbc": "-6",
+          "aabcc": "-6",
+          "aaccc": "-4",
+          "abbbb": "7",
+          "abbcc": "-36",
+          "acccc": "7",
+          "abbbc": "10",
+          "abccc": "10",
+          "bbbbb": "-7",
+          "bbbbc": "-17",
+          "bbbcc": "26",
+          "bbccc": "26",
+          "bcccc": "-17",
+          "ccccc": "-7"
+        }
+      ],
+      "coefficient": "2",
+      "factors": [
+        {
+          "kind": "square",
+          "base": {
+            "b": "1",
+            "c": "-1"
+          }
+        },
+        {
+          "kind": "square",
+          "base": {
+            "b": "2",
+            "c": "1"
+          }
+        },
+        {
+          "kind": "square",
+          "base": {
+            "b": "1",
+            "c": "2"
+          }
+        }
+      ]
+    }
+  ]
+}
