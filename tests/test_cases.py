@@ -56,7 +56,7 @@ class CaseTests(unittest.TestCase):
                         lambda b: b['abc']['definitions'].__setitem__(0,'aab'),
                         lambda b: b['abc']['definitions'].__setitem__(0,'xba'),
                         lambda b: b['abc']['proofs'].pop(),
-                        lambda b: b['abc']['proofs'][-1][-1].update(weights=[])):
+                        lambda b: b['abc']['proofs'][-1][-1].update(weights=[], refs=[])):
             bad = copy.deepcopy(cert)
             corrupt(bad['cases']['branches'])
             with self.assertRaises(InvalidProof):

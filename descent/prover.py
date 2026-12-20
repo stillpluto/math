@@ -10,7 +10,7 @@ from .facts import InvalidProof, RULES
 from .logic import (ALL_RULES, METHODS, derive, descent_source, environment, implies,
                     premises, replay)
 from .report import markdown as descent_markdown, totals
-from .statement import DOMAINS, SUM_NAMES, Fact, TooLarge, evaluate, scale
+from .statement import DOMAINS, SUM_NAMES, Fact, TooLarge, evaluate, mono, scale
 
 BASE_LINES = 240
 MAX_LINES = 480
@@ -190,6 +190,17 @@ class _Search:
                 yield from scaling.proposals(self.problem, pool)
         elif op in geometry.RULES:
             yield from geometry.proposals(self.problem, pool, depth, op)
+        elif op == 'COEFF':
+            if self.goal.op == '>=' and self.goal.p and all(v > 0 for v in self.goal.p.values()):
+                refs = []
+                for c in sorted(set(''.join(self.goal.p))):
+                    ref = next((i for i, line in enumerate(pool, 1)
+                                if line.fact.p == mono(c) and line.fact.op in ('>=', '>')), None)
+                    if not ref:
+                        break
+                    refs.append(ref)
+                else:
+                    yield {'op': 'COEFF', 'refs': refs}
         elif op == 'IDENTITY':
             for i, line in enumerate(pool, 1):
                 if implies(line.fact, self.goal):
@@ -240,7 +251,7 @@ class _Search:
             pool = self.lines.copy()
             methods = ['COMBINE', 'PRODUCT']
             if depth == 1:
-                methods = ['IDENTITY', 'COMBINE', 'INDUCTION', 'RESIDUE', 'SCALE_DOWN',
+                methods = ['IDENTITY', 'COEFF', 'COMBINE', 'INDUCTION', 'RESIDUE', 'SCALE_DOWN',
                            'FACTORIZE', 'REUSE', 'SQUARE', 'PRODUCT']
             if self.is_triangle:
                 methods += ['ALTITUDE', 'SIMILAR']

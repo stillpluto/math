@@ -1,9 +1,10 @@
 """在直接推理受阻时搜索大小假设、差变量和系数子目标。"""
-from itertools import combinations, islice
+from fractions import Fraction
+from itertools import combinations, islice, product
 from string import ascii_lowercase
 
 from . import cases, strategies
-from .statement import TooLarge, mono, show
+from .statement import TooLarge, mono, mul, power, show
 
 
 def _plans(problem, order, rules):
@@ -34,17 +35,123 @@ def _plans(problem, order, rules):
             groups = cases.coefficients(p, pivot)
             if pivot and len(groups) < 2:
                 continue
-            score = (sum(v < 0 for v in p.values()), max(len(q) for _,q in groups),
-                     len(groups), len(shift))
+            negatives = sum(v < 0 for v in p.values())
+            # 大排序锥中残差系数全非负时，整残差一步（COEFF）优于拆组逐个叶子。
+            score = (negatives, 0 if not pivot and negatives == 0 and len(order) >= 6 else 1,
+                     max(len(q) for _,q in groups), len(groups), len(shift))
             plans.append((score, definitions, pivot, facts, groups))
     return sorted(plans, key=lambda item: item[0])
+
+
+def _greedy_cover(p):
+    """用中点电路 (A-B)^2*M 覆盖全部负系数；成功时返回电路列表，否则 None。
+
+    按候选分裂数从少到多处理负项，每步选可用量最大的分裂，保证确定性。
+    """
+    def divisors(term):
+        vars_ = sorted(set(term))
+        return [''.join(c * e for c, e in zip(vars_, combo))
+                for combo in product(*[range(term.count(c) + 1) for c in vars_])]
+
+    def splits(term):
+        out = []
+        for m in divisors(term):
+            rem = {c: term.count(c) - m.count(c) for c in set(term)}
+            rvars = sorted(rem)
+            rem_str = ''.join(c * rem[c] for c in rvars)
+            for a in divisors(rem_str):
+                b = ''.join(c * (rem[c] - a.count(c)) for c in rvars)
+                if a < b:
+                    out.append((a, b, m))
+        return out
+
+    avail = {k: v for k, v in p.items() if v > 0}
+    negatives = [k for k, v in p.items() if v < 0]
+
+    def option_count(term):
+        return sum(1 for a, b, m in splits(term)
+                   if ''.join(sorted(a + a + m)) in avail
+                   and ''.join(sorted(b + b + m)) in avail)
+
+    negatives.sort(key=option_count)
+    circuits = []
+    for term in negatives:
+        need = -p[term]
+        term_splits = splits(term)
+        while need > 0:
+            best = None
+            for a, b, m in term_splits:
+                alpha = ''.join(sorted(a + a + m))
+                gamma = ''.join(sorted(b + b + m))
+                if alpha == gamma:
+                    continue
+                w = min(avail.get(alpha, 0), avail.get(gamma, 0), need / 2)
+                if w > 0 and (best is None or w > best[3]):
+                    best = (a, b, m, w, alpha, gamma)
+            if best is None:
+                return None
+            a, b, m, w, alpha, gamma = best
+            circuits.append({'a': a, 'b': b, 'm': m, 'amount': str(w)})
+            for key in (alpha, gamma):
+                avail[key] -= w
+                if not avail[key]:
+                    del avail[key]
+            need -= 2 * w
+    return circuits
+
+
+def _symmetry_group(problem, subset):
+    """由轮换、翻转与换位生成保持目标和条件不变的置换群；超过 48 元时返回 None。
+
+    轨道分组只影响搜索调度：复用的正确性仍由 cases.symmetric 在核验时逐分支检查。
+    """
+    n = len(subset)
+    if n < 2:
+        return None
+
+    def perm_from(pairs):
+        m = {c: c for c in subset}
+        m.update(pairs)
+        return tuple(m[c] for c in subset)
+
+    def compose(a, b):
+        pos = {c: i for i, c in enumerate(subset)}
+        return tuple(b[pos[c]] for c in a)
+
+    candidates = [perm_from([(subset[i], subset[(i + 1) % n]) for i in range(n)]),
+                  perm_from([(subset[i], subset[n - 1 - i]) for i in range(n)])]
+    for i in range(n):
+        for j in range(i + 1, n):
+            candidates.append(perm_from([(subset[i], subset[j]), (subset[j], subset[i])]))
+    gens = [c for c in candidates if cases.symmetric(problem, subset, ''.join(c))]
+    group = {tuple(subset)}
+    frontier = list(group)
+    while frontier:
+        cur = frontier.pop()
+        for g in gens:
+            for nxt in (compose(cur, g), compose(g, cur)):
+                if nxt not in group:
+                    group.add(nxt)
+                    frontier.append(nxt)
+                    if len(group) > 48:
+                        return None
+    return group
+
+
+def _canon(order, group, subset):
+    best = None
+    for perm in group:
+        img = order.translate(str.maketrans(subset, ''.join(perm)))
+        if best is None or img < best:
+            best = img
+    return best
 
 
 class CaseSearch:
     def __init__(self, run):
         self.run = run
         self.remaining = 64
-        self.bonus = 128
+        self.bonus = 8192
         self.last_fact = len(run.lines)
 
     def node(self, parent, op, depth, text, closure=None):
@@ -98,9 +205,59 @@ class CaseSearch:
             return child.cert['steps'], [ids[i] for i in child.kept if i != 1]
         return None
 
+    def _coefficient_branch(self, order, base):
+        """大排序锥批量路径：全链间隙代换后先试系数非负，再试 Pólya 一次与电路覆盖。"""
+        run = self.run
+        if 'COEFF' not in run.rules or 'AUX' not in run.rules:
+            return None
+        fresh = [c for c in 'xyz' + ascii_lowercase[:-3] if c not in run.problem.names]
+        edges = list(zip(order, order[1:]))
+        if len(fresh) < len(edges):
+            return None
+        definitions = [fresh[i] + a + b for i, (a, b) in enumerate(edges)]
+        try:
+            facts, p = cases.transform(run.problem, order, definitions)
+        except TooLarge:
+            return None
+        if not p:
+            return None
+        sub = cases.subproblem(facts, p)
+        refs = []
+        for c in sorted(set(''.join(p))):
+            ref = next((i for i, s in enumerate(sub.given, 1)
+                        if s.fact.p == mono(c) and s.fact.op in ('>=', '>')), None)
+            if not ref:
+                return None
+            refs.append(ref)
+        linear = {c: Fraction(1) for c in sorted(set(''.join(p)) - {''})}
+        for k in (0, 1):
+            try:
+                target = mul(power(linear, k), p) if k else p
+            except TooLarge:
+                continue
+            circuits = _greedy_cover(target)
+            if circuits is None or (circuits and 'OVERLAY' not in run.rules):
+                continue
+            if k == 0 and not circuits:
+                steps = [{'op': 'COEFF', 'refs': refs}]
+            else:
+                step = {'op': 'OVERLAY', 'refs': refs, 'circuits': circuits}
+                if k:
+                    step['polya'] = k
+                steps = [step]
+            desc = '，'.join(f'{z} = {a} - {b} >= 0' for z, a, b in definitions)
+            parent = self.node(base, 'AUX', 2, desc)
+            return ({'definitions': definitions, 'pivot': '',
+                     'proofs': [steps]}, [base, parent])
+        return None
+
     def branch(self, order):
         run = self.run
         base = self.node(1, 'ORDER', 1, ' >= '.join(order)) if order else 1
+        if len(order) >= 6:
+            bulk = self._coefficient_branch(order, base)
+            if bulk:
+                return bulk
         conditions = [(line.fact, i) for i, line in enumerate(run.lines[:run.initial], 1)]
         if order:
             conditions.extend((f, self.last_fact) for f in cases.assumptions(run.problem, order)
@@ -149,17 +306,21 @@ class CaseSearch:
             return
         choices = []
         if 'ORDER' in run.rules:
-            for size in range(min(5,len(variables)), 1, -1):
+            for size in range(min(7,len(variables)), 1, -1):
                 choices.extend(''.join(t) for t in combinations(variables, size))
         if run.rules & {'AUX','LEMMA'}:
             choices.append('')
         for subset in choices:
             branches, kept = {}, [1]
             orders = cases.orders(subset)
+            group = _symmetry_group(problem, subset) if 'SYMMETRY' in run.rules and subset else None
+            representatives = {}
             for order in reversed(orders) if run.reverse else orders:
+                canon = _canon(order, group, subset) if group is not None else None
                 if 'SYMMETRY' in run.rules:
-                    source = next((s for s,b in branches.items() if 'reuse' not in b
-                                   and cases.symmetric(problem, s, order)), None)
+                    source = (representatives.get(canon) if group is not None else
+                              next((s for s,b in branches.items() if 'reuse' not in b
+                                    and cases.symmetric(problem, s, order)), None))
                     if source is not None:
                         branches[order] = {'reuse': source}
                         kept.append(self.node(1, 'SYMMETRY', 1, ' >= '.join(order)+'，复用 '+ ' >= '.join(source)))
@@ -167,6 +328,8 @@ class CaseSearch:
                 proof = self.branch(order)
                 if not proof:
                     break
+                if group is not None:
+                    representatives[canon] = order
                 branches[order], path = proof
                 kept.extend(path)
             else:

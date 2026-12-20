@@ -8,10 +8,10 @@ from string import ascii_letters
 from . import cases, check, geometry, library
 from .facts import InvalidProof, RULES, require
 from .statement import (DOMAINS, ONE, SUM_NAMES, Fact, add, checked, evaluate, mono,
-                        mul, replace, same_source, scale, show)
+                        mul, power, replace, same_source, scale, show)
 
 METHODS = (frozenset('IDENTITY COMBINE SQUARE PRODUCT RESIDUE INDUCTION DESCENT WITNESS '
-                     'FACTORIZE SCALE_DOWN REUSE'.split()) | geometry.RULES | cases.RULES)
+                     'FACTORIZE SCALE_DOWN REUSE COEFF OVERLAY'.split()) | geometry.RULES | cases.RULES)
 ALL_RULES = RULES | METHODS
 MAX_RESIDUES = 32768
 
@@ -225,6 +225,49 @@ def derive(problem, lines, step, rules):
         fact, detail = scaling.derive(problem, step)
     elif op in geometry.RULES:
         fact, detail = geometry.derive(problem, step, [lines[i-1] for i in refs])
+    elif op == 'COEFF':
+        require(goal.op == '>=' and goal.p and all(v > 0 for v in goal.p.values()),
+                '系数论证需要系数全为正的非负目标')
+        covered = set()
+        for f in sources:
+            if f.op in ('>=', '>') and len(f.p) == 1:
+                covered.update(c for c, v in f.p.items() if v == 1)
+        require(set(''.join(goal.p)) <= covered, '每个变量都需要非负依据')
+        fact = goal
+        detail = f'各项系数均为正且每个变量均非负，故 ${fact}$ 成立。'
+    elif op == 'OVERLAY':
+        require(goal.op == '>=' and goal.p, '电路覆盖需要非负目标')
+        covered = set()
+        for f in sources:
+            if f.op in ('>=', '>') and len(f.p) == 1:
+                covered.update(c for c, v in f.p.items() if v == 1)
+        require(set(''.join(goal.p)) <= covered, '每个变量都需要非负依据')
+        k = step.get('polya', 0)
+        require(type(k) is int and 0 <= k <= 2, 'Pólya 乘子次数无效')
+        variables = sorted(set(''.join(goal.p)) - {''})
+        linear = {c: Fraction(1) for c in variables} or ONE
+        target = mul(power(linear, k), goal.p) if k else goal.p
+        circuits = step.get('circuits')
+        require(isinstance(circuits, list) and len(circuits) <= 4096, '电路列表无效')
+        total = {}
+        for circ in circuits:
+            require(isinstance(circ, dict) and set(circ) == {'a', 'b', 'm', 'amount'},
+                    '电路字段无效')
+            monos = []
+            for key in ('a', 'b', 'm'):
+                s = circ[key]
+                require(isinstance(s, str) and s == ''.join(sorted(s)) and len(s) <= 100
+                        and set(s) <= set(problem.names) | set(problem.sums), '电路单项式无效')
+                monos.append(mono(s))
+            amount = _number(circ['amount'])
+            require(amount > 0, '电路量须为正')
+            base = add(monos[0], monos[1], -1)
+            total = add(total, mul(mul(base, base), monos[2]), amount)
+        require(all(v >= 0 for v in add(target, total, -1).values()),
+                '电路覆盖后仍有负系数')
+        fact = goal
+        detail = (f'乘以 ({show(linear)})^{k} 后用 {len(circuits)} 个 AM-GM 中点电路 '
+                  f'覆盖全部负系数，故 ${fact}$ 成立。')
     elif op == 'IDENTITY':
         if sources:
             require(len(sources) == 1 and implies(sources[0], goal), '给定关系不能推出目标')

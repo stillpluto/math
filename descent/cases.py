@@ -93,7 +93,7 @@ def replay_cases(problem, certificate, rules, replay_steps):
     proof = certificate['cases']
     require(set(proof) == {'variables', 'branches'}, '分类记录字段不符')
     variables, branches = proof['variables'], proof['branches']
-    require(isinstance(variables, str) and len(variables) <= 5 and len(variables) != 1
+    require(isinstance(variables, str) and len(variables) <= 7 and len(variables) != 1
             and len(set(variables)) == len(variables) and set(variables) <= set(problem.names),
             '分类变量无效')
     require(isinstance(branches, dict) and set(branches) == set(orders(variables)), '大小分类未完整覆盖')
