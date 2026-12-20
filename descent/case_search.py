@@ -16,7 +16,7 @@ def _plans(problem, order, rules):
     fresh = [x for x in 'xyz'+ascii_lowercase[:-3] if x not in problem.names]
     shifts = [()]
     if 'AUX' in rules:
-        for n in range(min(3, len(edges)), 0, -1):
+        for n in range(min(4, len(edges)), 0, -1):
             shifts.extend(islice(combinations(edges, n), 12))
     plans = []
     for shift in shifts:
@@ -44,7 +44,7 @@ class CaseSearch:
     def __init__(self, run):
         self.run = run
         self.remaining = 64
-        self.bonus = 32
+        self.bonus = 128
         self.last_fact = len(run.lines)
 
     def node(self, parent, op, depth, text, closure=None):
@@ -145,11 +145,11 @@ class CaseSearch:
     def search(self):
         run, problem = self.run, self.run.problem
         variables = sorted(set(''.join(run.goal.p)))
-        if not cases.applicable(problem) or not variables or max(map(len, run.goal.p)) > 8:
+        if not cases.applicable(problem) or not variables or max(map(len, run.goal.p)) > 10:
             return
         choices = []
         if 'ORDER' in run.rules:
-            for size in range(min(4,len(variables)), 1, -1):
+            for size in range(min(5,len(variables)), 1, -1):
                 choices.extend(''.join(t) for t in combinations(variables, size))
         if run.rules & {'AUX','LEMMA'}:
             choices.append('')

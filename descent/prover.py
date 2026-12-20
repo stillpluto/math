@@ -85,10 +85,16 @@ class _Search:
         if self.capacity >= MAX_LINES or self.checkpoint == len(self.lines):
             return False
         # 只在最近一批推导仍产生与目标有关的新事实时继续扩容。
+        # 子单项式（目标单项式的因式）也算相关，否则乘积链会因中间单项式不出现在目标中被误判无用。
         start = max(self.checkpoint, len(self.lines) - 60)
         batch = self.lines[start:]
         self.checkpoint = len(self.lines)
-        useful = sum(not self.goal.p.keys().isdisjoint(line.fact.p) for line in batch)
+
+        def relevant(line):
+            return any(all(k.count(x) <= t.count(x) for x in set(k))
+                       for k in line.fact.p for t in self.goal.p)
+
+        useful = sum(relevant(line) for line in batch)
         if useful * 10 < len(batch):
             return False
         self.capacity = min(MAX_LINES, self.capacity + max(30, 2 * useful))

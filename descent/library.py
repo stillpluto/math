@@ -132,7 +132,11 @@ def proposals(problem, lines, rules, library):
     if not targets:
         return
     # 只用输入中已有的单项式，并排除简单的变量改名及原题查表。
+    # 代换单项式也可能是目标单项式的平方根或立方根（如六次式中的平方单项式）。
     pool = sorted(terms, key=lambda t: (len(t), t))[:10]
+    roots = {t[::k] for t in terms for k in (2, 3)
+             if all(t.count(x) % k == 0 for x in set(t))}
+    pool += sorted(roots - set(pool), key=lambda t: (len(t), t))
     for source, record in library:
         if source.goal.fact == problem.goal.fact or all(len(key) > len(source.goal.fact.p) for key in targets):
             continue

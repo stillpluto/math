@@ -1,6 +1,6 @@
 """由目标和当前事实生成候选推理。这里只提出证据，正确性由 logic 逐步检查。"""
 from fractions import Fraction
-from itertools import combinations, combinations_with_replacement, islice, product
+from itertools import combinations, combinations_with_replacement, islice, permutations, product
 from math import lcm
 
 from .coefficients import solve
@@ -45,6 +45,148 @@ def _complete(p):
         p = add(p, mul(base, base), -c)
         if not p:
             break
+
+
+_SOS_CACHE = {}
+
+
+def _ldl(gram, basis, p):
+    """精确 LDL 分解。成功时返回底数多项式列表，权重由重构等式保证。"""
+    n = len(basis)
+    rest = [row[:] for row in gram]
+    bases, weights = [], []
+    for i in range(n):
+        d = rest[i][i]
+        if d < 0:
+            return []
+        if d == 0:
+            if any(rest[i][j] for j in range(n)):
+                return []
+            continue
+        row = [Fraction(0)] * n
+        row[i] = Fraction(1)
+        for j in range(i + 1, n):
+            row[j] = rest[i][j] / d
+        bases.append({basis[j]: row[j] for j in range(i, n) if row[j]})
+        weights.append(d)
+        for j in range(i, n):
+            for k in range(i, n):
+                rest[j][k] -= d * row[j] * row[k]
+    recon = {}
+    for base, weight in zip(bases, weights):
+        recon = add(recon, scale(mul(base, base), weight))
+    return bases if recon == p else []
+
+
+def _sos_bases(p):
+    """在目标自身的置换对称性下参数化 Gram 矩阵，枚举自由参数找平方和分解。
+
+    只生成候选平方底数。自由参数至多三个，用有理网格枚举；结果按多项式缓存，
+    即使枚举无果也只是一次有界搜索，正确性始终由核验器检查。
+    """
+    key = tuple(sorted(p.items()))
+    if key in _SOS_CACHE:
+        return _SOS_CACHE[key]
+    result = _sos_search(p)
+    if len(_SOS_CACHE) > 256:
+        _SOS_CACHE.clear()
+    _SOS_CACHE[key] = result
+    return result
+
+
+def _sos_search(p):
+    if not p:
+        return []
+    degrees = {len(k) for k in p}
+    if len(degrees) != 1:
+        return []
+    degree = degrees.pop()
+    if degree < 4 or degree % 2:
+        return []
+    half = degree // 2
+    variables = sorted(set(''.join(p)))
+    if len(variables) > 4:
+        return []
+    basis = [''.join(t) for t in combinations_with_replacement(variables, half)]
+    if not 4 <= len(basis) <= 10:
+        return []
+    index = {m: i for i, m in enumerate(basis)}
+
+    def mapped(mono_key, trans):
+        return ''.join(sorted(mono_key.translate(trans)))
+
+    group = []
+    for perm in permutations(variables):
+        trans = str.maketrans(''.join(variables), ''.join(perm))
+        if {mapped(k, trans): v for k, v in p.items()} == p:
+            group.append([index[mapped(m, trans)] for m in basis])
+    # Gram 矩阵在对称群下不变：以置换轨道为未知数。
+    orbit_id = {}
+    unknowns = 0
+    for i in range(len(basis)):
+        for j in range(i, len(basis)):
+            if (i, j) in orbit_id:
+                continue
+            members = set()
+            for image in group:
+                a, b = image[i], image[j]
+                members.add((min(a, b), max(a, b)))
+            for pair in members:
+                orbit_id[pair] = unknowns
+            unknowns += 1
+    equations = {}
+    for i in range(len(basis)):
+        for j in range(i, len(basis)):
+            prod = ''.join(sorted(basis[i] + basis[j]))
+            coeff = equations.setdefault(prod, {})
+            oid = orbit_id[(i, j)]
+            coeff[oid] = coeff.get(oid, 0) + (1 if i == j else 2)
+    rows = []
+    for prod in sorted(set(equations) | set(p)):
+        coeff = equations.get(prod, {})
+        rows.append([Fraction(coeff.get(o, 0)) for o in range(unknowns)]
+                    + [p.get(prod, Fraction(0))])
+    pivots, rank = [], 0
+    for col in range(unknowns):
+        found = next((i for i in range(rank, len(rows)) if rows[i][col]), None)
+        if found is None:
+            continue
+        rows[rank], rows[found] = rows[found], rows[rank]
+        pivot = rows[rank][col]
+        rows[rank] = [v / pivot for v in rows[rank]]
+        for i in range(len(rows)):
+            if i != rank and rows[i][col]:
+                factor = rows[i][col]
+                rows[i] = [a - factor * b for a, b in zip(rows[i], rows[rank])]
+        pivots.append(col)
+        rank += 1
+        if rank == len(rows):
+            break
+    if any(not any(row[:unknowns]) and row[unknowns] for row in rows):
+        return []
+    free = [c for c in range(unknowns) if c not in pivots]
+    if len(free) > 3:
+        return []
+    pivot_row = {c: rows[k] for k, c in enumerate(pivots)}
+    if not free:
+        grids = [()]
+    elif len(free) <= 2:
+        grids = product([Fraction(i, 2) for i in range(-6, 9)], repeat=len(free))
+    else:
+        grids = product([Fraction(i) for i in range(-4, 5)], repeat=len(free))
+    for combo in grids:
+        values = [Fraction(0)] * unknowns
+        for c, v in zip(free, combo):
+            values[c] = v
+        for c in pivots:
+            row = pivot_row[c]
+            values[c] = row[unknowns] - sum(row[f] * values[f] for f in free)
+        gram = [[values[orbit_id[(min(i, j), max(i, j))]]
+                 for j in range(len(basis))] for i in range(len(basis))]
+        result = _ldl(gram, basis, p)
+        if result:
+            return result
+    return []
 
 
 def reductions(p, lines):
@@ -102,6 +244,7 @@ def squares(problem, lines, rules, subgoals):
         if f.op in ('!=', '>') and f.p and _degree(f.p) * 2 <= degree:
             yield {'op': 'SQUARE', 'base': pack(f.p), 'refs': [i]}
     bases = list(_complete(goal.p))
+    bases.extend(_sos_bases(goal.p))
     if goal.op == '!=':
         bases.extend(_complete(scale(goal.p, -1)))
     if 'PRODUCT' in rules:
@@ -118,9 +261,14 @@ def squares(problem, lines, rules, subgoals):
         roots.add('')
     bases += [line.fact.p for line in lines if line.fact.op == '>=' and line.fact.p]
     bases += [mono(k) for k in sorted(roots) if k]
+    # 分类子问题中差变量的交叉单项式未必出现在残差中，且残差常带负系数；
+    # 此时放行变量之差的平方底数，顶层搜索仍按交叉单项式是否相关控制额度。
+    differences = ('ORDER' not in rules and 'AUX' not in rules
+                   and any(v < 0 for v in goal.p.values()))
     for x, y in combinations(sorted(roots), 2):
         cross = ''.join(sorted(x + y))
-        if cross in relevant:
+        if cross in relevant or (differences and len(x) == len(y) == 1
+                                 and x.isalpha() and y.isalpha()):
             for sign in (-1, 1):
                 bases.append(add(mono(x), mono(y), sign))
     seen = set()
@@ -163,7 +311,14 @@ def products(problem, lines, depth):
         return
     positive = [(i, line) for i, line in enumerate(lines, 1)
                 if line.fact.op in ('>', '>=') and line.fact.p]
-    for (i, a), (j, b) in combinations_with_replacement(positive, 2):
+
+    def _monomial(line):
+        return len(line.fact.p) == 1 and next(iter(line.fact.p.values())) > 0
+
+    # 单项式与单项式的乘积链先行，否则复合乘积会挤占候选事实额度。
+    pairs = sorted(combinations_with_replacement(positive, 2),
+                   key=lambda pair: not (_monomial(pair[0][1]) and _monomial(pair[1][1])))
+    for (i, a), (j, b) in pairs:
         if max(a.depth, b.depth) != depth - 1:
             continue
         if _degree(a.fact.p) + _degree(b.fact.p) <= degree:

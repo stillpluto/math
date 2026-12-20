@@ -187,10 +187,13 @@ class _Parser:
         return t
 
     def expression(self):
+        # 表达式以 (分子, 分母) 有理式表示，分母为多项式乘积，关系层统一通分。
         p = self.term()
         while self.token in ('+', '-'):
             sign = self.take()
-            p = add(p, self.term(), 1 if sign == '+' else -1)
+            q = self.term()
+            p = (add(mul(p[0], q[1]), mul(q[0], p[1]), 1 if sign == '+' else -1),
+                 mul(p[1], q[1]))
         return p
 
     def term(self):
@@ -199,13 +202,13 @@ class _Parser:
             op = self.take() if self.token in ('*', '/') else '*'
             q = self.factor()
             if op == '/':
-                if set(q) != {''}:
-                    raise ValueError('分母必须是非零常数')
+                if not q[0]:
+                    raise ValueError('分母不能为零')
                 if self.token and (self.token in ascii_letters or self.token in ('(', 'sum')):
                     raise ValueError('除法后请显式写乘号，例如 (1/2)*x')
-                p = scale(p, 1 / q[''])
+                p = (mul(p[0], q[1]), mul(p[1], q[0]))
             else:
-                p = mul(p, q)
+                p = (mul(p[0], q[0]), mul(p[1], q[1]))
         return p
 
     def factor(self):
@@ -221,9 +224,9 @@ class _Parser:
             p = self.finite_sum()
         elif t in ascii_letters:
             self.used.add(t)
-            p = mono(t)
+            p = (mono(t), ONE)
         elif t[0] in '0123456789':
-            p = scale(ONE, Fraction(t))
+            p = (scale(ONE, Fraction(t)), ONE)
         else:
             raise ValueError(f'无法识别“{t}”，请使用单字母变量、数字和括号')
         if self.token == '^':
@@ -231,10 +234,10 @@ class _Parser:
             n = self.take()
             if not n.isascii() or not n.isdigit() or int(n) > 100:
                 raise ValueError('指数必须是 0 至 100 的整数')
-            if not p and int(n) == 0:
+            if not p[0] and int(n) == 0:
                 raise ValueError('请避免使用 0 的 0 次方')
-            p = power(p, int(n))
-        return scale(p, sign)
+            p = (power(p[0], int(n)), power(p[1], int(n)))
+        return (scale(p[0], sign), p[1])
 
     def finite_sum(self):
         if self.inside_sum or self.problem.domain not in ('positive', 'natural'):
@@ -251,20 +254,44 @@ class _Parser:
             raise ValueError('求和格式为 sum(k,1,n,k^2)，下限为 0 或 1，两个字母须不同')
         used, self.used = self.used, set()
         self.inside_sum = True
-        body = self.expression()
+        body, body_den = self.expression()
         self.inside_sum = False
         self.used = used | (self.used - {index}) | {upper}
+        if body_den != ONE:
+            raise ValueError('有限和的被加项暂不支持分式')
         self.take(')')
         series = FiniteSum(index, int(lower), upper, body)
         sums = self.problem.sums
         for symbol, known in sums.items():
             if known == series:
-                return mono(symbol)
+                return (mono(symbol), ONE)
         if len(sums) >= len(SUM_NAMES):
             raise ValueError('同一问题最多支持四个有限和')
         symbol = SUM_NAMES[len(sums)]
         sums[symbol] = series
-        return mono(symbol)
+        return (mono(symbol), ONE)
+
+    def _denominator_nonnegative(self, den):
+        """通分分母在变量范围与已读条件中是否处处非负（仅接受充分判据）。"""
+        if not den or any(v < 0 for v in den.values()):
+            return False
+        nonneg = set()
+        if self.problem.domain in ('positive', 'natural'):
+            nonneg = set(ascii_letters)
+        for s in self.problem.given:
+            f = s.fact
+            if f.op not in ('>=', '>'):
+                continue
+            letters = set(''.join(f.p)) - {''}
+            # 单变量仿射事实 v + c >= 0 蕴含 v 非负（链式比较在 conditions 中已拆开）。
+            if len(letters) == 1 and f.p.get(next(iter(letters))) == 1:
+                nonneg.add(next(iter(letters)))
+
+        def term_nonnegative(term):
+            return (not term or all(term.count(c) % 2 == 0 for c in set(term))
+                    or all(c in nonneg for c in set(term)))
+
+        return all(term_nonnegative(k) for k in den)
 
     def statement(self):
         if not 0 < len(self.source) <= 256 or self.source.count('(') > 32:
@@ -274,26 +301,34 @@ class _Parser:
         for name in re.findall(r'([A-Za-z]{2,})\s*\(', self.source):
             if name != 'sum':
                 raise ValueError(f'不支持函数 {name}，若表示相乘请写 *')
-        a = self.expression()
+        an, ad = self.expression()
         if self.token not in ('=', '!=', '>=', '<=', '<', '>', '|'):
             raise ValueError('需要比较符号 =、!=、>=、<=、>、< 或整除符号 |')
         op = self.take()
-        b = self.expression()
+        bn, bd = self.expression()
         if self.token:
             raise ValueError(f'多出的“{self.token}”，请将每个条件分开输入')
         if op == '|':
             if self.problem.domain == 'real':
                 raise ValueError('整除关系需要选择整数、正整数或非负整数')
-            if (set(a) != {''} or a[''].denominator != 1 or a[''] <= 0
-                    or any(v.denominator != 1 for v in b.values())
-                    or set(''.join(b)) & set(SUM_NAMES)):
+            if ad != ONE or bd != ONE:
+                raise ValueError('整除关系不支持分式')
+            if (set(an) != {''} or an[''].denominator != 1 or an[''] <= 0
+                    or any(v.denominator != 1 for v in bn.values())
+                    or set(''.join(bn)) & set(SUM_NAMES)):
                 raise ValueError('整除应写成“正整数 | 整系数多项式”')
-            f = Fact(b, '|', int(a['']))
-        elif op in ('<', '<='):
-            f = Fact(add(b, a, -1), op.replace('<', '>'))
+            f = Fact(bn, '|', int(an['']))
+            return Statement(self.source, an, bn, op, f)
+        # 通分：两侧同乘 bd、ad 后比较，分母在条件范围内非负时方向不变。
+        left, right = mul(an, bd), mul(bn, ad)
+        den = mul(ad, bd)
+        if den != ONE and not self._denominator_nonnegative(den):
+            raise ValueError('分母在已知条件与变量范围下无法证明非负，请补充变量的非负或为正条件')
+        if op in ('<', '<='):
+            f = Fact(add(right, left, -1), op.replace('<', '>'))
         else:
-            f = Fact(add(a, b, -1), op)
-        return Statement(self.source, a, b, op, f)
+            f = Fact(add(left, right, -1), op)
+        return Statement(self.source, left, right, op, f)
 
 
 def _conditions(given):

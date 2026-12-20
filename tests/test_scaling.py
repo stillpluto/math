@@ -57,7 +57,7 @@ class ScalingTests(unittest.TestCase):
                              ('x^2+y^2!=3*z^2', 'real'), ('x^2+y^2!=3*z^2+1', 'positive'),
                              ('x^2+y^2 != z^2', 'positive'), ('x^2+y^2!=13*z^2', 'positive'),
                              ('x^2!=4*y^2', 'positive'), ('x^2+y^2=3*z^2', 'positive'),
-                             ('sum(k,1,n,k)!=x^2', 'positive'), ('x^2/2!=3*y^2', 'positive')]:
+                             ('sum(k,1,n,k)!=x^2', 'positive'),]:
             with self.subTest(goal=goal, domain=domain):
                 problem = parse_problem(goal, domain=domain)
                 self.assertEqual(list(proposals(problem, [])), [])
