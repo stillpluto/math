@@ -1,0 +1,7207 @@
+{
+ "certificates": [
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    -1,
+    1,
+    1,
+    0,
+    -1,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    1,
+    0,
+    -1,
+    -1,
+    1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -1,
+    0,
+    1,
+    1,
+    -1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    1
+   ],
+   "law": [
+    1,
+    -1,
+    -1,
+    0,
+    1,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    1
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    1,
+    0,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    0,
+    -1,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    0,
+    1,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    1
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    1,
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    -1,
+    -1,
+    -1,
+    0,
+    1,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    1,
+    -1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    1,
+    1,
+    1,
+    0,
+    -1,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    1
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -1,
+    0,
+    1,
+    1,
+    1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    2
+   ],
+   "law": [
+    -1,
+    2,
+    2,
+    -2,
+    -1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    2
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    2,
+    0,
+    -1,
+    -1,
+    2
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    2
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -2,
+    0,
+    1,
+    1,
+    -2
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    2
+   ],
+   "law": [
+    1,
+    -2,
+    -2,
+    2,
+    1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    2
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    2,
+    0,
+    -1,
+    -1,
+    1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      5,
+      7
+     ],
+     [
+      3,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    2
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -2,
+    0,
+    1,
+    1,
+    -1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      5,
+      7
+     ],
+     [
+      3,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    2
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    2,
+    0,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    2
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -2,
+    0,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    2
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    2,
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    2
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -2,
+    0,
+    1,
+    1,
+    1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      3,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    2
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    2,
+    0,
+    -1,
+    -1,
+    -2
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    2
+   ],
+   "law": [
+    -1,
+    -2,
+    -2,
+    -2,
+    1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    2
+   ],
+   "law": [
+    1,
+    2,
+    2,
+    2,
+    -1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    2
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -2,
+    0,
+    1,
+    1,
+    2
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -3,
+    3
+   ],
+   "law": [
+    -2,
+    3,
+    3,
+    -3,
+    -1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     -2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -3,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    3
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -3,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    -3
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -3,
+    3
+   ],
+   "law": [
+    2,
+    -3,
+    -3,
+    3,
+    1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -2,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    2
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -2,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    -2
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      8,
+      11
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    -1,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    -1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      8,
+      11
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    0,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "DISPROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     1
+    ],
+    "upper": [
+     1,
+     1
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": null
+  },
+  {
+   "form": [
+    1,
+    0,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "DISPROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     1
+    ],
+    "upper": [
+     1,
+     1
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": null
+  },
+  {
+   "form": [
+    1,
+    1,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    1,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    1
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    -2
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    2,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    2
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    3,
+    3
+   ],
+   "law": [
+    -2,
+    -3,
+    -3,
+    -3,
+    1,
+    1,
+    1,
+    0
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -2,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    3,
+    3
+   ],
+   "law": [
+    -1,
+    0,
+    0,
+    3,
+    0,
+    -1,
+    -1,
+    -3
+   ],
+   "unit": [
+    -1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    3,
+    3
+   ],
+   "law": [
+    1,
+    0,
+    0,
+    -3,
+    0,
+    1,
+    1,
+    3
+   ],
+   "unit": [
+    1,
+    0
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    1,
+    3,
+    3
+   ],
+   "law": [
+    2,
+    3,
+    3,
+    3,
+    -1,
+    -1,
+    -1,
+    0
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     -2,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -2,
+    1
+   ],
+   "law": [
+    -2,
+    1,
+    1,
+    0,
+    -2,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -2,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    -1,
+    -2,
+    2,
+    2,
+    -1
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -2,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    1,
+    2,
+    -2,
+    -2,
+    1
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -2,
+    1
+   ],
+   "law": [
+    2,
+    -1,
+    -1,
+    0,
+    2,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -1,
+    1
+   ],
+   "law": [
+    -1,
+    1,
+    1,
+    0,
+    -2,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      4,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -1,
+    1
+   ],
+   "law": [
+    1,
+    -1,
+    -1,
+    0,
+    2,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      4,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    0,
+    -2,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    0,
+    2,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 2,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    1,
+    1
+   ],
+   "law": [
+    -1,
+    -1,
+    -1,
+    0,
+    2,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    1,
+    1
+   ],
+   "law": [
+    1,
+    1,
+    1,
+    0,
+    -2,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    2,
+    1
+   ],
+   "law": [
+    -2,
+    -1,
+    -1,
+    0,
+    2,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    2,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    1,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    2,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    -1,
+    2,
+    2,
+    2,
+    1
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    2,
+    1
+   ],
+   "law": [
+    2,
+    1,
+    1,
+    0,
+    -2,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     2
+    ],
+    "upper": [
+     1,
+     2
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     5,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -3,
+    2
+   ],
+   "law": [
+    -1,
+    2,
+    2,
+    -2,
+    -2,
+    2,
+    2,
+    -1
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      5,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -3,
+    2
+   ],
+   "law": [
+    1,
+    -2,
+    -2,
+    2,
+    2,
+    -2,
+    -2,
+    1
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      5,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    3,
+    2
+   ],
+   "law": [
+    -1,
+    -2,
+    -2,
+    -2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    3,
+    2
+   ],
+   "law": [
+    1,
+    2,
+    2,
+    2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      7
+     ]
+    ],
+    "lower": [
+     4,
+     7
+    ],
+    "upper": [
+     4,
+     7
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     8,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -4,
+    3
+   ],
+   "law": [
+    -2,
+    3,
+    3,
+    -3,
+    -2,
+    2,
+    2,
+    -1
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    -4,
+    3
+   ],
+   "law": [
+    2,
+    -3,
+    -3,
+    3,
+    2,
+    -2,
+    -2,
+    1
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    4,
+    3
+   ],
+   "law": [
+    -2,
+    -3,
+    -3,
+    -3,
+    2,
+    2,
+    2,
+    1
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    2,
+    4,
+    3
+   ],
+   "law": [
+    2,
+    3,
+    3,
+    3,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -3,
+    1
+   ],
+   "law": [
+    -3,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -3,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    -1,
+    -3,
+    3,
+    3,
+    -2
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     -2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -3,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    1,
+    3,
+    -3,
+    -3,
+    2
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     -2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -3,
+    1
+   ],
+   "law": [
+    3,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -2,
+    1
+   ],
+   "law": [
+    -2,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -2,
+    1
+   ],
+   "law": [
+    2,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -1,
+    1
+   ],
+   "law": [
+    -1,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      6,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -1,
+    1
+   ],
+   "law": [
+    1,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      6,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "DISPROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     1
+    ],
+    "upper": [
+     1,
+     1
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": null
+  },
+  {
+   "form": [
+    3,
+    0,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "DISPROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "lower": [
+     1,
+     1
+    ],
+    "upper": [
+     1,
+     1
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": null
+  },
+  {
+   "form": [
+    3,
+    1,
+    1
+   ],
+   "law": [
+    -1,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      5,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    1,
+    1
+   ],
+   "law": [
+    1,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      5,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     15,
+     16
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    2,
+    1
+   ],
+   "law": [
+    -2,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    2,
+    1
+   ],
+   "law": [
+    2,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 4,
+    "upper": [
+     3,
+     4
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    3,
+    1
+   ],
+   "law": [
+    -3,
+    -1,
+    -1,
+    0,
+    3,
+    0,
+    0,
+    -1
+   ],
+   "unit": [
+    0,
+    -1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    3,
+    1
+   ],
+   "law": [
+    0,
+    1,
+    1,
+    1,
+    -3,
+    -3,
+    -3,
+    -2
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     -2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    3,
+    1
+   ],
+   "law": [
+    0,
+    -1,
+    -1,
+    -1,
+    3,
+    3,
+    3,
+    2
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     -3,
+     1
+    ],
+    [
+     -2,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    3,
+    1
+   ],
+   "law": [
+    3,
+    1,
+    1,
+    0,
+    -3,
+    0,
+    0,
+    1
+   ],
+   "unit": [
+    0,
+    1
+   ],
+   "conjugation": [
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      3
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     1,
+     3
+    ],
+    "upper": [
+     1,
+     3
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 3,
+    "upper": [
+     7,
+     9
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -4,
+    2
+   ],
+   "law": [
+    -1,
+    2,
+    2,
+    -2,
+    -3,
+    3,
+    3,
+    -2
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -4,
+    2
+   ],
+   "law": [
+    1,
+    -2,
+    -2,
+    2,
+    3,
+    -3,
+    -3,
+    2
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    4,
+    2
+   ],
+   "law": [
+    -1,
+    -2,
+    -2,
+    -2,
+    3,
+    3,
+    3,
+    2
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    4,
+    2
+   ],
+   "law": [
+    1,
+    2,
+    2,
+    2,
+    -3,
+    -3,
+    -3,
+    -2
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     -2,
+     1
+    ],
+    [
+     -1,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      1,
+      2
+     ],
+     [
+      0,
+      1
+     ]
+    ],
+    "lower": [
+     3,
+     4
+    ],
+    "upper": [
+     3,
+     4
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 8,
+    "upper": [
+     59,
+     64
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -5,
+    3
+   ],
+   "law": [
+    -2,
+    3,
+    3,
+    -3,
+    -3,
+    3,
+    3,
+    -2
+   ],
+   "unit": [
+    1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      8,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 12,
+    "upper": [
+     47,
+     48
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    -5,
+    3
+   ],
+   "law": [
+    2,
+    -3,
+    -3,
+    3,
+    3,
+    -3,
+    -3,
+    2
+   ],
+   "unit": [
+    -1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      8,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 12,
+    "upper": [
+     47,
+     48
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    5,
+    3
+   ],
+   "law": [
+    -2,
+    -3,
+    -3,
+    -3,
+    3,
+    3,
+    3,
+    2
+   ],
+   "unit": [
+    1,
+    -1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 12,
+    "upper": [
+     47,
+     48
+    ]
+   }
+  },
+  {
+   "form": [
+    3,
+    5,
+    3
+   ],
+   "law": [
+    2,
+    3,
+    3,
+    3,
+    -3,
+    -3,
+    -3,
+    -2
+   ],
+   "unit": [
+    -1,
+    1
+   ],
+   "conjugation": [
+    [
+     0,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     0,
+     1
+    ]
+   ],
+   "status": "PROVED",
+   "reason": "",
+   "M": {
+    "lower_point": [
+     [
+      3,
+      11
+     ],
+     [
+      3,
+      11
+     ]
+    ],
+    "lower": [
+     9,
+     11
+    ],
+    "upper": [
+     9,
+     11
+    ],
+    "upper_method": "voronoi",
+    "exact": true
+   },
+   "covering": {
+    "grid": 12,
+    "upper": [
+     47,
+     48
+    ]
+   }
+  }
+ ],
+ "summary_by_discriminant": {
+  "-3": {
+   "PROVED": 28,
+   "DISPROVED": 0,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, -1, 1]": {
+     "PROVED": 6,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    },
+    "[1, 1, 1]": {
+     "PROVED": 6,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    },
+    "[1, -3, 3]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    },
+    "[1, 3, 3]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    },
+    "[3, -3, 1]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    },
+    "[3, 3, 1]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      3
+     ]
+    }
+   }
+  },
+  "-4": {
+   "PROVED": 20,
+   "DISPROVED": 0,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, 0, 1]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      2
+     ]
+    },
+    "[1, -2, 2]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      2
+     ]
+    },
+    "[1, 2, 2]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      2
+     ]
+    },
+    "[2, -2, 1]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      2
+     ]
+    },
+    "[2, 2, 1]": {
+     "PROVED": 4,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  "-7": {
+   "PROVED": 12,
+   "DISPROVED": 0,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, -1, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    },
+    "[1, 1, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    },
+    "[2, -1, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    },
+    "[2, 1, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    },
+    "[2, -3, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    },
+    "[2, 3, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      4,
+      7
+     ]
+    }
+   }
+  },
+  "-8": {
+   "PROVED": 20,
+   "DISPROVED": 0,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, 0, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[1, -2, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[1, 2, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[2, 0, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[2, -4, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[2, 4, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[3, -2, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[3, 2, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[3, -4, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    },
+    "[3, 4, 2]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      3,
+      4
+     ]
+    }
+   }
+  },
+  "-11": {
+   "PROVED": 12,
+   "DISPROVED": 0,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, -1, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    },
+    "[1, 1, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    },
+    "[3, -1, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    },
+    "[3, 1, 1]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    },
+    "[3, -5, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    },
+    "[3, 5, 3]": {
+     "PROVED": 2,
+     "DISPROVED": 0,
+     "UNKNOWN": 0,
+     "M": [
+      9,
+      11
+     ]
+    }
+   }
+  },
+  "-12": {
+   "PROVED": 0,
+   "DISPROVED": 4,
+   "UNKNOWN": 0,
+   "forms": {
+    "[1, 0, 3]": {
+     "PROVED": 0,
+     "DISPROVED": 2,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      1
+     ]
+    },
+    "[3, 0, 1]": {
+     "PROVED": 0,
+     "DISPROVED": 2,
+     "UNKNOWN": 0,
+     "M": [
+      1,
+      1
+     ]
+    }
+   }
+  }
+ },
+ "forms_M": {
+  "(1, -1, 1)": [
+   1,
+   3
+  ],
+  "(1, 0, 1)": [
+   1,
+   2
+  ],
+  "(1, 1, 1)": [
+   1,
+   3
+  ],
+  "(1, -2, 2)": [
+   1,
+   2
+  ],
+  "(1, -1, 2)": [
+   4,
+   7
+  ],
+  "(1, 0, 2)": [
+   3,
+   4
+  ],
+  "(1, 1, 2)": [
+   4,
+   7
+  ],
+  "(1, 2, 2)": [
+   1,
+   2
+  ],
+  "(1, -3, 3)": [
+   1,
+   3
+  ],
+  "(1, -2, 3)": [
+   3,
+   4
+  ],
+  "(1, -1, 3)": [
+   9,
+   11
+  ],
+  "(1, 0, 3)": [
+   1,
+   1
+  ],
+  "(1, 1, 3)": [
+   9,
+   11
+  ],
+  "(1, 2, 3)": [
+   3,
+   4
+  ],
+  "(1, 3, 3)": [
+   1,
+   3
+  ],
+  "(2, -2, 1)": [
+   1,
+   2
+  ],
+  "(2, -1, 1)": [
+   4,
+   7
+  ],
+  "(2, 0, 1)": [
+   3,
+   4
+  ],
+  "(2, 1, 1)": [
+   4,
+   7
+  ],
+  "(2, 2, 1)": [
+   1,
+   2
+  ],
+  "(2, -3, 2)": [
+   4,
+   7
+  ],
+  "(2, 3, 2)": [
+   4,
+   7
+  ],
+  "(2, -4, 3)": [
+   3,
+   4
+  ],
+  "(2, 4, 3)": [
+   3,
+   4
+  ],
+  "(3, -3, 1)": [
+   1,
+   3
+  ],
+  "(3, -2, 1)": [
+   3,
+   4
+  ],
+  "(3, -1, 1)": [
+   9,
+   11
+  ],
+  "(3, 0, 1)": [
+   1,
+   1
+  ],
+  "(3, 1, 1)": [
+   9,
+   11
+  ],
+  "(3, 2, 1)": [
+   3,
+   4
+  ],
+  "(3, 3, 1)": [
+   1,
+   3
+  ],
+  "(3, -4, 2)": [
+   3,
+   4
+  ],
+  "(3, 4, 2)": [
+   3,
+   4
+  ],
+  "(3, -5, 3)": [
+   9,
+   11
+  ],
+  "(3, 5, 3)": [
+   9,
+   11
+  ]
+ },
+ "counts": {
+  "PROVED": 92,
+  "DISPROVED": 4,
+  "UNKNOWN": 0
+ },
+ "elapsed_s": 1.492
+}
