@@ -4,7 +4,7 @@ from itertools import combinations, islice, product
 from string import ascii_lowercase
 
 from . import cases, strategies
-from .statement import TooLarge, mono, mul, power, show
+from .statement import TooLarge, mono, mul_unchecked, power, show
 
 
 def _plans(problem, order, rules):
@@ -232,7 +232,7 @@ class CaseSearch:
         linear = {c: Fraction(1) for c in sorted(set(''.join(p)) - {''})}
         for k in (0, 1):
             try:
-                target = mul(power(linear, k), p) if k else p
+                target = mul_unchecked(power(linear, k), p) if k else p
             except TooLarge:
                 continue
             circuits = _greedy_cover(target)
@@ -306,7 +306,7 @@ class CaseSearch:
             return
         choices = []
         if 'ORDER' in run.rules:
-            for size in range(min(7,len(variables)), 1, -1):
+            for size in range(min(9,len(variables)), 1, -1):
                 choices.extend(''.join(t) for t in combinations(variables, size))
         if run.rules & {'AUX','LEMMA'}:
             choices.append('')

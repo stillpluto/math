@@ -8,7 +8,7 @@ from string import ascii_letters
 from . import cases, check, geometry, library
 from .facts import InvalidProof, RULES, require
 from .statement import (DOMAINS, ONE, SUM_NAMES, Fact, add, checked, evaluate, mono,
-                        mul, power, replace, same_source, scale, show)
+                        mul, mul_unchecked, power, replace, same_source, scale, show)
 
 METHODS = (frozenset('IDENTITY COMBINE SQUARE PRODUCT RESIDUE INDUCTION DESCENT WITNESS '
                      'FACTORIZE SCALE_DOWN REUSE COEFF OVERLAY'.split()) | geometry.RULES | cases.RULES)
@@ -246,7 +246,7 @@ def derive(problem, lines, step, rules):
         require(type(k) is int and 0 <= k <= 2, 'Pólya 乘子次数无效')
         variables = sorted(set(''.join(goal.p)) - {''})
         linear = {c: Fraction(1) for c in variables} or ONE
-        target = mul(power(linear, k), goal.p) if k else goal.p
+        target = mul_unchecked(power(linear, k), goal.p) if k else goal.p
         circuits = step.get('circuits')
         require(isinstance(circuits, list) and len(circuits) <= 4096, '电路列表无效')
         total = {}

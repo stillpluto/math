@@ -19,9 +19,9 @@ class TooLarge(ValueError):
 
 
 def checked(p):
-    if len(p) > 4096 or any(len(k) > 100 or abs(v.numerator).bit_length() > 1024
-                            or v.denominator.bit_length() > 1024 for k, v in p.items()):
-        raise TooLarge('多项式过大，请限制在 4096 项、总次数 100 以内，并减小系数')
+    if len(p) > 65536 or any(len(k) > 100 or abs(v.numerator).bit_length() > 1024
+                             or v.denominator.bit_length() > 1024 for k, v in p.items()):
+        raise TooLarge('多项式过大，请限制在 65536 项、总次数 100 以内，并减小系数')
     return p
 
 
@@ -53,6 +53,18 @@ def mul(p, q):
     return checked({k: v for k, v in out.items() if v})
 
 
+def mul_unchecked(p, q):
+    """不设乘积规模守护的乘法，仅供规模可控的批量构造使用，结果仍过 checked。"""
+    if len(p) * len(q) > 4000000:
+        raise TooLarge('乘积展开项数过多，请简化输入')
+    out = {}
+    for a, b in p.items():
+        for x, y in q.items():
+            k = ''.join(sorted(a + x))
+            out[k] = out.get(k, 0) + b * y
+    return checked({k: v for k, v in out.items() if v})
+
+
 def power(p, n):
     result = ONE
     while n:
@@ -65,10 +77,18 @@ def power(p, n):
 
 
 def replace(p, name, value):
+    # 幂次缓存加原地累积，避免逐项拷贝累积多项式（大残差时是平方级开销）。
+    max_e = max((k.count(name) for k in p), default=0)
+    powers = [ONE]
+    for _ in range(max_e):
+        powers.append(mul(powers[-1], value))
     out = {}
     for k, v in p.items():
-        out = add(out, mul(mono(k.replace(name, '')), power(value, k.count(name))), v)
-    return out
+        base = k.replace(name, '')
+        for term, coeff in powers[k.count(name)].items():
+            key = ''.join(sorted(base + term))
+            out[key] = out.get(key, 0) + v * coeff
+    return checked({k: v for k, v in out.items() if v})
 
 
 def evaluate(p, env):
@@ -380,7 +400,7 @@ def parse_problem(goal, given='', domain='real'):
             raise ValueError('最多可输入 16 条已知条件')
         problem.given.append(read(s, f'第 {i} 条条件'))
     problem.goal = read(_normalize(goal), '待证结论')
-    if len(names) > 8:
-        raise ValueError('同一问题最多支持 8 个自由变量')
+    if len(names) > 12:
+        raise ValueError('同一问题最多支持 12 个自由变量')
     problem.names = tuple(sorted(names))
     return problem
