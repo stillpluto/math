@@ -242,6 +242,8 @@ def _bulk_precompute(problem, reps, rules):
 
     环境变量 DESCENT_BULK_CHECKPOINT 指定检查点文件时，已完成锥的证书逐行
     落盘，中断后重启只计算缺失的锥（指纹不一致时整体作废）。
+    环境变量 DESCENT_BULK_WORKERS 指定 worker 数（缺省为 CPU 核数减一，
+    每次续跑可自由更改，已完成锥不受影响；为 1 时走顺序路径）。
     """
     checkpoint = os.environ.get('DESCENT_BULK_CHECKPOINT')
     fingerprint = _checkpoint_fingerprint(problem, rules) if checkpoint else None
@@ -264,28 +266,40 @@ def _bulk_precompute(problem, reps, rules):
                                 ensure_ascii=False) + '\n')
             fh.flush()
 
+    def sequential_missing():
+        for order in missing:
+            if order in results:
+                continue
+            try:
+                proof = _bulk_proof(problem, order, rules)
+            except Exception:
+                proof = None
+            store(order, proof)
+
     try:
+        raw_workers = os.environ.get('DESCENT_BULK_WORKERS', '')
         try:
-            import multiprocessing as mp
+            workers = int(raw_workers)
+        except ValueError:
             workers = max(1, (os.cpu_count() or 2) - 1)
+        workers = max(1, min(workers, len(missing)))
+        if workers == 1:
+            sequential_missing()
+        else:
+            import multiprocessing as mp
             methods = mp.get_all_start_methods()
             ctx = mp.get_context('fork' if 'fork' in methods else 'spawn')
             with ctx.Pool(workers, initializer=_init_bulk,
                           initargs=(problem, frozenset(rules))) as pool:
                 # 先以少量代表序健康检查，避免子进程无法启动时无限重试。
-                pool.map_async(_bulk_worker, missing[:2]).get(timeout=180)
-                for order, proof in pool.imap_unordered(_bulk_worker, missing,
-                                                         chunksize=16):
+                for order, proof in pool.map_async(_bulk_worker, missing[:2]).get(timeout=180):
                     store(order, proof)
-        except Exception:
-            for order in missing:
-                if order in results:
-                    continue
-                try:
-                    proof = _bulk_proof(problem, order, rules)
-                except Exception:
-                    proof = None
-                store(order, proof)
+                for order, proof in pool.imap_unordered(
+                        _bulk_worker, [o for o in missing if o not in results],
+                        chunksize=16):
+                    store(order, proof)
+    except Exception:
+        sequential_missing()
     finally:
         if fh is not None:
             fh.close()
