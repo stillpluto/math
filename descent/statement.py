@@ -8,6 +8,11 @@ from itertools import groupby
 from math import prod
 from string import ascii_letters
 
+try:
+    from . import _fastpoly
+except ImportError:  # 未编译可选 C 加速模块时走纯 Python 路径，结果相同。
+    _fastpoly = None
+
 DOMAINS = {'real': '实数', 'integer': '整数', 'natural': '非负整数', 'positive': '正整数'}
 SUM_NAMES = 'ΣΦΨΩ'
 Poly = dict[str, Fraction]
@@ -65,6 +70,11 @@ def mul_unchecked(p, q):
     if len(p) * len(q) > 4000000:
         raise TooLarge('乘积展开项数过多，请简化输入')
     if _integral(p) and _integral(q):
+        if _fastpoly is not None:
+            try:
+                return checked({k: Fraction(v) for k, v in _fastpoly.mul_int(p, q).items()})
+            except Exception:
+                pass
         out = {}
         for a, b in p.items():
             ib = int(b)
@@ -96,6 +106,12 @@ def replace(p, name, value):
     # 系数全为整数时走整数累积路径，省去逐项 Fraction 归一化。
     max_e = max((k.count(name) for k in p), default=0)
     if _integral(p) and _integral(value):
+        if _fastpoly is not None:
+            try:
+                return checked({k: Fraction(v)
+                                for k, v in _fastpoly.replace_int(p, name, value).items()})
+            except Exception:
+                pass
         powers = [{'': 1}]
         for _ in range(max_e):
             prev, nxt = powers[-1], {}
