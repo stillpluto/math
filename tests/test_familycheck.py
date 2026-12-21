@@ -13,7 +13,7 @@ class FamilyCheckTests(unittest.TestCase):
             self.assertTrue(ok, name)
 
     def test_even_family_covering_radius_formula(self):
-        # 有限实例精确核对（一般公式的证明在 classification.md，见 familycheck 恒等式）。
+        # 有限实例精确核对（一般公式的证明在 reports/classification.md，见 familycheck 恒等式）。
         for n in range(1, 7):
             with self.subTest(n=n):
                 self.assertEqual(dc.voronoi_upper_bound((1, 0, n))[0], Fraction(n + 1, 4))
