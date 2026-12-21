@@ -1,0 +1,337 @@
+"""恒等式与非负性证书的独立核验器（第五阶段）。
+
+按证书证明树重放：每步检查规则、前提与结论，只做精确多项式
+展开与代入，不调用任何搜索代码。变量域上下文由证书的分类
+节点显式给出，核验器逐项检查覆盖性（符号/零值/模分类对
+整数与实数域的覆盖按声明的模式构造并比对，不信任记录）。
+"""
+from fractions import Fraction
+
+from .statement import add, evaluate, mono, mul_unchecked, parse_problem, power
+
+
+class InvalidProof(ValueError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise InvalidProof(message)
+
+
+def decode_poly(data):
+    out = {}
+    for term, coeff in data.items():
+        value = Fraction(coeff)
+        if value:
+            out[term] = value
+    return out
+
+
+def encode_poly(poly):
+    return {k: str(Fraction(v)) for k, v in poly.items() if v}
+
+
+def _vars_of(poly):
+    return sorted({ch for term in poly for ch in term})
+
+
+def _mono_poly(mono_str):
+    return mono(mono_str) if mono_str else {'': Fraction(1)}
+
+
+def _mono_mul(a, b):
+    return ''.join(sorted(a + b))
+
+
+def _substitute(poly, var, expr):
+    """把 var 替换为 expr（多项式），返回新多项式。"""
+    from .statement import replace
+    return replace(poly, var, expr)
+
+
+def _homogeneous_degree(poly):
+    degrees = {len(term) for term in poly}
+    return degrees.pop() if len(degrees) == 1 else None
+
+
+def _multiplier_poly(node, domains):
+    spec = node.get('multiplier')
+    if spec is None:
+        return None
+    variables = spec['vars']
+    total = {}
+    for v in variables:
+        require(domains.get(v) in ('nn', 'nnint', 'pos', 'posint', 'posint'),
+                f'乘子变量 {v} 非负依据不足')
+        total = add(total, mono(v))
+    if spec['kind'] == 'one_plus_sum_power':
+        total = add(total, {'': Fraction(1)})
+    elif spec['kind'] != 'sum_power':
+        require(False, '未知乘子类型')
+    return power(total, spec['power'])
+
+
+def _check_coeff(poly, domains):
+    for term, coeff in poly.items():
+        require(coeff >= 0, f'系数出现负数：{term}={coeff}')
+        for v in set(term):
+            require(domains.get(v) in ('nn', 'nnint', 'pos', 'posint', 'posint'),
+                    f'单项式 {term} 含非负依据不足的变量 {v}')
+
+
+def _apply_multiplier(node, poly, domains):
+    factor = _multiplier_poly(node, domains)
+    if factor is None:
+        return poly
+    if node['multiplier']['kind'] == 'sum_power':
+        degree = _homogeneous_degree(poly)
+        require(degree is not None and degree > 0, 'sum_power 乘子要求齐次正次数目标')
+    return mul_unchecked(poly, factor)
+
+
+def _expected_subst(pattern, var, new_var, residue=0, modulus=0):
+    if pattern == 'pos':
+        return mono(new_var)
+    if pattern == 'neg':
+        return _neg_shift(new_var)
+    if pattern == 'neg_real':
+        return add({}, mono(new_var), -1)
+    if pattern == 'zero':
+        return {}
+    if pattern == 'shift_pos':
+        return _shift(new_var, 1)
+    if pattern == 'mod':
+        return add(_scale(mono(new_var), modulus), {'': Fraction(residue)})
+    raise InvalidProof(f'未知分类模式 {pattern}')
+
+
+def _shift(new_var, amount):
+    return add(mono(new_var), {'': Fraction(amount)})
+
+
+def _neg_shift(new_var):
+    return add(_scale(mono(new_var), -1), {'': Fraction(-1)})
+
+
+def _scale(poly, factor):
+    return {k: v * factor for k, v in poly.items() if v * factor}
+
+
+def _check_case_coverage(split, var, domains, cases):
+    kind = domains.get(var)
+    if split == 'sign_int':
+        require(kind in ('int', 'nnint', 'pos', 'nn'), 'sign_int 要求整数变量')
+        require([c['pattern'] for c in cases] == ['pos', 'neg'],
+                'sign_int 必须恰含 pos/neg 两支')
+    elif split == 'zero_int':
+        require(kind in ('int', 'nnint', 'pos', 'nn'), 'zero_int 要求整数变量')
+        require([c['pattern'] for c in cases] == ['zero', 'shift_pos', 'neg'],
+                'zero_int 必须恰含 zero/shift_pos/neg 三支')
+    elif split == 'mod_int':
+        require(kind in ('int', 'nnint', 'pos', 'nn'), 'mod_int 要求整数变量')
+        residues = [c.get('residue') for c in cases]
+        modulus = cases[0].get('modulus') if cases else None
+        require(modulus and residues == list(range(modulus)),
+                'mod_int 的剩余类必须完整覆盖')
+        require(all(c.get('modulus') == modulus for c in cases), 'mod_int 模数不一致')
+    elif split == 'sign_real':
+        require(kind in ('real', 'int', 'nnint', 'nn', 'pos'), 'sign_real 要求实变量')
+        require([c['pattern'] for c in cases] == ['pos', 'neg_real'],
+                'sign_real 必须恰含 pos/neg_real 两支')
+    else:
+        require(False, f'未知分类类型 {split}')
+
+
+def replay(node, poly, domains, givens, goal_op):
+    """goal_op: '>=' 表示证 poly>=0，'=' 表示证 poly==0，'|' 表示整除（poly 需被模数整除，模数在节点中）。"""
+    rule = node.get('rule')
+    if rule == 'given_combination':
+        require(goal_op == '=', 'given_combination 只用于等式目标')
+        coeffs = [Fraction(c) for c in node['coeffs']]
+        require(len(coeffs) == len(givens), '组合系数与等式个数不符')
+        total = {}
+        for coeff, given in zip(coeffs, givens):
+            total = add(total, given, coeff)
+        require(total == poly, '已知等式的组合不等于目标')
+        return
+    if rule == 'coeff':
+        require(goal_op == '>=', 'coeff 节点只用于非负目标')
+        effective = _apply_multiplier(node, poly, domains)
+        _check_coeff(effective, domains)
+        return
+    if rule == 'sos':
+        require(goal_op == '>=', 'sos 节点只用于非负目标')
+        effective = _apply_multiplier(node, poly, domains)
+        total = {}
+        for square in node['squares']:
+            weight = Fraction(square['weight'])
+            require(weight >= 0, '平方和权重必须非负')
+            body = decode_poly(square['poly'])
+            total = add(total, mul_unchecked(body, body), weight)
+        remainder = add(effective, total, -1)
+        _check_coeff(remainder, domains)
+        return
+    if rule == 'circuit':
+        require(goal_op == '>=', 'circuit 节点只用于非负目标')
+        effective = _apply_multiplier(node, poly, domains)
+        total = {}
+        for circ in node['circuits']:
+            amount = Fraction(circ['amount'])
+            require(amount > 0, '电路量必须为正')
+            a, b, m = (_mono_poly(circ[k]) for k in ('a', 'b', 'm'))
+            diff = add(mul_unchecked(a, a), mul_unchecked(b, b))
+            diff = add(diff, mul_unchecked(a, b), -2)
+            total = add(total, mul_unchecked(diff, m), amount)
+        _check_coeff(add(effective, total, -1), domains)
+        return
+    if rule == 'identity':
+        require(goal_op == '=', 'identity 节点只用于等式目标')
+        require(not poly, '展开后不为零多项式')
+        return
+    if rule == 'product':
+        require(goal_op == '>=', 'product 节点只用于非负目标')
+        factor = decode_poly(node['factor'])
+        quotient = decode_poly(node['quotient'])
+        require(mul_unchecked(factor, quotient) == poly, '乘积与目标不等')
+        replay(node['factor_cert'], factor, domains, givens, '>=')
+        replay(node['child'], quotient, domains, givens, '>=')
+        return
+    if rule == 'eliminate':
+        var = node['var']
+        expr = decode_poly(node['expr'])
+        require(var not in expr or not expr.get(var), '消元表达式不能含被消变量')
+        ok = False
+        for given in givens:
+            if _substitute(given, var, expr) == {}:
+                ok = True
+                break
+        require(ok, '消元未用到任何已知等式')
+        new_domains = {k: v for k, v in domains.items() if k != var}
+        replay(node['child'], _substitute(poly, var, expr), new_domains,
+               [_substitute(g, var, expr) for g in givens], goal_op)
+        return
+    if rule == 'shift':
+        var = node['var']
+        require(domains.get(var) == 'posint', 'shift 只用于整数正变量')
+        new_var = node['new_var']
+        require(new_var not in domains, '新变量重名')
+        new_domains = {k: v for k, v in domains.items() if k != var}
+        new_domains[new_var] = 'nnint'
+        replay(node['child'], _substitute(poly, var, _shift(new_var, 1)),
+               new_domains, [_substitute(g, var, _shift(new_var, 1)) for g in givens],
+               goal_op)
+        return
+    if rule == 'case_split':
+        var = node['var']
+        cases = node['cases']
+        _check_case_coverage(node['split'], var, domains, cases)
+        for case in cases:
+            subst = _expected_subst(case['pattern'], var, case.get('new_var'),
+                                    case.get('residue', 0), case.get('modulus', 0))
+            require(decode_poly(case['subst']) == subst, '分类代入与模式不一致')
+            new_domains = {k: v for k, v in domains.items() if k != var}
+            new_domains.update(case['domains'])
+            replay(case['child'], _substitute(poly, var, subst), new_domains,
+                   [_substitute(g, var, subst) for g in givens], goal_op)
+        return
+    if rule == 'order_cases':
+        variables = node['vars']
+        domains = dict(domains)
+        expected_orders = set(node['branches'])
+        from itertools import permutations
+        require(expected_orders == {''.join(p) for p in permutations(variables)},
+                '大小分类分支不完整')
+        for perm_str, branch in node['branches'].items():
+            perm = list(perm_str)
+            gaps = branch['gaps']
+            require(len(gaps) == len(perm) - 1, '间隙变量个数不对')
+            new_domains = {k: v for k, v in domains.items() if k not in variables}
+            env = {}
+            for i, var in enumerate(perm):
+                expr = {perm[-1]: Fraction(1)} if i == len(perm) - 1 else None
+                if expr is None:
+                    expr = {perm[-1]: Fraction(1)}
+                    for gap in gaps[i:]:
+                        expr = add(expr, mono(gap))
+                env[var] = expr
+                if i == len(perm) - 1:
+                    new_domains[var] = domains[var]
+            for gap in gaps:
+                new_domains[gap] = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'pos') else 'nn'
+            substituted = poly
+            substituted_givens = list(givens)
+            for var in perm:
+                substituted = _substitute(substituted, var, env[var])
+                substituted_givens = [_substitute(g, var, env[var])
+                                      for g in substituted_givens]
+            replay(branch['child'], substituted, new_domains,
+                   substituted_givens, goal_op)
+        return
+    if rule == 'residue_divide':
+        require(goal_op == '|', 'residue_divide 只用于整除目标')
+        modulus = node['modulus']
+        require(isinstance(modulus, int) and modulus > 0, '模数必须为正整数')
+        var = node['var']
+        require(node.get('residues') == list(range(modulus)), '剩余类不完整')
+        for case in node['cases']:
+            subst = _expected_subst('mod', var, case['new_var'],
+                                    case['residue'], modulus)
+            require(decode_poly(case['subst']) == subst, '同余代入与模式不一致')
+            new_domains = {k: v for k, v in domains.items() if k != var}
+            new_domains[case['new_var']] = 'int'
+            substituted = _substitute(poly, var, subst)
+            for term, coeff in substituted.items():
+                require(coeff.denominator == 1 and int(coeff) % modulus == 0,
+                        f'代入后系数 {coeff} 不被 {modulus} 整除')
+        return
+    require(False, f'未知规则 {rule}')
+
+
+def verify(goal, certificate, given='', domain='real'):
+    """按原题独立重放证书。返回最长分支深度（计数见 replay 的节点数由调用方另行统计时可忽略）。"""
+    try:
+        problem = parse_problem(goal, given, domain)
+        require(set(certificate) == {'goal', 'given', 'domain', 'proof'},
+                '证书字段不完整')
+        require(certificate['goal'] == problem.goal.source
+                and certificate['given'] == problem.header()['given']
+                and certificate['domain'] == problem.domain,
+                '证书与原题不符')
+        node = certificate['proof']
+        if node.get('rule') == 'counterexample':
+            values = {k: Fraction(v) for k, v in node['values'].items()}
+            require(set(values) == set(problem.names), '反例变量不完整')
+            env = {x: values.get(x, Fraction(0)) for x in problem.names}
+            for statement in problem.given:
+                require(statement.fact.holds(env), '反例不满足已知条件')
+            require(not problem.goal.fact.holds(env), '反例未推翻结论')
+            return 1
+        domains = {}
+        initial = {'real': 'real', 'integer': 'int',
+                   'natural': 'nn', 'positive': 'posint'}[problem.domain]
+        for name in problem.names:
+            domains[name] = initial
+        for statement in problem.given:
+            fact = statement.fact
+            var_terms = [(t, c) for t, c in fact.p.items() if len(t) == 1]
+            const = fact.p.get('', Fraction(0))
+            if len(var_terms) == 1 and var_terms[0][1] == 1 and \
+                    set(fact.p) <= {var_terms[0][0], ''}:
+                term = var_terms[0][0]
+                threshold = -const
+                int_kind = initial in ('int', 'nnint', 'posint')
+                if fact.op == '>=':
+                    if int_kind:
+                        domains[term] = 'posint' if threshold >= 1 else 'nnint'
+                    else:
+                        domains[term] = 'pos' if threshold > 0 else 'nn'
+                elif fact.op == '>':
+                    domains[term] = 'posint' if int_kind else 'pos'
+        givens = [s.fact.p for s in problem.given if s.fact.op == '=']
+        replay(node, problem.goal.fact.p, domains, givens, problem.goal.fact.op)
+        return 1
+    except InvalidProof:
+        raise
+    except (ValueError, TypeError, KeyError, AttributeError) as error:
+        raise InvalidProof(f'证书格式错误：{error}') from error
