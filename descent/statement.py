@@ -53,10 +53,25 @@ def mul(p, q):
     return checked({k: v for k, v in out.items() if v})
 
 
+def _integral(p):
+    return all(v.denominator == 1 for v in p.values())
+
+
 def mul_unchecked(p, q):
-    """不设乘积规模守护的乘法，仅供规模可控的批量构造使用，结果仍过 checked。"""
+    """不设乘积规模守护的乘法，仅供规模可控的批量构造使用，结果仍过 checked。
+
+    系数全为整数时走整数累积，省去逐项 Fraction 归一化开销。
+    """
     if len(p) * len(q) > 4000000:
         raise TooLarge('乘积展开项数过多，请简化输入')
+    if _integral(p) and _integral(q):
+        out = {}
+        for a, b in p.items():
+            ib = int(b)
+            for x, y in q.items():
+                k = ''.join(sorted(a + x))
+                out[k] = out.get(k, 0) + ib * int(y)
+        return checked({k: Fraction(v) for k, v in out.items() if v})
     out = {}
     for a, b in p.items():
         for x, y in q.items():
@@ -77,8 +92,26 @@ def power(p, n):
 
 
 def replace(p, name, value):
-    # 幂次缓存加原地累积，避免逐项拷贝累积多项式（大残差时是平方级开销）。
+    # 幂次缓存加原地累积，避免逐项拷贝累积多项式（大残差时是平方级开销）；
+    # 系数全为整数时走整数累积路径，省去逐项 Fraction 归一化。
     max_e = max((k.count(name) for k in p), default=0)
+    if _integral(p) and _integral(value):
+        powers = [{'': 1}]
+        for _ in range(max_e):
+            prev, nxt = powers[-1], {}
+            for a, va in prev.items():
+                for b, vb in value.items():
+                    key = ''.join(sorted(a + b))
+                    nxt[key] = nxt.get(key, 0) + va * int(vb)
+            powers.append({k: v for k, v in nxt.items() if v})
+        out = {}
+        for k, v in p.items():
+            base = k.replace(name, '')
+            iv = int(v)
+            for term, coeff in powers[k.count(name)].items():
+                key = ''.join(sorted(base + term))
+                out[key] = out.get(key, 0) + iv * coeff
+        return checked({k: Fraction(v) for k, v in out.items() if v})
     powers = [ONE]
     for _ in range(max_e):
         powers.append(mul(powers[-1], value))
