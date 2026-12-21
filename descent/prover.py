@@ -3,7 +3,7 @@ from collections import Counter
 from fractions import Fraction
 from itertools import islice
 
-from . import DEFAULT_DEPTH, cases, geometry, library, search, strategies
+from . import DEFAULT_DEPTH, cases, compress, geometry, library, search, strategies
 from .case_search import CaseSearch
 from .algebra import parse
 from .facts import InvalidProof, RULES
@@ -405,6 +405,8 @@ def prove_problem(problem, *, max_depth=DEFAULT_DEPTH, rules=ALL_RULES, generali
         elif 'MIN' not in rules:
             run.blockers['最小解规则未启用，无法进行无穷递降'] += 1
     if cert:
+        if 'cases' in cert:
+            cert = compress.compress_certificate(cert, problem)
         depth, lines = replay(problem, cert, rules)
         if depth > max_depth:
             raise InvalidProof('推导超出指定深度')

@@ -4,6 +4,7 @@ import json
 import unittest
 from unittest.mock import patch
 
+from descent.compress import expand_certificate
 from descent.facts import InvalidProof
 from descent.logic import ALL_RULES, verify
 from descent.prover import prove
@@ -50,7 +51,7 @@ class CaseTests(unittest.TestCase):
             verify(AM, cert, given=given)
 
     def test_missing_branches_circular_reuse_and_bad_lemmas(self):
-        cert = prove(SCHUR, given=GIVEN)['certificate']
+        cert = expand_certificate(prove(SCHUR, given=GIVEN)['certificate'])
         for corrupt in (lambda b: b.pop('abc'), lambda b: b.pop('cab'),
                         lambda b: b.update(acb={'reuse':'cab'}),
                         lambda b: b['abc']['definitions'].__setitem__(0,'aab'),

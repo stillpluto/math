@@ -91,7 +91,12 @@ def subproblem(facts, p):
 def replay_cases(problem, certificate, rules, replay_steps):
     require(applicable(problem), '分类只支持普通多项式非严格不等式')
     proof = certificate['cases']
-    require(set(proof) == {'variables', 'branches'}, '分类记录字段不符')
+    require(set(proof) in ({'variables', 'branches'}, {'variables', 'branches', 'shared'}),
+            '分类记录字段不符')
+    shared = proof.get('shared', [])
+    require(isinstance(shared, list)
+            and all(isinstance(s, list) and 0 < len(s) <= 1024 for s in shared),
+            '共享子证明无效')
     variables, branches = proof['variables'], proof['branches']
     require(isinstance(variables, str) and len(variables) <= 9 and len(variables) != 1
             and len(set(variables)) == len(variables) and set(variables) <= set(problem.names),
@@ -134,7 +139,13 @@ def replay_cases(problem, certificate, rules, replay_steps):
             cost += 1
             report.append(f'按 ${pivot}$ 的幂整理，只需分别证明各系数非负。')
         require(isinstance(proofs, list) and len(proofs) == len(groups), '缺少系数证明')
-        for (factor, q), steps in zip(groups, proofs):
+        for (factor, q), item in zip(groups, proofs):
+            if isinstance(item, dict):
+                require(set(item) == {'share'} and type(item.get('share')) is int
+                        and 0 <= item['share'] < len(shared), '共享子证明引用无效')
+                steps = shared[item['share']]
+            else:
+                steps = item
             sub = subproblem(facts, q)
             d, lines = replay_steps(sub, steps, rules)
             depth = max(depth, cost+d)
