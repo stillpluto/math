@@ -48,14 +48,20 @@ class ConjectureEngineTests(unittest.TestCase):
         self.assertEqual({int(x[0]) % 3 for x, _y in train}, {0, 1, 2})
 
     def test_real_phase2_data_no_false_conjecture(self):
-        # 第二阶段真实数据上引擎没有产出通过全部已知点的候选（诚实未发现）。
+        # 仅判别式/仅系数两组没有候选通过全部已知点；加上判别式特征后
+        # 静态拟合可通过全部已知点（主动查询的推翻见增强版测试）。
         for dataset in bench.real_datasets():
             with self.subTest(name=dataset['name']):
                 found = discover(dataset['samples'])
                 points = [x for x, _y in dataset['samples']]
+                oks = []
                 for candidate in found['candidates']:
                     ok, _bad = challenge(candidate, dataset['oracle'], points)
-                    self.assertFalse(ok)
+                    oks.append(ok)
+                if dataset['name'] == 'real_form_plus_disc':
+                    self.assertTrue(any(oks))
+                else:
+                    self.assertFalse(any(oks))
 
     def test_engine_isolation(self):
         source = Path(conjecture.__file__).read_text(encoding='utf-8')
