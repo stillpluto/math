@@ -19,9 +19,9 @@ class TooLarge(ValueError):
 
 
 def checked(p):
-    if len(p) > 65536 or any(len(k) > 100 or abs(v.numerator).bit_length() > 1024
-                             or v.denominator.bit_length() > 1024 for k, v in p.items()):
-        raise TooLarge('多项式过大，请限制在 65536 项、总次数 100 以内，并减小系数')
+    if len(p) > 131072 or any(len(k) > 100 or abs(v.numerator).bit_length() > 1024
+                              or v.denominator.bit_length() > 1024 for k, v in p.items()):
+        raise TooLarge('多项式过大，请限制在 131072 项、总次数 100 以内，并减小系数')
     return p
 
 
