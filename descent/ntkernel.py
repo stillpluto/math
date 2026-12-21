@@ -899,7 +899,12 @@ def _apply_power_allocate(state):
                         pair_bounds[(j, i)] = value
                     val_eq = {}
                     val_ge = {}
+                    val_mod = {}
                     val_premises = []
+                    for vi, vf in state.find('valuation_mod'):
+                        if vf['prime'] == prime and vf['expr'] in factors:
+                            val_mod[factors.index(vf['expr'])] = vf['residue']
+                            val_premises.append(vi)
                     for vi, vf in state.find('valuation_eq') + state.find('valuation_ge'):
                         if vf['prime'] != prime or vf['expr'] not in factors:
                             continue
@@ -910,7 +915,7 @@ def _apply_power_allocate(state):
                             val_ge[factors.index(vf['expr'])] = vf['bound']
                     from .ntcheck import _alloc_feasible_residues
                     feasible_tuples = _alloc_feasible_residues(
-                        len(factors), k, pair_bounds, val_eq, val_ge, prime)
+                        len(factors), k, pair_bounds, val_eq, val_ge, prime, val_mod)
                     possible = {t[index] for t in feasible_tuples}
                     if len(possible) != 1:
                         ok = False
@@ -1145,6 +1150,33 @@ def _alpha_match(fact, target, original_vars):
     return _rename_vars(fact, mapping) == target
 
 
+
+def _apply_nonzero_posint(state):
+    added = 0
+    for poly_str in _collect_polys(state):
+        poly = decode_poly(poly_str)
+        if not poly or any(c < 0 for c in poly.values()):
+            continue
+        if not all(state.domains.get(v) == 'posint' for term in poly for v in set(term)):
+            continue
+        claimed = {'kind': 'nonzero', 'poly': poly_str}
+        if state.add('nonzero_of_posint_coeff', [], {'poly': poly_str}, claimed):
+            added += 1
+    return added
+
+
+def _apply_valuation_mod(state):
+    added = 0
+    for idx, fact in state.find('valuation_eq'):
+        for modulus in (2, 3):
+            claimed = {'kind': 'valuation_mod', 'prime': fact['prime'],
+                       'expr': fact['expr'], 'modulus': modulus,
+                       'residue': fact['bound'] % modulus}
+            if state.add('valuation_mod_of_eq', [idx], {'modulus': modulus}, claimed):
+                added += 1
+    return added
+
+
 def prove_fact(target, givens, domains, time_budget=20.0, max_facts=300, mode='A'):
     started = time.monotonic()
     deadline = started + time_budget
@@ -1167,7 +1199,8 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=300, mode='A
         _apply_substitutions,
     ]
     new_applicators = [
-        _apply_ge_domain, _apply_gcd_reduce_prime, _apply_valuation_ge_of_dvd,
+        _apply_ge_domain, _apply_nonzero_posint, _apply_valuation_mod,
+        _apply_gcd_reduce_prime, _apply_valuation_ge_of_dvd,
         _apply_dvd_of_pow, _apply_power_allocate, _apply_extract_alloc,
         _apply_quotient_substitute, _apply_contradictions,
     ]

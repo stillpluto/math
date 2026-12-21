@@ -439,6 +439,36 @@ def _try_nt_kernel(problem, deadline, mode):
 _RESULT_CACHE = {}
 
 
+
+def _try_bidir_kernel(problem, deadline, mode='D'):
+    """双向搜索尝试：!= 目标推理 false，>= 目标推理对应 ge 事实。"""
+    from .bidir import prove_bidir
+    domains = {}
+    for var, kind in _initial_domains(problem).items():
+        domains[var] = 'nnint' if kind == 'nn' else kind
+    givens = []
+    for statement in problem.given:
+        if statement.fact.op == '=':
+            givens.append({'kind': 'eq', 'poly': encode_poly(statement.fact.p)})
+        elif statement.fact.op in ('>=', '>'):
+            givens.append({'kind': 'ge', 'poly': encode_poly(statement.fact.p)})
+    op = problem.goal.fact.op
+    remaining = max(0.5, deadline - time.monotonic())
+    if op == '!=':
+        all_givens = [{'kind': 'eq', 'poly': encode_poly(problem.goal.fact.p)}] + givens
+        result = prove_bidir({'kind': 'false'}, all_givens, domains,
+                             time_budget=remaining, mode=mode)
+        if result['status'] == 'proved':
+            return {'rule': 'nt_kernel', 'kernel_cert': result['certificate']}
+    elif op == '>=':
+        target = {'kind': 'ge', 'poly': encode_poly(problem.goal.fact.p)}
+        result = prove_bidir(target, givens, domains,
+                             time_budget=remaining, mode=mode)
+        if result['status'] == 'proved':
+            return {'rule': 'nt_kernel_ge', 'kernel_cert': result['certificate']}
+    return None
+
+
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     started = time.monotonic()
     deadline = started + time_budget
@@ -526,6 +556,11 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     if level == 'B':
         return done({'status': 'unknown', 'certificate': None,
                      'stats': {**stats, 'elapsed_s': round(time.monotonic() - started, 3)}})
+    if level == 'D':
+        node = _try_bidir_kernel(problem, deadline, 'D')
+        if node is not None:
+            stats['tactics'].append('bidir')
+            return done(finish('proved', node, 'bidir'))
 
     # C：自动辅助引理发现
     stats['tactics'].append('lemma_discovery')

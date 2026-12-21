@@ -111,7 +111,7 @@ def _vp_int(n, prime):
     return count
 
 
-def _alloc_feasible_residues(factors_count, power, pair_bounds, val_eq, val_ge, prime):
+def _alloc_feasible_residues(factors_count, power, pair_bounds, val_eq, val_ge, prime, val_mod=None):
     """枚举 (r_0..r_{n-1}) 满足: 和 ≡0 (mod k), 每对不同时超过界, 赋值前提。"""
     feasible = []
     for residues in product(range(power), repeat=factors_count):
@@ -134,6 +134,11 @@ def _alloc_feasible_residues(factors_count, power, pair_bounds, val_eq, val_ge, 
             if residues[i] != bound % power:
                 ok = False
                 break
+        if val_mod:
+            for i, residue in val_mod.items():
+                if residues[i] != residue % power:
+                    ok = False
+                    break
         if ok:
             feasible.append(residues)
     return feasible
@@ -182,7 +187,11 @@ def _derive_power_allocate(premises, aux, domains):
             pair_bounds[(j, i)] = _vp_int(bound, prime)
         val_eq = {}
         val_ge = {}
+        val_mod = {}
         for premise in premises:
+            if premise.get('kind') == 'valuation_mod' and premise.get('prime') == prime \
+                    and premise.get('expr') in factors:
+                val_mod[factors.index(premise['expr'])] = premise['residue']
             if premise.get('prime') != prime:
                 continue
             if premise['kind'] == 'valuation_eq' and premise['expr'] in factors:
@@ -190,7 +199,7 @@ def _derive_power_allocate(premises, aux, domains):
             if premise['kind'] == 'valuation_ge' and premise['expr'] in factors:
                 val_ge[factors.index(premise['expr'])] = premise['bound']
         feasible = _alloc_feasible_residues(len(factors), k, pair_bounds,
-                                            val_eq, val_ge, prime)
+                                            val_eq, val_ge, prime, val_mod)
         require(feasible, '剩余类约束无可行分配')
         possible = {t[index] for t in feasible}
         require(len(possible) == 1, '该因子的赋值剩余类不唯一')
@@ -363,6 +372,18 @@ def _derive(rule, premises, aux, domains):
                 == decode_poly(next(p for p in premises if p['kind'] == 'eq')['poly']),
                 '非零与等式矛盾前提不符')
         return {'kind': 'false'}
+    if rule == 'valuation_mod_of_eq':
+        require(premises[0]['kind'] == 'valuation_eq', '前提必须是赋值等式')
+        modulus = int(aux['modulus'])
+        return {'kind': 'valuation_mod', 'prime': premises[0]['prime'],
+                'expr': premises[0]['expr'], 'modulus': modulus,
+                'residue': premises[0]['bound'] % modulus}
+    if rule == 'nonzero_of_posint_coeff':
+        poly = decode_poly(aux['poly'])
+        require(poly and all(c >= 0 for c in poly.values()), '系数必须非负且多项式非空')
+        require(all(domains.get(v) == 'posint' for term in poly for v in set(term)),
+                '变量必须均为正整数域')
+        return {'kind': 'nonzero', 'poly': encode_poly(poly)}
     if rule in ('mod_enum_congruent', 'mod_enum_not_congruent', 'mod_enum_not_divides',
                 'mod_enum_exists', 'mod_enum_not_both'):
         return _derive_mod_enum(rule, premises, aux, domains)
@@ -633,6 +654,30 @@ def verify(cert):
                 require(isinstance(index, int) and 0 <= index < len(facts),
                         '前提编号越界')
                 premises.append(facts[index])
+            if step['rule'] == 'case_false':
+                aux = step.get('aux', {})
+                require(len(premises) == 1 and premises[0]['kind'] == 'nonzero'
+                        and premises[0]['poly'] == aux['expr'], 'case_false 缺非零前提')
+                prime = int(aux['prime'])
+                modulus = int(aux['modulus'])
+                require(set(aux['branches']) == {str(r) for r in range(modulus)},
+                        'case_false 分支不完整')
+                for residue in range(modulus):
+                    branch = aux['branches'][str(residue)]
+                    expected_given = {'kind': 'valuation_mod', 'prime': prime,
+                                      'expr': aux['expr'], 'modulus': modulus,
+                                      'residue': residue}
+                    require(branch['givens'][:-1] == cert['givens']
+                            and branch['givens'][-1] == expected_given,
+                            '分支上下文与主证明不一致')
+                    target_idx = verify(branch)
+                    branch_facts = branch['givens'] + [s['fact'] for s in branch['steps']]
+                    require(branch_facts[target_idx].get('kind') == 'false',
+                            '分支未推出矛盾')
+                derived = {'kind': 'false'}
+                require(derived == step['fact'], 'case_false 结论与记录不符')
+                facts.append(derived)
+                continue
             derived = derive(step['rule'], premises, step.get('aux', {}), domains)
             require(derived is not None, f"规则 {step['rule']} 不适用")
             require(derived == step['fact'], f"规则 {step['rule']} 结论与记录不符")

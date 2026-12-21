@@ -68,6 +68,10 @@ RULES = {
     'contradiction_congruent': ('E2', '同表达式同模不同余矛盾'),
     'contradiction_divides': ('E2', '整除与不整除矛盾'),
     'contradiction_nonzero_eq': ('E0', '非零事实与等式为零矛盾'),
+    'valuation_mod_of_eq': ('E2', '赋值等式给出剩余类'),
+    'nonzero_of_posint_coeff': ('E1', '正整数变量+非负系数多项式非空则为正'),
+    'case_false': ('E2', '按赋值剩余类全覆盖分支，每支推出矛盾（分支上下文隔离）'),
+    'nt_kernel_ge': ('E2', '内嵌 NT 内核证书（等级由内层规则决定）'),
     # logic（通用证明器）
     'IDENTITY': ('E0', '展开比较'),
     'COMBINE': ('E1', '等式可任意组合；不等式只能非负权重组合'),
