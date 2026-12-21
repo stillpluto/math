@@ -497,9 +497,257 @@ done:
     return result;
 }
 
+/* ---- greedy midpoint-circuit cover over integral polynomials ---- */
+
+typedef struct {
+    unsigned __int128 alpha, gamma, a_key, b_key, m_key;
+} Split;
+
+typedef struct {
+    Split *data;
+    size_t len, cap;
+} SplitVec;
+
+static int split_push(SplitVec *v, Split s) {
+    if (v->len == v->cap) {
+        size_t ncap = v->cap ? v->cap * 2 : 1024;
+        Split *nd = realloc(v->data, ncap * sizeof(Split));
+        if (!nd) return -1;
+        v->data = nd;
+        v->cap = ncap;
+    }
+    v->data[v->len++] = s;
+    return 0;
+}
+
+static unsigned __int128 pack_exps(const int *exps, int n) {
+    unsigned __int128 key = 0;
+    for (int i = 0; i < n; i++) {
+        key += (unsigned __int128)(unsigned)exps[i] << (i * FIELD_BITS);
+    }
+    return key;
+}
+
+static int enum_splits_rec(int pos, int nvars, const int *e, int *m_exp, int *a_exp,
+                           SplitVec *out) {
+    if (pos == nvars) {
+        int b_exp[MAX_VARS];
+        int cmp = 0;
+        for (int i = 0; i < nvars; i++) {
+            b_exp[i] = e[i] - m_exp[i] - a_exp[i];
+            if (cmp == 0 && a_exp[i] != b_exp[i]) {
+                cmp = a_exp[i] < b_exp[i] ? -1 : 1;
+            }
+        }
+        if (cmp >= 0) return 0;  /* keep only A < B lexicographically */
+        Split s;
+        s.a_key = pack_exps(a_exp, nvars);
+        s.b_key = pack_exps(b_exp, nvars);
+        s.m_key = pack_exps(m_exp, nvars);
+        s.alpha = s.a_key + s.a_key + s.m_key;
+        s.gamma = s.b_key + s.b_key + s.m_key;
+        return split_push(out, s);
+    }
+    for (int m = 0; m <= e[pos]; m++) {
+        m_exp[pos] = m;
+        for (int a = 0; a <= e[pos] - m; a++) {
+            a_exp[pos] = a;
+            if (enum_splits_rec(pos + 1, nvars, e, m_exp, a_exp, out) != 0) return -1;
+        }
+    }
+    return 0;
+}
+
+static __int128 table_get(Table *t, unsigned __int128 key) {
+    size_t mask = t->cap - 1;
+    size_t i = (size_t)hash_key(key) & mask;
+    while (t->entries[i].used) {
+        if (t->entries[i].key == key) return t->entries[i].val;
+        i = (i + 1) & mask;
+    }
+    return 0;
+}
+
+typedef struct {
+    unsigned __int128 key;
+    __int128 need2;
+    int exps[MAX_VARS];
+    int optcount;
+    int orig;
+} NegTerm;
+
+typedef struct {
+    unsigned __int128 a_key, b_key, m_key;
+    __int128 w2;
+} OutCirc;
+
+static PyObject *fast_greedy(PyObject *self, PyObject *poly) {
+    (void)self;
+    Universe u = {{0}, 0};
+    Term *terms = NULL;
+    size_t nterms = 0;
+    Table avail = {NULL, 0, 0};
+    NegTerm *negs = NULL;
+    OutCirc *outs = NULL;
+    size_t nouts = 0, outs_cap = 0;
+    PyObject *result = NULL;
+
+    if (build_universe(&u, poly, NULL, 0) != 0) goto done;
+    if (decode_poly(poly, &u, 0, &terms, &nterms) != 0) goto done;
+    if (table_init(&avail, 1024) != 0) {
+        PyErr_NoMemory();
+        goto done;
+    }
+    negs = calloc(nterms ? nterms : 1, sizeof(NegTerm));
+    if (!negs) {
+        PyErr_NoMemory();
+        goto done;
+    }
+    size_t nneg = 0;
+    for (size_t i = 0; i < nterms; i++) {
+        if (terms[i].coeff > 0) {
+            if (table_add(&avail, terms[i].key, 2 * terms[i].coeff) != 0) {
+                PyErr_SetString(PyExc_OverflowError, "overflow in greedy cover");
+                goto done;
+            }
+        } else if (terms[i].coeff < 0) {
+            NegTerm *ng = &negs[nneg];
+            ng->key = terms[i].key;
+            ng->need2 = -2 * terms[i].coeff;
+            ng->orig = (int)nneg;
+            for (int v = 0; v < u.n; v++) {
+                ng->exps[v] = (int)((terms[i].key >> (v * FIELD_BITS)) & FIELD_MASK);
+            }
+            nneg++;
+        }
+    }
+    /* option counts, then stable sort by (count, original index) */
+    for (size_t i = 0; i < nneg; i++) {
+        SplitVec vec = {NULL, 0, 0};
+        int m_exp[MAX_VARS] = {0}, a_exp[MAX_VARS] = {0};
+        if (enum_splits_rec(0, u.n, negs[i].exps, m_exp, a_exp, &vec) != 0) {
+            free(vec.data);
+            PyErr_NoMemory();
+            goto done;
+        }
+        int cnt = 0;
+        for (size_t j = 0; j < vec.len; j++) {
+            if (table_get(&avail, vec.data[j].alpha) > 0 &&
+                table_get(&avail, vec.data[j].gamma) > 0) {
+                cnt++;
+            }
+        }
+        negs[i].optcount = cnt;
+        free(vec.data);
+    }
+    for (size_t i = 1; i < nneg; i++) {
+        NegTerm x = negs[i];
+        size_t j = i;
+        while (j > 0 && (negs[j - 1].optcount > x.optcount ||
+                         (negs[j - 1].optcount == x.optcount && negs[j - 1].orig > x.orig))) {
+            negs[j] = negs[j - 1];
+            j--;
+        }
+        negs[j] = x;
+    }
+    for (size_t i = 0; i < nneg; i++) {
+        SplitVec vec = {NULL, 0, 0};
+        int m_exp[MAX_VARS] = {0}, a_exp[MAX_VARS] = {0};
+        if (enum_splits_rec(0, u.n, negs[i].exps, m_exp, a_exp, &vec) != 0) {
+            free(vec.data);
+            PyErr_NoMemory();
+            goto done;
+        }
+        __int128 need = negs[i].need2;
+        int failed = 0;
+        while (need > 0 && !failed) {
+            __int128 best_w = 0;
+            Split *best = NULL;
+            for (size_t j = 0; j < vec.len; j++) {
+                __int128 ava = table_get(&avail, vec.data[j].alpha);
+                __int128 avg = table_get(&avail, vec.data[j].gamma);
+                if (ava <= 0 || avg <= 0) continue;
+                __int128 w = ava < avg ? ava : avg;
+                if (w > need / 2) w = need / 2;
+                if (w > best_w) {
+                    best_w = w;
+                    best = &vec.data[j];
+                }
+            }
+            if (!best) {
+                failed = 1;
+                break;
+            }
+            if (table_add(&avail, best->alpha, -best_w) != 0 ||
+                table_add(&avail, best->gamma, -best_w) != 0) {
+                free(vec.data);
+                PyErr_SetString(PyExc_OverflowError, "overflow in greedy cover");
+                goto done;
+            }
+            if (nouts == outs_cap) {
+                size_t ncap = outs_cap ? outs_cap * 2 : 1024;
+                OutCirc *nd = realloc(outs, ncap * sizeof(OutCirc));
+                if (!nd) {
+                    free(vec.data);
+                    PyErr_NoMemory();
+                    goto done;
+                }
+                outs = nd;
+                outs_cap = ncap;
+            }
+            outs[nouts].a_key = best->a_key;
+            outs[nouts].b_key = best->b_key;
+            outs[nouts].m_key = best->m_key;
+            outs[nouts].w2 = best_w;
+            nouts++;
+            need -= 2 * best_w;
+        }
+        free(vec.data);
+        if (failed) {
+            result = Py_None;
+            Py_INCREF(result);
+            goto done;
+        }
+    }
+    result = PyList_New(nouts);
+    if (!result) goto done;
+    for (size_t i = 0; i < nouts; i++) {
+        PyObject *item = PyList_New(4);
+        if (!item) {
+            Py_CLEAR(result);
+            goto done;
+        }
+        PyObject *sa = encode_term(outs[i].a_key, &u);
+        PyObject *sb = encode_term(outs[i].b_key, &u);
+        PyObject *sm = encode_term(outs[i].m_key, &u);
+        PyObject *sw = i128_to_pylong(outs[i].w2);
+        if (!sa || !sb || !sm || !sw) {
+            Py_XDECREF(sa);
+            Py_XDECREF(sb);
+            Py_XDECREF(sm);
+            Py_XDECREF(sw);
+            Py_DECREF(item);
+            Py_CLEAR(result);
+            goto done;
+        }
+        PyList_SET_ITEM(item, 0, sa);
+        PyList_SET_ITEM(item, 1, sb);
+        PyList_SET_ITEM(item, 2, sm);
+        PyList_SET_ITEM(item, 3, sw);
+        PyList_SET_ITEM(result, i, item);
+    }
+done:
+    free(terms);
+    free(negs);
+    free(outs);
+    table_free(&avail);
+    return result;
+}
+
 static PyMethodDef methods[] = {
     {"replace_int", fast_replace, METH_VARARGS, "Replace a variable in an integral polynomial dict."},
     {"mul_int", fast_mul, METH_VARARGS, "Multiply two integral polynomial dicts."},
+    {"greedy_cover_int", fast_greedy, METH_O, "Greedy midpoint-circuit cover of an integral polynomial; returns [[A,B,M,W2], ...] or None."},
     {NULL, NULL, 0, NULL}
 };
 

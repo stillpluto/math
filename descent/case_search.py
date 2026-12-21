@@ -7,7 +7,7 @@ from itertools import combinations, islice, product
 from string import ascii_lowercase
 
 from . import cases, strategies
-from .statement import TooLarge, mono, mul_unchecked, power, show
+from .statement import TooLarge, _fastpoly, add, mono, mul_unchecked, power, show
 
 
 def _plans(problem, order, rules):
@@ -46,7 +46,34 @@ def _plans(problem, order, rules):
     return sorted(plans, key=lambda item: item[0])
 
 
+def _cover_valid(p, circuits):
+    total = {}
+    for circ in circuits:
+        base = add(mono(circ["a"]), mono(circ["b"]), -1)
+        total = add(total, mul_unchecked(mul_unchecked(base, base), mono(circ["m"])),
+                    Fraction(circ["amount"]))
+    return all(v >= 0 for v in add(p, total, -1).values())
+
+
 def _greedy_cover(p):
+    """优先用 C 核贪心覆盖（须通过 Python 侧展开复算），失败时回退纯 Python 版。"""
+    if _fastpoly is not None and all(v.denominator == 1 for v in p.values()):
+        try:
+            raw = _fastpoly.greedy_cover_int(p)
+        except Exception:
+            raw = None
+        if raw is not None:
+            circuits = [{"a": a, "b": b, "m": m, "amount": str(Fraction(w2, 2))}
+                        for a, b, m, w2 in raw]
+            try:
+                if _cover_valid(p, circuits):
+                    return circuits
+            except Exception:
+                pass
+    return _greedy_cover_py(p)
+
+
+def _greedy_cover_py(p):
     """用中点电路 (A-B)^2*M 覆盖全部负系数；成功时返回电路列表，否则 None。
 
     按候选分裂数从少到多处理负项，每步选可用量最大的分裂，保证确定性。

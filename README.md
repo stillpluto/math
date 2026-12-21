@@ -104,7 +104,7 @@ python3 -m descent prove 'x^2>=0' --disable SQUARE
 
 [核验器](descent/logic.py)重新读取指定问题，逐步重建事实，复算乘积、系数、归纳差分、剩余类覆盖或反例代入。它不调用搜索器或系数求解器。核验以程序中实现的数学规则为基础，未经外部形式化系统认证。
 
-搜索有界且不完备。当前限制为 12 个自由变量、16 条条件、每条关系 256 个字符、每个多项式 131072 项、总次数 100。每轮先给 240 条候选事实名额，最近一批中至少十分之一含有目标单项式时可以扩容，最多 480 条。同余法每次最多枚举 32,768 种剩余类，求和差分搜索最高次数为 16。系数求解与反例枚举也设有计算上限。网页单次最多访问 50,000 个状态、运行 30 秒或传输 32 MiB 事件，按搜索事件检查。到达限制、中断或未找到证明都不能用于断言命题为假。可选的 C 加速模块 `descent/_fastpoly.c` 编译后自动启用（`cc -O2 -shared -fPIC -undefined dynamic_lookup $(python3-config --includes) descent/_fastpoly.c -o descent/_fastpoly$(python3-config --extension-suffix)`，Linux 可省去 `-undefined dynamic_lookup`），未编译时整数多项式走纯 Python 路径，结果相同。
+搜索有界且不完备。当前限制为 12 个自由变量、16 条条件、每条关系 256 个字符、每个多项式 131072 项、总次数 100。每轮先给 240 条候选事实名额，最近一批中至少十分之一含有目标单项式时可以扩容，最多 480 条。同余法每次最多枚举 32,768 种剩余类，求和差分搜索最高次数为 16。系数求解与反例枚举也设有计算上限。网页单次最多访问 50,000 个状态、运行 30 秒或传输 32 MiB 事件，按搜索事件检查。到达限制、中断或未找到证明都不能用于断言命题为假。可选的 C 加速模块 `descent/_fastpoly.c` 编译后自动启用（`cc -O2 -shared -fPIC -undefined dynamic_lookup $(python3-config --includes) descent/_fastpoly.c -o descent/_fastpoly$(python3-config --extension-suffix)`，Linux 可省去 `-undefined dynamic_lookup`），未编译时整数多项式与贪心电路覆盖走纯 Python 路径，结果相同。
 
 ## 三道重测题与定理复用
 
