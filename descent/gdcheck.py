@@ -54,22 +54,41 @@ def _check_pythagorean(parent, i, child):
             '勾股参数化结论不符')
 
 
-def _check_minimum(state, i, chain):
-    """新解必须是同一方程的正整数解，且下降量沿大小链严格变小。"""
-    state.needs('MIN', 'ORD')
-    eq = state.at(i)
-    witnesses = eq.witnesses(state.goal)
-    require(witnesses and state.goal.replace(witnesses).polynomial() == eq.polynomial(),
-            '新解代回后与当前最小解的方程不同')
-    end = state.goal.rhs.atom[0]
-    current = str(witnesses[end])
+def _check_chain(state, witnesses, measure_var, chain):
     edges = set(order_edges(state))
+    current = str(witnesses[measure_var])
     strict = False
     for edge in chain:
         require(tuple(edge) in edges and edge[0] == current, f'大小关系无依据或不连续：{edge}')
         strict |= edge[1] == '<'
         current = edge[2]
-    require(current == end and strict, '未证明下降量严格变小')
+    require(current == measure_var, '下降链终点不符')
+    return strict
+
+
+def _check_minimum(state, i, chain, measure=None):
+    """新解必须是同一方程的正整数解，且下降量沿大小链严格变小。
+
+    measure 缺省为目标右端底数（旧格式）；也可指定任一变量，
+    或变量和（逐分量路径且至少一步严格）。"""
+    state.needs('MIN', 'ORD')
+    eq = state.at(i)
+    witnesses = eq.witnesses(state.goal)
+    require(witnesses and state.goal.replace(witnesses).polynomial() == eq.polynomial(),
+            '新解代回后与当前最小解的方程不同')
+    if measure is None:
+        require(_check_chain(state, witnesses, state.goal.rhs.atom[0], chain),
+                '未证明下降量严格变小')
+    elif measure.get('kind') == 'var':
+        require(_check_chain(state, witnesses, measure['var'], chain),
+                '未证明下降量严格变小')
+    elif measure.get('kind') == 'sum':
+        require(set(chain) == set(measure['vars']), '和度量路径变量不完整')
+        strict = any(_check_chain(state, witnesses, var, chain[var])
+                     for var in measure['vars'])
+        require(strict, '和度量未证明严格变小')
+    else:
+        require(False, '未知度量类型')
 
 
 def _replay(state, node, path):
@@ -83,7 +102,7 @@ def _replay(state, node, path):
     if op in ('MIN', 'FALSE'):
         require(not branches, f'{path} 结束节点不能带分支')
         if op == 'MIN':
-            require(len(args) == 2, '最小性证明缺少方程或不等链')
+            require(len(args) in (2, 3), '最小性证明缺少方程或不等链')
             _check_minimum(state, *args)
         else:
             require(len(args) == 1, '矛盾依据数量错误')

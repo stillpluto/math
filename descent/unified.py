@@ -156,20 +156,64 @@ def _try_scaling(problem, poly, domains, deadline):
     return None
 
 
-def _try_descent(problem, deadline):
+def _equation_from_poly(poly):
+    """把目标多项式规范化为两项幂和形式的 Equation 对象。
+
+    约分整体系数、允许符号翻转（左右互换）与混合次数；
+    返回 (Equation, factor)，满足 goal_poly = factor * equation_poly。
+    不满足单变量幂项 ±1 系数结构时返回 None。
+    """
+    from math import gcd
+
+    from .algebra import Equation, Term
+    if not poly or any(c.denominator != 1 for c in poly.values()):
+        return None
+    content = 0
+    for coeff in poly.values():
+        content = gcd(content, abs(int(coeff)))
+    if content == 0:
+        return None
+    normalized = {t: int(c) // content for t, c in poly.items()}
+    for sign in (1, -1):
+        signed = {t: sign * c for t, c in normalized.items()}
+        positives = [(t, c) for t, c in signed.items() if c > 0]
+        negatives = [(t, c) for t, c in signed.items() if c < 0]
+        if len(negatives) != 1 or any(c != 1 for _t, c in positives) \
+                or negatives[0][1] != -1:
+            continue
+        if any(len(set(t)) != 1 for t in signed):
+            return None
+
+        def term_of(mono_str):
+            var = mono_str[0]
+            return Term(((var, len(mono_str)),))
+
+        lhs = tuple(term_of(t) for t, _c in sorted(positives))
+        rhs = term_of(negatives[0][0])
+        factor = Fraction(content * sign)
+        return Equation(lhs, rhs), factor
+    return None
+
+
+def _try_descent(problem, deadline, measure_mode='rhs'):
     if problem.domain != 'positive':
         return None
+    converted = _equation_from_poly(problem.goal.fact.p)
+    if converted is None:
+        return None
+    equation_obj, factor = converted
     try:
         from . import gdescent
-        equation = f"{show(problem.goal.left)}={show(problem.goal.right)}"
         remaining = max(1.0, deadline - time.monotonic())
-        result = gdescent.search(equation, max_depth=11, max_states=100_000,
-                                 time_limit=min(20.0, remaining))
+        result = gdescent.search_equation(
+            equation_obj, max_depth=11, max_states=100_000,
+            time_limit=min(20.0, remaining), measure_mode=measure_mode)
     except Exception:
         return None
     if result['status'] != 'proved':
         return None
-    return {'rule': 'descent', 'equation': equation, 'cert': result['certificate']}
+    return {'rule': 'descent', 'equation': str(equation_obj),
+            'cert': result['certificate'], 'factor': str(factor)}
 
 
 def _sample_points(problem, domains, limit=200):
@@ -445,7 +489,8 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
         if node is not None:
             stats['tactics'].append('scaling')
             return done(finish('proved', node, 'scaling'))
-        node = _try_descent(problem, deadline)
+        node = _try_descent(problem, deadline,
+                            'all' if level == 'C' else 'rhs')
         if node is not None:
             stats['tactics'].append('descent')
             return done(finish('proved', node, 'descent'))

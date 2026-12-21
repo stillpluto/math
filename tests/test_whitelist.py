@@ -22,13 +22,14 @@ class WhitelistTests(unittest.TestCase):
         self.assertTrue(used)
         self.assertLessEqual(used, set(whitelist.RULES))
 
-    def test_wamgm_is_flagged_e3(self):
+    def test_wamgm_is_allowed_tool(self):
+        # AGENTS.md 明确允许有限项 AM-GM；wamgm 标为允许的初等工具（E1）
         problem = parse_problem('x^4*y^2+x^2*y^4+1>=3*x^2*y^2', '', 'real')
         node = _try_wamgm(problem.goal.fact.p, {v: 'real' for v in problem.names},
                           time.monotonic() + 10)
         self.assertIsNotNone(node)
         self.assertIn('wamgm', whitelist.rules_used(node))
-        self.assertEqual(whitelist.class_of('wamgm'), 'E3')
+        self.assertEqual(whitelist.class_of('wamgm'), 'E1')
 
 
 if __name__ == '__main__':

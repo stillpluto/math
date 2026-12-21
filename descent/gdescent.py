@@ -90,15 +90,44 @@ def _strict_path(state, start, end):
     return None
 
 
-def _closure(state):
+def _closure(state, measure_mode='rhs'):
     for i, _fact in state.facts(Conflict):
         return ['FALSE', i]
     if 'ORD' in state.rules:
+        rhs_var = state.goal.rhs.atom[0]
+        measures = [('var', rhs_var)]
+        if measure_mode == 'all':
+            for var in sorted(state.goal.names):
+                if var != rhs_var:
+                    measures.append(('var', var))
+            measures.append(('sum', tuple(sorted(state.goal.names))))
         for i, eq in state.facts(Equation):
-            if eq != state.goal and eq.matches(state.goal):
-                path = _strict_path(state, eq.rhs.atom[0], state.goal.rhs.atom[0])
-                if path:
-                    return ['MIN', i, path]
+            if eq == state.goal or not eq.matches(state.goal):
+                continue
+            witnesses = eq.witnesses(state.goal)
+            if witnesses is None:
+                continue
+            for kind, measure in measures:
+                if kind == 'var':
+                    path = _strict_path(state, str(witnesses[measure]), measure)
+                    if path:
+                        if measure == rhs_var:
+                            return ['MIN', i, path]
+                        return ['MIN', i, path, {'kind': 'var', 'var': measure}]
+                else:
+                    paths = {}
+                    any_strict = False
+                    feasible = True
+                    for var in measure:
+                        path = _strict_path(state, str(witnesses[var]), var)
+                        if not path:
+                            feasible = False
+                            break
+                        paths[var] = path
+                        any_strict = any_strict or any(edge[1] == '<' for edge in path)
+                    if feasible and any_strict:
+                        return ['MIN', i, paths,
+                                {'kind': 'sum', 'vars': list(measure)}]
     return None
 
 
@@ -115,10 +144,11 @@ def _priority(state, action):
 
 
 class _Search:
-    def __init__(self, rules, max_states, deadline):
+    def __init__(self, rules, max_states, deadline, measure_mode='rhs'):
         self.rules = rules
         self.max_states = max_states
         self.deadline = deadline
+        self.measure_mode = measure_mode
         self.counts = Counter(visited=0, tried=0, backtracks=0, blocked=0,
                                 cache=0, cutoffs=0, budget=0)
         self.rule_hits = Counter()
@@ -136,7 +166,7 @@ class _Search:
 
     def visit(self, state, remaining):
         self._check_budget()
-        closing = _closure(state)
+        closing = _closure(state, self.measure_mode)
         if closing:
             return {'facts': state.trace(), 'action': closing, 'branches': {}}
         if not remaining:
@@ -178,21 +208,19 @@ def _peak_mb():
     return rss / 1e6 if sys.platform == 'darwin' else rss / 1024
 
 
-def search(source, *, max_depth=DEFAULT_DEPTH, max_states=200_000, time_limit=120.0,
-           rules=GENERIC_RULES):
-    """在通用白名单内搜索无正整数解证明；返回状态、证书与统计。"""
+def _search_parsed(original, source, *, max_depth=DEFAULT_DEPTH, max_states=200_000,
+                   time_limit=120.0, rules=GENERIC_RULES, measure_mode='rhs'):
     started = time.monotonic()
     rules = frozenset(rules)
     if not rules <= GENERIC_RULES:
         raise ValueError('实验组只允许通用白名单内的规则')
     if max_depth < 0 or max_states < 0 or time_limit <= 0:
         raise ValueError('搜索预算必须非负')
-    original = parse(source)
     options = list(candidates(original))
     result = {'status': 'unknown', 'candidates': [str(eq) for eq, _ in options],
               'attempts': [], 'certificate': None, 'depth': None,
               'stats': {}, 'blockers': Counter()}
-    engine = _Search(rules, max_states, started + time_limit)
+    engine = _Search(rules, max_states, started + time_limit, measure_mode)
     if 'MIN' not in rules:
         result['blockers']['缺少最小解规则，无法进行无穷递降'] += 1
         result['stats'] = {'elapsed_s': round(time.monotonic() - started, 3),
@@ -236,6 +264,16 @@ def search(source, *, max_depth=DEFAULT_DEPTH, max_states=200_000, time_limit=12
                        'rule_hits': dict(engine.rule_hits),
                        'visited_total': engine.counts['visited']}
     return result
+
+
+def search(source, **options):
+    """从字符串解析方程后搜索（兼容入口）。"""
+    return _search_parsed(parse(source), source, **options)
+
+
+def search_equation(original, **options):
+    """直接对结构化 Equation 对象搜索（不经字符串识别）。"""
+    return _search_parsed(original, str(original), **options)
 
 
 if __name__ == '__main__':

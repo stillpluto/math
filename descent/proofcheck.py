@@ -239,7 +239,9 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         for factors, coeff in equation.polynomial().items():
             mono_str = ''.join(v * e for v, e in factors)
             converted[mono_str] = Fraction(coeff)
-        require(converted == poly, '递降方程与目标不等')
+        factor = Fraction(node.get('factor', '1'))
+        require({k: v * factor for k, v in converted.items() if v * factor} == poly,
+                '递降方程与目标不等（差一个允许的整体因子）')
         _gd_verify(node['equation'], node['cert'])
         return
     if rule == 'eq_multiply':
