@@ -1,4 +1,6 @@
 """在直接推理受阻时搜索大小假设、差变量和系数子目标。"""
+import hashlib
+import json
 import os
 from fractions import Fraction
 from itertools import combinations, islice, product
@@ -205,29 +207,89 @@ def _bulk_worker(order):
         return order, None
 
 
+def _checkpoint_fingerprint(problem, rules):
+    payload = json.dumps([problem.header(), sorted(rules)], sort_keys=True,
+                         ensure_ascii=False)
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
+def _load_checkpoint(path, fingerprint):
+    try:
+        with open(path, encoding='utf-8') as fh:
+            lines = fh.read().splitlines()
+    except OSError:
+        return {}
+    if not lines:
+        return {}
+    try:
+        meta = json.loads(lines[0])
+    except ValueError:
+        return {}
+    if meta.get('fingerprint') != fingerprint:
+        return {}
+    out = {}
+    for line in lines[1:]:
+        try:
+            item = json.loads(line)
+            out[item['order']] = item['proof']
+        except (ValueError, KeyError, TypeError):
+            break  # 中断写到一半的尾行直接忽略
+    return out
+
+
 def _bulk_precompute(problem, reps, rules):
-    """多进程预计算各代表锥的批量证书；不可用时回退顺序计算，结果相同。"""
-    def sequential():
-        out = {}
-        for order in reps:
-            try:
-                out[order] = _bulk_proof(problem, order, rules)
-            except Exception:
-                out[order] = None
-        return out
+    """多进程预计算各代表锥的批量证书；不可用时回退顺序计算，结果相同。
+
+    环境变量 DESCENT_BULK_CHECKPOINT 指定检查点文件时，已完成锥的证书逐行
+    落盘，中断后重启只计算缺失的锥（指纹不一致时整体作废）。
+    """
+    checkpoint = os.environ.get('DESCENT_BULK_CHECKPOINT')
+    fingerprint = _checkpoint_fingerprint(problem, rules) if checkpoint else None
+    loaded = _load_checkpoint(checkpoint, fingerprint) if checkpoint else {}
+    results = {o: loaded[o] for o in reps if o in loaded}
+    missing = [o for o in reps if o not in results]
+    if not missing:
+        return results
+    fh = None
+    if checkpoint:
+        fh = open(checkpoint, 'a' if loaded else 'w', encoding='utf-8')
+        if not loaded:
+            fh.write(json.dumps({'fingerprint': fingerprint}) + '\n')
+            fh.flush()
+
+    def store(order, proof):
+        results[order] = proof
+        if fh is not None:
+            fh.write(json.dumps({'order': order, 'proof': proof},
+                                ensure_ascii=False) + '\n')
+            fh.flush()
 
     try:
-        import multiprocessing as mp
-        workers = max(1, (os.cpu_count() or 2) - 1)
-        methods = mp.get_all_start_methods()
-        ctx = mp.get_context('fork' if 'fork' in methods else 'spawn')
-        with ctx.Pool(workers, initializer=_init_bulk,
-                      initargs=(problem, frozenset(rules))) as pool:
-            # 先以少量代表序健康检查，避免子进程无法启动时无限重试。
-            pool.map_async(_bulk_worker, reps[:2]).get(timeout=180)
-            return dict(pool.map(_bulk_worker, reps, chunksize=16))
-    except Exception:
-        return sequential()
+        try:
+            import multiprocessing as mp
+            workers = max(1, (os.cpu_count() or 2) - 1)
+            methods = mp.get_all_start_methods()
+            ctx = mp.get_context('fork' if 'fork' in methods else 'spawn')
+            with ctx.Pool(workers, initializer=_init_bulk,
+                          initargs=(problem, frozenset(rules))) as pool:
+                # 先以少量代表序健康检查，避免子进程无法启动时无限重试。
+                pool.map_async(_bulk_worker, missing[:2]).get(timeout=180)
+                for order, proof in pool.imap_unordered(_bulk_worker, missing,
+                                                         chunksize=16):
+                    store(order, proof)
+        except Exception:
+            for order in missing:
+                if order in results:
+                    continue
+                try:
+                    proof = _bulk_proof(problem, order, rules)
+                except Exception:
+                    proof = None
+                store(order, proof)
+    finally:
+        if fh is not None:
+            fh.close()
+    return results
 
 
 class CaseSearch:
