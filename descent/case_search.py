@@ -1,4 +1,5 @@
 """在直接推理受阻时搜索大小假设、差变量和系数子目标。"""
+import os
 from fractions import Fraction
 from itertools import combinations, islice, product
 from string import ascii_lowercase
@@ -138,13 +139,95 @@ def _symmetry_group(problem, subset):
     return group
 
 
-def _canon(order, group, subset):
-    best = None
-    for perm in group:
-        img = order.translate(str.maketrans(subset, ''.join(perm)))
-        if best is None or img < best:
-            best = img
-    return best
+def _canon_tables(group, subset):
+    return [str.maketrans(subset, ''.join(p)) for p in group]
+
+
+def _canon(order, tables):
+    return min(order.translate(t) for t in tables)
+
+
+def _bulk_proof(problem, order, rules):
+    """单个已排序锥的批量证书（不含访问节点构造），失败时返回 None。"""
+    if 'COEFF' not in rules or 'AUX' not in rules:
+        return None
+    fresh = [c for c in 'xyz' + ascii_lowercase[:-3] if c not in problem.names]
+    edges = list(zip(order, order[1:]))
+    if len(fresh) < len(edges):
+        return None
+    definitions = [fresh[i] + a + b for i, (a, b) in enumerate(edges)]
+    try:
+        facts, p = cases.transform(problem, order, definitions)
+    except TooLarge:
+        return None
+    if not p:
+        return None
+    sub = cases.subproblem(facts, p)
+    refs = []
+    for c in sorted(set(''.join(p))):
+        ref = next((i for i, s in enumerate(sub.given, 1)
+                    if s.fact.p == mono(c) and s.fact.op in ('>=', '>')), None)
+        if not ref:
+            return None
+        refs.append(ref)
+    linear = {c: Fraction(1) for c in sorted(set(''.join(p)) - {''})}
+    for k in (0, 1, 2, 3):
+        try:
+            target = mul_unchecked(power(linear, k), p) if k else p
+        except TooLarge:
+            continue
+        circuits = _greedy_cover(target)
+        if circuits is None or (circuits and 'OVERLAY' not in rules):
+            continue
+        if k == 0 and not circuits:
+            steps = [{'op': 'COEFF', 'refs': refs}]
+        else:
+            step = {'op': 'OVERLAY', 'refs': refs, 'circuits': circuits}
+            if k:
+                step['polya'] = k
+            steps = [step]
+        return {'definitions': definitions, 'pivot': '', 'proofs': [steps]}
+    return None
+
+
+_BULK_STATE = {}
+
+
+def _init_bulk(problem, rules):
+    _BULK_STATE['problem'] = problem
+    _BULK_STATE['rules'] = rules
+
+
+def _bulk_worker(order):
+    try:
+        return order, _bulk_proof(_BULK_STATE['problem'], order, _BULK_STATE['rules'])
+    except Exception:
+        return order, None
+
+
+def _bulk_precompute(problem, reps, rules):
+    """多进程预计算各代表锥的批量证书；不可用时回退顺序计算，结果相同。"""
+    def sequential():
+        out = {}
+        for order in reps:
+            try:
+                out[order] = _bulk_proof(problem, order, rules)
+            except Exception:
+                out[order] = None
+        return out
+
+    try:
+        import multiprocessing as mp
+        workers = max(1, (os.cpu_count() or 2) - 1)
+        methods = mp.get_all_start_methods()
+        ctx = mp.get_context('fork' if 'fork' in methods else 'spawn')
+        with ctx.Pool(workers, initializer=_init_bulk,
+                      initargs=(problem, frozenset(rules))) as pool:
+            # 先以少量代表序健康检查，避免子进程无法启动时无限重试。
+            pool.map_async(_bulk_worker, reps[:2]).get(timeout=180)
+            return dict(pool.map(_bulk_worker, reps, chunksize=16))
+    except Exception:
+        return sequential()
 
 
 class CaseSearch:
@@ -153,6 +236,7 @@ class CaseSearch:
         self.remaining = 64
         self.bonus = 8192
         self.last_fact = len(run.lines)
+        self._bulk_cache = None
 
     def node(self, parent, op, depth, text, closure=None):
         self.run.counts['tried'] += 1
@@ -208,48 +292,16 @@ class CaseSearch:
     def _coefficient_branch(self, order, base):
         """大排序锥批量路径：全链间隙代换后先试系数非负，再试 Pólya 至三次与电路覆盖。"""
         run = self.run
-        if 'COEFF' not in run.rules or 'AUX' not in run.rules:
+        if self._bulk_cache is not None and order in self._bulk_cache:
+            proof = self._bulk_cache[order]
+        else:
+            proof = _bulk_proof(run.problem, order, run.rules)
+        if not proof:
             return None
-        fresh = [c for c in 'xyz' + ascii_lowercase[:-3] if c not in run.problem.names]
-        edges = list(zip(order, order[1:]))
-        if len(fresh) < len(edges):
-            return None
-        definitions = [fresh[i] + a + b for i, (a, b) in enumerate(edges)]
-        try:
-            facts, p = cases.transform(run.problem, order, definitions)
-        except TooLarge:
-            return None
-        if not p:
-            return None
-        sub = cases.subproblem(facts, p)
-        refs = []
-        for c in sorted(set(''.join(p))):
-            ref = next((i for i, s in enumerate(sub.given, 1)
-                        if s.fact.p == mono(c) and s.fact.op in ('>=', '>')), None)
-            if not ref:
-                return None
-            refs.append(ref)
-        linear = {c: Fraction(1) for c in sorted(set(''.join(p)) - {''})}
-        for k in (0, 1, 2, 3):
-            try:
-                target = mul_unchecked(power(linear, k), p) if k else p
-            except TooLarge:
-                continue
-            circuits = _greedy_cover(target)
-            if circuits is None or (circuits and 'OVERLAY' not in run.rules):
-                continue
-            if k == 0 and not circuits:
-                steps = [{'op': 'COEFF', 'refs': refs}]
-            else:
-                step = {'op': 'OVERLAY', 'refs': refs, 'circuits': circuits}
-                if k:
-                    step['polya'] = k
-                steps = [step]
-            desc = '，'.join(f'{z} = {a} - {b} >= 0' for z, a, b in definitions)
-            parent = self.node(base, 'AUX', 2, desc)
-            return ({'definitions': definitions, 'pivot': '',
-                     'proofs': [steps]}, [base, parent])
-        return None
+        desc = '，'.join(f'{z} = {a} - {b} >= 0' for z, a, b in proof['definitions'])
+        parent = self.node(base, 'AUX', 2, desc)
+        return ({'definitions': proof['definitions'], 'pivot': '',
+                 'proofs': proof['proofs']}, [base, parent])
 
     def branch(self, order):
         run = self.run
@@ -314,9 +366,24 @@ class CaseSearch:
             branches, kept = {}, [1]
             orders = cases.orders(subset)
             group = _symmetry_group(problem, subset) if 'SYMMETRY' in run.rules and subset else None
+            tables = _canon_tables(group, subset) if group is not None else None
+            canon_by_order = ({order: _canon(order, tables) for order in orders}
+                              if group is not None else {})
+            sequence = list(reversed(orders)) if run.reverse else orders
+            self._bulk_cache = None
+            if (group is not None and len(subset) >= 6
+                    and 'COEFF' in run.rules and 'AUX' in run.rules):
+                # 按迭代顺序取每个轨道的第一个代表序。
+                seen, reps = set(), []
+                for order in sequence:
+                    if canon_by_order[order] not in seen:
+                        seen.add(canon_by_order[order])
+                        reps.append(order)
+                if len(reps) >= 64:
+                    self._bulk_cache = _bulk_precompute(problem, reps, run.rules)
             representatives = {}
-            for order in reversed(orders) if run.reverse else orders:
-                canon = _canon(order, group, subset) if group is not None else None
+            for order in sequence:
+                canon = canon_by_order.get(order) if group is not None else None
                 if 'SYMMETRY' in run.rules:
                     source = (representatives.get(canon) if group is not None else
                               next((s for s,b in branches.items() if 'reuse' not in b
