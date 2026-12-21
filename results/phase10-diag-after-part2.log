@@ -1,0 +1,6 @@
+5-L1-direct            factC    expect=proved  got=proved  OK 2.735s
+5-L1-direct            bidirC   expect=proved  got=proved  OK 2.231s
+5-L2-vb1               factC    expect=proved  got=proved  OK 2.504s
+5-L2-vb1               bidirC   expect=proved  got=proved  OK 8.103s
+5-L2-branch            factC    expect=proved  got=proved  OK 1.395s
+5-L2-branch            bidirC   expect=proved  got=proved  OK 8.386s

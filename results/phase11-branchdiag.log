@@ -1,0 +1,27 @@
+branches to replay: [8, 9, 10, 11, 12]
+node 8 leaf_F: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 4.81, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 8 leaf_C: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 11.19, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 8 leaf_bidir: {'result': 'timeout', 'status': 'unknown', 'elapsed_s': 25.14, 'timed_out': True, 'facts': 824, 'nodes': 180}
+node 8 planner: status=partial fully=False 40.0s
+node 8 CLASSIFICATION: saturated_missing
+node 9 leaf_F: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 4.77, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 9 leaf_C: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 10.9, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 9 leaf_bidir: {'result': 'timeout', 'status': 'unknown', 'elapsed_s': 28.35, 'timed_out': True, 'facts': 824, 'nodes': 182}
+node 9 planner: status=partial fully=False 39.6s
+node 9 CLASSIFICATION: saturated_missing
+node 10 leaf_F: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 4.72, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 10 leaf_C: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 10.79, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 10 leaf_bidir: {'result': 'timeout', 'status': 'unknown', 'elapsed_s': 25.12, 'timed_out': True, 'facts': 824, 'nodes': 182}
+node 10 planner: status=partial fully=False 40.0s
+node 10 CLASSIFICATION: saturated_missing
+node 11 leaf_F: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 4.18, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 11 leaf_C: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 10.81, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 11 leaf_bidir: {'result': 'timeout', 'status': 'unknown', 'elapsed_s': 27.73, 'timed_out': True, 'facts': 824, 'nodes': 182}
+node 11 planner: status=partial fully=False 40.0s
+node 11 CLASSIFICATION: saturated_missing
+node 12 leaf_F: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 4.2, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 12 leaf_C: {'result': 'saturated', 'status': 'unknown', 'elapsed_s': 10.91, 'timed_out': False, 'facts': 800, 'rounds': 3}
+node 12 leaf_bidir: {'result': 'timeout', 'status': 'unknown', 'elapsed_s': 27.8, 'timed_out': True, 'facts': 824, 'nodes': 182}
+node 12 planner: status=partial fully=False 40.0s
+node 12 CLASSIFICATION: saturated_missing
+DONE [(8, 'saturated_missing'), (9, 'saturated_missing'), (10, 'saturated_missing'), (11, 'saturated_missing'), (12, 'saturated_missing')]

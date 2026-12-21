@@ -1,0 +1,8777 @@
+{
+ "cases": [
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "stats": {
+    "facts": 10,
+    "rounds": 1,
+    "kinds": {
+     "eq_factored": 1,
+     "gcd_dvd": 1,
+     "perfect_power": 1,
+     "valuation_mod": 1,
+     "valuation_eq": 4,
+     "alloc_power": 2
+    },
+    "elapsed_s": 0.0,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 6,
+   "level": "L1",
+   "name": "6-L1-allocA9",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 3.112,
+   "stats": {
+    "nodes": 1,
+    "facts": 650,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 3.112,
+    "useful_facts": 1
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 6,
+   "level": "L1",
+   "name": "6-L1-allocA9",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "stats": {
+    "facts": 10,
+    "rounds": 1,
+    "kinds": {
+     "eq_factored": 1,
+     "gcd_dvd": 1,
+     "perfect_power": 1,
+     "valuation_mod": 1,
+     "valuation_eq": 4,
+     "alloc_power": 2
+    },
+    "elapsed_s": 0.0,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 6,
+   "level": "L1",
+   "name": "6-L1-allocB3",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 3.105,
+   "stats": {
+    "nodes": 1,
+    "facts": 650,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 3.104,
+    "useful_facts": 1
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 6,
+   "level": "L1",
+   "name": "6-L1-allocB3",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "stats": {
+    "facts": 8,
+    "rounds": 1,
+    "kinds": {
+     "eq_factored": 1,
+     "coprime": 1,
+     "perfect_power": 3,
+     "eq": 3
+    },
+    "elapsed_s": 0.0,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L1",
+   "name": "7-L1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 5.483,
+   "stats": {
+    "nodes": 1,
+    "facts": 800,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 5.483,
+    "useful_facts": 1
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L1",
+   "name": "7-L1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "stats": {
+    "facts": 8,
+    "rounds": 1,
+    "kinds": {
+     "eq_factored": 1,
+     "coprime": 1,
+     "perfect_power": 3,
+     "eq": 3
+    },
+    "elapsed_s": 0.0,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L1",
+   "name": "7-L1-ppB",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 5.462,
+   "stats": {
+    "nodes": 1,
+    "facts": 800,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 5.462,
+    "useful_facts": 1
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L1",
+   "name": "7-L1-ppB",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.555,
+   "stats": {
+    "facts": 122,
+    "rounds": 2,
+    "kinds": {
+     "eq": 4,
+     "coprime": 2,
+     "gcd_eq": 1,
+     "eq_factored": 3,
+     "gcd_dvd": 22,
+     "congruent": 7,
+     "not_congruent": 40,
+     "not_both_divides": 3,
+     "exists_divides": 1,
+     "not_divides": 4,
+     "valuation_eq": 8,
+     "ge": 12,
+     "nonzero": 12,
+     "perfect_power": 3
+    },
+    "elapsed_s": 0.555,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcdeq1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 2.465,
+   "stats": {
+    "nodes": 1,
+    "facts": 800,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 2.465,
+    "useful_facts": 4
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcdeq1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.553,
+   "stats": {
+    "facts": 122,
+    "rounds": 2,
+    "kinds": {
+     "eq": 4,
+     "coprime": 2,
+     "gcd_eq": 1,
+     "eq_factored": 3,
+     "gcd_dvd": 22,
+     "congruent": 7,
+     "not_congruent": 40,
+     "not_both_divides": 3,
+     "exists_divides": 1,
+     "not_divides": 4,
+     "valuation_eq": 8,
+     "ge": 12,
+     "nonzero": 12,
+     "perfect_power": 3
+    },
+    "elapsed_s": 0.553,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcdeq1-ppB",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 2.437,
+   "stats": {
+    "nodes": 1,
+    "facts": 800,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 2.437,
+    "useful_facts": 4
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcdeq1-ppB",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 0.538,
+   "stats": {
+    "facts": 119,
+    "rounds": 2,
+    "kinds": {
+     "eq": 4,
+     "coprime": 2,
+     "gcd_dvd": 22,
+     "eq_factored": 3,
+     "congruent": 6,
+     "not_congruent": 40,
+     "not_both_divides": 3,
+     "exists_divides": 1,
+     "not_divides": 3,
+     "valuation_eq": 8,
+     "ge": 12,
+     "nonzero": 12,
+     "perfect_power": 3
+    },
+    "elapsed_s": 0.538,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcddvd1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "bidirC",
+   "status": "proved",
+   "ok": true,
+   "verified": true,
+   "elapsed_s": 2.793,
+   "stats": {
+    "nodes": 1,
+    "facts": 800,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 2.793,
+    "useful_facts": 4
+   },
+   "open_goals": [],
+   "derived_kinds": {},
+   "derived_facts": null,
+   "item": 7,
+   "level": "L2",
+   "name": "7-L2-gcddvd1-ppA",
+   "expect": "proved"
+  },
+  {
+   "engine": "factC",
+   "status": "unknown",
+   "ok": true,
+   "verified": null,
+   "elapsed_s": 12.854,
+   "stats": {
+    "facts": 796,
+    "rounds": 7,
+    "kinds": {
+     "eq": 24,
+     "eq_factored": 84,
+     "gcd_dvd": 143,
+     "not_congruent": 68,
+     "exists_divides": 8,
+     "ge": 53,
+     "nonzero": 53,
+     "perfect_power": 4,
+     "congruent": 15,
+     "divides": 160,
+     "valuation_ge": 176,
+     "valuation_eq": 8
+    },
+    "elapsed_s": 12.854,
+    "applicator_errors": 0
+   },
+   "open_goals": [],
+   "derived_kinds": {
+    "eq": 24,
+    "eq_factored": 84,
+    "gcd_dvd": 143,
+    "not_congruent": 68,
+    "exists_divides": 8,
+    "ge": 53,
+    "nonzero": 53,
+    "perfect_power": 4,
+    "congruent": 15,
+    "divides": 160,
+    "valuation_ge": 176,
+    "valuation_eq": 8
+   },
+   "derived_facts": [
+    {
+     "kind": "eq",
+     "poly": {
+      "xxx": "1",
+      "yyy": "1",
+      "zzz": "-1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "y": "1",
+       "z": "-1"
+      },
+      {
+       "zz": "1",
+       "yz": "1",
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "xxx": "-1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "x": "1",
+       "z": "-1"
+      },
+      {
+       "zz": "1",
+       "xz": "1",
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "yyy": "-1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "x": "1",
+       "y": "1"
+      },
+      {
+       "yy": "1",
+       "xy": "-1",
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "zzz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "bound": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 7,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 7,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 7,
+     "residue": 4
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 7,
+     "residue": 5
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 7,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 7,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 7,
+     "residue": 4
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 7,
+     "residue": 5
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 8,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 8,
+     "residue": 4
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xxx": "-1"
+     },
+     "modulus": 8,
+     "residue": 6
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "modulus": 8,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "yz": "1",
+      "yy": "1"
+     },
+     "modulus": 8,
+     "residue": 6
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 8,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 8,
+     "residue": 4
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yyy": "-1"
+     },
+     "modulus": 8,
+     "residue": 6
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "modulus": 8,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "zz": "1",
+      "xz": "1",
+      "xx": "1"
+     },
+     "modulus": 8,
+     "residue": 6
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "modulus": 8,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "modulus": 8,
+     "residue": 6
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 2,
+     "exprs": [
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 3,
+     "exprs": [
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 7,
+     "exprs": [
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 13,
+     "exprs": [
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "x": "1",
+      "y": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "1",
+      "xz": "1",
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yy": "1",
+      "yz": "1",
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "x": "1",
+      "y": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "1",
+      "xz": "1",
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yy": "1",
+      "yz": "1",
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "perfect_power",
+     "expr": {
+      "zzz": "1"
+     },
+     "power": 3
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "zzz": "1",
+      "ttt": "-1"
+     }
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 2,
+     "exprs": [
+      {
+       "t": "1"
+      },
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 3,
+     "exprs": [
+      {
+       "t": "1"
+      },
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 7,
+     "exprs": [
+      {
+       "t": "1"
+      },
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "exists_divides",
+     "prime": 13,
+     "exprs": [
+      {
+       "t": "1"
+      },
+      {
+       "x": "1"
+      },
+      {
+       "y": "1"
+      },
+      {
+       "z": "1"
+      }
+     ]
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "t": "1",
+       "z": "-1"
+      },
+      {
+       "zz": "-1",
+       "tz": "-1",
+       "tt": "-1"
+      }
+     ],
+     "expr": {
+      "ttt": "-1",
+      "zzz": "1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "zz": "1"
+      }
+     ],
+     "expr": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "zz": "1"
+      }
+     ],
+     "expr": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "perfect_power",
+     "expr": {
+      "xx": "1"
+     },
+     "power": 2
+    },
+    {
+     "kind": "perfect_power",
+     "expr": {
+      "yy": "1"
+     },
+     "power": 2
+    },
+    {
+     "kind": "perfect_power",
+     "expr": {
+      "zz": "1"
+     },
+     "power": 2
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "1",
+      "uu": "-1"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yy": "1",
+      "vv": "-1"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "zz": "1",
+      "ww": "-1"
+     }
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 2,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 2,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 2,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yy": "6"
+     },
+     "modulus": 2,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yz": "6"
+     },
+     "modulus": 2,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xx": "3"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xy": "3"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xz": "3"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yy": "3"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yy": "6"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yz": "3"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "congruent",
+     "expr": {
+      "yz": "6"
+     },
+     "modulus": 3,
+     "residue": 0
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 2,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 2,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 2,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "6"
+     },
+     "modulus": 2,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yz": "6"
+     },
+     "modulus": 2,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "3"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "3"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "1"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "3"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "3"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "3"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "3"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "3"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "3"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "1"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "6"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yy": "6"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yz": "3"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yz": "3"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yz": "6"
+     },
+     "modulus": 3,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "yz": "6"
+     },
+     "modulus": 3,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "3"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "3"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "1"
+     },
+     "modulus": 4,
+     "residue": 2
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "1"
+     },
+     "modulus": 4,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xx": "6"
+     },
+     "modulus": 4,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "3"
+     },
+     "modulus": 4,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "1"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xy": "6"
+     },
+     "modulus": 4,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "3"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "1"
+     },
+     "modulus": 4,
+     "residue": 3
+    },
+    {
+     "kind": "not_congruent",
+     "expr": {
+      "xz": "6"
+     },
+     "modulus": 4,
+     "residue": 1
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "1"
+     },
+     "bound": {
+      "xz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "1"
+     },
+     "bound": {
+      "xz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "1"
+     },
+     "bound": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "1"
+     },
+     "bound": {
+      "xy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "1"
+     },
+     "bound": {
+      "xy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "1"
+     },
+     "bound": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "zz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "yz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "1"
+     },
+     "bound": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "zz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "yy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "1"
+     },
+     "bound": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "zz": "1"
+     },
+     "bound": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "6"
+     },
+     "bound": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "x": "-1",
+       "u": "-1"
+      },
+      {
+       "u": "1",
+       "x": "-1"
+      }
+     ],
+     "expr": {
+      "uu": "-1",
+      "xx": "1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "y": "-1",
+       "v": "-1"
+      },
+      {
+       "v": "1",
+       "y": "-1"
+      }
+     ],
+     "expr": {
+      "vv": "-1",
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "z": "-1",
+       "w": "-1"
+      },
+      {
+       "w": "1",
+       "z": "-1"
+      }
+     ],
+     "expr": {
+      "ww": "-1",
+      "zz": "1"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "xy": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "xz": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "yy": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "yz": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "zz": "1"
+      }
+     ],
+     "expr": {
+      "zz": "2"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "2"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xz": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xz": "2"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yy": "2"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "yz": "2"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "2"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xz": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xz": "2"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yy": "2"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "yz": "2"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xx": "3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "3"
+     },
+     "expr": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xx": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xx": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xy": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xz": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "yy": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "yz": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "a": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xy": "6",
+      "b": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xz": "6",
+      "c": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yy": "6",
+      "d": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yz": "6",
+      "e": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "3",
+      "f": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "g": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xy": "3",
+      "h": "-3"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6",
+      "xx": "-6",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6",
+      "xx": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "6"
+     },
+     "bound": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "6"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "6"
+     },
+     "bound": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "6"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "6"
+     },
+     "bound": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "3"
+     },
+     "bound": {
+      "xz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "3"
+     },
+     "bound": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "3"
+     },
+     "bound": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "3"
+     },
+     "bound": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "3"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "3"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "3"
+     },
+     "bound": {
+      "yz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "3"
+     },
+     "bound": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "3"
+     },
+     "bound": {
+      "zz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "3"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "3"
+     },
+     "bound": {
+      "yy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "3"
+     },
+     "bound": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": {
+      "xz": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": {
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "-6"
+     },
+     "bound": {
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "-6"
+     },
+     "bound": {
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "-6"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yy": "-6"
+     },
+     "bound": {
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "-6"
+     },
+     "bound": {
+      "zz": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "yz": "-6"
+     },
+     "bound": {
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "a": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "a": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "b": "-1"
+      }
+     ],
+     "expr": {
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "b": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "c": "-1"
+      }
+     ],
+     "expr": {
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "c": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "d": "-1"
+      }
+     ],
+     "expr": {
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "d": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "e": "-1"
+      }
+     ],
+     "expr": {
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "e": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "f": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "f": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "g": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xx": "1"
+      }
+     ],
+     "expr": {
+      "g": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "h": "-1"
+      }
+     ],
+     "expr": {
+      "xy": "-3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "h": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "a": "-1",
+       "xx": "3"
+      }
+     ],
+     "expr": {
+      "a": "-2",
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "a": "1"
+      }
+     ],
+     "expr": {
+      "a": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "b": "-1",
+       "xy": "3"
+      }
+     ],
+     "expr": {
+      "b": "-2",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "b": "1"
+      }
+     ],
+     "expr": {
+      "b": "2"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xz": "12"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xz": "12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "6",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "12",
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "6",
+      "xx": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xx": "-6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6",
+      "xx": "-6",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6",
+      "xx": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "6",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "12",
+      "xx": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "6",
+      "xx": "6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xz": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xy": "6",
+      "i": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xz": "3",
+      "j": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xz": "6",
+      "k": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yy": "3",
+      "l": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yy": "6",
+      "m": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yz": "3",
+      "n": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "yz": "6",
+      "o": "-3"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "xy": "6",
+      "p": "-2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "6",
+      "xx": "-6",
+      "xz": "-6"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xz": "6",
+      "xx": "-6",
+      "xy": "-6"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "-1"
+     },
+     "bound": {
+      "ay": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "-1"
+     },
+     "bound": {
+      "ay": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "-1"
+     },
+     "bound": {
+      "ay": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "-1"
+     },
+     "bound": {
+      "by": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "-1"
+     },
+     "bound": {
+      "by": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "-1"
+     },
+     "bound": {
+      "by": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "-1"
+     },
+     "bound": {
+      "cy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "-1"
+     },
+     "bound": {
+      "cy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "-1"
+     },
+     "bound": {
+      "cy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "d": "-1"
+     },
+     "bound": {
+      "dy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "d": "-1"
+     },
+     "bound": {
+      "dy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "d": "-1"
+     },
+     "bound": {
+      "dy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "e": "-1"
+     },
+     "bound": {
+      "ey": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "e": "-1"
+     },
+     "bound": {
+      "ey": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "e": "-1"
+     },
+     "bound": {
+      "ey": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "f": "-1"
+     },
+     "bound": {
+      "fy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "f": "-1"
+     },
+     "bound": {
+      "fy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "f": "-1"
+     },
+     "bound": {
+      "fy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "g": "-1"
+     },
+     "bound": {
+      "gy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "g": "-1"
+     },
+     "bound": {
+      "gy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "g": "-1"
+     },
+     "bound": {
+      "gy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "h": "-1"
+     },
+     "bound": {
+      "hy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "h": "-1"
+     },
+     "bound": {
+      "hy": "2"
+     }
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xz": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "i": "-1"
+      }
+     ],
+     "expr": {
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xy": "1"
+      }
+     ],
+     "expr": {
+      "i": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "j": "-1"
+      }
+     ],
+     "expr": {
+      "xz": "-3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "j": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "k": "-1"
+      }
+     ],
+     "expr": {
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xz": "1"
+      }
+     ],
+     "expr": {
+      "k": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "l": "-1"
+      }
+     ],
+     "expr": {
+      "yy": "-3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "l": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "m": "-1"
+      }
+     ],
+     "expr": {
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "m": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "n": "-1"
+      }
+     ],
+     "expr": {
+      "yz": "-3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "n": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "o": "-1"
+      }
+     ],
+     "expr": {
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "o": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xy": "3",
+       "p": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xx": "3",
+       "p": "-1"
+      }
+     ],
+     "expr": {
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "x": "1",
+       "y": "1"
+      },
+      {
+       "x": "1"
+      }
+     ],
+     "expr": {
+      "p": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "ay": "1"
+      }
+     ],
+     "expr": {
+      "ay": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "ay": "1"
+      }
+     ],
+     "expr": {
+      "ay": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "by": "1"
+      }
+     ],
+     "expr": {
+      "by": "2"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xz": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "x": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "x": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "xz": "6",
+      "q": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "yy": "6",
+      "r": "-2"
+     }
+    },
+    {
+     "kind": "eq",
+     "poly": {
+      "xx": "6",
+      "yz": "6",
+      "s": "-2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "h": "-1"
+     },
+     "bound": {
+      "hy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "1"
+     },
+     "bound": {
+      "ay": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "1"
+     },
+     "bound": {
+      "ay": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "a": "1"
+     },
+     "bound": {
+      "ay": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "1"
+     },
+     "bound": {
+      "by": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "1"
+     },
+     "bound": {
+      "by": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "b": "1"
+     },
+     "bound": {
+      "by": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xx": "6",
+      "xy": "6",
+      "xz": "-6"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xx": "6",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": {
+      "xx": "6"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xx": "12",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": {
+      "xx": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xx": "12",
+      "xz": "-6",
+      "xy": "6"
+     },
+     "bound": {
+      "xx": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": {
+      "xz": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": {
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "i": "-1"
+     },
+     "bound": {
+      "iy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "i": "-1"
+     },
+     "bound": {
+      "iy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "i": "-1"
+     },
+     "bound": {
+      "iy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "j": "-1"
+     },
+     "bound": {
+      "jy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "j": "-1"
+     },
+     "bound": {
+      "jy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "j": "-1"
+     },
+     "bound": {
+      "jy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "k": "-1"
+     },
+     "bound": {
+      "ky": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "k": "-1"
+     },
+     "bound": {
+      "ky": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "k": "-1"
+     },
+     "bound": {
+      "ky": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "l": "-1"
+     },
+     "bound": {
+      "ly": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "l": "-1"
+     },
+     "bound": {
+      "ly": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "l": "-1"
+     },
+     "bound": {
+      "ly": "3"
+     }
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xz": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "6",
+      "xy": "-6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xz": "3",
+       "q": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xx": "3",
+       "q": "-1"
+      }
+     ],
+     "expr": {
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "x": "1",
+       "z": "1"
+      },
+      {
+       "x": "1"
+      }
+     ],
+     "expr": {
+      "q": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "yy": "3",
+       "r": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xx": "3",
+       "r": "-1"
+      }
+     ],
+     "expr": {
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xx": "1",
+       "yy": "1"
+      }
+     ],
+     "expr": {
+      "r": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "yz": "3",
+       "s": "-1"
+      }
+     ],
+     "expr": {
+      "xx": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "xx": "3",
+       "s": "-1"
+      }
+     ],
+     "expr": {
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "6"
+      },
+      {
+       "xx": "1",
+       "yz": "1"
+      }
+     ],
+     "expr": {
+      "s": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "by": "1"
+      }
+     ],
+     "expr": {
+      "by": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "c": "-1",
+       "xz": "3"
+      }
+     ],
+     "expr": {
+      "c": "-2",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "c": "1"
+      }
+     ],
+     "expr": {
+      "c": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "cy": "1"
+      }
+     ],
+     "expr": {
+      "cy": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "cy": "1"
+      }
+     ],
+     "expr": {
+      "cy": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "d": "-1",
+       "yy": "3"
+      }
+     ],
+     "expr": {
+      "d": "-2",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "d": "1"
+      }
+     ],
+     "expr": {
+      "d": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "dy": "1"
+      }
+     ],
+     "expr": {
+      "dy": "2"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "3"
+      },
+      {
+       "dy": "1"
+      }
+     ],
+     "expr": {
+      "dy": "3"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "e": "-1",
+       "yz": "3"
+      }
+     ],
+     "expr": {
+      "e": "-2",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "eq_factored",
+     "factors": [
+      {
+       "": "2"
+      },
+      {
+       "e": "1"
+      }
+     ],
+     "expr": {
+      "e": "2"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "-6",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "24",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xz": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "18",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xz": "-6",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xz": "-6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xy": "-6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-6",
+      "xz": "6",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xz": "6",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xz": "6",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "xy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "yy": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "yz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-12",
+      "xy": "-6",
+      "xz": "-6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "divides",
+     "divisor": {
+      "": "2"
+     },
+     "expr": {
+      "xx": "-18",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "x": "1",
+      "z": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "1",
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "1",
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "18",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "24",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "24",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "24",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "ge",
+     "poly": {
+      "xx": "24",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "x": "1",
+      "z": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "1",
+      "yy": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "1",
+      "yz": "1"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "xy": "12"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "xy": "6",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "18",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "24",
+      "xy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "24",
+      "xz": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "24",
+      "yy": "6"
+     }
+    },
+    {
+     "kind": "nonzero",
+     "poly": {
+      "xx": "24",
+      "yz": "6"
+     }
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 2,
+     "expr": {
+      "": "2"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 2,
+     "expr": {
+      "": "-2"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 2,
+     "expr": {
+      "": "4"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 2,
+     "expr": {
+      "": "-4"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 3,
+     "expr": {
+      "": "3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 3,
+     "expr": {
+      "": "-3"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 3,
+     "expr": {
+      "": "9"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_eq",
+     "prime": 3,
+     "expr": {
+      "": "-9"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxxx": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxxxxx": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxyy": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxxyyy": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxzz": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xxxzzz": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yyyy": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yyyyyy": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yyzz": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "yyyzzz": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxxx": "9"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxxxxx": "27"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxxx": "36"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxxxxx": "216"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxyy": "9"
+     },
+     "bound": 2
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 3,
+     "expr": {
+      "xxxyyy": "27"
+     },
+     "bound": 3
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xz": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "-6",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "24",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xz": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "12",
+      "xy": "6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "18",
+      "xy": "12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xz": "-6",
+      "yy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xz": "-6",
+      "yz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xy": "-6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xy": "-6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-6",
+      "xz": "6",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xz": "6",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xz": "6",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "xy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "yy": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "yz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-12",
+      "xy": "-6",
+      "xz": "-6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "xy": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "valuation_ge",
+     "prime": 2,
+     "expr": {
+      "xx": "-18",
+      "xz": "6"
+     },
+     "bound": 1
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "m": "-1"
+     },
+     "bound": {
+      "my": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "m": "-1"
+     },
+     "bound": {
+      "my": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "m": "-1"
+     },
+     "bound": {
+      "my": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "n": "-1"
+     },
+     "bound": {
+      "ny": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "n": "-1"
+     },
+     "bound": {
+      "ny": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "n": "-1"
+     },
+     "bound": {
+      "ny": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "o": "-1"
+     },
+     "bound": {
+      "oy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "o": "-1"
+     },
+     "bound": {
+      "oy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "o": "-1"
+     },
+     "bound": {
+      "oy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "x": "1"
+     },
+     "bound": {
+      "xy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "x": "1"
+     },
+     "bound": {
+      "xy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "x": "1"
+     },
+     "bound": {
+      "xy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "ay": "1"
+     },
+     "bound": {
+      "az": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "ay": "1"
+     },
+     "bound": {
+      "az": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "ay": "1"
+     },
+     "bound": {
+      "az": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "by": "1"
+     },
+     "bound": {
+      "bz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "by": "1"
+     },
+     "bound": {
+      "bz": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "by": "1"
+     },
+     "bound": {
+      "bz": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xx": "18",
+      "xy": "-6",
+      "xz": "6"
+     },
+     "bound": {
+      "xx": "18"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "xy": "-12"
+     },
+     "bound": {
+      "xz": "12"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "1"
+     },
+     "bound": {
+      "cy": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "1"
+     },
+     "bound": {
+      "cy": "2"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "c": "1"
+     },
+     "bound": {
+      "cy": "3"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "cy": "1"
+     },
+     "bound": {
+      "cz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "y": "1",
+      "z": "-1"
+     },
+     "b": {
+      "cy": "1"
+     },
+     "bound": {
+      "cz": "2"
+     }
+    }
+   ],
+   "item": 7,
+   "level": "L3",
+   "name": "7-L3-eqonly",
+   "expect": "unknown"
+  },
+  {
+   "engine": "bidirC",
+   "status": "unknown",
+   "ok": true,
+   "verified": null,
+   "elapsed_s": 9.983,
+   "stats": {
+    "nodes": 8001,
+    "facts": 844,
+    "forward_errors": 0,
+    "retries": 0,
+    "case_attempts": [],
+    "elapsed_s": 9.982
+   },
+   "open_goals": [
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xxxyyy": "-2",
+      "xxxy": "1",
+      "xxxx": "1",
+      "xzzz": "-1",
+      "yyyzzz": "2",
+      "xxxxxx": "-1",
+      "yyyy": "1",
+      "xxxzzz": "2",
+      "yyyyyy": "-1",
+      "zzzzzz": "-1",
+      "xyyy": "1",
+      "yzzz": "-1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xxxy": "-1",
+      "xxxx": "-1",
+      "xxxxxx": "-1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "xy": "1",
+      "zz": "-1",
+      "yz": "1",
+      "xz": "-1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "zzzz": "-1",
+      "yzz": "1",
+      "yyyy": "-1",
+      "xyz": "1",
+      "yyyz": "-2",
+      "yyz": "1",
+      "yyzz": "-3",
+      "xyy": "1",
+      "yyy": "1",
+      "yzzz": "-2",
+      "xzz": "1"
+     }
+    },
+    {
+     "kind": "gcd_dvd",
+     "a": {
+      "x": "1",
+      "y": "1"
+     },
+     "b": {
+      "yy": "1",
+      "xy": "-1",
+      "xx": "1"
+     },
+     "bound": {
+      "yyyy": "-1",
+      "yyyyyy": "-1",
+      "xyyy": "-1"
+     }
+    }
+   ],
+   "derived_kinds": {
+    "eq": 24,
+    "eq_factored": 35,
+    "gcd_dvd": 130,
+    "ge": 59,
+    "nonzero": 59,
+    "not_congruent": 73,
+    "exists_divides": 4,
+    "perfect_power": 30,
+    "congruent": 18,
+    "divides": 200,
+    "valuation_eq": 8,
+    "valuation_ge": 204
+   },
+   "derived_facts": null,
+   "item": 7,
+   "level": "L3",
+   "name": "7-L3-eqonly",
+   "expect": "unknown"
+  }
+ ],
+ "summary": {
+  "6-L1-factC": {
+   "ok": 2,
+   "total": 2
+  },
+  "6-L1-bidirC": {
+   "ok": 2,
+   "total": 2
+  },
+  "7-L1-factC": {
+   "ok": 2,
+   "total": 2
+  },
+  "7-L1-bidirC": {
+   "ok": 2,
+   "total": 2
+  },
+  "7-L2-factC": {
+   "ok": 3,
+   "total": 3
+  },
+  "7-L2-bidirC": {
+   "ok": 3,
+   "total": 3
+  },
+  "7-L3-factC": {
+   "ok": 1,
+   "total": 1
+  },
+  "7-L3-bidirC": {
+   "ok": 1,
+   "total": 1
+  }
+ },
+ "fact_budget": 10.0,
+ "bidir_budget": 12.0
+}

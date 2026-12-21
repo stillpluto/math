@@ -104,11 +104,42 @@ def _prime_power_factors(n):
 def _vp_int(n, prime):
     if n == 0:
         return None
+    n = abs(int(n))
     count = 0
     while n % prime == 0:
         n //= prime
         count += 1
     return count
+
+
+def _is_prime(n):
+    n = int(n)
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+
+def _const_int(poly):
+    value = _const_value(poly)
+    require(value is not None and value.denominator == 1, '须为整数常数多项式')
+    return int(value)
+
+
+def _eval_poly_mod(poly, env, modulus):
+    total = 0
+    for term, coeff in poly.items():
+        if coeff.denominator != 1:
+            return None
+        prod = int(coeff)
+        for var, residue in env.items():
+            prod *= residue ** term.count(var)
+        total += prod
+    return total % modulus
 
 
 def _alloc_feasible_residues(factors_count, power, pair_bounds, val_eq, val_ge, prime, val_mod=None):
@@ -209,6 +240,76 @@ def _derive_power_allocate(premises, aux, domains):
             'constant': encode_poly({'': Fraction(constant)})}
 
 
+def _canon_fact(fact):
+    import json
+    return json.dumps(fact, sort_keys=True)
+
+
+def _fact_vars(fact):
+    vars_ = set()
+    for key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value'):
+        value = fact.get(key)
+        if isinstance(value, dict):
+            vars_.update(ch for term in value for ch in term)
+    if fact.get('kind') == 'eq_factored':
+        for factor in fact.get('factors', []):
+            if isinstance(factor, dict):
+                vars_.update(ch for term in factor for ch in term)
+    if fact.get('kind') in ('exists_divides', 'not_both_divides'):
+        for expr in fact.get('exprs', []):
+            if isinstance(expr, dict):
+                vars_.update(ch for term in expr for ch in term)
+    return vars_
+
+
+def _is_homogeneous(poly):
+    return len({len(term) for term in poly}) <= 1
+
+
+def _scaling_preserving(fact, scaled_vars):
+    """附加约束在缩放下是否保持（缩放 = 被缩放变量全体同除以素数，
+    或以像变量经链接等式替换）。只接受逐项可证保持的种类：
+    齐次等式/不等式/非零、齐次多项式间的互素关系、常数界 gcd 界、
+    平凡同余/赋值下界；整除、同余、赋值、完全幂等条件在缩放后一般
+    不保持，一律拒绝。恒等式类 eq_factored 作为多项式恒等式
+    对任何赋值保持（须逐项核对乘积恒等）。"""
+    kind = fact.get('kind')
+    if kind == 'eq_factored':
+        try:
+            prod = _poly_prod([decode_poly(f) for f in fact['factors']])
+            return prod == decode_poly(fact['expr'])
+        except Exception:
+            return False
+    if not _fact_vars(fact) <= set(scaled_vars):
+        return False
+    if kind in ('eq', 'ge', 'le', 'nonzero'):
+        return _is_homogeneous(decode_poly(fact['poly']))
+    if kind in ('coprime', 'gcd_eq', 'gcd_dvd'):
+        # a, b 须齐次：此时缩放后 a' 整除原 a（差一个 p 的幂因子），
+        # 公约数关系只会变强；非齐次多项式无此性质。
+        if not (_is_homogeneous(decode_poly(fact['a']))
+                and _is_homogeneous(decode_poly(fact['b']))):
+            return False
+        if kind == 'coprime':
+            return True
+        if kind == 'gcd_eq':
+            value = decode_poly(fact['value'])
+            return set(value) <= {''} and value.get('', Fraction(0)) == 1
+        bound = decode_poly(fact['bound'])
+        return set(bound) <= {''}
+    if kind in ('congruent', 'not_congruent'):
+        try:
+            return int(fact.get('modulus', 0)) == 1
+        except (TypeError, ValueError):
+            return False
+    if kind == 'valuation_ge':
+        try:
+            return int(fact.get('bound', 1)) <= 0
+        except (TypeError, ValueError):
+            return False
+    return False
+
+
 def derive(rule, premises, aux, domains):
     """由前提事实与辅助数据构造结论事实；规则不适用时返回 None。"""
     try:
@@ -283,6 +384,20 @@ def _derive(rule, premises, aux, domains):
                         and decode_poly(p['expr']) == a for p in premises[1:]),
                     f'缺素数 {prime} 的不整除前提')
         return {'kind': 'coprime', 'a': encode_poly(a), 'b': encode_poly(b)}
+    if rule == 'ge_of_square':
+        require(not premises, 'ge_of_square 无前提')
+        root = decode_poly(aux['root'])
+        return {'kind': 'ge', 'poly': encode_poly(power(root, 2))}
+    if rule == 'ge_of_ge_eq':
+        ge_fact = next((p for p in premises if p['kind'] == 'ge'), None)
+        eq_fact = next((p for p in premises if p['kind'] == 'eq'), None)
+        require(ge_fact is not None and eq_fact is not None and len(premises) == 2,
+                '前提须为非负式与等式')
+        sign = int(aux.get('sign', 1))
+        require(sign in (1, -1), 'sign 须为 1 或 -1')
+        result_poly = add(decode_poly(ge_fact['poly']),
+                          decode_poly(eq_fact['poly']), sign)
+        return {'kind': 'ge', 'poly': encode_poly(result_poly)}
     if rule == 'ge_of_domain':
         poly = decode_poly(aux['poly'])
         for term, coeff in poly.items():
@@ -521,18 +636,418 @@ def _derive(rule, premises, aux, domains):
                 and premises[0]['exprs'] == premises[1]['exprs'], '前提不匹配')
         return {'kind': 'exactly_one_divides', 'prime': premises[0]['prime'],
                 'exprs': premises[0]['exprs']}
+    if rule == 'divides_mul':
+        require(len(premises) == 1 and premises[0]['kind'] == 'divides', '前提必须是整除')
+        factor = decode_poly(aux['factor'])
+        require(all(c.denominator == 1 for c in factor.values()),
+                '乘数必须是整系数多项式')
+        return {'kind': 'divides', 'divisor': premises[0]['divisor'],
+                'expr': encode_poly(mul_unchecked(decode_poly(premises[0]['expr']), factor))}
+    if rule == 'divides_sub':
+        require(len(premises) == 2 and all(p['kind'] == 'divides' for p in premises)
+                and decode_poly(premises[0]['divisor']) == decode_poly(premises[1]['divisor']),
+                '前提必须是同除数整除')
+        expr = add(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']), -1)
+        return {'kind': 'divides', 'divisor': premises[0]['divisor'],
+                'expr': encode_poly(expr)}
+    if rule == 'divides_of_multiple':
+        require(not premises, 'divides_of_multiple 无前提')
+        divisor = decode_poly(aux['divisor'])
+        expr = decode_poly(aux['expr'])
+        factor = decode_poly(aux['factor'])
+        require(all(c.denominator == 1 for c in factor.values()),
+                '商必须是整系数多项式（有理商不推出整除）')
+        require(expr == mul_unchecked(divisor, factor), '表达式不是除数的多项式倍数')
+        return {'kind': 'divides', 'divisor': aux['divisor'], 'expr': aux['expr']}
+    if rule == 'congruent_mul':
+        require(len(premises) == 2 and all(p['kind'] == 'congruent' for p in premises)
+                and premises[0]['modulus'] == premises[1]['modulus'], '前提必须是同模同余')
+        modulus = premises[0]['modulus']
+        expr = mul_unchecked(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
+        return {'kind': 'congruent', 'expr': encode_poly(expr), 'modulus': modulus,
+                'residue': (premises[0]['residue'] * premises[1]['residue']) % modulus}
+    if rule == 'congruent_sub':
+        require(len(premises) == 2 and all(p['kind'] == 'congruent' for p in premises)
+                and premises[0]['modulus'] == premises[1]['modulus'], '前提必须是同模同余')
+        modulus = premises[0]['modulus']
+        expr = add(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']), -1)
+        return {'kind': 'congruent', 'expr': encode_poly(expr), 'modulus': modulus,
+                'residue': (premises[0]['residue'] - premises[1]['residue']) % modulus}
+    if rule == 'not_divides_of_congruent':
+        require(len(premises) == 1 and premises[0]['kind'] == 'congruent', '前提必须为同余')
+        d = int(aux['prime'])
+        require(d > 1 and premises[0]['modulus'] % d == 0
+                and premises[0]['residue'] % d != 0, '同余残数被 d 整除时不能推出不整除')
+        return {'kind': 'not_divides', 'divisor': encode_poly({'': Fraction(d)}),
+                'expr': premises[0]['expr']}
+    if rule == 'not_divides_of_coprime_add':
+        require(len(premises) == 2 and premises[0]['kind'] == 'coprime'
+                and premises[1]['kind'] == 'divides', '前提必须是互素与整除')
+        a = decode_poly(premises[0]['a'])
+        b = decode_poly(premises[0]['b'])
+        d = _const_int(decode_poly(premises[1]['divisor']))
+        require(d > 1 and decode_poly(premises[1]['expr']) == add(a, b),
+                '整除前提必须是两式之和')
+        which = int(aux['which'])
+        require(which in (0, 1), 'which 须为 0 或 1')
+        return {'kind': 'not_divides', 'divisor': encode_poly({'': Fraction(d)}),
+                'expr': encode_poly(a if which == 0 else b)}
+    if rule == 'valuation_eq_of_constant':
+        require(not premises, 'valuation_eq_of_constant 无前提')
+        prime = int(aux['prime'])
+        value = int(aux['value'])
+        require(_is_prime(prime) and value != 0, '须为素数与非零整数')
+        return {'kind': 'valuation_eq', 'prime': prime,
+                'expr': encode_poly({'': Fraction(value)}), 'bound': _vp_int(value, prime)}
+    if rule == 'valuation_eq_zero_of_not_divides':
+        nd = next((p for p in premises if p['kind'] == 'not_divides'), None)
+        nz = next((p for p in premises if p['kind'] == 'nonzero'), None)
+        require(nd is not None and nz is not None and len(premises) == 2, '缺前提')
+        d = _const_int(decode_poly(nd['divisor']))
+        require(_is_prime(d) and decode_poly(nz['poly']) == decode_poly(nd['expr']),
+                '不整除与非零前提不匹配')
+        return {'kind': 'valuation_eq', 'prime': d, 'expr': nd['expr'], 'bound': 0}
+    if rule == 'valuation_eq_of_ge_not_dvd':
+        ge = next((p for p in premises if p['kind'] == 'valuation_ge'), None)
+        nd = next((p for p in premises if p['kind'] == 'not_divides'), None)
+        require(ge is not None and nd is not None and len(premises) == 2, '缺前提')
+        prime = int(ge['prime'])
+        require(_const_int(decode_poly(nd['divisor'])) == prime ** (int(ge['bound']) + 1)
+                and nd['expr'] == ge['expr'] and _is_prime(prime), '界与不整除前提不匹配')
+        return {'kind': 'valuation_eq', 'prime': prime, 'expr': ge['expr'],
+                'bound': int(ge['bound'])}
+    if rule == 'valuation_ge_pow':
+        require(len(premises) == 1 and premises[0]['kind'] == 'valuation_ge', '前提必须是赋值下界')
+        k = int(aux['power'])
+        require(k >= 2, '幂至少为 2')
+        return {'kind': 'valuation_ge', 'prime': premises[0]['prime'],
+                'expr': encode_poly(power(decode_poly(premises[0]['expr']), k)),
+                'bound': int(premises[0]['bound']) * k}
+    if rule == 'valuation_ge_product':
+        require(len(premises) == 2 and all(p['kind'] == 'valuation_ge' for p in premises)
+                and premises[0]['prime'] == premises[1]['prime'], '前提必须是同素数赋值下界')
+        expr = mul_unchecked(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
+        return {'kind': 'valuation_ge', 'prime': premises[0]['prime'],
+                'expr': encode_poly(expr),
+                'bound': int(premises[0]['bound']) + int(premises[1]['bound'])}
+    if rule == 'valuation_neg':
+        require(len(premises) == 1 and premises[0]['kind'] == 'valuation_eq', '前提必须是赋值等式')
+        neg = {t: -c for t, c in decode_poly(premises[0]['expr']).items()}
+        return {'kind': 'valuation_eq', 'prime': premises[0]['prime'],
+                'expr': encode_poly(neg), 'bound': int(premises[0]['bound'])}
+    if rule == 'valuation_eq_of_ge_and_eq_sum':
+        ge = next((p for p in premises if p['kind'] == 'valuation_ge'), None)
+        eqf = next((p for p in premises if p['kind'] == 'valuation_eq'), None)
+        require(ge is not None and eqf is not None and len(premises) == 2
+                and ge['prime'] == eqf['prime']
+                and int(ge['bound']) > int(eqf['bound']), '下界须严格大于等式的赋值')
+        claimed = decode_poly(aux['expr'])
+        require(claimed == add(decode_poly(ge['expr']), decode_poly(eqf['expr'])),
+                '和式恒等式不成立')
+        return {'kind': 'valuation_eq', 'prime': int(ge['prime']),
+                'expr': aux['expr'], 'bound': int(eqf['bound'])}
+    if rule == 'valuation_mod_of_product':
+        mods = [p for p in premises if p['kind'] == 'valuation_mod']
+        require(len(premises) == 4 and len(mods) == 2
+                and mods[0]['prime'] == mods[1]['prime']
+                and mods[0]['modulus'] == mods[1]['modulus'], '前提类型不符')
+        for mod_fact in mods:
+            require(any(p['kind'] == 'nonzero'
+                        and decode_poly(p['poly']) == decode_poly(mod_fact['expr'])
+                        for p in premises), '赋值剩余类需要非零前提')
+        modulus = int(mods[0]['modulus'])
+        expr = mul_unchecked(decode_poly(mods[0]['expr']), decode_poly(mods[1]['expr']))
+        return {'kind': 'valuation_mod', 'prime': int(mods[0]['prime']),
+                'expr': encode_poly(expr), 'modulus': modulus,
+                'residue': (int(mods[0]['residue']) + int(mods[1]['residue'])) % modulus}
+    if rule == 'valuation_mod_of_factored_power':
+        factored = next((p for p in premises if p['kind'] == 'eq_factored'), None)
+        power_fact = next((p for p in premises if p['kind'] == 'perfect_power'), None)
+        require(factored is not None and power_fact is not None, '缺分解或完全幂前提')
+        require(power_fact['expr'] == factored['expr'], '完全幂对象与分解右端不符')
+        factors = [decode_poly(f) for f in factored['factors']]
+        # eq_factored 事实的语义即"各因子之积在上下文等式下等于 expr"
+        # (factor_eq 规则的两种情形)，与 perfect_power_extract 的信任方式一致，
+        # 不在此重复验证乘积恒等式。
+        k = int(power_fact['power'])
+        prime = int(aux['prime'])
+        modulus = int(aux['modulus'])
+        index = int(aux['factor_index'])
+        require(_is_prime(prime) and modulus > 0 and k % modulus == 0
+                and 0 <= index < len(factors), '参数不合法')
+        require(any(p['kind'] == 'nonzero'
+                    and decode_poly(p['poly']) == factors[index] for p in premises),
+                '目标因子需要非零前提')
+        residue_sum = 0
+        for j, other in enumerate(factors):
+            if j == index:
+                continue
+            require(any(p['kind'] == 'nonzero' and decode_poly(p['poly']) == other
+                        for p in premises), '其他因子需要非零前提')
+            match = next((p for p in premises
+                          if p.get('prime') == prime
+                          and p['kind'] in ('valuation_mod', 'valuation_eq')
+                          and decode_poly(p['expr']) == other), None)
+            require(match is not None, '缺其他因子的赋值前提')
+            if match['kind'] == 'valuation_mod':
+                require(int(match['modulus']) == modulus, '赋值模数不符')
+                residue_sum += int(match['residue'])
+            else:
+                residue_sum += int(match['bound'])
+        return {'kind': 'valuation_mod', 'prime': prime,
+                'expr': factored['factors'][index], 'modulus': modulus,
+                'residue': (-residue_sum) % modulus}
+    if rule == 'perfect_power_of_pow':
+        require(not premises, 'perfect_power_of_pow 无前提')
+        k = int(aux['power'])
+        require(k >= 2, '幂至少为 2')
+        root = decode_poly(aux['root'])
+        return {'kind': 'perfect_power',
+                'expr': encode_poly(power(root, k)), 'power': k}
+    if rule == 'coprime_of_gcd_eq_one':
+        require(len(premises) >= 1 and premises[0]['kind'] == 'gcd_eq', '前提必须是 gcd 等值')
+        require(_const_int(decode_poly(premises[0]['value'])) == 1, 'gcd 值必须为 1')
+        return {'kind': 'coprime', 'a': premises[0]['a'], 'b': premises[0]['b']}
+    if rule == 'gcd_dvd_of_coprime':
+        require(len(premises) == 1 and premises[0]['kind'] == 'coprime', '前提必须为互素')
+        return {'kind': 'gcd_dvd', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'bound': encode_poly({'': Fraction(1)})}
+    if rule == 'nonzero_of_pow':
+        require(len(premises) == 1 and premises[0]['kind'] == 'nonzero', '前提必须为非零')
+        k = int(aux['power'])
+        require(k >= 2, '幂至少为 2')
+        root = decode_poly(premises[0]['poly'])
+        return {'kind': 'nonzero', 'poly': encode_poly(power(root, k))}
+    if rule == 'coprime_of_minimal_solution':
+        eq_fact = next((p for p in premises if p['kind'] == 'eq'), None)
+        min_fact = next((p for p in premises if p['kind'] == 'minimal_solution'), None)
+        require(eq_fact is not None and min_fact is not None and len(premises) >= 2, '缺前提')
+        poly = decode_poly(eq_fact['poly'])
+        require(decode_poly(min_fact['poly']) == poly, '最小解前提与方程不符')
+        a, b, c = aux['a'], aux['b'], aux['c']
+        e = int(aux['exponent'])
+        require(len({a, b, c}) == 3 and all(len(v) == 1 for v in (a, b, c))
+                and e >= 2, '变量参数不合法')
+        require(all(domains.get(v) in ('posint', 'pos') for v in (a, b, c)),
+                '变量须为正整数')
+        require(all(coeff.denominator == 1 for coeff in poly.values()), '须为整系数')
+        require(poly and all(len(t) == e for t in poly), '须为 e 次齐次式')
+        c_term = c * e
+        require(c_term in poly and poly[c_term] in (Fraction(1), Fraction(-1)),
+                '须含恰一次项 +-c^e')
+        f1_terms = [t for t in poly if t != c_term]
+        require(f1_terms and all(set(t) <= {a, b} for t in f1_terms),
+                '其余单项式须只含 a,b 且次数为 e')
+        require(any(a in t for t in f1_terms) and any(b in t for t in f1_terms),
+                'a,b 须都出现在其余部分')
+        # 附加约束（第十一阶段补充）：minimal_solution 可声明 constraints
+        # （最小性所针对的全部附加约束，规划器生成时写入）。声明后每个
+        # 约束事实必须同时出现在前提中，且在缩放（全体变量同除以 p）下
+        # 保持，否则缩小后的解可能违反约束、与最小性不矛盾，规则拒绝。
+        # 未声明 constraints 是旧证书的全局最小语义（只对主方程最小）。
+        constraints = min_fact.get('constraints') or []
+        if constraints:
+            premise_keys = {_canon_fact(p) for p in premises}
+            scaled_vars = {ch for term in poly for ch in term}
+            for constraint in constraints:
+                require(_canon_fact(constraint) in premise_keys,
+                        '最小解附加约束未作为前提传入')
+                require(_scaling_preserving(constraint, scaled_vars),
+                        '最小解附加约束在缩放下不保持')
+        return {'kind': 'coprime', 'a': encode_poly({a: Fraction(1)}),
+                'b': encode_poly({b: Fraction(1)})}
+    if rule == 'contradiction_mod_enum_empty':
+        # 前提（等式+过滤事实）在该模数下无剩余类满足 → 在 Z 中无解
+        eq_polys = []
+        filter_facts = []
+        variables = set(aux.get('variables', []))
+        for premise in premises:
+            if premise['kind'] == 'eq':
+                poly = decode_poly(premise['poly'])
+                require(all(c.denominator == 1 for c in poly.values()), '模枚举要求整系数')
+                eq_polys.append(poly)
+                variables.update(ch for term in poly for ch in term)
+            elif premise['kind'] in _FILTER_KINDS:
+                filter_facts.append(premise)
+                for key in ('expr', 'a', 'b'):
+                    if key in premise and isinstance(premise[key], dict):
+                        variables.update(ch for term in premise[key] for ch in term)
+            else:
+                require(False, '模枚举矛盾前提类型不符')
+        variables = sorted(variables)
+        enum_modulus = int(aux['enum_modulus'])
+        require(enum_modulus >= 2 and enum_modulus ** len(variables) <= 300000,
+                '模枚举规模过大')
+        descriptors = _make_filter_descriptors(filter_facts, enum_modulus)
+        _varset = set(variables)
+
+        def _desc_ok(desc):
+            kind_d, poly_d, third_d, _t = desc
+            if {ch for term in poly_d for ch in term} - _varset:
+                return False
+            if kind_d == 'coprime' and {ch for term in third_d for ch in term} - _varset:
+                return False
+            return True
+
+        descriptors = [d for d in descriptors if _desc_ok(d)]
+        for env in _residue_tuples(eq_polys, variables, enum_modulus):
+            if _env_ok_descriptors(env, descriptors):
+                require(False, '剩余类非空，不能推出矛盾')
+        return {'kind': 'false'}
+    if rule == 'contradiction_valuation_mod':
+        require(len(premises) == 2 and all(p['kind'] == 'valuation_mod' for p in premises)
+                and premises[0]['prime'] == premises[1]['prime']
+                and premises[0]['expr'] == premises[1]['expr']
+                and premises[0]['modulus'] == premises[1]['modulus']
+                and int(premises[0]['modulus']) > 0
+                and int(premises[0]['residue']) % int(premises[0]['modulus'])
+                != int(premises[1]['residue']) % int(premises[1]['modulus']),
+                '赋值剩余类矛盾前提不符')
+        return {'kind': 'false'}
+    if rule == 'contradiction_minimal_smaller':
+        min_fact = next((p for p in premises if p['kind'] == 'minimal_solution'), None)
+        eq_facts = [p for p in premises if p['kind'] == 'eq']
+        ge_fact = next((p for p in premises if p['kind'] == 'ge'), None)
+        require(min_fact is not None and ge_fact is not None
+                and len(premises) >= 4, '缺最小解/等式/大小前提')
+        poly = decode_poly(aux['poly'])
+        require(decode_poly(min_fact['poly']) == poly, '最小解前提与方程不符')
+        require(any(decode_poly(f['poly']) == poly for f in eq_facts),
+                '缺原方程等式前提')
+        vars_ = list(aux['vars'])
+        image_vars = list(aux['image_vars'])
+        require(len(vars_) == len(image_vars) and vars_ and len(set(vars_)) == len(vars_)
+                and len(set(image_vars)) == len(image_vars)
+                and not set(vars_) & set(image_vars)
+                and all(len(v) == 1 for v in vars_ + image_vars), '变量参数不合法')
+        require(all(domains.get(v) in ('posint', 'pos') for v in vars_ + image_vars),
+                '原变量与像变量须为正整数')
+        mapping = dict(zip(vars_, image_vars))
+        image_poly = {}
+        for term, coeff in poly.items():
+            new_term = ''.join(mapping.get(ch, ch) for ch in term)
+            image_poly[new_term] = image_poly.get(new_term, Fraction(0)) + coeff
+        image_poly = {t: c for t, c in image_poly.items() if c}
+        require(any(decode_poly(f['poly']) == image_poly for f in eq_facts),
+                '缺像变量方程前提（须为原方程的变量替换像）')
+        expected_diff = {'': Fraction(-1)}
+        for v in vars_:
+            expected_diff[v] = expected_diff.get(v, Fraction(0)) + 1
+        for v in image_vars:
+            expected_diff[v] = expected_diff.get(v, Fraction(0)) - 1
+        require(any(decode_poly(f['poly']) == expected_diff
+                    for f in premises if f['kind'] == 'ge'),
+                '大小前提须为和之差减一的非负式')
+        # 附加约束：像解须满足最小性针对的全部附加约束才与最小性矛盾；
+        # 约束须作为前提出现且在变量替换（原变量 = 素数 × 像变量）下保持。
+        constraints = min_fact.get('constraints') or []
+        if constraints:
+            premise_keys = {_canon_fact(p) for p in premises}
+            for constraint in constraints:
+                require(_canon_fact(constraint) in premise_keys,
+                        '最小解附加约束未作为前提传入')
+                require(_scaling_preserving(constraint, set(vars_)),
+                        '最小解附加约束在变量替换下不保持')
+        return {'kind': 'false'}
     raise InvalidProof(f'未知规则 {rule}')
+
+
+_FILTER_KINDS = ('congruent', 'divides', 'not_divides', 'coprime', 'gcd_eq',
+                 'valuation_ge', 'valuation_eq', 'valuation_mod')
+
+
+def _make_filter_descriptors(filter_facts, enum_modulus):
+    """把附加事实预编译为 (kind, poly, mod, target) 描述子（解码只做一次）：
+    仅当枚举模数能决定该条件时保留，否则忽略（弱化但仍成立）。"""
+    descriptors = []
+    for fact in filter_facts:
+        kind = fact['kind']
+        if kind == 'congruent':
+            m = int(fact['modulus'])
+            if m > 0 and enum_modulus % m == 0:
+                descriptors.append(('cong', decode_poly(fact['expr']), m,
+                                    int(fact['residue']) % m))
+        elif kind in ('divides', 'not_divides'):
+            dval = _const_value(decode_poly(fact['divisor']))
+            if dval is None or dval.denominator != 1 or dval == 0:
+                continue
+            d = abs(int(dval))
+            if enum_modulus % d == 0:
+                descriptors.append((kind, decode_poly(fact['expr']), d, 0))
+        elif kind in ('coprime', 'gcd_eq'):
+            if kind == 'gcd_eq' and _const_value(decode_poly(fact['value'])) != 1:
+                continue
+            primes = tuple(_prime_factors(enum_modulus))
+            if primes:
+                descriptors.append(('coprime', decode_poly(fact['a']),
+                                    decode_poly(fact['b']), primes))
+        elif kind == 'valuation_ge':
+            p = int(fact['prime'])
+            if int(fact['bound']) >= 1 and enum_modulus % p == 0:
+                descriptors.append(('vge1', decode_poly(fact['expr']), p, 0))
+        elif kind == 'valuation_eq':
+            p = int(fact['prime'])
+            if int(fact['bound']) >= 0 and enum_modulus % p == 0:
+                descriptors.append(('veq0' if int(fact['bound']) == 0 else 'veqge',
+                                    decode_poly(fact['expr']), p, 0))
+        elif kind == 'valuation_mod':
+            continue
+    return descriptors
+
+
+def _env_ok_descriptors(env, descriptors):
+    for kind, poly, mod, target in descriptors:
+        if kind == 'coprime':
+            for p in target:
+                if _eval_poly_mod(poly, env, p) == 0 \
+                        and _eval_poly_mod(mod, env, p) == 0:
+                    return False
+            continue
+        value = _eval_poly_mod(poly, env, mod)
+        if value is None:
+            continue
+        if kind == 'cong':
+            if value != target:
+                return False
+        elif kind == 'divides':
+            if value != 0:
+                return False
+        elif kind == 'not_divides':
+            if value == 0:
+                return False
+        elif kind == 'vge1':
+            if value != 0:
+                return False
+        elif kind == 'veqge':
+            if value != 0:
+                return False
+        elif kind == 'veq0':
+            if value == 0:
+                return False
+    return True
+
+
+def _tuple_filters_ok(env, enum_modulus, filter_facts):
+    return _env_ok_descriptors(env, _make_filter_descriptors(filter_facts, enum_modulus))
 
 
 def _derive_mod_enum(rule, premises, aux, domains):
     eq_polys = []
+    filter_facts = []
     variables = set(aux.get('variables', []))
     for premise in premises:
-        require(premise['kind'] == 'eq', '模枚举前提必须是等式')
-        poly = decode_poly(premise['poly'])
-        require(all(c.denominator == 1 for c in poly.values()), '模枚举要求整系数')
-        eq_polys.append(poly)
-        variables.update(ch for term in poly for ch in term)
+        if premise['kind'] == 'eq':
+            poly = decode_poly(premise['poly'])
+            require(all(c.denominator == 1 for c in poly.values()), '模枚举要求整系数')
+            eq_polys.append(poly)
+            variables.update(ch for term in poly for ch in term)
+        elif premise['kind'] in _FILTER_KINDS:
+            filter_facts.append(premise)
+            for key in ('expr', 'a', 'b'):
+                if key in premise and isinstance(premise[key], dict):
+                    variables.update(ch for term in premise[key] for ch in term)
+        else:
+            require(False, '模枚举前提类型不符')
     exprs = []
     if rule == 'mod_enum_congruent':
         exprs = [decode_poly(aux['expr'])]
@@ -559,7 +1074,21 @@ def _derive_mod_enum(rule, premises, aux, domains):
     enum_modulus = int(aux['enum_modulus'])
     require(enum_modulus % claimed_modulus == 0, '枚举模数必须是声明模数的倍数')
     require(enum_modulus ** len(variables) <= 300000, '模枚举规模过大')
-    tuples = list(_residue_tuples(eq_polys, variables, enum_modulus))
+    _descriptors = _make_filter_descriptors(filter_facts, enum_modulus)
+    # 变量未被枚举覆盖的过滤条件无法安全判定，丢弃（弱化但仍成立）
+    _varset = set(variables)
+
+    def _descriptor_vars_ok(desc):
+        kind_d, poly_d, third_d, _t = desc
+        if {ch for term in poly_d for ch in term} - _varset:
+            return False
+        if kind_d == 'coprime' and {ch for term in third_d for ch in term} - _varset:
+            return False
+        return True
+
+    _descriptors = [d for d in _descriptors if _descriptor_vars_ok(d)]
+    tuples = [env for env in _residue_tuples(eq_polys, variables, enum_modulus)
+              if _env_ok_descriptors(env, _descriptors)]
     if rule == 'mod_enum_congruent':
         residues = set()
         expr = decode_poly(aux['expr'])

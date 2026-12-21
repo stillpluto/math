@@ -1,6 +1,8 @@
 """第十阶段消融基准：A 前向饱和 / B 增量+相关性过滤 / C 双向 / D 双向+分类。
 
 所有模式使用相同数学规则集，仅搜索策略不同；每模式独立进程运行。
+注意 prove_fact 的 mode='A' 是第八阶段历史对照（仅相位8规则），
+故 A 模式改用 mode='F'（全部当前规则、无相关性过滤的纯前向策略）。
 """
 import argparse
 import json
@@ -29,7 +31,7 @@ def _run_case(case, mode):
     t0 = time.monotonic()
     if mode == 'A':
         result = prove_fact(case['target'], case['givens'], case['domains'],
-                            time_budget=20, mode='A')
+                            time_budget=20, mode='F')
     elif mode == 'B':
         result = prove_fact(case['target'], case['givens'], case['domains'],
                             time_budget=20, mode='C')
@@ -66,7 +68,7 @@ def _flt3_trace(mode):
     domains = {'x': 'posint', 'y': 'posint', 'z': 'posint'}
     if mode in ('A', 'B'):
         result = prove_fact({'kind': 'false'}, givens, domains,
-                            time_budget=25, mode=mode)
+                            time_budget=25, mode='F' if mode == 'A' else mode)
         facts = result.get('derived_facts', [])
         return {'mode': mode, 'status': result['status'], 'stats': result['stats'],
                 'key_facts': _key_facts(facts), 'case_attempts': []}
