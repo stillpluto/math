@@ -414,6 +414,206 @@ def run_active_real(rounds_global=3, rounds_slice=8, batch=20, query_budget=260)
             'stable': stable is not None}
 
 
+def run_invariant_experiment(rounds=6, batch=20, query_budget=500, blind_count=200):
+    """不变量与适用条件主动实验（最终实验）。
+
+    oracle 只许调用第二阶段精确 M(Q) 计算器；不读取第三阶段文件，
+    不预置目标条件。轨迹记录每轮原因、批评样本与查询成本。
+    """
+    import random as _random
+
+    from descent import discocheck as dc
+    from descent.conjecture import discover as _discover
+    from descent.invariant import (derived_features, find_transform, gen_transforms,
+                                   search_conditions, transform_form,
+                                   transform_invariance_report)
+
+    with open('results/euclid-classification.json', encoding='utf-8') as fh:
+        classification = json.load(fh)
+    cache = {}
+    for key, value in classification['forms_M'].items():
+        cache[tuple(int(v) for v in key.strip('()').split(','))] = F(value[0], value[1])
+    queries = [0]
+
+    def oracle(form):
+        if form not in cache:
+            queries[0] += 1
+            cache[form] = dc.voronoi_upper_bound(form)[0]
+        return cache[form]
+
+    def feat_vec(form):
+        a, b, c = form
+        return (F(a), F(b), F(c), F(abs(b * b - 4 * a * c)))
+
+    def random_forms(rng, count, amax, cmax, bmax, seen):
+        out = []
+        attempts = 0
+        while len(out) < count and attempts < 20000:
+            attempts += 1
+            a = rng.randint(1, amax)
+            c = rng.randint(1, cmax)
+            b = rng.randint(-bmax, bmax)
+            form = (a, b, c)
+            if b * b < 4 * a * c and form not in seen and form not in out:
+                out.append(form)
+        return out
+
+    def label_of(form):
+        return {'form': list(form), 'features': derived_features(form),
+                'label': incumbent_predict(feat_vec(form)) == oracle(form)}
+
+    trajectory = []
+    # 1) 切片上的既有稳定猜想作为待扩张的基准公式（在 A 最小切片上重新拟合）
+    all_forms = sorted(cache)
+    min_first = min(f[0] for f in all_forms)
+    slice_samples = [(feat_vec(f), cache[f]) for f in all_forms if f[0] == min_first]
+    incumbent = _discover(slice_samples)['candidates'][0]
+
+    def incumbent_predict(x):
+        from descent.conjecture import eval_candidate
+        return eval_candidate(incumbent, x)
+
+    # 1b) 在切片上主动再拟合：用随机新点挑战并回灌反例，直到稳定
+    rng_slice = _random.Random(7)
+    slice_pool = []
+    while len(slice_pool) < 120:
+        b = rng_slice.randint(-8, 8)
+        c = rng_slice.randint(1, 18)
+        form = (min_first, b, c)
+        if b * b < 4 * min_first * c and form not in slice_pool:
+            slice_pool.append(form)
+    slice_current = list(slice_samples)
+    for rnd in range(5):
+        found_slice = _discover(slice_current)
+        if not found_slice['candidates']:
+            break
+        incumbent = found_slice['candidates'][0]
+        batch_forms = slice_pool[rnd * 20:(rnd + 1) * 20]
+        bad_forms = [f for f in batch_forms
+                     if incumbent_predict(feat_vec(f)) != oracle(f)]
+        trajectory.append({'phase': 'slice_refit', 'round': rnd,
+                           'samples': len(slice_current), 'failures': len(bad_forms),
+                           'queries': queries[0]})
+        if not bad_forms:
+            break
+        for form in bad_forms[:10]:
+            slice_current.append((feat_vec(form), oracle(form)))
+
+    # 2) 变换不变性实验
+    rng = _random.Random(123)
+    probe_forms = random_forms(rng, 24, 12, 12, 12, set(cache))
+    transforms = gen_transforms(2)
+    m_inv = d_inv = total = 0
+    for form in probe_forms:
+        chosen = [transforms[(rng.randrange(len(transforms)))] for _ in range(4)]
+        for row in transform_invariance_report(form, oracle, chosen):
+            total += 1
+            m_inv += row['M_invariant']
+            d_inv += row['disc_invariant']
+    trajectory.append({'phase': 'transform_invariance', 'forms': len(probe_forms),
+                       'comparisons': total, 'M_invariant': m_inv,
+                       'disc_invariant': d_inv, 'queries': queries[0]})
+
+    # 3) 初始带标签数据：第二阶段全部 + 随机全局采样
+    labeled = [label_of(f) for f in all_forms]
+    rng_init = _random.Random(11)
+    for form in random_forms(rng_init, 60, 12, 12, 12, set(cache)):
+        labeled.append(label_of(form))
+    conditions = search_conditions(labeled)
+    best = conditions[0] if conditions else None
+    trajectory.append({'phase': 'condition_search', 'initial_labeled': len(labeled),
+                       'best': best, 'queries': queries[0]})
+
+    def holds(condition, form):
+        feats = derived_features(form)
+        return all((feats[p[0]] == p[2]) if p[1] == 'eq' else
+                   (feats[p[0]] <= p[2]) if p[1] == 'le' else (feats[p[0]] >= p[2])
+                   for p in condition)
+
+    # 4) 主动扩张轮：在当前条件下采样挑战，失败回灌并重搜条件
+    stable = False
+    rng_active = _random.Random(2027)
+    for rnd in range(rounds):
+        if queries[0] >= query_budget or best is None:
+            break
+        condition = [tuple(p) for p in best['condition']]
+        batch_forms = []
+        attempts = 0
+        while len(batch_forms) < batch and attempts < 5000:
+            attempts += 1
+            form = random_forms(rng_active, 1, 20, 20, 20, set(cache))[0] \
+                if random_forms else None
+            if form is not None and holds(condition, form) and form not in batch_forms:
+                batch_forms.append(form)
+        failures = [f for f in batch_forms if incumbent_predict(feat_vec(f)) != oracle(f)]
+        trajectory.append({'phase': 'active_expand', 'round': rnd, 'condition': best['condition'],
+                           'batch': len(batch_forms), 'failures': len(failures),
+                           'examples': [list(f) for f in failures[:5]],
+                           'queries': queries[0]})
+        for form in batch_forms:
+            labeled.append(label_of(form))
+        if not failures:
+            confirm = []
+            attempts = 0
+            while len(confirm) < batch and attempts < 5000:
+                attempts += 1
+                cand_pool = random_forms(rng_active, 1, 20, 20, 20, set(cache))
+                if cand_pool and holds(condition, cand_pool[0]) and cand_pool[0] not in confirm:
+                    confirm.append(cand_pool[0])
+            confirm_bad = [f for f in confirm
+                           if incumbent_predict(feat_vec(f)) != oracle(f)]
+            trajectory[-1]['confirm_failures'] = len(confirm_bad)
+            trajectory[-1]['queries'] = queries[0]
+            if not confirm_bad:
+                stable = True
+                break
+            failures = confirm_bad
+            batch_forms = confirm
+            for form in batch_forms:
+                labeled.append(label_of(form))
+        conditions = search_conditions(labeled)
+        best = conditions[0] if conditions else None
+    # 5) 独立盲测（不同种子、更大范围）
+    rng_blind = _random.Random(999)
+    blind_forms = random_forms(rng_blind, blind_count, 30, 30, 30, set())
+    blind_inside = [f for f in blind_forms if best is not None and holds([tuple(p) for p in best['condition']], f)]
+    blind_bad = [f for f in blind_inside if incumbent_predict(feat_vec(f)) != oracle(f)]
+    # 分层盲测：定向采样条件内二次型，测条件内精度（与无条件覆盖率分开报告）
+    stratified = []
+    if best is not None:
+        rng_strat = _random.Random(555)
+        attempts = 0
+        cond_tuple = [tuple(p) for p in best['condition']]
+        while len(stratified) < 60 and attempts < 20000:
+            attempts += 1
+            cand_pool = random_forms(rng_strat, 1, 30, 30, 30, set())
+            if cand_pool and holds(cond_tuple, cand_pool[0]) and cand_pool[0] not in stratified:
+                stratified.append(cand_pool[0])
+    strat_bad = [f for f in stratified if incumbent_predict(feat_vec(f)) != oracle(f)]
+    # 等价关系抽查：条件内二次型能否由有界整数变换送回首系数为最小值的切片
+    equiv_hits = 0
+    for form in stratified[:60]:
+        if find_transform(form, lambda nf: nf[0] == min_first, bound=3) is not None:
+            equiv_hits += 1
+    return {'trajectory': trajectory, 'queries': queries[0],
+            'best_condition': None if best is None else best['condition'],
+            'stable': stable,
+            'incumbent_top': describe_cached(incumbent),
+            'blind': {'forms': len(blind_forms), 'inside': len(blind_inside),
+                      'counterexamples': len(blind_bad),
+                      'counterexample_forms': [list(f) for f in blind_bad[:10]],
+                      'stratified_inside': len(stratified),
+                      'stratified_counterexamples': len(strat_bad),
+                      'stratified_counterexample_forms': [list(f) for f in strat_bad[:10]],
+                      'equiv_to_slice_checked': min(60, len(stratified)),
+                      'equiv_to_slice_found': equiv_hits}}
+
+
+def describe_cached(candidate):
+    from descent.conjecture import describe
+    return describe(candidate)[:400]
+
+
 def run_benchmark(with_min_samples=True):
     started = time.monotonic()
     rows = []
@@ -440,6 +640,7 @@ def run_benchmark(with_min_samples=True):
         print(f"{dataset['name']}: survivors={len(found['candidates'])} "
               f"any_ok={real_rows[-1]['any_ok']}", flush=True)
     active = run_active_real()
+    invariant = run_invariant_experiment()
     non_noise = [r for r in rows if r['category'] != 'noise']
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     peak_mb = peak / 1e6 if sys.platform == 'darwin' else peak / 1024
@@ -447,6 +648,7 @@ def run_benchmark(with_min_samples=True):
         'datasets': rows,
         'real_phase2': real_rows,
         'active_real': active,
+        'invariant_experiment': invariant,
         'summary': {
             'total_synthetic': len(rows),
             'non_noise': len(non_noise),
@@ -457,6 +659,11 @@ def run_benchmark(with_min_samples=True):
             'false_conjectures_total': sum(r['false_conjectures'] for r in rows),
             'active_real_stable': active['stable'],
             'active_real_queries': active['queries'],
+            'invariant_condition': invariant['best_condition'],
+            'invariant_stable': invariant['stable'],
+            'invariant_queries': invariant['queries'],
+            'blind_counterexamples': invariant['blind']['counterexamples'],
+            'blind_stratified_counterexamples': invariant['blind']['stratified_counterexamples'],
             'elapsed_s': round(time.monotonic() - started, 3),
             'peak_mb': round(peak_mb, 1),
         },

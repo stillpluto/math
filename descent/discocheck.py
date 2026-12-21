@@ -271,7 +271,15 @@ def voronoi_upper_bound(form):
 
     square = [(Fraction(0), Fraction(0)), (Fraction(1), Fraction(0)),
               (Fraction(1), Fraction(1)), (Fraction(0), Fraction(1))]
-    centers = [(x, y) for x in range(-2, 4) for y in range(-2, 4)]
+    # 中心范围自适应：最近格点距方内点 ≤ 上界 (A+C+|B|)/4，
+    # 由 κ 下界得坐标范围；小形式时退化为原来的 [-2,3] 盒子附近
+    bound = Fraction(a + c + abs(b), 4)
+    kval = kappa(form)
+    radius = 2
+    while Fraction(radius * radius) * kval < bound:
+        radius += 1
+    centers = [(x, y) for x in range(-radius, radius + 2)
+               for y in range(-radius, radius + 2)]
     best = Fraction(0)
     best_point = (Fraction(0), Fraction(0))
     for z in centers:

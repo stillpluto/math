@@ -16,7 +16,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.013,
+   "elapsed_s": 0.01,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -41,7 +41,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.036,
+   "elapsed_s": 0.009,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -66,7 +66,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.013,
+   "elapsed_s": 0.01,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -91,7 +91,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.011,
+   "elapsed_s": 0.01,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -116,7 +116,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.014,
+   "elapsed_s": 0.012,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -141,7 +141,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.008,
+   "elapsed_s": 0.007,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -166,7 +166,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.013,
+   "elapsed_s": 0.012,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -191,7 +191,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.01,
+   "elapsed_s": 0.009,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -216,7 +216,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.009,
+   "elapsed_s": 0.008,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -241,7 +241,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.12,
+   "elapsed_s": 0.114,
    "stats": {
     "samples": 30,
     "train": 20,
@@ -266,7 +266,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.111,
+   "elapsed_s": 0.11,
    "stats": {
     "samples": 30,
     "train": 20,
@@ -316,7 +316,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.627,
+   "elapsed_s": 0.621,
    "stats": {
     "samples": 64,
     "train": 43,
@@ -391,7 +391,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.01,
+   "elapsed_s": 0.009,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -416,7 +416,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.014,
+   "elapsed_s": 0.013,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -466,7 +466,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.026,
+   "elapsed_s": 0.025,
    "stats": {
     "samples": 16,
     "train": 11,
@@ -491,7 +491,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.116,
+   "elapsed_s": 0.115,
    "stats": {
     "samples": 30,
     "train": 20,
@@ -654,7 +654,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.008,
+   "elapsed_s": 0.007,
    "stats": {
     "samples": 24,
     "train": 16,
@@ -754,7 +754,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 1,
-   "elapsed_s": 0.101,
+   "elapsed_s": 0.103,
    "stats": {
     "samples": 30,
     "train": 20,
@@ -888,7 +888,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.008,
+   "elapsed_s": 0.009,
    "stats": {
     "samples": 20,
     "train": 14,
@@ -963,7 +963,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.088,
+   "elapsed_s": 0.089,
    "stats": {
     "samples": 30,
     "train": 20,
@@ -988,7 +988,7 @@
    "top1_ok": true,
    "top5_ok": true,
    "false_conjectures": 0,
-   "elapsed_s": 0.009,
+   "elapsed_s": 0.01,
    "stats": {
     "samples": 25,
     "train": 17,
@@ -1022,7 +1022,7 @@
    "top1_ok": false,
    "top5_ok": false,
    "false_conjectures": 0,
-   "elapsed_s": 0.004,
+   "elapsed_s": 0.005,
    "stats": {
     "samples": 15,
     "train": 10,
@@ -1232,6 +1232,89 @@
   "stable_candidate": "piecewise by ('mod', 1, 2): groups=[0, 1]",
   "stable": true
  },
+ "invariant_experiment": {
+  "trajectory": [
+   {
+    "phase": "slice_refit",
+    "round": 0,
+    "samples": 15,
+    "failures": 8,
+    "queries": 18
+   },
+   {
+    "phase": "slice_refit",
+    "round": 1,
+    "samples": 23,
+    "failures": 0,
+    "queries": 37
+   },
+   {
+    "phase": "transform_invariance",
+    "forms": 24,
+    "comparisons": 96,
+    "M_invariant": 96,
+    "disc_invariant": 96,
+    "queries": 149
+   },
+   {
+    "phase": "condition_search",
+    "initial_labeled": 95,
+    "best": {
+     "condition": [
+      [
+       "minval_box",
+       "eq",
+       1
+      ]
+     ],
+     "n_predicates": 1,
+     "inside": 40,
+     "precision": "1",
+     "coverage": "8/19",
+     "recall": "1",
+     "counterexamples": []
+    },
+    "queries": 209
+   },
+   {
+    "phase": "active_expand",
+    "round": 0,
+    "condition": [
+     [
+      "minval_box",
+      "eq",
+      1
+     ]
+    ],
+    "batch": 20,
+    "failures": 0,
+    "examples": [],
+    "queries": 249,
+    "confirm_failures": 0
+   }
+  ],
+  "queries": 307,
+  "best_condition": [
+   [
+    "minval_box",
+    "eq",
+    1
+   ]
+  ],
+  "stable": true,
+  "incumbent_top": "piecewise by ('mod', 1, 2): groups=[0, 1]",
+  "blind": {
+   "forms": 200,
+   "inside": 9,
+   "counterexamples": 0,
+   "counterexample_forms": [],
+   "stratified_inside": 60,
+   "stratified_counterexamples": 0,
+   "stratified_counterexample_forms": [],
+   "equiv_to_slice_checked": 60,
+   "equiv_to_slice_found": 60
+  }
+ },
  "summary": {
   "total_synthetic": 48,
   "non_noise": 44,
@@ -1241,7 +1324,18 @@
   "false_conjectures_total": 1,
   "active_real_stable": true,
   "active_real_queries": 120,
-  "elapsed_s": 10.235,
-  "peak_mb": 31.9
+  "invariant_condition": [
+   [
+    "minval_box",
+    "eq",
+    1
+   ]
+  ],
+  "invariant_stable": true,
+  "invariant_queries": 307,
+  "blind_counterexamples": 0,
+  "blind_stratified_counterexamples": 0,
+  "elapsed_s": 104.092,
+  "peak_mb": 32.6
  }
 }
