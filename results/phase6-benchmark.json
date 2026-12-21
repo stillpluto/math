@@ -1,0 +1,2472 @@
+{
+ "cases": [
+  {
+   "index": 0,
+   "name": "id_square",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 95,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 95,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 95,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 1,
+   "name": "id_diff_squares",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 93,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 93,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 93,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 2,
+   "name": "id_cube_sum",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 101,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 101,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 101,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 3,
+   "name": "id_three_vars",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0002,
+     "cert_bytes": 113,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 113,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 113,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 4,
+   "name": "id_quartic_product",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 108,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 108,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 108,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 5,
+   "name": "id_sos_expansion",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0002,
+     "cert_bytes": 115,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 115,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 115,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 6,
+   "name": "id_cauchy",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.008,
+     "verify_s": 0.0001,
+     "cert_bytes": 117,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 117,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 117,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 7,
+   "name": "id_given_product",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 209,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 209,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 209,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 8,
+   "name": "id_with_linear_given",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 170,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 170,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 170,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 9,
+   "name": "fact_norm_mult_even",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.036,
+     "verify_s": 0.0002,
+     "cert_bytes": 125,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 125,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 125,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 10,
+   "name": "fact_norm_mult_odd",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.036,
+     "verify_s": 0.0003,
+     "cert_bytes": 163,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0003,
+     "cert_bytes": 163,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0003,
+     "cert_bytes": 163,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 11,
+   "name": "fact_deep_hole_equidistant_e1",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0002,
+     "cert_bytes": 145,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 145,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 145,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 12,
+   "name": "fact_deep_hole_equidistant_e2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0002,
+     "cert_bytes": 141,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 141,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 141,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 13,
+   "name": "fact_deep_hole_lower_bound",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.834,
+     "verify_s": 0.0003,
+     "cert_bytes": 1656,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 1656,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 1656,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 14,
+   "name": "nn_amgm2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 164,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 164,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 164,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 15,
+   "name": "nn_sum_squares",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.007,
+     "verify_s": 0.0002,
+     "cert_bytes": 239,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 239,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 239,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 16,
+   "name": "nn_quad_form",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.005,
+     "verify_s": 0.0001,
+     "cert_bytes": 249,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 249,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 249,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 17,
+   "name": "nn_pair_squares",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.007,
+     "verify_s": 0.0001,
+     "cert_bytes": 253,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 253,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 253,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 18,
+   "name": "nn_four_vars",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.032,
+     "verify_s": 0.0002,
+     "cert_bytes": 334,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 334,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 334,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 19,
+   "name": "nn_schur3",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.367,
+     "verify_s": 0.0004,
+     "cert_bytes": 644,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0004,
+     "cert_bytes": 644,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0004,
+     "cert_bytes": 644,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 20,
+   "name": "nn_amgm3",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 2.516,
+     "verify_s": 0.0004,
+     "cert_bytes": 619,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 619,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0004,
+     "cert_bytes": 619,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 21,
+   "name": "nn_amgm4",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 16.124,
+     "verify_s": 0.0044,
+     "cert_bytes": 2167,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.005,
+     "verify_s": 0.0045,
+     "cert_bytes": 2167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.005,
+     "verify_s": 0.0042,
+     "cert_bytes": 2167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 22,
+   "name": "nn_cube_product",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.002,
+     "verify_s": 0.0001,
+     "cert_bytes": 233,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 233,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 233,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 23,
+   "name": "nn_quartic_product",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.202,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 24,
+   "name": "nn_cyclic_quartic",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.85,
+     "verify_s": 0.0004,
+     "cert_bytes": 630,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0004,
+     "cert_bytes": 630,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0005,
+     "cert_bytes": 630,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 25,
+   "name": "nn_schur4",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 1.513,
+     "verify_s": 0.0005,
+     "cert_bytes": 662,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0005,
+     "cert_bytes": 662,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0005,
+     "cert_bytes": 662,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 26,
+   "name": "nn_product_amgm",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 2.478,
+     "verify_s": 0.0004,
+     "cert_bytes": 626,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 626,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0003,
+     "cert_bytes": 626,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 27,
+   "name": "nn_vasc3",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 26.791,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 20.157,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 20.091,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 8
+    }
+   }
+  },
+  {
+   "index": 28,
+   "name": "nn_motzkin",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 8.452,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": false,
+     "tactic": "wamgm",
+     "elapsed_s": 8.519,
+     "verify_s": 0.0001,
+     "cert_bytes": 257,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": false,
+     "tactic": "wamgm",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 257,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 29,
+   "name": "nn_zero_sum",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.004,
+     "verify_s": 0.0001,
+     "cert_bytes": 248,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 248,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 248,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 30,
+   "name": "nn_fixed_sum",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 246,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 246,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 246,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 31,
+   "name": "int_nsq_ge_n",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 533,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 533,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": 533,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 32,
+   "name": "int_consecutive_product",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 537,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 537,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 537,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 33,
+   "name": "int_divisible6",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 710,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 710,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 710,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 34,
+   "name": "int_square_mod8",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 908,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 908,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 908,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 35,
+   "name": "int_no_solution_mod3",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": false,
+     "tactic": "scaling",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": false,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 36,
+   "name": "par_square_shift",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": 159,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": 159,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": 159,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 37,
+   "name": "par_quadratic",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 38,
+   "name": "par_cauchy",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 167,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 39,
+   "name": "par_scaled_square",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.047,
+     "verify_s": 0.0001,
+     "cert_bytes": 162,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": 162,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": 162,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 40,
+   "name": "false_amgm_coeff",
+   "expect": "disproved",
+   "modes": {
+    "A": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 41,
+   "name": "false_square_coeff",
+   "expect": "disproved",
+   "modes": {
+    "A": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 42,
+   "name": "false_integer_linear",
+   "expect": "disproved",
+   "modes": {
+    "A": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 43,
+   "name": "false_real_square",
+   "expect": "disproved",
+   "modes": {
+    "A": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "disproved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 44,
+   "name": "scaling_sqrt2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 45,
+   "name": "scaling_mod3",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.002,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 46,
+   "name": "scaling_x2_3y2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 47,
+   "name": "scaling_x2_7y2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.0,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 158,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 48,
+   "name": "scaling_sum_7z2",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.002,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "scaling",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 173,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 49,
+   "name": "descent_flt4_square",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.002,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "descent",
+     "elapsed_s": 0.035,
+     "verify_s": 0.0011,
+     "cert_bytes": 6071,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "descent",
+     "elapsed_s": 0.002,
+     "verify_s": 0.0017,
+     "cert_bytes": 6071,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 50,
+   "name": "descent_flt4",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.002,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "descent",
+     "elapsed_s": 0.056,
+     "verify_s": 0.001,
+     "cert_bytes": 6073,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "descent",
+     "elapsed_s": 0.001,
+     "verify_s": 0.001,
+     "cert_bytes": 6073,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 51,
+   "name": "descent_mixed_unknown",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.001,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.004,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.003,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 52,
+   "name": "wamgm_motzkin",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 8.592,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "wamgm",
+     "elapsed_s": 8.544,
+     "verify_s": 0.0001,
+     "cert_bytes": 257,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "wamgm",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 257,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 53,
+   "name": "wamgm_deg5",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.539,
+     "verify_s": 0.0002,
+     "cert_bytes": 291,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 291,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 291,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 54,
+   "name": "wamgm_deg6",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.182,
+     "verify_s": 0.0002,
+     "cert_bytes": 291,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 291,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0002,
+     "cert_bytes": 291,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 55,
+   "name": "wamgm_cyclic6",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.053,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 56,
+   "name": "wamgm_cyclic_mixed",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.052,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0006,
+     "cert_bytes": 636,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 57,
+   "name": "vasc3_combo",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 27.041,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 20.347,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 20.393,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 12
+    }
+   }
+  },
+  {
+   "index": 58,
+   "name": "lemma_prod_square",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.047,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.048,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "lemma_combo",
+     "elapsed_s": 0.101,
+     "verify_s": 0.0002,
+     "cert_bytes": 1516,
+     "cache_hit": false,
+     "lemmas_proved": 18
+    }
+   }
+  },
+  {
+   "index": 59,
+   "name": "lemma_prod_fourth",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 1.777,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 1.779,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "lemma_combo",
+     "elapsed_s": 3.628,
+     "verify_s": 0.0002,
+     "cert_bytes": 1528,
+     "cache_hit": false,
+     "lemmas_proved": 18
+    }
+   }
+  },
+  {
+   "index": 60,
+   "name": "lemma_prod_cube",
+   "expect": "unknown",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.725,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 0.717,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "unknown",
+     "ok": true,
+     "tactic": null,
+     "elapsed_s": 1.493,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 18
+    }
+   }
+  },
+  {
+   "index": 61,
+   "name": "lemma_sum_sq_given",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 1.81,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 1.812,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "lemma_combo",
+     "elapsed_s": 3.737,
+     "verify_s": 0.0002,
+     "cert_bytes": 1608,
+     "cache_hit": false,
+     "lemmas_proved": 18
+    }
+   }
+  },
+  {
+   "index": 62,
+   "name": "lemma_param_constraint",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.015,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "unknown",
+     "ok": false,
+     "tactic": null,
+     "elapsed_s": 0.015,
+     "verify_s": 0.0,
+     "cert_bytes": null,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "lemma_combo",
+     "elapsed_s": 0.037,
+     "verify_s": 0.0002,
+     "cert_bytes": 1414,
+     "cache_hit": false,
+     "lemmas_proved": 18
+    }
+   }
+  },
+  {
+   "index": 63,
+   "name": "combo_int_cases",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.001,
+     "verify_s": 0.0001,
+     "cert_bytes": 535,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 535,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 535,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 64,
+   "name": "combo_amgm_equality",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.011,
+     "verify_s": 0.0001,
+     "cert_bytes": 261,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 261,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 261,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  },
+  {
+   "index": 65,
+   "name": "combo_quartic_regression",
+   "expect": "proved",
+   "modes": {
+    "A": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.203,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": false,
+     "lemmas_proved": 0
+    },
+    "B": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    },
+    "C": {
+     "status": "proved",
+     "ok": true,
+     "tactic": "phase5",
+     "elapsed_s": 0.0,
+     "verify_s": 0.0001,
+     "cert_bytes": 287,
+     "cache_hit": true,
+     "lemmas_proved": 0
+    }
+   }
+  }
+ ],
+ "summary": {
+  "A": {
+   "correct": 54,
+   "proved": 44,
+   "disproved": 4,
+   "unknown": 18,
+   "elapsed_s": 101.4,
+   "max_cert_bytes": 2167
+  },
+  "B": {
+   "correct": 60,
+   "proved": 54,
+   "disproved": 4,
+   "unknown": 8,
+   "elapsed_s": 62.0,
+   "max_cert_bytes": 6073
+  },
+  "C": {
+   "correct": 64,
+   "proved": 58,
+   "disproved": 4,
+   "unknown": 4,
+   "elapsed_s": 49.5,
+   "max_cert_bytes": 6073
+  }
+ }
+}

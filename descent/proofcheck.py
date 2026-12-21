@@ -9,6 +9,9 @@ from fractions import Fraction
 
 from .statement import add, evaluate, mono, mul_unchecked, parse_problem, power
 
+# 加权 AM-GM 是核验器明示使用的标准不等式（权重为非负有理数、和为 1）；
+# scaling_descent 使用良基性：最小正整数解必被迫全同除。
+
 
 class InvalidProof(ValueError):
     pass
@@ -30,6 +33,10 @@ def decode_poly(data):
 
 def encode_poly(poly):
     return {k: str(Fraction(v)) for k, v in poly.items() if v}
+
+
+def _exp_of(mono_str, variables):
+    return tuple(mono_str.count(v) for v in variables)
 
 
 def _vars_of(poly):
@@ -143,9 +150,106 @@ def _check_case_coverage(split, var, domains, cases):
         require(False, f'未知分类类型 {split}')
 
 
-def replay(node, poly, domains, givens, goal_op):
+def replay(node, poly, domains, givens, goal_op, lemmas=()):
     """goal_op: '>=' 表示证 poly>=0，'=' 表示证 poly==0，'|' 表示整除（poly 需被模数整除，模数在节点中）。"""
     rule = node.get('rule')
+    if rule == 'lemma':
+        lemma_poly = decode_poly(node['lemma_poly'])
+        lemma_op = node['lemma_op']
+        # 引理证明不许使用其他引理（lemmas=()），禁止循环论证
+        replay(node['lemma_proof'], lemma_poly, domains, givens, lemma_op, ())
+        if lemma_op == '=':
+            replay(node['child'], poly, domains, givens + [lemma_poly], goal_op, lemmas)
+        else:
+            replay(node['child'], poly, domains, givens, goal_op, lemmas + (lemma_poly,))
+        return
+    if rule == 'lemma_combo':
+        require(goal_op == '>=', 'lemma_combo 只用于非负目标')
+        eq_coeffs = [Fraction(c) for c in node.get('eq_coeffs', [])]
+        ge_coeffs = [Fraction(c) for c in node.get('ge_coeffs', [])]
+        require(len(eq_coeffs) == len(givens), '等式组合系数个数不符')
+        require(len(ge_coeffs) == len(lemmas), '引理组合系数个数不符')
+        require(all(c >= 0 for c in ge_coeffs), '不等式引理系数必须非负')
+        total = decode_poly(node['remainder_poly'])
+        for coeff, given in zip(eq_coeffs, givens):
+            total = add(total, given, coeff)
+        for coeff, lemma in zip(ge_coeffs, lemmas):
+            total = add(total, lemma, coeff)
+        require(total == poly, '引理组合与目标不等')
+        replay(node['remainder_cert'], decode_poly(node['remainder_poly']),
+               domains, givens, '>=', lemmas)
+        return
+    if rule == 'wamgm':
+        require(goal_op == '>=', 'wamgm 只用于非负目标')
+        effective = _apply_multiplier(node, poly, domains)
+        total = decode_poly(node['remainder_poly'])
+        for group in node['groups']:
+            weights = [Fraction(w) for w in group['weights']]
+            amount = Fraction(group['amount'])
+            require(amount > 0 and all(w > 0 for w in weights)
+                    and sum(weights) == 1, '权重和必须为 1 且为正')
+            variables = sorted({ch for m in group['monos'] for ch in m} | set(group['target']))
+            exp_target = _exp_of(group['target'], variables)
+            combo = [Fraction(0)] * len(variables)
+            for weight, mono_str in zip(weights, group['monos']):
+                for v in set(mono_str):
+                    require(domains.get(v) in ('nn', 'nnint', 'pos', 'posint')
+                            or mono_str.count(v) % 2 == 0,
+                            '加权 AM-GM 单项式必须非负')
+                mono_exp = _exp_of(mono_str, variables)
+                combo = [c + weight * e for c, e in zip(combo, mono_exp)]
+                total = add(total, mono(mono_str) if mono_str else {'': Fraction(1)},
+                            amount * weight)
+            require(all(Fraction(e) == t for e, t in zip(combo, exp_target)),
+                    '指数凸组合不等于目标指数')
+            total = add(total, mono(group['target']) if group['target'] else {'': Fraction(1)},
+                        -amount)
+        require(total == effective, '加权 AM-GM 分解与目标不等')
+        _check_coeff(decode_poly(node['remainder_poly']), domains)
+        return
+    if rule == 'scaling_descent':
+        require(goal_op == '!=', 'scaling_descent 只用于非等号整数目标')
+        modulus, prime = node['modulus'], node['prime']
+        require(decode_poly(node['equation']) == poly, '缩放方程与目标不等')
+        degrees = {len(t) for t in poly}
+        require(len(degrees) == 1 and degrees.pop() >= 1, '缩放要求齐次方程')
+        variables = _vars_of(poly)
+        require(all(domains.get(v) in ('int', 'nnint', 'pos', 'posint') for v in variables),
+                '缩放要求整数变量')
+        require(modulus ** len(variables) <= 300000, '缩放枚举规模过大')
+        from itertools import product as _residue_product
+        for residues in _residue_product(range(modulus), repeat=len(variables)):
+            value = 0
+            for term, coeff in poly.items():
+                require(coeff.denominator == 1, '缩放要求整系数')
+                prod = int(coeff)
+                for v, r in zip(variables, residues):
+                    prod *= r ** term.count(v)
+                value += prod
+            if value % modulus == 0:
+                require(all(r % prime == 0 for r in residues),
+                        '存在不全整除的剩余类，缩放无效')
+        return
+    if rule == 'descent':
+        require(goal_op == '!=', 'descent 只用于非等号整数目标')
+        from .algebra import parse as _parse_equation
+        from .gdcheck import verify as _gd_verify
+        equation = _parse_equation(node['equation'])
+        converted = {}
+        for factors, coeff in equation.polynomial().items():
+            mono_str = ''.join(v * e for v, e in factors)
+            converted[mono_str] = Fraction(coeff)
+        require(converted == poly, '递降方程与目标不等')
+        _gd_verify(node['equation'], node['cert'])
+        return
+    if rule == 'eq_multiply':
+        require(goal_op == '=', 'eq_multiply 只用于等式目标')
+        factor = decode_poly(node['factor'])
+        index = node['given_index']
+        require(0 <= index < len(givens), 'eq_multiply 的等式编号越界')
+        require(mul_unchecked(factor, givens[index]) == poly,
+                'eq_multiply 乘积与目标不等')
+        return
     if rule == 'given_combination':
         require(goal_op == '=', 'given_combination 只用于等式目标')
         coeffs = [Fraction(c) for c in node['coeffs']]
@@ -194,8 +298,8 @@ def replay(node, poly, domains, givens, goal_op):
         factor = decode_poly(node['factor'])
         quotient = decode_poly(node['quotient'])
         require(mul_unchecked(factor, quotient) == poly, '乘积与目标不等')
-        replay(node['factor_cert'], factor, domains, givens, '>=')
-        replay(node['child'], quotient, domains, givens, '>=')
+        replay(node['factor_cert'], factor, domains, givens, '>=', ())
+        replay(node['child'], quotient, domains, givens, '>=', lemmas)
         return
     if rule == 'eliminate':
         var = node['var']
@@ -209,7 +313,8 @@ def replay(node, poly, domains, givens, goal_op):
         require(ok, '消元未用到任何已知等式')
         new_domains = {k: v for k, v in domains.items() if k != var}
         replay(node['child'], _substitute(poly, var, expr), new_domains,
-               [_substitute(g, var, expr) for g in givens], goal_op)
+               [_substitute(g, var, expr) for g in givens], goal_op,
+               tuple(_substitute(lemma, var, expr) for lemma in lemmas))
         return
     if rule == 'shift':
         var = node['var']
@@ -220,7 +325,7 @@ def replay(node, poly, domains, givens, goal_op):
         new_domains[new_var] = 'nnint'
         replay(node['child'], _substitute(poly, var, _shift(new_var, 1)),
                new_domains, [_substitute(g, var, _shift(new_var, 1)) for g in givens],
-               goal_op)
+               goal_op, tuple(_substitute(lemma, var, _shift(new_var, 1)) for lemma in lemmas))
         return
     if rule == 'case_split':
         var = node['var']
@@ -233,7 +338,8 @@ def replay(node, poly, domains, givens, goal_op):
             new_domains = {k: v for k, v in domains.items() if k != var}
             new_domains.update(case['domains'])
             replay(case['child'], _substitute(poly, var, subst), new_domains,
-                   [_substitute(g, var, subst) for g in givens], goal_op)
+                   [_substitute(g, var, subst) for g in givens], goal_op,
+                   tuple(_substitute(lemma, var, subst) for lemma in lemmas))
         return
     if rule == 'order_cases':
         variables = node['vars']
@@ -261,12 +367,15 @@ def replay(node, poly, domains, givens, goal_op):
                 new_domains[gap] = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'pos') else 'nn'
             substituted = poly
             substituted_givens = list(givens)
+            substituted_lemmas = list(lemmas)
             for var in perm:
                 substituted = _substitute(substituted, var, env[var])
                 substituted_givens = [_substitute(g, var, env[var])
                                       for g in substituted_givens]
+                substituted_lemmas = [_substitute(lemma, var, env[var])
+                                      for lemma in substituted_lemmas]
             replay(branch['child'], substituted, new_domains,
-                   substituted_givens, goal_op)
+                   substituted_givens, goal_op, tuple(substituted_lemmas))
         return
     if rule == 'residue_divide':
         require(goal_op == '|', 'residue_divide 只用于整除目标')

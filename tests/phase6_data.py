@@ -1,0 +1,26 @@
+"""第六阶段组合战术题集：只给原始命题与约束。"""
+
+COMBO_CASES = [
+    {'name': 'scaling_sqrt2', 'goal': 'x^2!=2*y^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'scaling_mod3', 'goal': 'x^2+y^2!=3*z^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'scaling_x2_3y2', 'goal': 'x^2!=3*y^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'scaling_x2_7y2', 'goal': 'x^2!=7*y^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'scaling_sum_7z2', 'goal': 'x^2+y^2!=7*z^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'descent_flt4_square', 'goal': 'x^4+y^4!=z^2', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'descent_flt4', 'goal': 'x^4+y^4!=z^4', 'given': '', 'domain': 'positive', 'expect': 'proved'},
+    {'name': 'descent_mixed_unknown', 'goal': 'x^4+y^2!=z^4', 'given': '', 'domain': 'positive', 'expect': 'unknown'},
+    {'name': 'wamgm_motzkin', 'goal': 'x^4*y^2+x^2*y^4+1>=3*x^2*y^2', 'given': '', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'wamgm_deg5', 'goal': 'a^5+b^5>=a^3*b^2+a^2*b^3', 'given': 'a>=0,b>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'wamgm_deg6', 'goal': 'x^6+y^6>=x^4*y^2+x^2*y^4', 'given': 'x>=0,y>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'wamgm_cyclic6', 'goal': 'a^6+b^6+c^6>=a^4*b^2+b^4*c^2+c^4*a^2', 'given': 'a>=0,b>=0,c>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'wamgm_cyclic_mixed', 'goal': 'x^6+y^6+z^6>=x^4*y^2+y^4*z^2+z^4*x^2', 'given': 'x>=0,y>=0,z>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'vasc3_combo', 'goal': '(a^2+b^2+c^2)^2>=3*(a^3*b+b^3*c+c^3*a)', 'given': '', 'domain': 'real', 'expect': 'unknown'},
+    {'name': 'lemma_prod_square', 'goal': 'x^2+y^2>=2', 'given': 'x*y=1,x>=0,y>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'lemma_prod_fourth', 'goal': 'x^4+y^4>=2', 'given': 'x*y=1,x>=0,y>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'lemma_prod_cube', 'goal': 'a^3+b^3>=2', 'given': 'a*b=1,a>=0,b>=0', 'domain': 'real', 'expect': 'unknown'},
+    {'name': 'lemma_sum_sq_given', 'goal': 'x^4+y^4>=1/2', 'given': 'x^2+y^2=1,x>=0,y>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'lemma_param_constraint', 'goal': '(x+t)^2>=2*x*t+2', 'given': 't^2=2', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'combo_int_cases', 'goal': 'n^4>=n^2', 'given': '', 'domain': 'integer', 'expect': 'proved'},
+    {'name': 'combo_amgm_equality', 'goal': 'a^3+b^3>=1/4', 'given': 'a+b=1,a>=0,b>=0', 'domain': 'real', 'expect': 'proved'},
+    {'name': 'combo_quartic_regression', 'goal': 'x^4+y^4>=x^3*y+x*y^3', 'given': 'x>=0,y>=0', 'domain': 'real', 'expect': 'proved'},
+]
