@@ -1,0 +1,931 @@
+{
+ "datasets": [
+  {
+   "name": "poly_linear",
+   "category": "polynomial",
+   "survivors": 10,
+   "top": [
+    {
+     "candidate": "poly: 3*x^(0,) + 2*x^(1,)",
+     "score": 216,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.014,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 20,
+    "survivors": 18
+   },
+   "min_samples": 5
+  },
+  {
+   "name": "poly_quad",
+   "category": "polynomial",
+   "survivors": 5,
+   "top": [
+    {
+     "candidate": "poly: 5*x^(0,) + -2*x^(1,) + 1*x^(2,)",
+     "score": 329,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 12,
+    "survivors": 12
+   },
+   "min_samples": 7
+  },
+  {
+   "name": "poly_cubic",
+   "category": "polynomial",
+   "survivors": 3,
+   "top": [
+    {
+     "candidate": "poly: -2*x^(0,) + 1*x^(1,) + 3*x^(3,)",
+     "score": 439,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 9,
+    "survivors": 9
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "poly_neg_quad",
+   "category": "polynomial",
+   "survivors": 5,
+   "top": [
+    {
+     "candidate": "poly: -1*x^(0,) + 4*x^(1,) + -1*x^(2,)",
+     "score": 328,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 12,
+    "survivors": 12
+   },
+   "min_samples": 7
+  },
+  {
+   "name": "poly_quartic_sparse",
+   "category": "polynomial",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "poly: 1*x^(0,) + 2*x^(2,) + 1*x^(4,)",
+     "score": 549,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.008,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 3,
+    "survivors": 3
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "poly_constant",
+   "category": "polynomial",
+   "survivors": 12,
+   "top": [
+    {
+     "candidate": "poly: 7*x^(0,)",
+     "score": 104,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.009,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 21,
+    "survivors": 21
+   },
+   "min_samples": 4
+  },
+  {
+   "name": "poly_factored_cubic",
+   "category": "polynomial",
+   "survivors": 3,
+   "top": [
+    {
+     "candidate": "poly: -6*x^(0,) + 11*x^(1,) + -6*x^(2,) + 1*x^(3,)",
+     "score": 445,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 9,
+    "survivors": 9
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "poly_rational_coeffs",
+   "category": "polynomial",
+   "survivors": 5,
+   "top": [
+    {
+     "candidate": "poly: 5/2*x^(0,) + -3*x^(1,) + 1/2*x^(2,)",
+     "score": 331,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.011,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 12,
+    "survivors": 12
+   },
+   "min_samples": 7
+  },
+  {
+   "name": "poly_x4_plus1",
+   "category": "polynomial",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "poly: 1*x^(0,) + 1*x^(4,)",
+     "score": 547,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.008,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 3,
+    "survivors": 3
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "bipoly_quad",
+   "category": "polynomial",
+   "survivors": 3,
+   "top": [
+    {
+     "candidate": "poly: 2*x^(0, 2) + 1*x^(1, 1) + 1*x^(2, 0)",
+     "score": 630,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.047,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 8,
+    "survivors": 7
+   },
+   "min_samples": 11
+  },
+  {
+   "name": "bipoly_cross",
+   "category": "polynomial",
+   "survivors": 3,
+   "top": [
+    {
+     "candidate": "poly: 1*x^(1, 0) + -1*x^(0, 2) + 2*x^(1, 1)",
+     "score": 630,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.042,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 8,
+    "survivors": 7
+   },
+   "min_samples": 11
+  },
+  {
+   "name": "bipoly_cubic",
+   "category": "polynomial",
+   "survivors": 2,
+   "top": [
+    {
+     "candidate": "poly: 2*x^(1, 1) + -1*x^(0, 3) + 1*x^(3, 0)",
+     "score": 1044,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.045,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 6,
+    "survivors": 4
+   },
+   "min_samples": 17
+  },
+  {
+   "name": "tripoly",
+   "category": "polynomial",
+   "survivors": 2,
+   "top": [
+    {
+     "candidate": "poly: -3*x^(0, 0, 1) + 2*x^(0, 1, 0) + 1*x^(1, 0, 0) + 1*x^(1, 0, 1)",
+     "score": 1036,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.234,
+   "stats": {
+    "samples": 64,
+    "train": 43,
+    "valid": 21,
+    "specs_tried": 5,
+    "survivors": 5
+   },
+   "min_samples": 33
+  },
+  {
+   "name": "rat_linear",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg1) / Q(deg1) coeffs=[Fraction(1, 2), Fraction(1, 2), Fraction(1, 2)]",
+     "score": 329,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.007,
+   "stats": {
+    "samples": 19,
+    "train": 13,
+    "valid": 6,
+    "specs_tried": 6,
+    "survivors": 6
+   },
+   "min_samples": 7
+  },
+  {
+   "name": "rat_quad",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg2) / Q(deg1) coeffs=[Fraction(-1, 3), Fraction(0, 1), Fraction(1, 3), Fraction(1, 3)]",
+     "score": 440,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.008,
+   "stats": {
+    "samples": 20,
+    "train": 14,
+    "valid": 6,
+    "specs_tried": 5,
+    "survivors": 5
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "rat_inverse",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg0) / Q(deg2) coeffs=[Fraction(1, 1), Fraction(0, 1), Fraction(1, 1)]",
+     "score": 325,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.009,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 6,
+    "survivors": 6
+   },
+   "min_samples": 7
+  },
+  {
+   "name": "rat_mixed",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg1) / Q(deg2) coeffs=[Fraction(1, 2), Fraction(1, 1), Fraction(0, 1), Fraction(1, 2)]",
+     "score": 439,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 5,
+    "survivors": 5
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "rat_quad2",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg2) / Q(deg2) coeffs=[Fraction(0, 1), Fraction(3, 2), Fraction(1, 2), Fraction(-1, 2), Fraction(1, 2)]",
+     "score": 554,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 4,
+    "survivors": 4
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "birat_sum",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg1) / Q(deg1) coeffs=[Fraction(0, 1), Fraction(1, 3), Fraction(1, 3), Fraction(2, 3), Fraction(1, 3)]",
+     "score": 534,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.015,
+   "stats": {
+    "samples": 16,
+    "train": 11,
+    "valid": 5,
+    "specs_tried": 3,
+    "survivors": 3
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "birat_mixed",
+   "category": "rational",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "rational: P(deg2) / Q(deg2) coeffs=[Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1), Fraction(1, 1), Fraction(0, 1), Fraction(0, 1)]",
+     "score": 1154,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.044,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 4,
+    "survivors": 3
+   },
+   "min_samples": 19
+  },
+  {
+   "name": "seq_fibonacci",
+   "category": "recurrence",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "recurrence order=2 coeffs=[Fraction(1, 1), Fraction(1, 1), Fraction(0, 1)] forcing_monos=[(0,)]",
+     "score": 305,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.002,
+   "stats": {
+    "samples": 24,
+    "train_equations_up_to": 16
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "seq_geometric",
+   "category": "recurrence",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "recurrence order=1 coeffs=[Fraction(3, 1), Fraction(0, 1)] forcing_monos=[(0,)]",
+     "score": 204,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.001,
+   "stats": {
+    "samples": 18,
+    "train_equations_up_to": 12
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "seq_pell_like",
+   "category": "recurrence",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "recurrence order=2 coeffs=[Fraction(2, 1), Fraction(1, 1), Fraction(0, 1)] forcing_monos=[(0,)]",
+     "score": 306,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.002,
+   "stats": {
+    "samples": 24,
+    "train_equations_up_to": 16
+   },
+   "min_samples": 10
+  },
+  {
+   "name": "seq_nonhomogeneous",
+   "category": "recurrence",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "recurrence order=1 coeffs=[Fraction(2, 1), Fraction(1, 1)] forcing_monos=[(0,)]",
+     "score": 205,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.002,
+   "stats": {
+    "samples": 22,
+    "train_equations_up_to": 15
+   },
+   "min_samples": 8
+  },
+  {
+   "name": "seq_forced_by_n",
+   "category": "recurrence",
+   "survivors": 2,
+   "top": [
+    {
+     "candidate": "recurrence order=3 coeffs=[Fraction(2, 1), Fraction(1, 1), Fraction(-2, 1), Fraction(1, 1)] forcing_monos=[(0,)]",
+     "score": 410,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.003,
+   "stats": {
+    "samples": 24,
+    "train_equations_up_to": 16
+   },
+   "min_samples": 12
+  },
+  {
+   "name": "seq_tribonacci",
+   "category": "recurrence",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "recurrence order=3 coeffs=[Fraction(1, 1), Fraction(1, 1), Fraction(1, 1), Fraction(0, 1)] forcing_monos=[(0,)]",
+     "score": 407,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.003,
+   "stats": {
+    "samples": 26,
+    "train_equations_up_to": 18
+   },
+   "min_samples": 13
+  },
+  {
+   "name": "piece_parity",
+   "category": "piecewise",
+   "survivors": 2,
+   "top": [
+    {
+     "candidate": "piecewise by mod2: [0, 1]",
+     "score": 748,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.009,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 2,
+    "survivors": 2
+   },
+   "min_samples": 11
+  },
+  {
+   "name": "piece_mod3",
+   "category": "piecewise",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "piecewise by mod3: [0, 1, 2]",
+     "score": 1126,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.008,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 1,
+    "survivors": 1
+   },
+   "min_samples": 20
+  },
+  {
+   "name": "piece_sign",
+   "category": "piecewise",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "piecewise by signeq: [-1, 1]",
+     "score": 752,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.009,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 1,
+    "survivors": 1
+   },
+   "min_samples": 14
+  },
+  {
+   "name": "piece_mod4",
+   "category": "piecewise",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "piecewise by mod4: [0, 1, 2, 3]",
+     "score": 1060,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.008,
+   "stats": {
+    "samples": 24,
+    "train": 16,
+    "valid": 8,
+    "specs_tried": 1,
+    "survivors": 1
+   },
+   "min_samples": 20
+  },
+  {
+   "name": "piece_bivariate_sign",
+   "category": "piecewise",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "piecewise by signeq: [-1, 1]",
+     "score": 730,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.04,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 4,
+    "survivors": 1
+   },
+   "min_samples": 17
+  },
+  {
+   "name": "piece_mod5_residue",
+   "category": "piecewise",
+   "survivors": 1,
+   "top": [
+    {
+     "candidate": "piecewise by mod5: [0, 1, 2, 3, 4]",
+     "score": 763,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 1,
+    "survivors": 1
+   },
+   "min_samples": 15
+  },
+  {
+   "name": "noise_pure",
+   "category": "noise",
+   "survivors": 0,
+   "top": [],
+   "top1_ok": false,
+   "top5_ok": false,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 0,
+    "survivors": 0
+   },
+   "min_samples": null
+  },
+  {
+   "name": "noise_on_linear",
+   "category": "noise",
+   "survivors": 2,
+   "top": [
+    {
+     "candidate": "piecewise by mod5: [0, 1, 2, 3, 4]",
+     "score": 1326,
+     "status": "CONJECTURED",
+     "challenge_ok": true,
+     "counterexample": null
+    }
+   ],
+   "top1_ok": true,
+   "top5_ok": true,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 30,
+    "train": 20,
+    "valid": 10,
+    "specs_tried": 2,
+    "survivors": 2
+   },
+   "min_samples": 23
+  },
+  {
+   "name": "noise_outliers",
+   "category": "noise",
+   "survivors": 0,
+   "top": [],
+   "top1_ok": false,
+   "top5_ok": false,
+   "false_conjectures": 0,
+   "elapsed_s": 0.01,
+   "stats": {
+    "samples": 28,
+    "train": 19,
+    "valid": 9,
+    "specs_tried": 0,
+    "survivors": 0
+   },
+   "min_samples": null
+  }
+ ],
+ "real_phase2": [
+  {
+   "name": "real_disc_only",
+   "survivors": 0,
+   "top": [],
+   "any_ok": false,
+   "stats": {
+    "samples": 6,
+    "train": 4,
+    "valid": 2,
+    "specs_tried": 4,
+    "survivors": 0
+   }
+  },
+  {
+   "name": "real_form_coeffs",
+   "survivors": 0,
+   "top": [],
+   "any_ok": false,
+   "stats": {
+    "samples": 35,
+    "train": 24,
+    "valid": 11,
+    "specs_tried": 0,
+    "survivors": 0
+   }
+  },
+  {
+   "name": "real_form_plus_disc",
+   "survivors": 0,
+   "top": [],
+   "any_ok": false,
+   "stats": {
+    "samples": 35,
+    "train": 24,
+    "valid": 11,
+    "specs_tried": 0,
+    "survivors": 0
+   }
+  }
+ ],
+ "summary": {
+  "total_synthetic": 35,
+  "non_noise": 32,
+  "top1_correct": 32,
+  "top5_correct": 32,
+  "noise_false_conjectures": 0,
+  "false_conjectures_total": 0,
+  "elapsed_s": 3.247,
+  "peak_mb": 24.3
+ }
+}
