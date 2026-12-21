@@ -243,7 +243,7 @@ def derive(problem, lines, step, rules):
                 covered.update(c for c, v in f.p.items() if v == 1)
         require(set(''.join(goal.p)) <= covered, '每个变量都需要非负依据')
         k = step.get('polya', 0)
-        require(type(k) is int and 0 <= k <= 2, 'Pólya 乘子次数无效')
+        require(type(k) is int and 0 <= k <= 3, 'Pólya 乘子次数无效')
         variables = sorted(set(''.join(goal.p)) - {''})
         linear = {c: Fraction(1) for c in variables} or ONE
         target = mul_unchecked(power(linear, k), goal.p) if k else goal.p

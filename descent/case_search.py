@@ -206,7 +206,7 @@ class CaseSearch:
         return None
 
     def _coefficient_branch(self, order, base):
-        """大排序锥批量路径：全链间隙代换后先试系数非负，再试 Pólya 至二次与电路覆盖。"""
+        """大排序锥批量路径：全链间隙代换后先试系数非负，再试 Pólya 至三次与电路覆盖。"""
         run = self.run
         if 'COEFF' not in run.rules or 'AUX' not in run.rules:
             return None
@@ -230,7 +230,7 @@ class CaseSearch:
                 return None
             refs.append(ref)
         linear = {c: Fraction(1) for c in sorted(set(''.join(p)) - {''})}
-        for k in (0, 1, 2):
+        for k in (0, 1, 2, 3):
             try:
                 target = mul_unchecked(power(linear, k), p) if k else p
             except TooLarge:
