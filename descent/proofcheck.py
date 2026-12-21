@@ -214,8 +214,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         degrees = {len(t) for t in poly}
         require(len(degrees) == 1 and degrees.pop() >= 1, '缩放要求齐次方程')
         variables = _vars_of(poly)
-        require(all(domains.get(v) in ('int', 'nnint', 'pos', 'posint') for v in variables),
-                '缩放要求整数变量')
+        require(all(domains.get(v) == 'posint' for v in variables),
+                '缩放要求正整数变量（允许零时齐次方程有零解，不等式为假）')
         require(modulus ** len(variables) <= 300000, '缩放枚举规模过大')
         from itertools import product as _residue_product
         for residues in _residue_product(range(modulus), repeat=len(variables)):

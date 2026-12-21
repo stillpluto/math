@@ -19,11 +19,11 @@ ALL_CASES = PHASE5_CASES + COMBO_CASES
 BUDGET = 25.0
 
 
-def run_range(start, end):
+def run_range(start, end, modes=('A', 'B', 'C')):
     rows = []
     for index, case in enumerate(ALL_CASES[start:end], start):
         row = {'index': index, 'name': case['name'], 'expect': case['expect'], 'modes': {}}
-        for mode in ('A', 'B', 'C'):
+        for mode in modes:
             t0 = time.monotonic()
             result = prove_unified(case['goal'], case.get('given', ''), case['domain'],
                                    time_budget=BUDGET, level=mode)
@@ -46,7 +46,7 @@ def run_range(start, end):
         rows.append(row)
         print(f"{index} {case['name']}: "
               + ' '.join(f"{m}={row['modes'][m]['status']}/{row['modes'][m].get('tactic')}"
-                         for m in ('A', 'B', 'C')), flush=True)
+                         for m in modes), flush=True)
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     peak_mb = peak / 1e6 if sys.platform == 'darwin' else peak / 1024
     return {'rows': rows, 'peak_mb': round(peak_mb, 1)}
@@ -55,6 +55,8 @@ def run_range(start, end):
 def summarize(all_rows):
     summary = {}
     for mode in ('A', 'B', 'C'):
+        if all_rows and mode not in all_rows[0]['modes']:
+            continue
         summary[mode] = {
             'correct': sum(1 for r in all_rows if r['modes'][mode]['ok']),
             'proved': sum(1 for r in all_rows if r['modes'][mode]['status'] == 'proved'),
@@ -72,7 +74,19 @@ if __name__ == '__main__':
     parser.add_argument('--end', type=int, default=len(ALL_CASES))
     parser.add_argument('--out', default='results/phase6-benchmark.json')
     parser.add_argument('--merge-only', action='store_true')
+    parser.add_argument('--mode', choices=('A', 'B', 'C', 'ABC'), default='ABC')
+    parser.add_argument('--dedupe', action='store_true',
+                        help='按 (goal,given,domain) 去重相同数学命题')
     args = parser.parse_args()
+    if args.dedupe:
+        seen = set()
+        deduped = []
+        for case in ALL_CASES:
+            key = (case['goal'], case.get('given', ''), case['domain'])
+            if key not in seen:
+                seen.add(key)
+                deduped.append(case)
+        ALL_CASES = deduped
     if args.merge_only:
         import glob
         rows = []
@@ -85,7 +99,8 @@ if __name__ == '__main__':
         with open(args.out, 'w', encoding='utf-8') as fh:
             json.dump(result, fh, ensure_ascii=False, indent=1)
     else:
-        result = run_range(args.start, args.end)
+        modes = ('A', 'B', 'C') if args.mode == 'ABC' else (args.mode,)
+        result = run_range(args.start, args.end, modes)
         with open(args.out, 'w', encoding='utf-8') as fh:
             json.dump(result, fh, ensure_ascii=False, indent=1)
         print(json.dumps(summarize(result['rows']), ensure_ascii=False, indent=1))
