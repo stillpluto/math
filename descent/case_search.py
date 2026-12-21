@@ -51,10 +51,15 @@ def _greedy_cover(p):
 
     按候选分裂数从少到多处理负项，每步选可用量最大的分裂，保证确定性。
     """
+    divisor_cache = {}
+
     def divisors(term):
-        vars_ = sorted(set(term))
-        return [''.join(c * e for c, e in zip(vars_, combo))
+        if term not in divisor_cache:
+            vars_ = sorted(set(term))
+            divisor_cache[term] = [
+                ''.join(c * e for c, e in zip(vars_, combo))
                 for combo in product(*[range(term.count(c) + 1) for c in vars_])]
+        return divisor_cache[term]
 
     def splits(term):
         out = []
@@ -70,9 +75,10 @@ def _greedy_cover(p):
 
     avail = {k: v for k, v in p.items() if v > 0}
     negatives = [k for k, v in p.items() if v < 0]
+    splits_by_term = {term: splits(term) for term in negatives}
 
     def option_count(term):
-        return sum(1 for a, b, m in splits(term)
+        return sum(1 for a, b, m in splits_by_term[term]
                    if ''.join(sorted(a + a + m)) in avail
                    and ''.join(sorted(b + b + m)) in avail)
 
@@ -80,7 +86,7 @@ def _greedy_cover(p):
     circuits = []
     for term in negatives:
         need = -p[term]
-        term_splits = splits(term)
+        term_splits = splits_by_term[term]
         while need > 0:
             best = None
             for a, b, m in term_splits:
