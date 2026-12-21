@@ -376,7 +376,7 @@ class _Engine:
         sizes = (1, 2, 3) if len(variables) <= 3 else (1, 2)
         for size in sizes:
             for support in combinations(variables, size):
-                coeff_ranges = [range(-2, 3)] if size <= 2 else [range(-1, 2)]
+                coeff_ranges = [range(-2, 3)] * size if size <= 2 else [range(-1, 2)] * size
                 for coeffs in product(*coeff_ranges):
                     if not any(coeffs):
                         continue
