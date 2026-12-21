@@ -412,6 +412,30 @@ def _find_combo(poly, domains, ge_lemmas, eq_lemmas, deadline):
     return None
 
 
+def _try_nt_kernel(problem, deadline, mode):
+    """把 ≠ 目标转成假设方程后交给数论内核饱和，推出 false 即胜。"""
+    if problem.domain not in ('integer', 'positive', 'natural'):
+        return None
+    from .ntkernel import prove_fact
+    domains = {}
+    for var, kind in _initial_domains(problem).items():
+        domains[var] = 'nnint' if kind == 'nn' else kind
+    givens = [{'kind': 'eq', 'poly': encode_poly(problem.goal.fact.p)}]
+    for statement in problem.given:
+        if statement.fact.op in ('>=', '>'):
+            givens.append({'kind': 'ge', 'poly': encode_poly(statement.fact.p)})
+        elif statement.fact.op == '=':
+            givens.append({'kind': 'eq', 'poly': encode_poly(statement.fact.p)})
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    result = prove_fact({'kind': 'false'}, givens, domains,
+                        time_budget=min(20.0, remaining), mode=mode)
+    if result['status'] != 'proved':
+        return None
+    return {'rule': 'nt_kernel', 'kernel_cert': result['certificate']}
+
+
 _RESULT_CACHE = {}
 
 
@@ -494,6 +518,11 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
         if node is not None:
             stats['tactics'].append('descent')
             return done(finish('proved', node, 'descent'))
+        node = _try_nt_kernel(problem, deadline,
+                              'C' if level == 'C' else 'B')
+        if node is not None:
+            stats['tactics'].append('nt_kernel')
+            return done(finish('proved', node, 'nt_kernel'))
     if level == 'B':
         return done({'status': 'unknown', 'certificate': None,
                      'stats': {**stats, 'elapsed_s': round(time.monotonic() - started, 3)}})

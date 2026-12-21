@@ -87,6 +87,119 @@ def _const_value(poly):
     return None
 
 
+def _prime_power_factors(n):
+    out = {}
+    d = 2
+    n = abs(int(n))
+    while d * d <= n and n > 1:
+        while n % d == 0:
+            out[d] = out.get(d, 0) + 1
+            n //= d
+        d += 1
+    if n > 1:
+        out[n] = out.get(n, 0) + 1
+    return out
+
+
+def _vp_int(n, prime):
+    if n == 0:
+        return None
+    count = 0
+    while n % prime == 0:
+        n //= prime
+        count += 1
+    return count
+
+
+def _alloc_feasible_residues(factors_count, power, pair_bounds, val_eq, val_ge, prime):
+    """枚举 (r_0..r_{n-1}) 满足: 和 ≡0 (mod k), 每对不同时超过界, 赋值前提。"""
+    feasible = []
+    for residues in product(range(power), repeat=factors_count):
+        if sum(residues) % power:
+            continue
+        ok = True
+        for (i, j), bound in pair_bounds.items():
+            if residues[i] > bound and residues[j] > bound:
+                ok = False
+                break
+            if val_ge.get(i, -1) > bound and residues[j] > bound:
+                ok = False
+                break
+            if val_ge.get(j, -1) > bound and residues[i] > bound:
+                ok = False
+                break
+        if not ok:
+            continue
+        for i, bound in val_eq.items():
+            if residues[i] != bound % power:
+                ok = False
+                break
+        if ok:
+            feasible.append(residues)
+    return feasible
+
+
+def _derive_power_allocate(premises, aux, domains):
+    factored = next((p for p in premises if p['kind'] == 'eq_factored'), None)
+    power_fact = next((p for p in premises if p['kind'] == 'perfect_power'), None)
+    require(factored is not None and power_fact is not None, '缺分解或完全幂前提')
+    require(power_fact['expr'] == factored['expr'], '完全幂对象与分解右端不符')
+    k = int(power_fact['power'])
+    require(k >= 2, '完全幂指数至少 2')
+    factors = factored['factors']
+    index = int(aux['factor_index'])
+    constant = int(aux['constant'])
+    require(constant > 0, '分配常数须为正')
+    if k % 2 == 0:
+        require(any(p['kind'] == 'ge' and p['poly'] == factors[index] for p in premises),
+                '偶次幂分配需要因子非负前提')
+    bound_by_pair = {}
+    bad_primes = set()
+    for premise in premises:
+        if premise['kind'] != 'gcd_dvd':
+            continue
+        bound = _const_value(decode_poly(premise['bound']))
+        require(bound is not None and bound.denominator == 1 and bound != 0,
+                'gcd 界必须是常数')
+        pair = tuple(sorted([premise['a'], premise['b']], key=str))
+        # 以下边界按因子在 factors 中的位置匹配
+        idx_a = factors.index(premise['a']) if premise['a'] in factors else None
+        idx_b = factors.index(premise['b']) if premise['b'] in factors else None
+        if idx_a is None or idx_b is None:
+            continue
+        bad_primes.update(_prime_factors(int(bound)))
+        bound_by_pair[(idx_a, idx_b)] = int(bound)
+    for i in range(len(factors)):
+        for j in range(i + 1, len(factors)):
+            require((i, j) in bound_by_pair or (j, i) in bound_by_pair,
+                    '缺因子对的 gcd 界前提')
+    for prime in _prime_factors(constant):
+        require(prime in bad_primes, '常数的素因子必须来自 gcd 界')
+    for prime in bad_primes:
+        pair_bounds = {}
+        for (i, j), bound in bound_by_pair.items():
+            pair_bounds[(i, j)] = _vp_int(bound, prime)
+            pair_bounds[(j, i)] = _vp_int(bound, prime)
+        val_eq = {}
+        val_ge = {}
+        for premise in premises:
+            if premise.get('prime') != prime:
+                continue
+            if premise['kind'] == 'valuation_eq' and premise['expr'] in factors:
+                val_eq[factors.index(premise['expr'])] = premise['bound']
+            if premise['kind'] == 'valuation_ge' and premise['expr'] in factors:
+                val_ge[factors.index(premise['expr'])] = premise['bound']
+        feasible = _alloc_feasible_residues(len(factors), k, pair_bounds,
+                                            val_eq, val_ge, prime)
+        require(feasible, '剩余类约束无可行分配')
+        possible = {t[index] for t in feasible}
+        require(len(possible) == 1, '该因子的赋值剩余类不唯一')
+        require(_vp_int(constant, prime) == possible.pop(),
+                '分配常数与剩余类不符')
+    return {'kind': 'alloc_power', 'expr': factors[index], 'power': k,
+            'constant': encode_poly({'': Fraction(constant)})}
+
+
 def derive(rule, premises, aux, domains):
     """由前提事实与辅助数据构造结论事实；规则不适用时返回 None。"""
     try:
@@ -161,6 +274,95 @@ def _derive(rule, premises, aux, domains):
                         and decode_poly(p['expr']) == a for p in premises[1:]),
                     f'缺素数 {prime} 的不整除前提')
         return {'kind': 'coprime', 'a': encode_poly(a), 'b': encode_poly(b)}
+    if rule == 'ge_of_domain':
+        poly = decode_poly(aux['poly'])
+        for term, coeff in poly.items():
+            require(coeff >= 0, '系数必须非负')
+            for var in set(term):
+                require(domains.get(var) in ('nn', 'nnint', 'pos', 'posint'),
+                        '变量非负依据不足')
+        return {'kind': 'ge', 'poly': encode_poly(poly)}
+    if rule == 'power_allocate':
+        return _derive_power_allocate(premises, aux, domains)
+    if rule == 'extract_alloc_root':
+        require(premises[0]['kind'] == 'alloc_power', '前提必须是分配完全幂')
+        alloc = premises[0]
+        new_var = aux['new_var']
+        body = power({new_var: Fraction(1)}, alloc['power'])
+        scale_factor = decode_poly(alloc['constant'])
+        scaled = {k: v for k, v in mul_unchecked(body, scale_factor).items()}
+        poly = add(decode_poly(alloc['expr']), scaled, -1)
+        return {'kind': 'eq', 'poly': encode_poly(poly)}
+    if rule == 'gcd_dvd_reduce_prime':
+        require(len(premises) == 2 and premises[0]['kind'] == 'gcd_dvd'
+                and premises[1]['kind'] == 'not_divides', '前提类型不符')
+        bound = _const_value(decode_poly(premises[0]['bound']))
+        prime = int(aux['prime'])
+        require(bound is not None and bound.denominator == 1 and int(bound) % prime == 0,
+                '界常数必须被该素数整除')
+        require(decode_poly(premises[1]['divisor']) == {'': Fraction(prime)}
+                and premises[1]['expr'] == premises[0]['a'], '不整除前提不匹配')
+        new_bound = abs(int(bound))
+        while new_bound % prime == 0:
+            new_bound //= prime
+        return {'kind': 'gcd_dvd', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'bound': encode_poly({'': Fraction(new_bound)})}
+    if rule == 'valuation_ge_of_dvd':
+        require(premises[0]['kind'] == 'divides', '前提必须是整除')
+        divisor = _const_value(decode_poly(premises[0]['divisor']))
+        prime = int(aux['prime'])
+        require(divisor is not None and divisor.denominator == 1,
+                'valuation_ge_of_dvd 要求常数除数')
+        require(_vp_int(int(divisor), prime) >= int(aux['bound']),
+                '除数的素因子赋值不足')
+        return {'kind': 'valuation_ge', 'prime': prime,
+                'expr': premises[0]['expr'], 'bound': int(aux['bound'])}
+    if rule == 'dvd_of_pow_dvd':
+        require(premises[0]['kind'] == 'divides', '前提必须是整除')
+        k = int(aux['power'])
+        divisor = decode_poly(aux['divisor'])
+        expr = decode_poly(aux['expr'])
+        require(decode_poly(premises[0]['divisor']) == power(divisor, k)
+                and decode_poly(premises[0]['expr']) == power(expr, k),
+                '幂整除前提不匹配')
+        return {'kind': 'divides', 'divisor': encode_poly(divisor),
+                'expr': encode_poly(expr)}
+    if rule == 'quotient_substitute':
+        require(premises[0]['kind'] == 'divides', '前提必须是整除')
+        divisor = decode_poly(premises[0]['divisor'])
+        new_var = aux['new_var']
+        body = mul_unchecked(divisor, {new_var: Fraction(1)})
+        poly = add(decode_poly(premises[0]['expr']), body, -1)
+        return {'kind': 'eq', 'poly': encode_poly(poly)}
+    if rule == 'contradiction_coprime_dvd':
+        require(len(premises) == 3 and premises[0]['kind'] == 'coprime', '前提类型不符')
+        prime = decode_poly(premises[1]['divisor'])
+        require(_const_value(prime) is not None
+                and all(p['kind'] == 'divides' and p['divisor'] == premises[1]['divisor']
+                        for p in premises[1:])
+                and _pair_key(premises[1]['expr'], premises[2]['expr'])
+                == _pair_key(premises[0]['a'], premises[0]['b']), '矛盾前提不匹配')
+        return {'kind': 'false'}
+    if rule == 'contradiction_congruent':
+        require(len(premises) == 2 and all(p['kind'] == 'congruent' for p in premises)
+                and premises[0]['expr'] == premises[1]['expr']
+                and premises[0]['modulus'] == premises[1]['modulus']
+                and premises[0]['residue'] != premises[1]['residue'], '同余矛盾前提不符')
+        return {'kind': 'false'}
+    if rule == 'contradiction_divides':
+        require(len(premises) == 2
+                and {premises[0]['kind'], premises[1]['kind']}
+                == {'divides', 'not_divides'}
+                and premises[0]['divisor'] == premises[1]['divisor']
+                and premises[0]['expr'] == premises[1]['expr'], '整除矛盾前提不符')
+        return {'kind': 'false'}
+    if rule == 'contradiction_nonzero_eq':
+        require(len(premises) == 2
+                and {premises[0]['kind'], premises[1]['kind']} == {'nonzero', 'eq'}
+                and decode_poly(next(p for p in premises if p['kind'] == 'nonzero')['poly'])
+                == decode_poly(next(p for p in premises if p['kind'] == 'eq')['poly']),
+                '非零与等式矛盾前提不符')
+        return {'kind': 'false'}
     if rule in ('mod_enum_congruent', 'mod_enum_not_congruent', 'mod_enum_not_divides',
                 'mod_enum_exists', 'mod_enum_not_both'):
         return _derive_mod_enum(rule, premises, aux, domains)
@@ -434,10 +636,11 @@ def verify(cert):
             derived = derive(step['rule'], premises, step.get('aux', {}), domains)
             require(derived is not None, f"规则 {step['rule']} 不适用")
             require(derived == step['fact'], f"规则 {step['rule']} 结论与记录不符")
-            if step['rule'] in ('extract_root', 'substitute_mod'):
+            if step['rule'] in ('extract_root', 'substitute_mod',
+                               'extract_alloc_root', 'quotient_substitute'):
                 new_var = step.get('aux', {}).get('new_var')
                 if new_var:
-                    domains[new_var] = 'int'
+                    domains[new_var] = step.get('aux', {}).get('domain', 'int')
             facts.append(derived)
         target = cert['target']
         require(isinstance(target, int) and 0 <= target < len(facts), '目标下标越界')

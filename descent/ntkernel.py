@@ -11,7 +11,8 @@ from itertools import combinations, product
 
 from . import ntcheck
 from .proofcheck import decode_poly, encode_poly
-from .proofengine import _monomials, _mono_of, _rref_solve, _solve_unique, _vars_of
+from .proofengine import (_coeff_ok, _monomials, _mono_of, _rref_solve,
+                          _solve_unique, _vars_of)
 from .statement import add, mono, mul_unchecked, power, scale
 
 _INT_KINDS = ('int', 'nnint', 'pos', 'posint')
@@ -20,6 +21,11 @@ _INT_KINDS = ('int', 'nnint', 'pos', 'posint')
 def _canon(fact):
     import json
     return json.dumps(fact, sort_keys=True)
+
+
+def _pair_key(a, b):
+    import json
+    return tuple(sorted([json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True)]))
 
 
 def _poly_of(fact, key='poly'):
@@ -36,8 +42,14 @@ class _State:
         self.steps = []
         self.applied_subst = set()
         self.applied_roots = set()
+        self.applied_alloc = set()
+        self.applied_quotient = set()
+        self.mode = 'A'
+        self.target_vars = set()
 
     def add(self, rule, premise_indices, aux, claimed):
+        if self.mode == 'C' and not _fact_relevant(claimed, self):
+            return False
         derived = ntcheck.derive(rule, [self.facts[i] for i in premise_indices],
                                  aux, self.domains)
         if derived is None or derived != claimed:
@@ -49,8 +61,9 @@ class _State:
                            'premises': list(premise_indices), 'aux': aux})
         self.facts.append(claimed)
         self.keys.add(key)
-        if rule in ('extract_root', 'substitute_mod'):
-            self.domains[aux['new_var']] = 'int'
+        if rule in ('extract_root', 'substitute_mod',
+                    'extract_alloc_root', 'quotient_substitute'):
+            self.domains[aux['new_var']] = aux.get('domain', 'int')
         return True
 
     def find(self, kind):
@@ -627,7 +640,9 @@ def _apply_perfect_powers(state):
                                       for key in ('poly', 'expr', 'a', 'b')
                                       if isinstance(f.get(key), dict)
                                       for ch in ''.join(f[key])}
-        new_var = next(ch for ch in 'tuvwxyzabcdefghijklmnopqrs' if ch not in used)
+        new_var = _fresh_name(used)
+        if new_var is None:
+            continue
         state.applied_roots.add(i)
         k = fact['power']
         body = {new_var * k: Fraction(1)} if k else {'': Fraction(1)}
@@ -743,11 +758,15 @@ def _apply_substitutions(state):
         if coeff != 1 or len(term) != 1:
             continue
         var = term
+        if state.target_vars and var not in state.target_vars:
+            continue
         used = set(state.domains) | {ch for f in state.facts
                                       for k in ('poly', 'expr', 'a', 'b')
                                       if isinstance(f.get(k), dict)
                                       for ch in ''.join(f[k])}
-        new_var = next(ch for ch in 'tuvwxyzabcdefghijklmnopqrs' if ch not in used)
+        new_var = _fresh_name(used)
+        if new_var is None:
+            continue
         state.applied_subst.add(key)
         body = add({new_var: Fraction(fact['modulus'])},
                    {'': Fraction(fact['residue'])})
@@ -788,38 +807,433 @@ def _weaken_to_target(state, target):
                 return
 
 
-def prove_fact(target, givens, domains, time_budget=20.0, max_facts=300):
+
+_STRUCTURAL_KINDS = {'eq', 'eq_factored', 'gcd_dvd', 'perfect_power', 'alloc_power',
+                     'valuation_eq', 'valuation_ge', 'coprime', 'gcd_eq', 'false'}
+
+
+def _vars_in_fact(fact):
+    out = set()
+    def walk(value):
+        if isinstance(value, dict):
+            if value and all(isinstance(v, str) for v in value.values()):
+                for term in value:
+                    out.update(term)
+            else:
+                for item in value.values():
+                    walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+    walk(fact)
+    return out
+
+
+def _fact_relevant(fact, state):
+    if fact.get('kind') in _STRUCTURAL_KINDS:
+        return True
+    return bool(_vars_in_fact(fact) & state.target_vars)
+
+
+def _fresh_name(used):
+    for ch in 'tuvwxyzabcdefghijklmnopqrs':
+        if ch not in used:
+            return ch
+    return None
+
+
+def _apply_ge_domain(state):
+    added = 0
+    for poly_str in _collect_polys(state):
+        poly = decode_poly(poly_str)
+        if not poly or not _coeff_ok(poly, state.domains):
+            continue
+        claimed = {'kind': 'ge', 'poly': poly_str}
+        if state.add('ge_of_domain', [], {'poly': poly_str}, claimed):
+            added += 1
+    return added
+
+
+def _apply_power_allocate(state):
+    added = 0
+    for fi, factored in state.find('eq_factored'):
+        for pi, power_fact in state.find('perfect_power'):
+            if power_fact['expr'] != factored['expr']:
+                continue
+            k = int(power_fact['power'])
+            factors = factored['factors']
+            pair_premises = {}
+            bounds = {}
+            feasible = True
+            for i in range(len(factors)):
+                for j in range(i + 1, len(factors)):
+                    match = None
+                    for gi, gf in state.find('gcd_dvd'):
+                        if _pair_key(gf['a'], gf['b']) == _pair_key(factors[i], factors[j]):
+                            bound_poly = decode_poly(gf['bound'])
+                            if set(bound_poly) <= {''}:
+                                match = (gi, gf)
+                                bounds[(i, j)] = bound_poly
+                                break
+                    if match is None:
+                        feasible = False
+                        break
+                    pair_premises[(i, j)] = match
+                if not feasible:
+                    break
+            if not feasible:
+                continue
+            bad_primes = set()
+            for bound_poly in bounds.values():
+                from .ntcheck import _prime_factors
+                bad_primes.update(_prime_factors(int(bound_poly[''])))
+            for index in range(len(factors)):
+                residues = {}
+                ok = True
+                for prime in bad_primes:
+                    pair_bounds = {}
+                    for (i, j), bound_poly in bounds.items():
+                        from .ntcheck import _vp_int
+                        value = _vp_int(int(bound_poly['']), prime)
+                        pair_bounds[(i, j)] = value
+                        pair_bounds[(j, i)] = value
+                    val_eq = {}
+                    val_ge = {}
+                    val_premises = []
+                    for vi, vf in state.find('valuation_eq') + state.find('valuation_ge'):
+                        if vf['prime'] != prime or vf['expr'] not in factors:
+                            continue
+                        val_premises.append(vi)
+                        if vf['kind'] == 'valuation_eq':
+                            val_eq[factors.index(vf['expr'])] = vf['bound']
+                        else:
+                            val_ge[factors.index(vf['expr'])] = vf['bound']
+                    from .ntcheck import _alloc_feasible_residues
+                    feasible_tuples = _alloc_feasible_residues(
+                        len(factors), k, pair_bounds, val_eq, val_ge, prime)
+                    possible = {t[index] for t in feasible_tuples}
+                    if len(possible) != 1:
+                        ok = False
+                        break
+                    residues[prime] = possible.pop()
+                if not ok:
+                    continue
+                constant = 1
+                for prime, residue in residues.items():
+                    constant *= prime ** residue
+                premises = [fi, pi] + [m[0] for m in pair_premises.values()]
+                # 加入相关赋值前提
+                for vi, vf in state.find('valuation_eq') + state.find('valuation_ge'):
+                    if vf['prime'] in bad_primes and vf['expr'] in factors:
+                        premises.append(vi)
+                if k % 2 == 0:
+                    ge_match = next((i for i, f in state.find('ge')
+                                     if f['poly'] == factors[index]), None)
+                    if ge_match is None:
+                        continue
+                    premises.append(ge_match)
+                claimed = {'kind': 'alloc_power', 'expr': factors[index],
+                           'power': k, 'constant': encode_poly({'': Fraction(constant)})}
+                aux = {'factor_index': index, 'constant': constant}
+                if state.add('power_allocate', premises, aux, claimed):
+                    added += 1
+    return added
+
+
+def _apply_extract_alloc(state):
+    added = 0
+    for idx, fact in state.find('alloc_power'):
+        if idx in state.applied_alloc:
+            continue
+        state.applied_alloc.add(idx)
+        if state.target_vars and not (_vars_in_fact(fact) & state.target_vars):
+            continue
+        used = set(state.domains) | _vars_in_fact(fact)
+        new_var = _fresh_name(used)
+        if new_var is None:
+            continue
+        if new_var is None:
+            continue
+        const_poly = decode_poly(fact['constant'])
+        const_value = const_poly.get('', Fraction(1))
+        body = scale(power(mono(new_var), fact['power']), const_value)
+        poly = add(decode_poly(fact['expr']), body, -1)
+        claimed = {'kind': 'eq', 'poly': encode_poly(poly)}
+        if state.add('extract_alloc_root', [idx], {'new_var': new_var}, claimed):
+            added += 1
+    return added
+
+
+def _apply_gcd_reduce_prime(state):
+    added = 0
+    for idx, fact in state.find('gcd_dvd'):
+        bound = decode_poly(fact['bound'])
+        if set(bound) != {''}:
+            continue
+        d = int(bound[''])
+        if d == 0:
+            continue
+        from .ntcheck import _prime_factors
+        for prime in _prime_factors(d):
+            match = next((i for i, f in state.find('not_divides')
+                          if decode_poly(f['divisor']) == {'': Fraction(prime)}
+                          and f['expr'] == fact['a']), None)
+            if match is None:
+                continue
+            new_bound = abs(d)
+            while new_bound % prime == 0:
+                new_bound //= prime
+            claimed = {'kind': 'gcd_dvd', 'a': fact['a'], 'b': fact['b'],
+                       'bound': encode_poly({'': Fraction(new_bound)})}
+            if state.add('gcd_dvd_reduce_prime', [idx, match], {'prime': prime}, claimed):
+                added += 1
+    return added
+
+
+def _apply_valuation_ge_of_dvd(state):
+    added = 0
+    for idx, fact in state.find('divides'):
+        divisor = decode_poly(fact['divisor'])
+        if set(divisor) != {''}:
+            continue
+        d = int(divisor[''])
+        if d == 0:
+            continue
+        from .ntcheck import _prime_factors, _vp_int
+        for prime in _prime_factors(d):
+            bound = _vp_int(d, prime)
+            claimed = {'kind': 'valuation_ge', 'prime': prime,
+                       'expr': fact['expr'], 'bound': bound}
+            if state.add('valuation_ge_of_dvd', [idx],
+                         {'prime': prime, 'bound': bound}, claimed):
+                added += 1
+    return added
+
+
+def _poly_power_root(poly, k):
+    if len(poly) != 1:
+        return None
+    (term, coeff), = poly.items()
+    if any(term.count(v) % k for v in set(term)):
+        return None
+    if coeff.denominator != 1 or coeff < 0:
+        return None
+    root_coeff = round(int(coeff) ** (1.0 / k)) if coeff else 0
+    # 用整数精确判定（小数值直接试根）
+    root_coeff = next((r for r in range(0, int(coeff) + 1) if r ** k == int(coeff)), None)
+    if root_coeff is None:
+        return None
+    root_term = ''.join(sorted(ch * (term.count(ch) // k) for ch in set(term)))
+    return {root_term: Fraction(root_coeff)} if root_term else {'': Fraction(root_coeff)}
+
+
+def _apply_dvd_of_pow(state):
+    added = 0
+    for idx, fact in state.find('divides'):
+        divisor = decode_poly(fact['divisor'])
+        expr = decode_poly(fact['expr'])
+        for k in (2, 3):
+            d_root = _poly_power_root(divisor, k)
+            e_root = _poly_power_root(expr, k)
+            if d_root is None or e_root is None:
+                continue
+            claimed = {'kind': 'divides', 'divisor': encode_poly(d_root),
+                       'expr': encode_poly(e_root)}
+            aux = {'power': k, 'divisor': encode_poly(d_root), 'expr': encode_poly(e_root)}
+            if state.add('dvd_of_pow_dvd', [idx], aux, claimed):
+                added += 1
+    return added
+
+
+def _apply_quotient_substitute(state):
+    added = 0
+    for idx, fact in state.find('divides'):
+        if idx in state.applied_quotient:
+            continue
+        divisor = decode_poly(fact['divisor'])
+        if len(divisor) != 1 and set(divisor) != {''}:
+            continue
+        state.applied_quotient.add(idx)
+        if state.target_vars and not (_vars_in_fact(fact) & state.target_vars):
+            continue
+        used = set(state.domains) | _vars_in_fact(fact)
+        new_var = _fresh_name(used)
+        if new_var is None:
+            continue
+        body = mul_unchecked(divisor, mono(new_var))
+        poly = add(decode_poly(fact['expr']), body, -1)
+        claimed = {'kind': 'eq', 'poly': encode_poly(poly)}
+        if state.add('quotient_substitute', [idx],
+                     {'new_var': new_var, 'domain': 'int'}, claimed):
+            added += 1
+    return added
+
+
+def _apply_contradictions(state):
+    added = 0
+    cong = state.find('congruent')
+    for (i, fi), (j, fj) in combinations(cong, 2):
+        if fi['expr'] == fj['expr'] and fi['modulus'] == fj['modulus'] \
+                and fi['residue'] != fj['residue']:
+            if state.add('contradiction_congruent', [i, j], {}, {'kind': 'false'}):
+                added += 1
+    divs = state.find('divides')
+    notdivs = state.find('not_divides')
+    for i, fi in divs:
+        for j, fj in notdivs:
+            if fi['divisor'] == fj['divisor'] and fi['expr'] == fj['expr']:
+                if state.add('contradiction_divides', [i, j], {}, {'kind': 'false'}):
+                    added += 1
+    for i, fn in state.find('nonzero'):
+        for j, fe in state.find('eq'):
+            if fn['poly'] == fe['poly']:
+                if state.add('contradiction_nonzero_eq', [i, j], {}, {'kind': 'false'}):
+                    added += 1
+    for ci, cop in state.find('coprime'):
+        for fi, fdiv in divs:
+            for fj, fdiv2 in divs:
+                if fdiv['divisor'] != fdiv2['divisor']:
+                    continue
+                if _pair_key(fdiv['expr'], fdiv2['expr']) == _pair_key(cop['a'], cop['b']) \
+                        and fdiv['expr'] != fdiv2['expr']:
+                    if state.add('contradiction_coprime_dvd', [ci, fi, fj], {},
+                                 {'kind': 'false'}):
+                        added += 1
+    return added
+
+
+
+def _normalize_poly(poly):
+    return {''.join(sorted(k)): v for k, v in poly.items() if Fraction(v)}
+
+
+def _normalize_fact(fact):
+    out = {}
+    for key, value in fact.items():
+        if key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value') \
+                and isinstance(value, dict):
+            out[key] = _normalize_poly(value)
+        elif key in ('factors', 'exprs') and isinstance(value, list):
+            out[key] = [_normalize_poly(p) for p in value]
+        else:
+            out[key] = value
+    return out
+
+
+def _rename_vars(fact, mapping):
+    out = {}
+    for key, value in fact.items():
+        if key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value') \
+                and isinstance(value, dict):
+            out[key] = {''.join(mapping.get(ch, ch) for ch in mono): coeff
+                        for mono, coeff in value.items()}
+        elif key in ('factors', 'exprs') and isinstance(value, list):
+            out[key] = [{''.join(mapping.get(ch, ch) for ch in mono): coeff
+                         for mono, coeff in p.items()} for p in value]
+        else:
+            out[key] = value
+    return out
+
+
+
+def _alpha_match(fact, target, original_vars):
+    fact_new = sorted(_vars_in_fact(fact) - original_vars)
+    target_new = sorted(_vars_in_fact(target) - original_vars)
+    if len(fact_new) != len(target_new):
+        return False
+    mapping = dict(zip(fact_new, target_new))
+    return _rename_vars(fact, mapping) == target
+
+
+def prove_fact(target, givens, domains, time_budget=20.0, max_facts=300, mode='A'):
     started = time.monotonic()
     deadline = started + time_budget
+    givens = [_normalize_fact(g) for g in givens]
+    target = _normalize_fact(target)
     state = _State(givens, domains, max_facts)
     for _key in ('expr', 'a', 'b', 'poly'):
         if isinstance(target.get(_key), dict):
             state.focus.append(decode_poly(target[_key]))
     target_key = _canon(target)
-    applicators = [
+    state.mode = mode
+    state.target_vars = _vars_in_fact(target)
+    if not state.target_vars:
+        for _given in givens:
+            state.target_vars |= _vars_in_fact(_given)
+    phase8_applicators = [
         _apply_factorization, _apply_gcd_bounds, _apply_gcd_reduce,
         _apply_mod_enum, _apply_valuations, _apply_perfect_powers,
         _apply_coprime_and_gcd_eq, _apply_divides_congruent,
         _apply_substitutions,
     ]
+    new_applicators = [
+        _apply_ge_domain, _apply_gcd_reduce_prime, _apply_valuation_ge_of_dvd,
+        _apply_dvd_of_pow, _apply_power_allocate, _apply_extract_alloc,
+        _apply_quotient_substitute, _apply_contradictions,
+    ]
+    applicators = phase8_applicators if mode == 'A' else phase8_applicators + new_applicators
+    utility = {fn.__name__: 0 for fn in applicators}
+    if mode == 'C':
+        boost = {
+            'perfect_power': ('_apply_power_allocate', '_apply_extract_alloc',
+                              '_apply_perfect_powers'),
+            'alloc_power': ('_apply_power_allocate', '_apply_extract_alloc'),
+            'divides': ('_apply_mod_enum', '_apply_divides_congruent',
+                        '_apply_valuation_ge_of_dvd'),
+            'valuation_eq': ('_apply_valuations', '_apply_gcd_reduce_prime'),
+            'valuation_ge': ('_apply_valuations', '_apply_valuation_ge_of_dvd'),
+            'gcd_dvd': ('_apply_gcd_bounds', '_apply_gcd_reduce'),
+            'gcd_eq': ('_apply_coprime_and_gcd_eq',),
+            'coprime': ('_apply_coprime_and_gcd_eq', '_apply_gcd_bounds'),
+            'false': ('_apply_contradictions', '_apply_mod_enum'),
+            'congruent': ('_apply_mod_enum', '_apply_divides_congruent'),
+        }.get(target.get('kind'), ())
+        for name in boost:
+            utility[name] = 1000
+    last_useful = {fn.__name__: 0 for fn in applicators}
+    default_order = {fn.__name__: i for i, fn in enumerate(applicators)}
     rounds = 0
+    stats_errors = 0
     while time.monotonic() < deadline and len(state.facts) < max_facts:
         rounds += 1
         added = 0
-        for applicator in applicators:
-            added += applicator(state)
+        if mode == 'A' or rounds % 3 == 0:
+            order = list(applicators)
+        else:
+            order = sorted(applicators,
+                           key=lambda fn: (-utility[fn.__name__], default_order[fn.__name__]))
+        for applicator in order:
+            if mode in ('B', 'C') and rounds % 3 != 0 \
+                    and rounds - last_useful[applicator.__name__] > 2:
+                continue
+            before = len(state.facts)
+            try:
+                added += applicator(state)
+            except Exception:
+                stats_errors += 1
+            relevant = sum(1 for f in state.facts[before:] if _fact_relevant(f, state))
+            utility[applicator.__name__] += relevant
+            if relevant:
+                last_useful[applicator.__name__] = rounds
             if len(state.facts) >= max_facts or time.monotonic() > deadline:
                 break
-        if added == 0:
+        if added == 0 and (mode == 'A' or rounds % 3 == 0):
             break
     _weaken_to_target(state, target)
     target_index = next((i for i, f in enumerate(state.facts) if _canon(f) == target_key),
                         None)
+    if target_index is None:
+        original_vars = set(domains)
+        for _given in givens:
+            original_vars |= _vars_in_fact(_given)
+        target_index = next(
+            (i for i, f in enumerate(state.facts)
+             if _alpha_match(_normalize_fact(f), target, original_vars)), None)
     kinds = {}
     for fact in state.facts:
         kinds[fact['kind']] = kinds.get(fact['kind'], 0) + 1
     stats = {'facts': len(state.facts), 'rounds': rounds, 'kinds': kinds,
-             'elapsed_s': round(time.monotonic() - started, 3)}
+             'elapsed_s': round(time.monotonic() - started, 3), 'applicator_errors': stats_errors}
     if target_index is None:
         return {'status': 'unknown', 'certificate': None, 'stats': stats,
                 'derived_facts': state.facts}

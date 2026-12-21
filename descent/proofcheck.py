@@ -153,6 +153,18 @@ def _check_case_coverage(split, var, domains, cases):
 def replay(node, poly, domains, givens, goal_op, lemmas=()):
     """goal_op: '>=' 表示证 poly>=0，'=' 表示证 poly==0，'|' 表示整除（poly 需被模数整除，模数在节点中）。"""
     rule = node.get('rule')
+    if rule == 'nt_kernel':
+        require(goal_op == '!=', 'nt_kernel 只用于非等号整数目标')
+        from . import ntcheck as _ntcheck
+        kcert = node['kernel_cert']
+        target_idx = _ntcheck.verify(kcert)
+        givens = kcert['givens']
+        target_fact = (givens[target_idx] if target_idx < len(givens)
+                       else kcert['steps'][target_idx - len(givens)]['fact'])
+        require(target_fact.get('kind') == 'false', 'NT 证书目标必须是 false')
+        require(any(g.get('kind') == 'eq' and decode_poly(g['poly']) == poly
+                    for g in givens), 'NT 证书的方程前提与目标不等')
+        return
     if rule == 'lemma':
         lemma_poly = decode_poly(node['lemma_poly'])
         lemma_op = node['lemma_op']
