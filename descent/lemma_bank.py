@@ -141,6 +141,11 @@ def _extract(problem, proof):
             yield from keys
 
 
+def extracted_keys(problem, proof):
+    """已核验全证书的独立可提取签名集合（子结构逐项重放，见 _extract）。"""
+    return set(_extract(problem, proof))
+
+
 class LemmaBank:
     """显式训练、只读检索。持久化保存原题和自包含证书，加载时重新核验。"""
 
@@ -150,12 +155,16 @@ class LemmaBank:
         for record in records:
             self.learn(**record)
 
-    def learn(self, goal, given, domain, certificate):
+    def learn_detailed(self, goal, given, domain, certificate):
+        """核验并学习，返回 (相对本库的新贡献签名数, 全部提取签名, 来源射线)。
+
+        全部提取签名与来源射线供持久层做原子去重与内容校验，免于重复提取。
+        """
         verify(goal, certificate, given, domain)
         problem = parse_problem(goal, given, domain)
         if problem.goal.fact.op != '>=' or certificate['proof']['rule'] == 'counterexample':
             raise InvalidProof('只从已证非负命题中提取引理')
-        keys = set(_extract(problem, certificate['proof']))
+        keys = extracted_keys(problem, certificate['proof'])
         source = ray(problem.goal.fact.p)
         new = [k for k in keys if source not in self._sources.get(k, {})]
         if new:
@@ -164,10 +173,16 @@ class LemmaBank:
                                                certificate=certificate)))
             for k in sorted(new):
                 self._sources.setdefault(k, {})[source] = i
-        return len(new)
+        return len(new), keys, source
+
+    def learn(self, goal, given, domain, certificate):
+        return self.learn_detailed(goal, given, domain, certificate)[0]
 
     def records(self):
         return deepcopy(self._records)
+
+    def record_count(self):
+        return len(self._records)
 
     def lookup(self, poly):
         # 不能把同一题或其正比例重写记为跨题复用。
