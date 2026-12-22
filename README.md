@@ -127,6 +127,19 @@ python3 -m descent verify 'x^2+y^2!=3*z^2' results/square-sum.json --domain posi
 - [齐次式递降](descent/scaling.py)针对正整数域中的整系数齐次多项式，按不超过 19 的素数及其幂搜索，模数上限 256。保留全零剩余类。只有证实所有相容解均有同一个大于 1 的公因子，才可缩小全部坐标。
 - 统计中的一步表示一次核验规则应用。一次应用可以包含多次试除、整份定理的重放或多轮同余筛选。
 
+## 自主发现和跨题复用辅助引理
+
+统一搜索器的实验入口 `python3 -m descent.lemmas` 输出原题、状态、统计和独立证书，默认读取 [19 份旧题证明](results/phase14-bank.json)。它寻找二项平方和加权 AM-GM 引理，并与已知等式的倍式精确组合。网页和原有 `prove` 命令保持原行为。
+
+下面先从空库学习，再把两变量四次题得到的权重用于三变量八次题。保存路径必须尚不存在。
+
+```sh
+python3 -m descent.lemmas 'x^4+y^4>=x^3*y+x*y^3' --given 'x>=0,y>=0' --empty --save-bank /tmp/my-lemmas.json
+python3 -m descent.lemmas 'u^8+v^8+w^8>=u^6*v^2+v^6*w^2+w^6*u^2' --bank /tmp/my-lemmas.json
+```
+
+第二题不带前提。搜索器检查新单项式的非负性，重新构造三个引理。统计中的 `lemma_sources` 是来源证明在输入库中的下标，从 0 开始，`null` 表示现场发现。若组合未成功会回退到原 C 模式。搜索不会自动改写引理库。完整证书可用 `descent.proofcheck.verify` 单独重放。范围与对照结果见[阶段 14 报告](reports/phase14.md)。
+
 ## 自动分类实验
 
 在网页的“选择示例”里任选三元均值不等式或舒尔不等式。两题只给出三个非负条件。示例不传入排序、差变量或中间式。命令行可这样重放。
