@@ -1,13 +1,66 @@
-"""由目标和等式的单项式生成候选，精确配平，再交由原核验器重放。"""
+"""由目标和等式的单项式生成候选，精确配平，再交由原核验器重放。
+
+可选 lemma_trace 为普通 list 时, 经 _Trace 追加 candidate/combination/
+finished 事件; 为 None 时不构造记录器、不记录, 搜索与证书不变。
+未选中、组合失败或超时都不表示候选为假; 组合成功仅表示锥组合形成,
+不等于统一核验通过。
+"""
 import time
+from copy import deepcopy
 from itertools import combinations
 
 from . import lemma_squares, lemma_weights
 from .lemma_bank import ray, signature
 from .lemma_cone import solve_cone
-from .proofcheck import encode_poly, replay
+from .proofcheck import decode_poly, encode_poly, replay
 from .proofengine import _coeff_ok, _initial_domains
 from .statement import mono, mul_unchecked, scale
+
+
+class _Trace:
+    """轻量记录器: 仅开启轨迹时构造, 候选编号即各自入池序号。"""
+
+    __slots__ = ('out', 'count')
+
+    def __init__(self, out):
+        self.out = out
+        self.count = 0
+
+    def candidate(self, round_index, phase, poly, proof, source):
+        self.out.append({'event': 'candidate', 'round': round_index, 'phase': phase,
+                         'candidate_id': self.count, 'poly': encode_poly(poly),
+                         'proof': deepcopy(proof), 'bank_record_index': source})
+        self.count += 1
+
+    def combination(self, round_index, phase, candidates, found, deadline):
+        if found is not None:
+            result = 'combined'
+            contributions = _contributions(found[0], candidates)
+        elif time.monotonic() >= deadline:
+            result = 'timeout'
+            contributions = []
+        else:
+            result = 'failed'
+            contributions = []
+        self.out.append({'event': 'combination', 'round': round_index, 'phase': phase,
+                         'pool_size': len(candidates), 'result': result,
+                         'contributions': contributions})
+
+    def finished(self, result):
+        self.out.append({'event': 'finished', 'result': result})
+
+
+def _contributions(node, candidates):
+    """从组合节点读出非零候选贡献 [[candidate_id, 精确系数], ...]。"""
+    ids = {ray(p): i for i, (p, _, _) in enumerate(candidates)}
+    polys, cur = [], node
+    while cur.get('rule') == 'lemma':
+        if cur.get('lemma_op') == '>=':
+            polys.append(cur['lemma_poly'])
+        cur = cur['child']
+    # 外层引理的遍历顺序即 used 顺序, 与 ge_coeffs 对齐。
+    return [[ids[ray(decode_poly(p))], coeff]
+            for p, coeff in zip(polys, cur['ge_coeffs'])]
 
 
 def _nonnegative(term, domains):
@@ -145,16 +198,21 @@ def _combine(poly, domains, givens, products, candidates, deadline):
     return node, [src for _, _, _, src in used]
 
 
-def search(problem, bank, *, deadline, mode='hybrid'):
+def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None):
     """迁移优先。空库或未匹配时可以继续冷发现，绝不写回测试题。"""
     if mode not in ('hybrid', 'transfer', 'discover'):
         raise ValueError('未知引理搜索模式')
     poly = problem.goal.fact.p
+    rec = _Trace(lemma_trace) if lemma_trace is not None else None
     if not poly or problem.goal.fact.op != '>=' or time.monotonic() >= deadline:
+        if rec:
+            rec.finished('timeout' if poly and problem.goal.fact.op == '>=' else 'not_attempted')
         return None
     domains = _initial_domains(problem)
     givens = [s.fact.p for s in problem.given if s.fact.op == '=']
     if len(poly) + sum(map(len, givens)) > 48:
+        if rec:
+            rec.finished('not_attempted')
         return None
     support, products = _support(poly, givens)
     if len(support) > 64:
@@ -169,6 +227,7 @@ def search(problem, bank, *, deadline, mode='hybrid'):
     start = time.monotonic()
     sources = bank.lookup(poly) if mode != 'discover' else {}
     candidates, seen = [], {ray(poly)}
+    round_index = 0
     for phase in ('transfer', 'discover'):
         if ((phase == 'transfer' and not sources) or (phase == 'discover' and mode == 'transfer')):
             continue
@@ -181,16 +240,28 @@ def search(problem, bank, *, deadline, mode='hybrid'):
             if not p or key in seen:
                 continue
             if time.monotonic() >= end:
+                if rec:
+                    rec.finished('timeout')
                 return None
             replay(proof, p, domains, [], '>=')
             source = sources[signature(proof)] if warm else None
             seen.add(key)
             candidates.append((p, proof, source))
+            if rec:
+                rec.candidate(round_index, phase, p, proof, source)
         if candidates:
             found = _combine(poly, domains, givens, products, candidates, end)
+            if rec:
+                rec.combination(round_index, phase, candidates, found, end)
             if found:
+                if rec:
+                    rec.finished('combined')
                 node, refs = found
                 return node, dict(lemma_candidates_tried=len(candidates), lemmas_proved=len(refs),
                                   lemma_sources=refs, reused=sum(i is not None for i in refs),
                                   phase=phase)
+        round_index += 1
+    if rec:
+        rec.finished('not_attempted' if round_index == 0 else
+                     'timeout' if time.monotonic() >= deadline else 'failed')
     return None

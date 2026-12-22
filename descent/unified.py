@@ -468,8 +468,12 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
 
 
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
-                  lemma_bank=None, lemma_mode='hybrid'):
-    """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。"""
+                  lemma_bank=None, lemma_mode='hybrid', lemma_trace=None):
+    """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
+
+    lemma_trace 为普通 list 时透传给辅助引理搜索追加 candidate/combination/
+    finished 事件; 为 None 时不记录, 无引理库的回退路径不写轨迹。
+    """
     if lemma_bank is not None and level != 'C':
         raise ValueError('跨题引理仅适用于 C 模式')
     started = time.monotonic()
@@ -509,7 +513,8 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
         from .lemma_search import search
         # 在读取旧结果缓存前独立尝试，库引导的证明不写回任何共享缓存。
         stop = started + min(1.0, time_budget / 3)
-        found = search(problem, lemma_bank, deadline=stop, mode=lemma_mode)
+        found = search(problem, lemma_bank, deadline=stop, mode=lemma_mode,
+                       lemma_trace=lemma_trace)
         if found is not None:
             node, evidence = found
             stats.update(evidence)
