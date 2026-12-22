@@ -7,12 +7,13 @@ finished 事件; 为 None 时不构造记录器、不记录, 搜索与证书不�
 """
 import time
 from copy import deepcopy
+from fractions import Fraction
 from itertools import combinations
 
 from . import lemma_squares, lemma_weights
 from .lemma_bank import ray, signature
 from .lemma_cone import solve_cone
-from .proofcheck import decode_poly, encode_poly, replay
+from .proofcheck import InvalidProof, decode_poly, encode_poly, replay
 from .proofengine import _coeff_ok, _initial_domains
 from .statement import mono, mul_unchecked, scale
 
@@ -32,27 +33,40 @@ class _Trace:
                          'proof': deepcopy(proof), 'bank_record_index': source})
         self.count += 1
 
-    def combination(self, round_index, phase, candidates, found, deadline):
+    def combination(self, round_index, phase, candidates, found, deadline,
+                    candidate_ids=None, record_ids=False):
         if found is not None:
             result = 'combined'
-            contributions = _contributions(found[0], candidates)
+            contributions = _contributions(found[0], candidates, candidate_ids)
         elif time.monotonic() >= deadline:
             result = 'timeout'
             contributions = []
         else:
             result = 'failed'
             contributions = []
-        self.out.append({'event': 'combination', 'round': round_index, 'phase': phase,
-                         'pool_size': len(candidates), 'result': result,
-                         'contributions': contributions})
+        event = {'event': 'combination', 'round': round_index, 'phase': phase,
+                 'pool_size': len(candidates), 'result': result,
+                 'contributions': contributions}
+        if record_ids:
+            # 批次模式才记录实际送入求解器的编号（原始入池编号，尝试顺序）；
+            # 旧模式不加此字段，保持原轨迹契约。
+            event['candidate_ids'] = list(candidate_ids or [])
+        self.out.append(event)
 
     def finished(self, result):
         self.out.append({'event': 'finished', 'result': result})
 
 
-def _contributions(node, candidates):
-    """从组合节点读出非零候选贡献 [[candidate_id, 精确系数], ...]。"""
-    ids = {ray(p): i for i, (p, _, _) in enumerate(candidates)}
+def _contributions(node, candidates, candidate_ids=None):
+    """从组合节点读出非零候选贡献 [[candidate_id, 精确系数], ...]。
+
+    candidates 只是本次组合的视图（可为排序后的子集）；candidate_ids 与其
+    平行给出入池编号，无此参数时按视图位置编号（旧全池口径，两者一致）。
+    """
+    if candidate_ids is None:
+        ids = {ray(p): i for i, (p, _, _) in enumerate(candidates)}
+    else:
+        ids = {ray(p): cid for cid, (p, _, _) in zip(candidate_ids, candidates)}
     polys, cur = [], node
     while cur.get('rule') == 'lemma':
         if cur.get('lemma_op') == '>=':
@@ -198,21 +212,44 @@ def _combine(poly, domains, givens, products, candidates, deadline):
     return node, [src for _, _, _, src in used]
 
 
-def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None):
-    """迁移优先。空库或未匹配时可以继续冷发现，绝不写回测试题。"""
+def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
+           lemma_residual=False, lemma_ranker=None, lemma_batch=None,
+           _stats_sink=None):
+    """迁移优先。空库或未匹配时可以继续冷发现，绝不写回测试题。
+
+    lemma_residual 时仅发现阶段先接入残差候选（懒加载，逐条重放、按射线
+    去重、整题射线排除，来源仍记冷发现）；lemma_ranker 只对同一候选池做
+    稳定排序，lemma_batch 时每轮先试排序前 lemma_batch 项、失败再试全池。
+    分数与批次不改入池顺序、编号与来源对应。_stats_sink 为内部回退统计
+    通道，失败返回前亦更新三项统计。
+    """
     if mode not in ('hybrid', 'transfer', 'discover'):
         raise ValueError('未知引理搜索模式')
+    if lemma_batch is not None and (type(lemma_batch) is not int or lemma_batch <= 0):
+        raise ValueError('lemma_batch 必须为正整数或 None')
     poly = problem.goal.fact.p
     rec = _Trace(lemma_trace) if lemma_trace is not None else None
+    scores = {}
+    tried_ids = set()
+
+    def _publish(residual_used=0, residual_positions=()):
+        if _stats_sink is not None:
+            _stats_sink.update(residual_used=residual_used,
+                               residual_positions=list(residual_positions),
+                               ranked=len(scores),
+                               lemma_candidates_tried=len(tried_ids))
+
     if not poly or problem.goal.fact.op != '>=' or time.monotonic() >= deadline:
         if rec:
             rec.finished('timeout' if poly and problem.goal.fact.op == '>=' else 'not_attempted')
+        _publish()
         return None
     domains = _initial_domains(problem)
     givens = [s.fact.p for s in problem.given if s.fact.op == '=']
     if len(poly) + sum(map(len, givens)) > 48:
         if rec:
             rec.finished('not_attempted')
+        _publish()
         return None
     support, products = _support(poly, givens)
     if len(support) > 64:
@@ -227,6 +264,7 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None):
     start = time.monotonic()
     sources = bank.lookup(poly) if mode != 'discover' else {}
     candidates, seen = [], {ray(poly)}
+    candidate_ids, candidate_origins = [], []
     round_index = 0
     for phase in ('transfer', 'discover'):
         if ((phase == 'transfer' and not sources) or (phase == 'discover' and mode == 'transfer')):
@@ -234,34 +272,103 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None):
         warm = phase == 'transfer'
         end = start + (deadline - start) / 2 if warm and mode == 'hybrid' else deadline
         stop = time.monotonic() + max(0, end - time.monotonic()) * 0.65
-        proposals = _propose(poly, support, domains, sources if warm else None, stop, given_terms)
-        for p, proof in proposals:
+
+        def _ingest(p, proof, origin, skip_invalid=False):
             key = ray(p)
             if not p or key in seen:
-                continue
+                return True
             if time.monotonic() >= end:
-                if rec:
-                    rec.finished('timeout')
-                return None
-            replay(proof, p, domains, [], '>=')
-            source = sources[signature(proof)] if warm else None
+                return False
+            try:
+                replay(proof, p, domains, [], '>=')
+            except InvalidProof:
+                # 仅残差候选的预期无效证明可跳过；其余异常（含实现错误）
+                # 一律向上抛出，不吞。
+                if not skip_invalid:
+                    raise
+                return True
             seen.add(key)
+            candidate_ids.append(len(candidates))
+            candidate_origins.append(origin)
+            source = sources[signature(proof)] if warm else None
             candidates.append((p, proof, source))
             if rec:
                 rec.candidate(round_index, phase, p, proof, source)
-        if candidates:
-            found = _combine(poly, domains, givens, products, candidates, end)
-            if rec:
-                rec.combination(round_index, phase, candidates, found, end)
-            if found:
+            return True
+
+        if phase == 'discover' and lemma_residual:
+            import importlib as _importlib
+            _residual = _importlib.import_module('.lemma_residual', __package__)
+            for p, proof in _residual.discover(poly, domains, givens,
+                                                deadline=stop, limit=64):
+                if not _ingest(p, proof, 'residual', skip_invalid=True):
+                    if rec:
+                        rec.finished('timeout')
+                    _publish()
+                    return None
+        proposals = _propose(poly, support, domains, sources if warm else None, stop, given_terms)
+        for p, proof in proposals:
+            if not _ingest(p, proof, phase):
                 if rec:
-                    rec.finished('combined')
-                node, refs = found
-                return node, dict(lemma_candidates_tried=len(candidates), lemmas_proved=len(refs),
-                                  lemma_sources=refs, reused=sum(i is not None for i in refs),
-                                  phase=phase)
+                    rec.finished('timeout')
+                _publish()
+                return None
+        if candidates:
+            # 视图排序/截断不重排入池历史：candidates 与编号保持入池序不变。
+            if lemma_ranker is not None:
+                for cid, (p, proof, _src) in zip(candidate_ids, candidates):
+                    if cid not in scores:
+                        if time.monotonic() >= end:
+                            if rec:
+                                rec.finished('timeout')
+                            _publish()
+                            return None
+                        scores[cid] = lemma_ranker(poly, p, proof)
+                order = sorted(range(len(candidates)),
+                               key=lambda i: scores[candidate_ids[i]], reverse=True)
+            else:
+                order = list(range(len(candidates)))
+            full_view = [candidates[i] for i in order]
+            full_ids = [candidate_ids[i] for i in order]
+            if lemma_batch is None:
+                attempts = [(full_view, full_ids)]
+            else:
+                attempts = [(full_view[:lemma_batch], full_ids[:lemma_batch])]
+                if lemma_batch < len(full_view):
+                    attempts.append((full_view, full_ids))
+            for view, view_ids in attempts:
+                tried_ids.update(view_ids)
+                _publish()
+                found = _combine(poly, domains, givens, products, view, end)
+                if rec:
+                    rec.combination(round_index, phase, view, found, end,
+                                    candidate_ids=view_ids,
+                                    record_ids=lemma_batch is not None)
+                if found:
+                    if rec:
+                        rec.finished('combined')
+                    node, refs = found
+                    evidence = dict(
+                        lemma_candidates_tried=(len(tried_ids) if lemma_batch is not None
+                                                else len(candidates)),
+                        lemmas_proved=len(refs), lemma_sources=refs,
+                        reused=sum(i is not None for i in refs), phase=phase)
+                    if lemma_batch is not None:
+                        origin_by_id = dict(zip(candidate_ids, candidate_origins))
+                        # 残差贡献位置: 在 >= 子引理序列 (贡献原顺序, 0 基) 中
+                        # 实际正贡献的残差候选下标, 与 residual_used 计数同源。
+                        residual_positions = [
+                            i for i, (cid, coeff) in enumerate(
+                                _contributions(node, view, view_ids))
+                            if Fraction(coeff) > 0 and origin_by_id.get(cid) == 'residual']
+                        evidence.update(residual_used=len(residual_positions),
+                                        residual_positions=residual_positions,
+                                        ranked=len(scores))
+                        _publish(len(residual_positions), residual_positions)
+                    return node, evidence
         round_index += 1
     if rec:
         rec.finished('not_attempted' if round_index == 0 else
                      'timeout' if time.monotonic() >= deadline else 'failed')
+    _publish()
     return None

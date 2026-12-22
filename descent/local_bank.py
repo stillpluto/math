@@ -388,12 +388,41 @@ class LocalLemmaBank:
             value = stats.get(key)
             return value if type(value) is int and value >= 0 else None
 
-        # 统一回退会重建 stats（候选数回到 0）：存储按实际 trace 候选事件计数；
-        # 未传轨迹（无候选事件）时保留既有 stats 口径。
+        # 统一回退会重建 stats（候选数回到 0）：存储按实际 trace 计数；
+        # 未传轨迹（无候选事件）时保留既有 stats 口径。批次模式下组合事件
+        # 带 candidate_ids（实际送入求解器的原始编号），按不同编号去重计数，
+        # 不按生成的候选事件数；旧轨迹无此字段，保持按候选事件计数。
         trace_candidates = sum(1 for event in trace
                                if isinstance(event, dict)
                                and event.get('event') == 'candidate')
-        candidates_tried = trace_candidates or _int_or_none('lemma_candidates_tried')
+        sent_ids = set()
+        batch_traced = False
+        has_combination = False
+        for event in trace:
+            if not isinstance(event, dict) or event.get('event') != 'combination':
+                continue
+            has_combination = True
+            if 'candidate_ids' not in event:
+                continue
+            ids = event['candidate_ids']
+            if not isinstance(ids, (list, tuple)) \
+                    or any(type(cid) is not int or cid < 0 for cid in ids):
+                raise LocalBankError('trace 的 combination.candidate_ids 不合法')
+            batch_traced = True
+            sent_ids.update(ids)
+        # 批次统计以 residual_used/ranked (及 residual_positions) 为标志: 在打分/
+        # 生成阶段耗尽期限、尚未提交任何组合时, 即使已有 candidate 事件、尚无
+        # combination 事件, 实际送入数为 0, 以批次 stats 的 0 为准; 无批次标志
+        # 的旧回退仍按候选事件计数 (其 stats 亦为重建的 0, 不得误用)。
+        batch_stats = ('residual_used' in stats or 'ranked' in stats
+                       or 'residual_positions' in stats)
+        if batch_traced:
+            candidates_tried = len(sent_ids)
+        elif batch_stats and not has_combination \
+                and _int_or_none('lemma_candidates_tried') == 0:
+            candidates_tried = 0
+        else:
+            candidates_tried = trace_candidates or _int_or_none('lemma_candidates_tried')
         # 有现场 lemma_sources 时 reused 按其非空来源实计；否则保留 stats 口径。
         reused = sum(r is not None for r in refs) \
             if status == 'proved' and 'lemma_sources' in stats \

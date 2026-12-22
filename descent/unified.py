@@ -468,17 +468,25 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
 
 
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
-                  lemma_bank=None, lemma_mode='hybrid', lemma_trace=None):
+                  lemma_bank=None, lemma_mode='hybrid', lemma_trace=None,
+                  lemma_residual=False, lemma_ranker=None, lemma_batch=None):
     """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
 
     lemma_trace 为普通 list 时透传给辅助引理搜索追加 candidate/combination/
     finished 事件; 为 None 时不记录, 无引理库的回退路径不写轨迹。
+    lemma_residual/lemma_ranker/lemma_batch 透传给辅助搜索（默认全关，
+    保持原顺序与统计口径）；显式 lemma_batch 时 stats 另含 residual_used/
+    ranked，且辅助搜索失败回退后仍保留实际值。
     """
     if lemma_bank is not None and level != 'C':
         raise ValueError('跨题引理仅适用于 C 模式')
+    if lemma_batch is not None and (type(lemma_batch) is not int or lemma_batch <= 0):
+        raise ValueError('lemma_batch 必须为正整数或 None')
     started = time.monotonic()
     deadline = started + time_budget
     stats = {'tactics': [], 'lemmas_proved': 0, 'lemma_candidates_tried': 0}
+    if lemma_batch is not None:
+        stats.update(residual_used=0, ranked=0)
 
     def remaining():
         return max(0.0, deadline - time.monotonic())
@@ -513,18 +521,27 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
         from .lemma_search import search
         # 在读取旧结果缓存前独立尝试，库引导的证明不写回任何共享缓存。
         stop = started + min(1.0, time_budget / 3)
+        sink = None
+        if lemma_batch is not None:
+            sink = {'residual_used': 0, 'ranked': 0, 'lemma_candidates_tried': 0}
         found = search(problem, lemma_bank, deadline=stop, mode=lemma_mode,
-                       lemma_trace=lemma_trace)
+                       lemma_trace=lemma_trace, lemma_residual=lemma_residual,
+                       lemma_ranker=lemma_ranker, lemma_batch=lemma_batch,
+                       _stats_sink=sink)
         if found is not None:
             node, evidence = found
             stats.update(evidence)
             stats['tactics'].append('auxiliary')
             return finish('proved', node, 'auxiliary')
         # 保留旧入口的回退路径，重新传入剩余预算，不把回退计作迁移。
-        return prove_unified(goal, given, domain, remaining(), level)
+        fallback = prove_unified(goal, given, domain, remaining(), level)
+        if sink is not None:
+            fallback['stats'].update(sink)
+        return fallback
 
     # 缓存严格按策略（level）隔离：禁止跨策略复用结果污染消融归因（补充第 7 项）
-    cache_key = (goal, given, domain, level)
+    # 显式批次仅增统计字段（无引理库时不改证明），按批次有无分开避免字段污染。
+    cache_key = (goal, given, domain, level, lemma_batch is not None)
     if cache_key in _RESULT_CACHE:
         # 调用者可能修改证书或统计。首次返回与每次命中均不共享嵌套对象。
         cached = deepcopy(_RESULT_CACHE[cache_key])
