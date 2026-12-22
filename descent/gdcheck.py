@@ -84,9 +84,10 @@ def _check_minimum(state, i, chain, measure=None):
                 '未证明下降量严格变小')
     elif measure.get('kind') == 'sum':
         require(set(chain) == set(measure['vars']), '和度量路径变量不完整')
-        strict = any(_check_chain(state, witnesses, var, chain[var])
-                     for var in measure['vars'])
-        require(strict, '和度量未证明严格变小')
+        # 必须逐条核查每条分量链（any 短路会跳过后续链的检查）
+        results = [_check_chain(state, witnesses, var, chain[var])
+                   for var in measure['vars']]
+        require(any(results), '和度量未证明严格变小')
     else:
         require(False, '未知度量类型')
 

@@ -795,6 +795,8 @@ def _expected_branches(split_kind, aux, context, domains):
         ], None
     if split_kind == 'valuation_mod_split':
         p, expr, k = aux['prime'], aux['expr'], int(aux['modulus'])
+        if k < 1:
+            return None, 'valuation_mod 分类模数必须为正'
         # 非零前提：上下文已有或正系数域可导出
         nz_fact = {'kind': 'nonzero', 'poly': expr}
         if _key(nz_fact) not in {_key(f) for f in context}:
@@ -817,6 +819,8 @@ def _expected_branches(split_kind, aux, context, domains):
                  'value': encode_poly({'': Fraction(d)})} for d in divisors], None
     if split_kind == 'residue_split':
         expr, m = aux['expr'], int(aux['modulus'])
+        if m < 1:
+            return None, 'residue 分类模数必须为正'
         return [{'kind': 'congruent', 'expr': expr, 'modulus': m, 'residue': r}
                 for r in range(m)], None
     if split_kind == 'sign_split':
@@ -896,7 +900,7 @@ def verify_tree(tree):
     visiting = set()
 
     def walk_children(node, parent_ctx, parent_goal_key, parent_domains,
-                      in_descent=False):
+                      in_descent=False, child_allowed=None):
         results = []
         for cid in node.get('children', []):
             child = nodes.get(cid)
@@ -904,12 +908,14 @@ def verify_tree(tree):
                 errors.append(f"节点 {node['id']} 子节点 {cid} 缺失")
                 results.append(False)
                 continue
+            allowed = (child_allowed or {}).get(cid, frozenset())
             results.append(walk(child, parent_ctx, parent_goal_key,
-                                parent_domains, in_descent=in_descent))
+                                parent_domains, in_descent=in_descent,
+                                allowed_extra_keys=allowed))
         return results
 
     def walk(node, parent_ctx, parent_goal_key, parent_domains,
-             in_descent=False):
+             in_descent=False, allowed_extra_keys=frozenset()):
         nid = node.get('id')
         kind = node.get('kind')
         if nid in visiting:
@@ -918,12 +924,12 @@ def verify_tree(tree):
         visiting.add(nid)
         try:
             return _walk_inner(node, parent_ctx, parent_goal_key,
-                               parent_domains, in_descent)
+                               parent_domains, in_descent, allowed_extra_keys)
         finally:
             visiting.discard(nid)
 
     def _walk_inner(node, parent_ctx, parent_goal_key, parent_domains,
-                    in_descent=False):
+                    in_descent=False, allowed_extra_keys=frozenset()):
         nid = node.get('id')
         kind = node.get('kind')
         ctx = context_of(node)
@@ -935,6 +941,11 @@ def verify_tree(tree):
             errors.append(f"节点 {nid} 上下文不是父上下文的扩展")
             return False
         extra = ctx[len(parent_ctx):]
+        # 上下文新增事实只能由分支包装/最小假设/递降链接等机制引入，
+        # 不得在普通父子边上凭空加入（尤其不得把目标本身加入 givens 自证）
+        if {_key(f) for f in extra} - set(allowed_extra_keys):
+            errors.append(f"节点 {nid} 上下文新增事实未经合法引入机制")
+            return False
         goal_key = _key(_normalize_fact(node.get('goal', {})))
         # 父子目标绑定（本原约化、derive、introduce 与递降内部除外）
         if kind not in ('primitive_reduction', 'derive', 'introduce_vars') \
@@ -1025,7 +1036,18 @@ def verify_tree(tree):
                         f"节点 {cid} 最小解假设与父上下文约束不一致")
                     main_results.append(False)
                     continue
-                result = walk(child, ctx, goal_key, domains)
+                _allowed = {_key(min_facts[0])}
+                if child.get('kind') != 'primitive_reduction':
+                    for _sibling in node.get('children', []):
+                        _prim = nodes.get(_sibling)
+                        if _prim is not None and _prim.get('kind') == 'primitive_reduction':
+                            for _dcid in _prim.get('children', []):
+                                _dchild = nodes.get(_dcid)
+                                if _dchild is not None:
+                                    _allowed.add(_key(_normalize_fact(
+                                        _dchild.get('goal', {}))))
+                result = walk(child, ctx, goal_key, domains,
+                              allowed_extra_keys=frozenset(_allowed))
                 if child.get('kind') != 'primitive_reduction':
                     main_results.append(result)
             basis = bool(main_results) and all(main_results)
@@ -1051,8 +1073,13 @@ def verify_tree(tree):
                 seen.add(cid)
                 child = nodes[cid]
                 if child.get('kind') == 'derive':
+                    _sibling_goals = frozenset(
+                        _key(_normalize_fact(nodes[c2]['goal']))
+                        for c2 in node.get('children', [])
+                        if c2 in nodes and nodes[c2].get('kind') == 'derive')
                     derive_results.append(
-                        walk(child, ctx, goal_key, domains, in_descent=True))
+                        walk(child, ctx, goal_key, domains, in_descent=True,
+                             allowed_extra_keys=_sibling_goals))
                     premises.append(_normalize_fact(child['goal']))
                 elif child.get('kind') == 'introduce_vars':
                     intro_ok = walk(child, ctx, goal_key, domains,
@@ -1106,7 +1133,15 @@ def verify_tree(tree):
                 if sorted(keys_of(branch_facts)) != sorted(keys_of(expected)):
                     errors.append(f"节点 {nid} 分类分支与期望覆盖不一致")
                     return False
-            results = walk_children(node, ctx, goal_key, domains)
+            child_allowed = {}
+            for _cid in node.get('children', []):
+                _child = nodes.get(_cid)
+                if _child is not None and _child.get('kind') in (
+                        'branch', 'symmetry_reuse') and _child.get('assumption') is not None:
+                    child_allowed[_cid] = {
+                        _key(_normalize_fact(_child['assumption']))}
+            results = walk_children(node, ctx, goal_key, domains,
+                                    child_allowed=child_allowed)
             basis = coverage_ok and bool(results) and all(results)
             if kind == 'descent_root':
                 basis = basis and any(
@@ -1155,8 +1190,12 @@ def verify_tree(tree):
                     sorted(keys_of(parent_ctx)):
                 errors.append(f"节点 {nid} 对称置换不保持父上下文")
                 return False
-            reused_closed = walk(reused, parent_ctx, parent_goal_key,
-                                 parent_domains, in_descent=in_descent)
+            reused_closed = walk(
+                reused, parent_ctx, parent_goal_key, parent_domains,
+                in_descent=in_descent,
+                allowed_extra_keys={
+                    _key(_normalize_fact(reused.get('assumption', {})))}
+                if reused.get('assumption') is not None else frozenset())
             return gate(node, reused_closed, '被复用分支未闭合')
         if kind == 'root':
             results = walk_children(node, ctx, goal_key, domains,

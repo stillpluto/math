@@ -5,8 +5,8 @@
  "proved": 46,
  "unknown": 9,
  "wrong": [],
- "elapsed_s": 32.637,
- "peak_mb": 53.1,
+ "elapsed_s": 36.823,
+ "peak_mb": 45.5,
  "useful_ratio_proved": 0.0343,
  "max_cert_bytes": 2461,
  "nodes_total": 0

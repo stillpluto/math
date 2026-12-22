@@ -318,6 +318,9 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None):
         return
     if rule == 'descent':
         require(goal_op == '!=', 'descent 只用于非等号整数目标')
+        # 通用递降的最小解语义以正整数解为前提；整数域（含零解）不得使用
+        require(all(domains.get(v) == 'posint' for v in _vars_of(poly)),
+                'descent 要求目标变量均为正整数域')
         from .algebra import parse as _parse_equation
         from .gdcheck import verify as _gd_verify
         equation = _parse_equation(node['equation'])
@@ -326,6 +329,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None):
             mono_str = ''.join(v * e for v, e in factors)
             converted[mono_str] = Fraction(coeff)
         factor = Fraction(node.get('factor', '1'))
+        require(factor != 0 and converted,
+                '递降整体因子不得为零、方程不得为空')
         require({k: v * factor for k, v in converted.items() if v * factor} == poly,
                 '递降方程与目标不等（差一个允许的整体因子）')
         _gd_verify(node['equation'], node['cert'])
@@ -423,8 +428,20 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None):
             subst = _expected_subst(case['pattern'], var, case.get('new_var'),
                                     case.get('residue', 0), case.get('modulus', 0))
             require(decode_poly(case['subst']) == subst, '分类代入与模式不一致')
+            # 分支 domains 只许声明新鲜引入变量，禁止借此收紧/改写
+            # 其他变量的域（否则可用 y>=0 一类假分支域证明假命题）
+            _case_domains = case.get('domains', {})
+            _new_var = case.get('new_var')
+            if _new_var is None:
+                require(_case_domains == {}, '零分支不得声明变量域')
+            else:
+                require(set(_case_domains) == {_new_var}
+                        and _new_var not in domains,
+                        '分类分支只能为新鲜变量声明域')
+                require(all(k in _DOMAIN_LATTICE for k in _case_domains.values()),
+                        '分类分支变量域种类不合法')
             new_domains = {k: v for k, v in domains.items() if k != var}
-            new_domains.update(case['domains'])
+            new_domains.update(_case_domains)
             replay(case['child'], _substitute(poly, var, subst), new_domains,
                    [_substitute(g, var, subst) for g in givens], goal_op,
                    tuple(_substitute(lemma, var, subst) for lemma in lemmas), nt_allowed)

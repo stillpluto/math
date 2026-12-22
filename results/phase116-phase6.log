@@ -1,0 +1,88 @@
+0 id_square: A=proved/phase5 B=proved/phase5 C=proved/phase5
+1 id_diff_squares: A=proved/phase5 B=proved/phase5 C=proved/phase5
+2 id_cube_sum: A=proved/phase5 B=proved/phase5 C=proved/phase5
+3 id_three_vars: A=proved/phase5 B=proved/phase5 C=proved/phase5
+4 id_quartic_product: A=proved/phase5 B=proved/phase5 C=proved/phase5
+5 id_sos_expansion: A=proved/phase5 B=proved/phase5 C=proved/phase5
+6 id_cauchy: A=proved/phase5 B=proved/phase5 C=proved/phase5
+7 id_given_product: A=proved/phase5 B=proved/phase5 C=proved/phase5
+8 id_with_linear_given: A=proved/phase5 B=proved/phase5 C=proved/phase5
+9 fact_norm_mult_even: A=proved/phase5 B=proved/phase5 C=proved/phase5
+10 fact_norm_mult_odd: A=proved/phase5 B=proved/phase5 C=proved/phase5
+11 fact_deep_hole_equidistant_e1: A=proved/phase5 B=proved/phase5 C=proved/phase5
+12 fact_deep_hole_equidistant_e2: A=proved/phase5 B=proved/phase5 C=proved/phase5
+13 fact_deep_hole_lower_bound: A=proved/phase5 B=proved/phase5 C=proved/phase5
+14 nn_amgm2: A=proved/phase5 B=proved/phase5 C=proved/phase5
+15 nn_sum_squares: A=proved/phase5 B=proved/phase5 C=proved/phase5
+16 nn_quad_form: A=proved/phase5 B=proved/phase5 C=proved/phase5
+17 nn_pair_squares: A=proved/phase5 B=proved/phase5 C=proved/phase5
+18 nn_four_vars: A=proved/phase5 B=proved/phase5 C=proved/phase5
+19 nn_schur3: A=proved/phase5 B=proved/phase5 C=proved/phase5
+20 nn_amgm3: A=proved/phase5 B=proved/phase5 C=proved/phase5
+21 nn_amgm4: A=proved/phase5 B=proved/phase5 C=proved/phase5
+22 nn_cube_product: A=proved/phase5 B=proved/phase5 C=proved/phase5
+23 nn_quartic_product: A=proved/phase5 B=proved/phase5 C=proved/phase5
+24 nn_cyclic_quartic: A=proved/phase5 B=proved/phase5 C=proved/phase5
+25 nn_schur4: A=proved/phase5 B=proved/phase5 C=proved/phase5
+26 nn_product_amgm: A=proved/phase5 B=proved/phase5 C=proved/phase5
+27 nn_vasc3: A=unknown/None B=unknown/None C=unknown/None
+28 nn_motzkin: A=unknown/None B=proved/wamgm C=proved/wamgm
+29 nn_zero_sum: A=proved/phase5 B=proved/phase5 C=proved/phase5
+30 nn_fixed_sum: A=proved/phase5 B=proved/phase5 C=proved/phase5
+31 int_nsq_ge_n: A=proved/phase5 B=proved/phase5 C=proved/phase5
+32 int_consecutive_product: A=proved/phase5 B=proved/phase5 C=proved/phase5
+33 int_divisible6: A=proved/phase5 B=proved/phase5 C=proved/phase5
+34 int_square_mod8: A=proved/phase5 B=proved/phase5 C=proved/phase5
+35 int_no_solution_mod3: A=unknown/None B=proved/scaling C=proved/scaling
+36 par_square_shift: A=proved/phase5 B=proved/phase5 C=proved/phase5
+37 par_quadratic: A=proved/phase5 B=proved/phase5 C=proved/phase5
+38 par_cauchy: A=proved/phase5 B=proved/phase5 C=proved/phase5
+39 par_scaled_square: A=proved/phase5 B=proved/phase5 C=proved/phase5
+40 false_amgm_coeff: A=disproved/phase5 B=disproved/phase5 C=disproved/phase5
+41 false_square_coeff: A=disproved/phase5 B=disproved/phase5 C=disproved/phase5
+42 false_integer_linear: A=disproved/phase5 B=disproved/phase5 C=disproved/phase5
+43 false_real_square: A=disproved/phase5 B=disproved/phase5 C=disproved/phase5
+44 scaling_sqrt2: A=unknown/None B=proved/scaling C=proved/scaling
+45 scaling_x2_3y2: A=unknown/None B=proved/scaling C=proved/scaling
+46 scaling_x2_7y2: A=unknown/None B=proved/scaling C=proved/scaling
+47 scaling_sum_7z2: A=unknown/None B=proved/scaling C=proved/scaling
+48 descent_flt4_square: A=unknown/None B=proved/descent C=proved/descent
+49 descent_flt4: A=unknown/None B=proved/descent C=proved/descent
+50 descent_mixed_unknown: A=unknown/None B=unknown/None C=unknown/None
+51 wamgm_deg5: A=proved/phase5 B=proved/phase5 C=proved/phase5
+52 wamgm_deg6: A=proved/phase5 B=proved/phase5 C=proved/phase5
+53 wamgm_cyclic6: A=proved/phase5 B=proved/phase5 C=proved/phase5
+54 wamgm_cyclic_mixed: A=proved/phase5 B=proved/phase5 C=proved/phase5
+55 lemma_prod_square: A=unknown/None B=unknown/None C=proved/lemma_combo
+56 lemma_prod_fourth: A=unknown/None B=unknown/None C=proved/lemma_combo
+57 lemma_prod_cube: A=unknown/None B=unknown/None C=unknown/None
+58 lemma_sum_sq_given: A=unknown/None B=unknown/None C=proved/lemma_combo
+59 lemma_param_constraint: A=unknown/None B=unknown/None C=proved/lemma_combo
+60 combo_int_cases: A=proved/phase5 B=proved/phase5 C=proved/phase5
+61 combo_amgm_equality: A=proved/phase5 B=proved/phase5 C=proved/phase5
+{
+ "A": {
+  "correct": 52,
+  "proved": 43,
+  "disproved": 4,
+  "unknown": 15,
+  "elapsed_s": 59.5,
+  "max_cert_bytes": 2167
+ },
+ "B": {
+  "correct": 56,
+  "proved": 51,
+  "disproved": 4,
+  "unknown": 7,
+  "elapsed_s": 56.0,
+  "max_cert_bytes": 6090
+ },
+ "C": {
+  "correct": 60,
+  "proved": 55,
+  "disproved": 4,
+  "unknown": 3,
+  "elapsed_s": 58.5,
+  "max_cert_bytes": 6090
+ }
+}

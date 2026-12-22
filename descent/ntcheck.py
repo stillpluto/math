@@ -1260,6 +1260,8 @@ def verify(cert, expected_domains=None):
                         and premises[0]['poly'] == aux['expr'], 'case_false 缺非零前提')
                 prime = int(aux['prime'])
                 modulus = int(aux['modulus'])
+                require(_is_prime(prime) and modulus >= 1,
+                        'case_false 素数/模数参数不合法（空划分不覆盖任何剩余类）')
                 require(set(aux['branches']) == {str(r) for r in range(modulus)},
                         'case_false 分支不完整')
                 for residue in range(modulus):

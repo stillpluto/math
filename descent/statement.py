@@ -352,8 +352,10 @@ class _Parser:
             if f.op not in ('>=', '>'):
                 continue
             letters = set(''.join(f.p)) - {''}
-            # 单变量仿射事实 v + c >= 0 蕴含 v 非负（链式比较在 conditions 中已拆开）。
-            if len(letters) == 1 and f.p.get(next(iter(letters))) == 1:
+            # 单变量仿射事实 v + c >= 0 蕴含 v 非负当且仅当 c <= 0
+            # （c>0 时只给出 v >= -c，不能推出 v>=0）。
+            if len(letters) == 1 and f.p.get(next(iter(letters))) == 1 \
+                    and f.p.get('', Fraction(0)) <= 0:
                 nonneg.add(next(iter(letters)))
 
         def term_nonnegative(term):
