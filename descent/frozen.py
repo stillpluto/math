@@ -1,5 +1,14 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+解冻（通用整数构造）：qcheck 新增 divides_elim（整除定义提取商）与
+euclid_facts（带余除法+第二分量良序归纳引入任意整数对行约化事实的
+续延规则）两条 E2 规则，核验实现在新模块 qeuclid.py（纳入
+KERNEL_FILES）；whitelist 同步登记。解冻理由与复测见
+reports/integer-witnesses.md；依据见 qeuclid.py
+模块 docstring 与 tests/test_qeuclid_witness.py。qeuclid 核验器
+与生成侧完全独立：基例仅整常数代表元等式，归纳步用独立形式
+变量核验回代恒等式，不调用生成常量表。
+
 多项式欧几里得约化新增符号同余与 gcd 等式，收紧整系数与赋值核验，
 规划器跟踪新增多项式字段。解冻依据与复测见 reports/poly-euclid.md。
 
@@ -66,6 +75,7 @@ KERNEL_FILES = [
     'descent/gdcheck.py',
     'descent/qformula.py',
     'descent/qcheck.py',
+    'descent/qeuclid.py',
     'descent/qroots.py',
     'descent/qresidue.py',
     'descent/qorder.py',
@@ -97,13 +107,14 @@ KERNEL_HASHES = {
     'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
     'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
     'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
-    'descent/whitelist.py': '3f11081b4ba07b442797511bfbd6550937ea407af4583a5f7d2892e6fe008f15',
+    'descent/whitelist.py': '7a8d08e34552a3a9a80dddbdbfa725937b06ffe3e9784c6daa3ea6e2d044104e',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': 'de69e6a9860250fe57a5f67f2b5e91540b8535f8980f8e60181d222e140a172d',
+    'descent/qcheck.py': '1cf1eec1249f5b2bd66665fafb39efcc8a2472823eb34115ffa89508780bdfa6',
+    'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
     'descent/qroots.py': '9b94d6c839a1bb6691aeb5f076679dcdbbcfb7d1eba711465190783a3901b43a',
     'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',

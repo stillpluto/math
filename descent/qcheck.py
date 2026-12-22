@@ -247,6 +247,48 @@ class _Verifier:
              and isinstance(gamma[i], Predicate), '被展开的谓词无效')
         _req(expand_predicate(gamma[i], self.domain, params) == goal, '定义展开不符')
 
+    def _r_euclid_facts(self, node, gamma, params, goal, depth):
+        # 续延规则：前缀模板逐项重放后，在扩展上下文验证任意 then 子证明。
+        from .qeuclid import verify
+        gamma2, params2 = verify(node, gamma, params, goal, self.domain)
+        self.verify_node(node['then'], gamma2, params2, goal, depth + 1)
+
+    def _r_divides_elim(self, node, gamma, params, goal, depth):
+        """整除定义提取商：d|c ⟹ ∃k. c-d*k=0（整数域），自然/正域
+        用差分形式 ∃u∃v. c-d*u+d*v=0（任意整数商都是两非负/正整数之差）。
+        前提须逐项绑定：Predicate divides(d,c) 或常数模 Atom '|'。"""
+        i = node.get('ref')
+        _req(set(node) == {'rule', 'ref'} and type(i) is int
+             and 0 <= i < len(gamma) and self.domain != 'real', '整除提取字段不合法')
+        prem = gamma[i]
+        if isinstance(prem, Predicate) and prem.name == 'divides' and len(prem.polys) == 2:
+            d, c = prem.polys
+        elif isinstance(prem, Atom) and prem.op == '|' and prem.modulus:
+            d, c = scale(ONE, prem.modulus), prem.p
+        else:
+            _req(False, '整除提取前提必须是整除事实')
+        _req(all(v.denominator == 1 for p in (d, c) for v in p.values())
+             and not ((set(poly_vars(d)) | set(poly_vars(c))) - set(params)),
+             '整除前提须为作用域内整数多项式')
+        scope = set(poly_vars(d)) | set(poly_vars(c))
+        if self.domain == 'integer':
+            _req(isinstance(goal, Exists) and goal.var not in params
+                 and goal.var not in scope
+                 and isinstance(goal.body, Atom) and goal.body.op == '='
+                 and goal.body.modulus == 0
+                 and goal.body.p == add(c, mul(d, mono(goal.var)), -1),
+                 '整除提取结论必须是商的存在式')
+        else:
+            _req(isinstance(goal, Exists) and isinstance(goal.body, Exists)
+                 and goal.var != goal.body.var
+                 and goal.var not in params and goal.body.var not in params
+                 and goal.var not in scope and goal.body.var not in scope
+                 and isinstance(goal.body.body, Atom) and goal.body.body.op == '='
+                 and goal.body.body.modulus == 0
+                 and goal.body.body.p == add(add(c, mul(d, mono(goal.var)), -1),
+                                             mul(d, mono(goal.body.var)), 1),
+                 '整除提取结论必须是差分商的存在式')
+
     def _r_gcd_divides(self, node, gamma, params, goal, depth):
         a, b, d = _premise(node, gamma, 'gcd')
         i = node['index']

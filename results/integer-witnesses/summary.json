@@ -1,0 +1,680 @@
+{
+  "schema": "integer-witnesses-results/1",
+  "frozen_inputs_sha256": "93ed2d8e08f9f49df5dd46342c2d3828f37d75a1ae322e083b9e9e41bc80f35d",
+  "budget": {
+    "time_budget_s": 10.0,
+    "node_budget": 2048,
+    "witness_budget": 96,
+    "exists_budget": "library default",
+    "quantifier_budget": "library default"
+  },
+  "timeout_s_per_subprocess": 90.0,
+  "sample": {
+    "main": [
+      "main-01",
+      "main-09",
+      "main-10"
+    ],
+    "migration_true": [
+      "mig-div-1",
+      "mig-div-2",
+      "mig-div-3",
+      "mig-nonlin-1",
+      "mig-nonlin-2",
+      "mig-nonlin-3"
+    ],
+    "false_controls": [
+      "mig-false-1",
+      "mig-false-2"
+    ]
+  },
+  "groups": {
+    "baseline": {
+      "label": "基线",
+      "cases": [
+        {
+          "case_id": "main-01",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 209,
+            "exists_nodes": 3,
+            "time_s": 0.326519833994098
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.422
+          }
+        },
+        {
+          "case_id": "main-09",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 1403,
+            "exists_nodes": 17,
+            "time_s": 2.6517336670076475
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 2.798
+          }
+        },
+        {
+          "case_id": "main-10",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 10,
+            "exists_nodes": 9,
+            "time_s": 0.032877457968425006
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.098
+          }
+        },
+        {
+          "case_id": "mig-div-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 1,
+            "nodes": 3,
+            "exists_nodes": 1,
+            "time_s": 0.044519958028104156
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 3,
+            "exists_nodes": 0,
+            "time_s": 0.026251207978930324
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-3",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 17,
+            "exists_nodes": 6,
+            "time_s": 0.17439070902764797
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-1",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 30,
+            "nodes": 5,
+            "exists_nodes": 5,
+            "time_s": 0.026048875006381422
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 56,
+            "nodes": 11,
+            "exists_nodes": 10,
+            "time_s": 0.024126917007379234
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-3",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 30,
+            "nodes": 8,
+            "exists_nodes": 5,
+            "time_s": 0.024289167020469904
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-1",
+          "expected": "false",
+          "api": {
+            "status": "DISPROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 1,
+            "exists_nodes": 0,
+            "time_s": 0.03714120900258422
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-2",
+          "expected": "false",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 13,
+            "nodes": 1,
+            "exists_nodes": 1,
+            "time_s": 0.02661683299811557
+          },
+          "cli": null
+        }
+      ]
+    },
+    "joint_only": {
+      "label": "只开联合",
+      "cases": [
+        {
+          "case_id": "main-01",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 209,
+            "exists_nodes": 3,
+            "time_s": 0.32461725000757724
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.387
+          }
+        },
+        {
+          "case_id": "main-09",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 1371,
+            "exists_nodes": 15,
+            "time_s": 2.5496853750082664
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 2.801
+          }
+        },
+        {
+          "case_id": "main-10",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 10,
+            "exists_nodes": 9,
+            "time_s": 0.03255429200362414
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.103
+          }
+        },
+        {
+          "case_id": "mig-div-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 1,
+            "nodes": 3,
+            "exists_nodes": 1,
+            "time_s": 0.044567500008270144
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 3,
+            "exists_nodes": 0,
+            "time_s": 0.02558854199014604
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-3",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 17,
+            "exists_nodes": 6,
+            "time_s": 0.17040458304109052
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 2,
+            "nodes": 2,
+            "exists_nodes": 1,
+            "time_s": 0.025862792041152716
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 56,
+            "nodes": 11,
+            "exists_nodes": 10,
+            "time_s": 0.02303379197837785
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-3",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 30,
+            "nodes": 8,
+            "exists_nodes": 5,
+            "time_s": 0.023156667011789978
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-1",
+          "expected": "false",
+          "api": {
+            "status": "DISPROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 1,
+            "exists_nodes": 0,
+            "time_s": 0.03775920899352059
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-2",
+          "expected": "false",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 13,
+            "nodes": 1,
+            "exists_nodes": 1,
+            "time_s": 0.025693874980788678
+          },
+          "cli": null
+        }
+      ]
+    },
+    "linear_only": {
+      "label": "只开线性",
+      "cases": [
+        {
+          "case_id": "main-01",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 6,
+            "nodes": 71,
+            "exists_nodes": 6,
+            "time_s": 2.1624164580134675
+          },
+          "cli": {
+            "status": "PROVED",
+            "verify": "passed",
+            "elapsed_s": 2.29
+          }
+        },
+        {
+          "case_id": "main-09",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 1403,
+            "exists_nodes": 17,
+            "time_s": 2.8305549169890583
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 2.89
+          }
+        },
+        {
+          "case_id": "main-10",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 10,
+            "exists_nodes": 9,
+            "time_s": 0.02912637504050508
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.107
+          }
+        },
+        {
+          "case_id": "mig-div-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 1,
+            "nodes": 9,
+            "exists_nodes": 1,
+            "time_s": 0.4366204999969341
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 3,
+            "exists_nodes": 0,
+            "time_s": 0.028545582958031446
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-3",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 98,
+            "exists_nodes": 4,
+            "time_s": 0.6059614169644192
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-1",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 30,
+            "nodes": 5,
+            "exists_nodes": 5,
+            "time_s": 0.15583587501896545
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 56,
+            "nodes": 11,
+            "exists_nodes": 10,
+            "time_s": 0.02874450001399964
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-3",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 30,
+            "nodes": 8,
+            "exists_nodes": 5,
+            "time_s": 0.026601749996189028
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-1",
+          "expected": "false",
+          "api": {
+            "status": "DISPROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 1,
+            "exists_nodes": 0,
+            "time_s": 0.03890520799905062
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-2",
+          "expected": "false",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 47,
+            "nodes": 47,
+            "exists_nodes": 3,
+            "time_s": 0.053434375033248216
+          },
+          "cli": null
+        }
+      ]
+    },
+    "integrated": {
+      "label": "集成",
+      "cases": [
+        {
+          "case_id": "main-01",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 6,
+            "nodes": 71,
+            "exists_nodes": 6,
+            "time_s": 5.614602624962572
+          },
+          "cli": {
+            "status": "PROVED",
+            "verify": "passed",
+            "elapsed_s": 5.857
+          }
+        },
+        {
+          "case_id": "main-09",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 1371,
+            "exists_nodes": 15,
+            "time_s": 2.3843974589835852
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 2.471
+          }
+        },
+        {
+          "case_id": "main-10",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 10,
+            "exists_nodes": 9,
+            "time_s": 0.027034333033952862
+          },
+          "cli": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "elapsed_s": 0.098
+          }
+        },
+        {
+          "case_id": "mig-div-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 1,
+            "nodes": 9,
+            "exists_nodes": 1,
+            "time_s": 0.3857055829721503
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 3,
+            "exists_nodes": 0,
+            "time_s": 0.023336625017691404
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-div-3",
+          "expected": "true",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 96,
+            "nodes": 98,
+            "exists_nodes": 4,
+            "time_s": 0.5506927500246093
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-1",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 2,
+            "nodes": 2,
+            "exists_nodes": 1,
+            "time_s": 0.022017916024196893
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-2",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 56,
+            "nodes": 11,
+            "exists_nodes": 10,
+            "time_s": 0.02859654201893136
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-nonlin-3",
+          "expected": "true",
+          "api": {
+            "status": "PROVED",
+            "verify": "passed",
+            "candidates": 30,
+            "nodes": 8,
+            "exists_nodes": 5,
+            "time_s": 0.026312083995435387
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-1",
+          "expected": "false",
+          "api": {
+            "status": "DISPROVED",
+            "verify": "passed",
+            "candidates": 0,
+            "nodes": 1,
+            "exists_nodes": 0,
+            "time_s": 0.03712891699979082
+          },
+          "cli": null
+        },
+        {
+          "case_id": "mig-false-2",
+          "expected": "false",
+          "api": {
+            "status": "UNKNOWN",
+            "verify": null,
+            "candidates": 47,
+            "nodes": 47,
+            "exists_nodes": 3,
+            "time_s": 0.05052699998486787
+          },
+          "cli": null
+        }
+      ]
+    }
+  },
+  "bezout_certificate": {
+    "file": "bezout.json",
+    "sha256": "47e44a63243ac429a120cad0fb08d9ea3244fb616627be245270a1855dabcb02",
+    "kind": "proved",
+    "goal": "((exists x: exists y: a*x+b*y=c) => gcd(a,b)|c) ∧ (gcd(a,b)|c => exists x: exists y: a*x+b*y=c)",
+    "domain": "integer"
+  }
+}

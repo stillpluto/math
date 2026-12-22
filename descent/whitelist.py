@@ -18,6 +18,8 @@ RULES = {
     'prime_bound': ('E2', '素数大于一'),
     'prime_split': ('E2', '素数的正整数分解至少有一个单位因子'),
     'divides_intro': ('E2', '由整数商和乘积等式推出整除'),
+    'divides_elim': ('E2', '整除定义提取商：d|c 推出商的存在式（整数域一元、自然/正域差分两元）'),
+    'euclid_facts': ('E2', '带余除法+gcd 不变性+|第二分量| 良序归纳引入行约化事实 gcd(U,V)=g、g=U*s+V*t、U=g*h、V=g*k（续延规则，逐项多项式恒等式复核）'),
     'eq_combination': ('E0', '等式的多项式倍式求和'),
     'incompatible': ('E1', '正数不为零'),
     'product_order': ('E1', '非零因子符号和乘积序关系'),
