@@ -1,0 +1,2033 @@
+{
+ "goal": "x^4 + y^4 = z^4",
+ "candidate": "x^4 + y^4 = A^2",
+ "map": {
+  "A": "z^2"
+ },
+ "rules": [
+  "CASE",
+  "COP",
+  "DIV",
+  "EQ",
+  "GCD",
+  "MIN",
+  "MOD",
+  "ORD",
+  "POW",
+  "ROOTS"
+ ],
+ "tree": {
+  "facts": [
+   {
+    "id": 1,
+    "fact": "x^4 + y^4 = A^2",
+    "by": "MIN",
+    "from": []
+   }
+  ],
+  "action": [
+   "GCD",
+   1
+  ],
+  "branches": {
+   "=1": {
+    "facts": [
+     {
+      "id": 2,
+      "fact": "gcd(x, y) = 1",
+      "by": "GCD",
+      "from": [
+       1
+      ]
+     },
+     {
+      "id": 3,
+      "fact": "gcd(A, x) = 1",
+      "by": "COP",
+      "from": [
+       1,
+       2
+      ]
+     },
+     {
+      "id": 4,
+      "fact": "gcd(A, y) = 1",
+      "by": "COP",
+      "from": [
+       1,
+       2
+      ]
+     }
+    ],
+    "action": [
+     "PARITY",
+     1
+    ],
+    "branches": {
+     "11": {
+      "facts": [
+       {
+        "id": 5,
+        "fact": "x 为奇数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 6,
+        "fact": "y 为奇数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 7,
+        "fact": "模 4 后左边只可能为 2，右边只可能为 0 或 1",
+        "by": "MOD",
+        "from": [
+         1,
+         5,
+         6
+        ]
+       }
+      ],
+      "action": [
+       "FALSE",
+       7
+      ],
+      "branches": {}
+     },
+     "10": {
+      "facts": [
+       {
+        "id": 5,
+        "fact": "x 为奇数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 6,
+        "fact": "y 为偶数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 7,
+        "fact": "A 为奇数",
+        "by": "MOD",
+        "from": [
+         1,
+         5,
+         6
+        ]
+       }
+      ],
+      "action": [
+       "ROOTS",
+       1,
+       {
+        "version": 1,
+        "source": 1,
+        "exponent": 2,
+        "factors": [
+         {
+          "coeffs": [
+           [
+            "A",
+            1,
+            1
+           ],
+           [
+            "x",
+            2,
+            -1
+           ]
+          ],
+          "denominator": 2,
+          "root": "B"
+         },
+         {
+          "coeffs": [
+           [
+            "A",
+            1,
+            1
+           ],
+           [
+            "x",
+            2,
+            1
+           ]
+          ],
+          "denominator": 2,
+          "root": "C"
+         }
+        ],
+        "integrality": [
+         {
+          "factor": 0,
+          "divisor": 2,
+          "refs": [
+           5,
+           7
+          ]
+         },
+         {
+          "factor": 1,
+          "divisor": 2,
+          "refs": [
+           5,
+           7
+          ]
+         }
+        ],
+        "positivity": [
+         {
+          "factor": 0,
+          "multiplier": {
+           "terms": [
+            [
+             [
+              [
+               "A",
+               1
+              ]
+             ],
+             1
+            ],
+            [
+             [
+              [
+               "x",
+               2
+              ]
+             ],
+             1
+            ]
+           ]
+          },
+          "multiple": {
+           "terms": [
+            [
+             [],
+             -1
+            ]
+           ]
+          },
+          "target": {
+           "terms": [
+            [
+             [
+              [
+               "y",
+               4
+              ]
+             ],
+             1
+            ]
+           ]
+          }
+         },
+         {
+          "factor": 1,
+          "multiplier": {
+           "terms": [
+            [
+             [],
+             1
+            ]
+           ]
+          },
+          "multiple": {
+           "terms": []
+          },
+          "target": {
+           "terms": [
+            [
+             [
+              [
+               "A",
+               1
+              ]
+             ],
+             1
+            ],
+            [
+             [
+              [
+               "x",
+               2
+              ]
+             ],
+             1
+            ]
+           ]
+          }
+         }
+        ],
+        "identity": {
+         "value": [
+          1,
+          4
+         ],
+         "resultant_term": {
+          "coeff": 1,
+          "factors": [
+           [
+            "y",
+            2
+           ]
+          ]
+         },
+         "multiple": {
+          "terms": [
+           [
+            [],
+            -1
+           ]
+          ]
+         }
+        },
+        "coprime_pairs": [
+         {
+          "pair": [
+           0,
+           1
+          ],
+          "combinations": [
+           [
+            1,
+            1
+           ],
+           [
+            -1,
+            1
+           ]
+          ],
+          "values": [
+           {
+            "coeff": 1,
+            "factors": [
+             [
+              "A",
+              1
+             ]
+            ]
+           },
+           {
+            "coeff": 1,
+            "factors": [
+             [
+              "x",
+              2
+             ]
+            ]
+           }
+          ]
+         }
+        ],
+        "valuations": {
+         "version": 1,
+         "order": [
+          "factor_0",
+          "factor_1"
+         ],
+         "goals": {
+          "factor_0": {
+           "k": 2,
+           "root": "B",
+           "coefficient": 1,
+           "cases": [
+            {
+             "case": "not_divides",
+             "symbol": "factor_0",
+             "valuation": 0,
+             "divisor": 2
+            },
+            {
+             "case": "divides",
+             "symbol": "factor_0",
+             "eliminated": [
+              {
+               "symbol": "factor_1",
+               "edge": [
+                "factor_0",
+                "factor_1"
+               ]
+              }
+             ],
+             "remaining": [
+              {
+               "symbol": "constant_2",
+               "coefficient": 2,
+               "known_multiple": 1,
+               "depends_on": null
+              },
+              {
+               "symbol": "variable_y",
+               "coefficient": -4,
+               "known_multiple": 1,
+               "depends_on": null
+              }
+             ],
+             "modulus": 2,
+             "gcd": 1,
+             "quotient": 2,
+             "divisor": 2
+            }
+           ],
+           "construction": {
+            "root": "B",
+            "base": "factor_0",
+            "exponent": 2,
+            "exponent_rule": {
+             "numerator": "v_p(base)",
+             "denominator": 2
+            },
+            "empty_product": 1
+           }
+          },
+          "factor_1": {
+           "k": 2,
+           "root": "C",
+           "coefficient": 1,
+           "cases": [
+            {
+             "case": "not_divides",
+             "symbol": "factor_1",
+             "valuation": 0,
+             "divisor": 2
+            },
+            {
+             "case": "divides",
+             "symbol": "factor_1",
+             "eliminated": [
+              {
+               "symbol": "factor_0",
+               "edge": [
+                "factor_0",
+                "factor_1"
+               ]
+              }
+             ],
+             "remaining": [
+              {
+               "symbol": "constant_2",
+               "coefficient": 2,
+               "known_multiple": 1,
+               "depends_on": null
+              },
+              {
+               "symbol": "variable_y",
+               "coefficient": -4,
+               "known_multiple": 1,
+               "depends_on": null
+              }
+             ],
+             "modulus": 2,
+             "gcd": 1,
+             "quotient": 2,
+             "divisor": 2
+            }
+           ],
+           "construction": {
+            "root": "C",
+            "base": "factor_1",
+            "exponent": 2,
+            "exponent_rule": {
+             "numerator": "v_p(base)",
+             "denominator": 2
+            },
+            "empty_product": 1
+           }
+          }
+         }
+        },
+        "recoveries": [
+         {
+          "coeffs": [
+           -1,
+           1
+          ],
+          "value": {
+           "coeff": 1,
+           "factors": [
+            [
+             "x",
+             2
+            ]
+           ]
+          }
+         },
+         {
+          "coeffs": [
+           1,
+           1
+          ],
+          "value": {
+           "coeff": 1,
+           "factors": [
+            [
+             "A",
+             1
+            ]
+           ]
+          }
+         }
+        ]
+       }
+      ],
+      "branches": {
+       "next": {
+        "facts": [
+         {
+          "id": 8,
+          "fact": "2*B^2 + x^2 = A",
+          "by": "POW",
+          "from": [
+           1,
+           5,
+           7,
+           3
+          ]
+         },
+         {
+          "id": 9,
+          "fact": "A + x^2 = 2*C^2",
+          "by": "POW",
+          "from": [
+           1,
+           5,
+           7,
+           3
+          ]
+         },
+         {
+          "id": 10,
+          "fact": "B^2 + x^2 = C^2",
+          "by": "EQ",
+          "from": [
+           1,
+           8,
+           9
+          ]
+         },
+         {
+          "id": 11,
+          "fact": "B^2 + C^2 = A",
+          "by": "EQ",
+          "from": [
+           1,
+           8,
+           9
+          ]
+         },
+         {
+          "id": 12,
+          "fact": "2*B*C = y^2",
+          "by": "POW",
+          "from": [
+           1,
+           8,
+           9
+          ]
+         },
+         {
+          "id": 13,
+          "fact": "gcd(B, C) = 1",
+          "by": "COP",
+          "from": [
+           8,
+           9,
+           3
+          ]
+         },
+         {
+          "id": 14,
+          "fact": "gcd(B, x) = 1",
+          "by": "COP",
+          "from": [
+           10,
+           13
+          ]
+         },
+         {
+          "id": 15,
+          "fact": "gcd(C, x) = 1",
+          "by": "COP",
+          "from": [
+           10,
+           13
+          ]
+         },
+         {
+          "id": 16,
+          "fact": "B 为偶数",
+          "by": "MOD",
+          "from": [
+           10,
+           5
+          ]
+         },
+         {
+          "id": 17,
+          "fact": "C 为奇数",
+          "by": "MOD",
+          "from": [
+           10,
+           5
+          ]
+         },
+         {
+          "id": 18,
+          "fact": "gcd(A, B) = 1",
+          "by": "COP",
+          "from": [
+           11,
+           13
+          ]
+         },
+         {
+          "id": 19,
+          "fact": "gcd(A, C) = 1",
+          "by": "COP",
+          "from": [
+           11,
+           13
+          ]
+         }
+        ],
+        "action": [
+         "ROOTS",
+         10,
+         {
+          "version": 1,
+          "source": 10,
+          "exponent": 2,
+          "factors": [
+           {
+            "coeffs": [
+             [
+              "C",
+              1,
+              1
+             ],
+             [
+              "x",
+              1,
+              -1
+             ]
+            ],
+            "denominator": 2,
+            "root": "D"
+           },
+           {
+            "coeffs": [
+             [
+              "C",
+              1,
+              1
+             ],
+             [
+              "x",
+              1,
+              1
+             ]
+            ],
+            "denominator": 2,
+            "root": "E"
+           }
+          ],
+          "integrality": [
+           {
+            "factor": 0,
+            "divisor": 2,
+            "refs": [
+             5,
+             17
+            ]
+           },
+           {
+            "factor": 1,
+            "divisor": 2,
+            "refs": [
+             5,
+             17
+            ]
+           }
+          ],
+          "positivity": [
+           {
+            "factor": 0,
+            "multiplier": {
+             "terms": [
+              [
+               [
+                [
+                 "C",
+                 1
+                ]
+               ],
+               1
+              ],
+              [
+               [
+                [
+                 "x",
+                 1
+                ]
+               ],
+               1
+              ]
+             ]
+            },
+            "multiple": {
+             "terms": [
+              [
+               [],
+               -1
+              ]
+             ]
+            },
+            "target": {
+             "terms": [
+              [
+               [
+                [
+                 "B",
+                 2
+                ]
+               ],
+               1
+              ]
+             ]
+            }
+           },
+           {
+            "factor": 1,
+            "multiplier": {
+             "terms": [
+              [
+               [],
+               1
+              ]
+             ]
+            },
+            "multiple": {
+             "terms": []
+            },
+            "target": {
+             "terms": [
+              [
+               [
+                [
+                 "C",
+                 1
+                ]
+               ],
+               1
+              ],
+              [
+               [
+                [
+                 "x",
+                 1
+                ]
+               ],
+               1
+              ]
+             ]
+            }
+           }
+          ],
+          "identity": {
+           "value": [
+            1,
+            4
+           ],
+           "resultant_term": {
+            "coeff": 1,
+            "factors": [
+             [
+              "B",
+              1
+             ]
+            ]
+           },
+           "multiple": {
+            "terms": [
+             [
+              [],
+              -1
+             ]
+            ]
+           }
+          },
+          "coprime_pairs": [
+           {
+            "pair": [
+             0,
+             1
+            ],
+            "combinations": [
+             [
+              1,
+              1
+             ],
+             [
+              -1,
+              1
+             ]
+            ],
+            "values": [
+             {
+              "coeff": 1,
+              "factors": [
+               [
+                "C",
+                1
+               ]
+              ]
+             },
+             {
+              "coeff": 1,
+              "factors": [
+               [
+                "x",
+                1
+               ]
+              ]
+             }
+            ]
+           }
+          ],
+          "valuations": {
+           "version": 1,
+           "order": [
+            "factor_0",
+            "factor_1"
+           ],
+           "goals": {
+            "factor_0": {
+             "k": 2,
+             "root": "D",
+             "coefficient": 1,
+             "cases": [
+              {
+               "case": "not_divides",
+               "symbol": "factor_0",
+               "valuation": 0,
+               "divisor": 2
+              },
+              {
+               "case": "divides",
+               "symbol": "factor_0",
+               "eliminated": [
+                {
+                 "symbol": "factor_1",
+                 "edge": [
+                  "factor_0",
+                  "factor_1"
+                 ]
+                }
+               ],
+               "remaining": [
+                {
+                 "symbol": "constant_2",
+                 "coefficient": 2,
+                 "known_multiple": 1,
+                 "depends_on": null
+                },
+                {
+                 "symbol": "variable_B",
+                 "coefficient": -2,
+                 "known_multiple": 1,
+                 "depends_on": null
+                }
+               ],
+               "modulus": 2,
+               "gcd": 1,
+               "quotient": 2,
+               "divisor": 2
+              }
+             ],
+             "construction": {
+              "root": "D",
+              "base": "factor_0",
+              "exponent": 2,
+              "exponent_rule": {
+               "numerator": "v_p(base)",
+               "denominator": 2
+              },
+              "empty_product": 1
+             }
+            },
+            "factor_1": {
+             "k": 2,
+             "root": "E",
+             "coefficient": 1,
+             "cases": [
+              {
+               "case": "not_divides",
+               "symbol": "factor_1",
+               "valuation": 0,
+               "divisor": 2
+              },
+              {
+               "case": "divides",
+               "symbol": "factor_1",
+               "eliminated": [
+                {
+                 "symbol": "factor_0",
+                 "edge": [
+                  "factor_0",
+                  "factor_1"
+                 ]
+                }
+               ],
+               "remaining": [
+                {
+                 "symbol": "constant_2",
+                 "coefficient": 2,
+                 "known_multiple": 1,
+                 "depends_on": null
+                },
+                {
+                 "symbol": "variable_B",
+                 "coefficient": -2,
+                 "known_multiple": 1,
+                 "depends_on": null
+                }
+               ],
+               "modulus": 2,
+               "gcd": 1,
+               "quotient": 2,
+               "divisor": 2
+              }
+             ],
+             "construction": {
+              "root": "E",
+              "base": "factor_1",
+              "exponent": 2,
+              "exponent_rule": {
+               "numerator": "v_p(base)",
+               "denominator": 2
+              },
+              "empty_product": 1
+             }
+            }
+           }
+          },
+          "recoveries": [
+           {
+            "coeffs": [
+             -1,
+             1
+            ],
+            "value": {
+             "coeff": 1,
+             "factors": [
+              [
+               "x",
+               1
+              ]
+             ]
+            }
+           },
+           {
+            "coeffs": [
+             1,
+             1
+            ],
+            "value": {
+             "coeff": 1,
+             "factors": [
+              [
+               "C",
+               1
+              ]
+             ]
+            }
+           }
+          ]
+         }
+        ],
+        "branches": {
+         "next": {
+          "facts": [
+           {
+            "id": 20,
+            "fact": "2*D^2 + x = C",
+            "by": "POW",
+            "from": [
+             10,
+             5,
+             17,
+             15
+            ]
+           },
+           {
+            "id": 21,
+            "fact": "C + x = 2*E^2",
+            "by": "POW",
+            "from": [
+             10,
+             5,
+             17,
+             15
+            ]
+           },
+           {
+            "id": 22,
+            "fact": "D^2 + x = E^2",
+            "by": "EQ",
+            "from": [
+             10,
+             20,
+             21
+            ]
+           },
+           {
+            "id": 23,
+            "fact": "D^2 + E^2 = C",
+            "by": "EQ",
+            "from": [
+             10,
+             20,
+             21
+            ]
+           },
+           {
+            "id": 24,
+            "fact": "2*D*E = B",
+            "by": "POW",
+            "from": [
+             10,
+             20,
+             21
+            ]
+           },
+           {
+            "id": 25,
+            "fact": "gcd(D, E) = 1",
+            "by": "COP",
+            "from": [
+             20,
+             21,
+             15
+            ]
+           },
+           {
+            "id": 26,
+            "fact": "gcd(D, x) = 1",
+            "by": "COP",
+            "from": [
+             22,
+             25
+            ]
+           },
+           {
+            "id": 27,
+            "fact": "gcd(E, x) = 1",
+            "by": "COP",
+            "from": [
+             22,
+             25
+            ]
+           },
+           {
+            "id": 28,
+            "fact": "gcd(C, D) = 1",
+            "by": "COP",
+            "from": [
+             23,
+             25
+            ]
+           },
+           {
+            "id": 29,
+            "fact": "gcd(C, E) = 1",
+            "by": "COP",
+            "from": [
+             23,
+             25
+            ]
+           },
+           {
+            "id": 30,
+            "fact": "gcd(A, D) = 1",
+            "by": "COP",
+            "from": [
+             18,
+             24
+            ]
+           },
+           {
+            "id": 31,
+            "fact": "gcd(A, E) = 1",
+            "by": "COP",
+            "from": [
+             18,
+             24
+            ]
+           }
+          ],
+          "action": [
+           "SUB",
+           12,
+           24
+          ],
+          "branches": {
+           "next": {
+            "facts": [
+             {
+              "id": 32,
+              "fact": "4*C*D*E = y^2",
+              "by": "EQ",
+              "from": [
+               12,
+               24
+              ]
+             }
+            ],
+            "action": [
+             "CANCEL",
+             32
+            ],
+            "branches": {
+             "next": {
+              "facts": [
+               {
+                "id": 33,
+                "fact": "2*F = y",
+                "by": "POW",
+                "from": [
+                 32
+                ]
+               },
+               {
+                "id": 34,
+                "fact": "C*D*E = F^2",
+                "by": "EQ",
+                "from": [
+                 32,
+                 33
+                ]
+               },
+               {
+                "id": 35,
+                "fact": "gcd(F, x) = 1",
+                "by": "COP",
+                "from": [
+                 2,
+                 33
+                ]
+               },
+               {
+                "id": 36,
+                "fact": "gcd(A, F) = 1",
+                "by": "COP",
+                "from": [
+                 4,
+                 33
+                ]
+               }
+              ],
+              "action": [
+               "ROOTS",
+               34,
+               {
+                "version": 1,
+                "source": 34,
+                "exponent": 2,
+                "factors": [
+                 {
+                  "coeffs": [
+                   [
+                    "E",
+                    1,
+                    1
+                   ]
+                  ],
+                  "denominator": 1,
+                  "root": "G"
+                 },
+                 {
+                  "coeffs": [
+                   [
+                    "D",
+                    1,
+                    1
+                   ]
+                  ],
+                  "denominator": 1,
+                  "root": "H"
+                 },
+                 {
+                  "coeffs": [
+                   [
+                    "C",
+                    1,
+                    1
+                   ]
+                  ],
+                  "denominator": 1,
+                  "root": "I"
+                 }
+                ],
+                "integrality": [
+                 {
+                  "factor": 0,
+                  "divisor": 1,
+                  "refs": []
+                 },
+                 {
+                  "factor": 1,
+                  "divisor": 1,
+                  "refs": []
+                 },
+                 {
+                  "factor": 2,
+                  "divisor": 1,
+                  "refs": []
+                 }
+                ],
+                "positivity": [
+                 {
+                  "factor": 0,
+                  "multiplier": {
+                   "terms": [
+                    [
+                     [],
+                     1
+                    ]
+                   ]
+                  },
+                  "multiple": {
+                   "terms": []
+                  },
+                  "target": {
+                   "terms": [
+                    [
+                     [
+                      [
+                       "E",
+                       1
+                      ]
+                     ],
+                     1
+                    ]
+                   ]
+                  }
+                 },
+                 {
+                  "factor": 1,
+                  "multiplier": {
+                   "terms": [
+                    [
+                     [],
+                     1
+                    ]
+                   ]
+                  },
+                  "multiple": {
+                   "terms": []
+                  },
+                  "target": {
+                   "terms": [
+                    [
+                     [
+                      [
+                       "D",
+                       1
+                      ]
+                     ],
+                     1
+                    ]
+                   ]
+                  }
+                 },
+                 {
+                  "factor": 2,
+                  "multiplier": {
+                   "terms": [
+                    [
+                     [],
+                     1
+                    ]
+                   ]
+                  },
+                  "multiple": {
+                   "terms": []
+                  },
+                  "target": {
+                   "terms": [
+                    [
+                     [
+                      [
+                       "C",
+                       1
+                      ]
+                     ],
+                     1
+                    ]
+                   ]
+                  }
+                 }
+                ],
+                "identity": {
+                 "value": [
+                  1,
+                  1
+                 ],
+                 "resultant_term": {
+                  "coeff": 1,
+                  "factors": [
+                   [
+                    "F",
+                    1
+                   ]
+                  ]
+                 },
+                 "multiple": {
+                  "terms": [
+                   [
+                    [],
+                    1
+                   ]
+                  ]
+                 }
+                },
+                "coprime_pairs": [
+                 {
+                  "pair": [
+                   0,
+                   1
+                  ],
+                  "combinations": [
+                   [
+                    1,
+                    0
+                   ],
+                   [
+                    0,
+                    1
+                   ]
+                  ],
+                  "values": [
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "E",
+                      1
+                     ]
+                    ]
+                   },
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "D",
+                      1
+                     ]
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "pair": [
+                   0,
+                   2
+                  ],
+                  "combinations": [
+                   [
+                    1,
+                    0
+                   ],
+                   [
+                    0,
+                    1
+                   ]
+                  ],
+                  "values": [
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "E",
+                      1
+                     ]
+                    ]
+                   },
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "C",
+                      1
+                     ]
+                    ]
+                   }
+                  ]
+                 },
+                 {
+                  "pair": [
+                   1,
+                   2
+                  ],
+                  "combinations": [
+                   [
+                    1,
+                    0
+                   ],
+                   [
+                    0,
+                    1
+                   ]
+                  ],
+                  "values": [
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "D",
+                      1
+                     ]
+                    ]
+                   },
+                   {
+                    "coeff": 1,
+                    "factors": [
+                     [
+                      "C",
+                      1
+                     ]
+                    ]
+                   }
+                  ]
+                 }
+                ],
+                "valuations": {
+                 "version": 1,
+                 "order": [
+                  "factor_0",
+                  "factor_1",
+                  "factor_2"
+                 ],
+                 "goals": {
+                  "factor_0": {
+                   "k": 2,
+                   "root": "G",
+                   "coefficient": 1,
+                   "cases": [
+                    {
+                     "case": "not_divides",
+                     "symbol": "factor_0",
+                     "valuation": 0,
+                     "divisor": 2
+                    },
+                    {
+                     "case": "divides",
+                     "symbol": "factor_0",
+                     "eliminated": [
+                      {
+                       "symbol": "factor_1",
+                       "edge": [
+                        "factor_0",
+                        "factor_1"
+                       ]
+                      },
+                      {
+                       "symbol": "factor_2",
+                       "edge": [
+                        "factor_0",
+                        "factor_2"
+                       ]
+                      }
+                     ],
+                     "remaining": [
+                      {
+                       "symbol": "variable_F",
+                       "coefficient": -2,
+                       "known_multiple": 1,
+                       "depends_on": null
+                      }
+                     ],
+                     "modulus": 2,
+                     "gcd": 1,
+                     "quotient": 2,
+                     "divisor": 2
+                    }
+                   ],
+                   "construction": {
+                    "root": "G",
+                    "base": "factor_0",
+                    "exponent": 2,
+                    "exponent_rule": {
+                     "numerator": "v_p(base)",
+                     "denominator": 2
+                    },
+                    "empty_product": 1
+                   }
+                  },
+                  "factor_1": {
+                   "k": 2,
+                   "root": "H",
+                   "coefficient": 1,
+                   "cases": [
+                    {
+                     "case": "not_divides",
+                     "symbol": "factor_1",
+                     "valuation": 0,
+                     "divisor": 2
+                    },
+                    {
+                     "case": "divides",
+                     "symbol": "factor_1",
+                     "eliminated": [
+                      {
+                       "symbol": "factor_0",
+                       "edge": [
+                        "factor_0",
+                        "factor_1"
+                       ]
+                      },
+                      {
+                       "symbol": "factor_2",
+                       "edge": [
+                        "factor_1",
+                        "factor_2"
+                       ]
+                      }
+                     ],
+                     "remaining": [
+                      {
+                       "symbol": "variable_F",
+                       "coefficient": -2,
+                       "known_multiple": 1,
+                       "depends_on": null
+                      }
+                     ],
+                     "modulus": 2,
+                     "gcd": 1,
+                     "quotient": 2,
+                     "divisor": 2
+                    }
+                   ],
+                   "construction": {
+                    "root": "H",
+                    "base": "factor_1",
+                    "exponent": 2,
+                    "exponent_rule": {
+                     "numerator": "v_p(base)",
+                     "denominator": 2
+                    },
+                    "empty_product": 1
+                   }
+                  },
+                  "factor_2": {
+                   "k": 2,
+                   "root": "I",
+                   "coefficient": 1,
+                   "cases": [
+                    {
+                     "case": "not_divides",
+                     "symbol": "factor_2",
+                     "valuation": 0,
+                     "divisor": 2
+                    },
+                    {
+                     "case": "divides",
+                     "symbol": "factor_2",
+                     "eliminated": [
+                      {
+                       "symbol": "factor_0",
+                       "edge": [
+                        "factor_0",
+                        "factor_2"
+                       ]
+                      },
+                      {
+                       "symbol": "factor_1",
+                       "edge": [
+                        "factor_1",
+                        "factor_2"
+                       ]
+                      }
+                     ],
+                     "remaining": [
+                      {
+                       "symbol": "variable_F",
+                       "coefficient": -2,
+                       "known_multiple": 1,
+                       "depends_on": null
+                      }
+                     ],
+                     "modulus": 2,
+                     "gcd": 1,
+                     "quotient": 2,
+                     "divisor": 2
+                    }
+                   ],
+                   "construction": {
+                    "root": "I",
+                    "base": "factor_2",
+                    "exponent": 2,
+                    "exponent_rule": {
+                     "numerator": "v_p(base)",
+                     "denominator": 2
+                    },
+                    "empty_product": 1
+                   }
+                  }
+                 }
+                },
+                "recoveries": []
+               }
+              ],
+              "branches": {
+               "next": {
+                "facts": [
+                 {
+                  "id": 37,
+                  "fact": "G^2 = E",
+                  "by": "POW",
+                  "from": [
+                   34,
+                   25,
+                   29,
+                   28
+                  ]
+                 },
+                 {
+                  "id": 38,
+                  "fact": "H^2 = D",
+                  "by": "POW",
+                  "from": [
+                   34,
+                   25,
+                   29,
+                   28
+                  ]
+                 },
+                 {
+                  "id": 39,
+                  "fact": "I^2 = C",
+                  "by": "POW",
+                  "from": [
+                   34,
+                   25,
+                   29,
+                   28
+                  ]
+                 },
+                 {
+                  "id": 40,
+                  "fact": "G*H*I = F",
+                  "by": "POW",
+                  "from": [
+                   34,
+                   37,
+                   38,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 41,
+                  "fact": "gcd(G, H) = 1",
+                  "by": "COP",
+                  "from": [
+                   37,
+                   38,
+                   25
+                  ]
+                 },
+                 {
+                  "id": 42,
+                  "fact": "gcd(G, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   37,
+                   39,
+                   29
+                  ]
+                 },
+                 {
+                  "id": 43,
+                  "fact": "gcd(H, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   38,
+                   39,
+                   28
+                  ]
+                 },
+                 {
+                  "id": 44,
+                  "fact": "gcd(D, G) = 1",
+                  "by": "COP",
+                  "from": [
+                   25,
+                   37
+                  ]
+                 },
+                 {
+                  "id": 45,
+                  "fact": "gcd(G, x) = 1",
+                  "by": "COP",
+                  "from": [
+                   27,
+                   37
+                  ]
+                 },
+                 {
+                  "id": 46,
+                  "fact": "gcd(C, G) = 1",
+                  "by": "COP",
+                  "from": [
+                   29,
+                   37
+                  ]
+                 },
+                 {
+                  "id": 47,
+                  "fact": "gcd(A, G) = 1",
+                  "by": "COP",
+                  "from": [
+                   31,
+                   37
+                  ]
+                 },
+                 {
+                  "id": 48,
+                  "fact": "gcd(E, H) = 1",
+                  "by": "COP",
+                  "from": [
+                   25,
+                   38
+                  ]
+                 },
+                 {
+                  "id": 49,
+                  "fact": "gcd(H, x) = 1",
+                  "by": "COP",
+                  "from": [
+                   26,
+                   38
+                  ]
+                 },
+                 {
+                  "id": 50,
+                  "fact": "gcd(C, H) = 1",
+                  "by": "COP",
+                  "from": [
+                   28,
+                   38
+                  ]
+                 },
+                 {
+                  "id": 51,
+                  "fact": "gcd(A, H) = 1",
+                  "by": "COP",
+                  "from": [
+                   30,
+                   38
+                  ]
+                 },
+                 {
+                  "id": 52,
+                  "fact": "gcd(B, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   13,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 53,
+                  "fact": "gcd(I, x) = 1",
+                  "by": "COP",
+                  "from": [
+                   15,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 54,
+                  "fact": "gcd(A, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   19,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 55,
+                  "fact": "gcd(D, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   28,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 56,
+                  "fact": "gcd(E, I) = 1",
+                  "by": "COP",
+                  "from": [
+                   29,
+                   39
+                  ]
+                 },
+                 {
+                  "id": 57,
+                  "fact": "I 为奇数",
+                  "by": "MOD",
+                  "from": [
+                   39,
+                   17
+                  ]
+                 }
+                ],
+                "action": [
+                 "SUB",
+                 23,
+                 37
+                ],
+                "branches": {
+                 "next": {
+                  "facts": [
+                   {
+                    "id": 58,
+                    "fact": "D^2 + G^4 = C",
+                    "by": "EQ",
+                    "from": [
+                     23,
+                     37
+                    ]
+                   }
+                  ],
+                  "action": [
+                   "SUB",
+                   58,
+                   38
+                  ],
+                  "branches": {
+                   "next": {
+                    "facts": [
+                     {
+                      "id": 59,
+                      "fact": "G^4 + H^4 = C",
+                      "by": "EQ",
+                      "from": [
+                       58,
+                       38
+                      ]
+                     }
+                    ],
+                    "action": [
+                     "SUB",
+                     59,
+                     39
+                    ],
+                    "branches": {
+                     "next": {
+                      "facts": [
+                       {
+                        "id": 60,
+                        "fact": "G^4 + H^4 = I^2",
+                        "by": "EQ",
+                        "from": [
+                         59,
+                         39
+                        ]
+                       }
+                      ],
+                      "action": [
+                       "MIN",
+                       60,
+                       [
+                        [
+                         "I",
+                         "<=",
+                         "I^2",
+                         0
+                        ],
+                        [
+                         "I^2",
+                         "=",
+                         "C",
+                         39
+                        ],
+                        [
+                         "C",
+                         "<=",
+                         "C^2",
+                         0
+                        ],
+                        [
+                         "C^2",
+                         "<",
+                         "A",
+                         11
+                        ]
+                       ]
+                      ],
+                      "branches": {}
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "01": {
+      "mirror": "10"
+     },
+     "00": {
+      "facts": [
+       {
+        "id": 5,
+        "fact": "x 为偶数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 6,
+        "fact": "y 为偶数",
+        "by": "CASE",
+        "from": [
+         1
+        ]
+       },
+       {
+        "id": 7,
+        "fact": "A 为偶数",
+        "by": "MOD",
+        "from": [
+         1,
+         5,
+         6
+        ]
+       },
+       {
+        "id": 8,
+        "fact": "互素的两个数不能同为偶数",
+        "by": "COP",
+        "from": [
+         2,
+         5,
+         6
+        ]
+       }
+      ],
+      "action": [
+       "FALSE",
+       8
+      ],
+      "branches": {}
+     }
+    }
+   },
+   ">1": {
+    "facts": [
+     {
+      "id": 2,
+      "fact": "gcd(x, y) = B > 1",
+      "by": "GCD",
+      "from": [
+       1
+      ]
+     }
+    ],
+    "action": [
+     "SCALE",
+     1,
+     2
+    ],
+    "branches": {
+     "next": {
+      "facts": [
+       {
+        "id": 3,
+        "fact": "B*C = x",
+        "by": "DIV",
+        "from": [
+         1,
+         2
+        ]
+       },
+       {
+        "id": 4,
+        "fact": "B*D = y",
+        "by": "DIV",
+        "from": [
+         1,
+         2
+        ]
+       },
+       {
+        "id": 5,
+        "fact": "B^2*E = A",
+        "by": "POW",
+        "from": [
+         1,
+         2
+        ]
+       },
+       {
+        "id": 6,
+        "fact": "C^4 + D^4 = E^2",
+        "by": "EQ",
+        "from": [
+         1,
+         3,
+         4,
+         5
+        ]
+       }
+      ],
+      "action": [
+       "MIN",
+       6,
+       [
+        [
+         "E",
+         "<",
+         "B^2*E",
+         2
+        ],
+        [
+         "B^2*E",
+         "=",
+         "A",
+         5
+        ]
+       ]
+      ],
+      "branches": {}
+     }
+    }
+   }
+  }
+ }
+}

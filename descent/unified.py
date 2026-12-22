@@ -12,6 +12,7 @@ from copy import deepcopy
 from fractions import Fraction
 from itertools import combinations, product
 
+from .gdcheck import GENERIC_RULES
 from .proofcheck import encode_poly, verify
 from .proofengine import (_Engine, _coeff_ok, _homogeneous_degree, _initial_domains,
                           _monomials, _mono_of, _rref_solve, _vars_of,
@@ -196,7 +197,7 @@ def _equation_from_poly(poly):
     return None
 
 
-def _try_descent(problem, deadline, measure_mode='rhs'):
+def _try_descent(problem, deadline, measure_mode='rhs', rules=GENERIC_RULES):
     if problem.domain != 'positive':
         return None
     converted = _equation_from_poly(problem.goal.fact.p)
@@ -208,7 +209,7 @@ def _try_descent(problem, deadline, measure_mode='rhs'):
         remaining = max(1.0, deadline - time.monotonic())
         result = gdescent.search_equation(
             equation_obj, max_depth=11, max_states=100_000,
-            time_limit=min(20.0, remaining), measure_mode=measure_mode)
+            time_limit=min(20.0, remaining), measure_mode=measure_mode, rules=rules)
     except Exception:
         return None
     if result['status'] != 'proved':
@@ -470,9 +471,10 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
                   lemma_bank=None, lemma_mode='hybrid', lemma_trace=None,
                   lemma_residual=False, lemma_ranker=None, lemma_batch=None,
-                  lemma_reduce=False, lemma_match=False):
+                  lemma_reduce=False, lemma_match=False, descent_rules=GENERIC_RULES):
     """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
 
+    descent_rules 仅限定通用递降子证明，随缓存键与独立核验传递。
     lemma_trace 为普通 list 时透传给辅助引理搜索追加 candidate/combination/
     finished 事件; 为 None 时不记录, 无引理库的回退路径不写轨迹。
     lemma_reduce 在等式消元后找新引理，lemma_match 优先匹配库中的多项平方。
@@ -480,6 +482,16 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
     保持原顺序与统计口径）；显式 lemma_batch 时 stats 另含 residual_used/
     ranked，且辅助搜索失败回退后仍保留实际值。
     """
+    descent_rules = frozenset(descent_rules)
+    from .qformula import quantified_context
+    context = quantified_context(goal, given)
+    if context is not None:
+        from .qsearch import prove
+        result = prove(goal, context, domain, time_budget)
+        stats = result['stats']
+        stats.update(tactic='quantified', tactics=['quantified'], elapsed_s=stats['time'],
+                     lemmas_proved=0, lemma_candidates_tried=0)
+        return result
     if lemma_bank is not None and level != 'C':
         raise ValueError('跨题引理仅适用于 C 模式')
     if lemma_batch is not None and (type(lemma_batch) is not int or lemma_batch <= 0):
@@ -500,7 +512,7 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
         cert = {'goal': problem.goal.source, 'given': problem.header()['given'],
                 'domain': problem.domain, 'proof': node}
         try:
-            verify(goal, cert, given, domain)
+            verify(goal, cert, given, domain, descent_rules=descent_rules)
         except Exception as error:
             return {'status': 'unknown', 'certificate': None,
                     'stats': {**stats, 'reason': f'统一核验未通过：{error}', 'tactic': tactic,
@@ -537,14 +549,14 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
             stats['tactics'].append('auxiliary')
             return finish('proved', node, 'auxiliary')
         # 保留旧入口的回退路径，重新传入剩余预算，不把回退计作迁移。
-        fallback = prove_unified(goal, given, domain, remaining(), level)
+        fallback = prove_unified(goal, given, domain, remaining(), level, descent_rules=descent_rules)
         if sink is not None:
             fallback['stats'].update(sink)
         return fallback
 
     # 缓存严格按策略（level）隔离：禁止跨策略复用结果污染消融归因（补充第 7 项）
     # 显式批次仅增统计字段（无引理库时不改证明），按批次有无分开避免字段污染。
-    cache_key = (goal, given, domain, level, lemma_batch is not None)
+    cache_key = (goal, given, domain, level, lemma_batch is not None, descent_rules)
     if cache_key in _RESULT_CACHE:
         # 调用者可能修改证书或统计。首次返回与每次命中均不共享嵌套对象。
         cached = deepcopy(_RESULT_CACHE[cache_key])
@@ -585,7 +597,7 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
             stats['tactics'].append('scaling')
             return done(finish('proved', node, 'scaling'))
         node = _try_descent(problem, deadline,
-                            'all' if level == 'C' else 'rhs')
+                            'all' if level == 'C' else 'rhs', descent_rules)
         if node is not None:
             stats['tactics'].append('descent')
             return done(finish('proved', node, 'descent'))

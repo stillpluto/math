@@ -72,6 +72,16 @@ python3 -m descent prove 'x^2>=0' --disable SQUARE
 
 用 `verify` 核验网页或命令行导出的记录时，按原顺序给出条件、结论和变量范围。允许空格和上标写法不同。核验反例时使用相同命令。退出码 0 表示有经核验的证明或反例，1 表示搜索未解决，2 表示输入或证据无效。
 
+### 存在量词和无预置引理的递降
+
+```sh
+python3 -m descent prove '∀x. ∃y. y=x+1 ∧ y>x' --domain integer --proof /tmp/exists.json
+python3 -m descent verify '∀x. ∃y. y=x+1 ∧ y>x' /tmp/exists.json --domain integer
+python3 -m descent.gdescent 'x^4+y^4=z^4' --constructive --verify results/phase19-flt4.json
+```
+
+量词也可写成 `forall x: exists y: y=x+1`。单字母变量共用指定数域，条件用分号、换行或多个 `--given` 分隔。量化入口使用独立的自然演绎核验，暂不接受旧的深度、反转、定理库和递降选项。通用递降的 `--constructive` 同时禁用 PY、SQ，要求给出根的构造与逐素指数证明。见[阶段 19 的用法、消融和可信边界](reports/phase19.md)。
+
 ## 怎样自己找证明
 
 [输入解析](descent/statement.py)把等式和不等式整理为多项式与零的比较。[搜索器](descent/prover.py)按依赖深度扩充事实，合并重复的结论。一个步骤可用多条前提，深度取其中最大深度加一。两条独立推理可以处在同一深度。得到目标后，只提取实际用到的推理。

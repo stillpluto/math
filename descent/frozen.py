@@ -1,5 +1,8 @@
-"""冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7 重新冻结）。
+"""冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19 重新冻结）。
 
+阶段 19 重新冻结原因：整数见证域与作用域收紧，递降子证明执行调用方白名单，
+新增量词、幂见证和素指数证明核验。只冻结核验依赖，不把候选枚举加入可信边界。
+依据与复现见 reports/phase19.md。规划器和会话接口版本不变。
 11.7 重新冻结原因（保留变更理由）：独立复现两组通用健全性问题及
 11.7 replay 变异修复——statement 仿射登记严格结构（x^2+x 非仿射）
 与原始定义域保留（约分/嵌套/前提分式分母非零条件、有限和嵌套分式
@@ -28,19 +31,38 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/phase11.7-1.0'
+KERNEL_VERSION = 'nt-kernel/phase19-1.0'
 PLANNER_VERSION = 'proofplan/phase11.6-1.0'
-KERNEL_FILES = ['descent/ntkernel.py', 'descent/ntcheck.py', 'descent/bidir.py', 'descent/whitelist.py', 'descent/proofcheck.py', 'descent/proofengine.py', 'descent/statement.py', 'descent/gdcheck.py']
+KERNEL_FILES = [
+    'descent/ntkernel.py',
+    'descent/ntcheck.py',
+    'descent/bidir.py',
+    'descent/whitelist.py',
+    'descent/proofcheck.py',
+    'descent/proofengine.py',
+    'descent/statement.py',
+    'descent/gdcheck.py',
+    'descent/qformula.py',
+    'descent/qcheck.py',
+    'descent/qroots.py',
+    'descent/power_check.py',
+    'descent/valuation_proof.py',
+]
 PLANNER_FILES = ['descent/proofplan.py', 'descent/planner_interface.py']
 KERNEL_HASHES = {
-    'descent/ntkernel.py': 'e91a46d2a77db583ff15fa68c172b16e34879f27967453057946276e2dc8b159',
-    'descent/ntcheck.py': '62169766ae1299c99b806266e0473cd62b7aec660357c0c6c2c412a557109292',
+    'descent/ntkernel.py': '59ac97a0eaa512421ae931ed457638c66afabdac2e0a606437a5798344b12859',
+    'descent/ntcheck.py': 'e7fa432e2765164a734ca563f3a3c66c3dabcff2088ead8a89bd723cfc9e27b5',
     'descent/bidir.py': '1a16a5d3d55d10529012f678834ce903c85de0008682c9030bbf6564e30b80f0',
-    'descent/whitelist.py': 'f70e46f289b0613e934e015e3e2788d34fbd0744b126ce4258eaa56d34fbd6fa',
-    'descent/proofcheck.py': '917c62f9974cf0cabe66d5820051c21cf3ff5685d7f69f564e3d3553ee2da5bb',
+    'descent/whitelist.py': 'b027bc3eb2b380972f94611ebbb72f980bed8b61876146f39550a6950c58b139',
+    'descent/proofcheck.py': '9f596482672ec99f4ff93c5ee5c6e84ba518560425732dd4cc80c82ad53acc11',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
-    'descent/statement.py': '53c0f565f7748950c82ff9d1f515f23a0cf3ea7ab4831342e67cd073f9e1ebad',
-    'descent/gdcheck.py': '9d0a212185b863b5a13e62e971f561134d049f7de57b622796b59733b606372c',
+    'descent/statement.py': '640f556e6f84c7ea724c0155b27ab4db30fe984176f1810c353804b0cad2cb43',
+    'descent/gdcheck.py': 'b4b69f6cc2bc2649a5d5bfd90d68a488fb72aac171a55fe78e85a83fa7960542',
+    'descent/qformula.py': 'd73683b36d7cda705dd80342df5a78b0dfdbc8d98a3104297f9e1e4a4853b7c8',
+    'descent/qcheck.py': '2634a5778e8ae112e42d35d9a2481465a14a9a1ae6bfa39bd170cd2469370799',
+    'descent/qroots.py': '19828445f7390fc738fdcc055db32902048ed40dc635e2a40e061a5e3e791da4',
+    'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
+    'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',
 }
 PLANNER_HASHES = {
     'descent/proofplan.py': '9b8c49841e0b2e436334fd159be54445c905c3e8879f7ead63a96ea4d22564f4',
@@ -52,7 +74,8 @@ def verify_frozen(root="."):
     bad = []
     for rel, expected in {**KERNEL_HASHES, **PLANNER_HASHES}.items():
         path = os.path.join(root, rel)
-        actual = hashlib.sha256(open(path, "rb").read()).hexdigest()
+        with open(path, "rb") as source:
+            actual = hashlib.sha256(source.read()).hexdigest()
         if actual != expected:
             bad.append(rel)
     return bad

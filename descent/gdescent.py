@@ -2,12 +2,13 @@
 
 不导入旧专用搜索器 descent/search.py，也不使用整数对机关
 (descent/binary.py 的 NORM/ORIENT/DISTRIBUTE/COMPOSE/ABS) 与 CONJ/POWER。
-可用能力仅限 gdcheck.GENERIC_RULES 白名单里的通用数学：最小反例、
+默认使用 gdcheck.GENERIC_RULES 白名单里的通用数学：最小反例、
 gcd 分支与缩放、奇偶/模推理、互素传播、勾股参数化、互素乘积开方、
 代入与平方常数约分。候选命题只由一条通用变换生成：若原方程右端是
 t^k 且 e|k，则原方程的解给出以 t^(k/e) 为右端底数的弱化方程
 (指数为 e)，先证弱化方程无解。默认以右端底数递降，扩展模式对每种度量分别搜索整棵树。
 
+构造模式改用 CONSTRUCTIVE_RULES，禁用 PY 和 SQ，重放根见证的算术子证明。
 动作由当前事实的形状生成（不看原题身份）：同次幂对生成 gcd 分支，
 已知公因数生成缩放，全偶次幂生成奇偶分支，奇偶齐备时生成勾股
 参数化，乘积等于平方时生成约分/开方，定义式生成代入。
@@ -21,7 +22,7 @@ from math import isqrt
 from . import DEFAULT_DEPTH
 from .algebra import Equation, fresh, parse, var
 from .facts import Common, Conflict, Coprime, InvalidProof, State, saturate
-from .gdcheck import GENERIC_RULES, verify
+from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES, check_roots, verify
 from .rules import BRANCH, apply, order_edges
 
 
@@ -56,14 +57,19 @@ def proposals(state):
             if all(n % 2 == 0 for _, n in eq.powers):
                 if state.parity(x) is None or state.parity(y) is None:
                     yield ('PARITY', i)
-                else:
+                elif 'ROOTS' in state.rules:
+                    yield ('ROOTS', i)
+                elif 'PY' in state.rules:
                     yield ('PY', i)
         if len(eq.lhs) == 1 and eq.rhs.atom and eq.rhs.atom[1] == 2:
             product = eq.lhs[0]
             if product.coeff > 1 and isqrt(product.coeff) ** 2 == product.coeff:
                 yield ('CANCEL', i)
             elif product.coeff == 1 and len(product.names) >= 2:
-                yield ('SQ', i)
+                if 'ROOTS' in state.rules:
+                    yield ('ROOTS', i)
+                elif 'SQ' in state.rules:
+                    yield ('SQ', i)
             for _ref, name, value in definitions:
                 if name in product.names and (value.coeff > 1 or len(value.names) > 1):
                     yield ('SUB', i, _ref)
@@ -150,6 +156,15 @@ class _Search:
         self.rule_hits = Counter()
         self.blockers = Counter()
         self.failed = {}
+        self.witnesses = {}
+
+    def _roots(self, state, index):
+        from .power_witness import discover
+        # 迭代加深时重复访问相同前缀。证据含局部编号和新变量，不能跨作用域套用。
+        key = (index, tuple(state.index), frozenset(state.names))
+        if key not in self.witnesses:
+            self.witnesses[key] = discover(state, index)
+        return self.witnesses[key]
 
     def _check_budget(self):
         self.counts['visited'] += 1
@@ -169,14 +184,21 @@ class _Search:
             self.counts['cutoffs'] += 1
             return None
         key = (frozenset(state.index),
-               frozenset(act for act in state.used if act[0] in ('PY', 'SQ', 'CANCEL', 'SCALE')))
+               frozenset(act for act in state.used if act[0] in ('PY', 'SQ', 'ROOTS', 'CANCEL', 'SCALE')))
         if self.failed.get(key, -1) >= remaining:
             self.counts['cache'] += 1
             return None
         choices = set(proposals(state)) - state.used
         for action in sorted(choices, key=lambda a: _priority(state, a)):
             try:
-                children = apply(state, action)
+                if action[0] == 'ROOTS':
+                    evidence = self._roots(state, action[1])
+                    if evidence is None:
+                        raise InvalidProof('未找到正整数根的构造')
+                    children = check_roots(state, action[1], evidence)
+                    action = (*action, evidence)
+                else:
+                    children = apply(state, action)
             except InvalidProof as error:
                 self.counts['blocked'] += 1
                 self.blockers[f'{action[0]}：{error}'] += 1
@@ -211,7 +233,7 @@ def _search_parsed(original, source, *, max_depth=DEFAULT_DEPTH, max_states=200_
                    time_limit=120.0, rules=GENERIC_RULES, measure_mode='rhs'):
     started = time.monotonic()
     rules = frozenset(rules)
-    if not rules <= GENERIC_RULES:
+    if not (rules <= GENERIC_RULES or rules <= CONSTRUCTIVE_RULES):
         raise ValueError('实验组只允许通用白名单内的规则')
     if max_depth < 0 or max_states < 0 or time_limit <= 0:
         raise ValueError('搜索预算必须非负')
@@ -287,8 +309,17 @@ if __name__ == '__main__':
     parser.add_argument('--states', type=int, default=200_000)
     parser.add_argument('--seconds', type=float, default=120.0)
     parser.add_argument('--proof')
+    parser.add_argument('--constructive', action='store_true',
+                        help='禁用 PY、SQ，搜索并核验正整数根的构造')
+    parser.add_argument('--verify', metavar='FILE', help='只重放指定证书')
     args = parser.parse_args()
-    found = search(args.equation, max_depth=args.depth,
+    selected = CONSTRUCTIVE_RULES if args.constructive else GENERIC_RULES
+    if args.verify:
+        with open(args.verify, encoding='utf-8') as fh:
+            depth = verify(args.equation, _json.load(fh), selected)
+        print(f'核验通过，最大递降深度 {depth}。')
+        sys.exit(0)
+    found = search(args.equation, rules=selected, max_depth=args.depth,
                    max_states=args.states, time_limit=args.seconds)
     print(_json.dumps({k: found[k] for k in ('status', 'depth', 'stats', 'attempts')},
                       ensure_ascii=False, indent=1, default=str))

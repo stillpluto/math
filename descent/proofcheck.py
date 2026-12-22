@@ -7,6 +7,7 @@
 """
 from fractions import Fraction
 
+from .gdcheck import GENERIC_RULES
 from .statement import (add, evaluate, mono, mul_unchecked, nonzero_monomial_var,
                         parse_problem, power)
 
@@ -252,7 +253,7 @@ def _check_case_coverage(split, var, domains, cases):
 
 
 def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
-           goal_modulus=None):
+           goal_modulus=None, descent_rules=GENERIC_RULES):
     """按当前关系重放。整除目标的除数由原题指定，不能从证明节点推断。"""
     rule = node.get('rule')
     if rule == 'nt_kernel_ge':
@@ -293,11 +294,11 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
         require(lemma_op in ('=', '>='), '引理类型只准 = 或 >=')
 
         # 引理证明不许使用其他引理（lemmas=()），禁止循环论证
-        replay(node['lemma_proof'], lemma_poly, domains, givens, lemma_op, (), nt_allowed, goal_modulus)
+        replay(node['lemma_proof'], lemma_poly, domains, givens, lemma_op, (), nt_allowed, goal_modulus, descent_rules)
         if lemma_op == '=':
-            replay(node['child'], poly, domains, givens + [lemma_poly], goal_op, lemmas, nt_allowed, goal_modulus)
+            replay(node['child'], poly, domains, givens + [lemma_poly], goal_op, lemmas, nt_allowed, goal_modulus, descent_rules)
         else:
-            replay(node['child'], poly, domains, givens, goal_op, lemmas + (lemma_poly,), nt_allowed, goal_modulus)
+            replay(node['child'], poly, domains, givens, goal_op, lemmas + (lemma_poly,), nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'lemma_combo':
         require(goal_op == '>=', 'lemma_combo 只用于非负目标')
@@ -313,7 +314,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
             total = add(total, lemma, coeff)
         require(total == poly, '引理组合与目标不等')
         replay(node['remainder_cert'], decode_poly(node['remainder_poly']),
-               domains, givens, '>=', lemmas, nt_allowed, goal_modulus)
+               domains, givens, '>=', lemmas, nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'wamgm':
         require(goal_op == '>=', 'wamgm 只用于非负目标')
@@ -381,6 +382,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
         from .algebra import parse as _parse_equation
         from .gdcheck import verify as _gd_verify
         equation = _parse_equation(node['equation'])
+        require(all(len(x) == 1 for x in equation.names), '统一入口的递降变量必须为单字母')
         converted = {}
         for factors, coeff in equation.polynomial().items():
             mono_str = ''.join(v * e for v, e in factors)
@@ -390,7 +392,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
                 '递降整体因子不得为零、方程不得为空')
         require({k: v * factor for k, v in converted.items() if v * factor} == poly,
                 '递降方程与目标不等（差一个允许的整体因子）')
-        _gd_verify(node['equation'], node['cert'])
+        _gd_verify(node['equation'], node['cert'], descent_rules)
         return
     if rule == 'eq_multiply':
         require(goal_op == '=', 'eq_multiply 只用于等式目标')
@@ -455,8 +457,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
         factor = decode_poly(node['factor'])
         quotient = decode_poly(node['quotient'])
         require(mul_unchecked(factor, quotient) == poly, '乘积与目标不等')
-        replay(node['factor_cert'], factor, domains, givens, '>=', (), nt_allowed, goal_modulus)
-        replay(node['child'], quotient, domains, givens, '>=', lemmas, nt_allowed, goal_modulus)
+        replay(node['factor_cert'], factor, domains, givens, '>=', (), nt_allowed, goal_modulus, descent_rules)
+        replay(node['child'], quotient, domains, givens, '>=', lemmas, nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'eliminate':
         var = node['var']
@@ -474,7 +476,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
         new_domains = {k: v for k, v in domains.items() if k != var}
         replay(node['child'], _substitute(poly, var, expr), new_domains,
                [_substitute(g, var, expr) for g in givens], goal_op,
-               tuple(_substitute(lemma, var, expr) for lemma in lemmas), nt_allowed, goal_modulus)
+               tuple(_substitute(lemma, var, expr) for lemma in lemmas), nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'shift':
         var = node['var']
@@ -485,7 +487,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
         new_domains[new_var] = 'nnint'
         replay(node['child'], _substitute(poly, var, _shift(new_var, 1)),
                new_domains, [_substitute(g, var, _shift(new_var, 1)) for g in givens],
-               goal_op, tuple(_substitute(lemma, var, _shift(new_var, 1)) for lemma in lemmas), nt_allowed, goal_modulus)
+               goal_op, tuple(_substitute(lemma, var, _shift(new_var, 1)) for lemma in lemmas), nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'case_split':
         var = node['var']
@@ -509,7 +511,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
             new_domains.update(expected)
             replay(case['child'], _substitute(poly, var, subst), new_domains,
                    [_substitute(g, var, subst) for g in givens], goal_op,
-                   tuple(_substitute(lemma, var, subst) for lemma in lemmas), nt_allowed, goal_modulus)
+                   tuple(_substitute(lemma, var, subst) for lemma in lemmas), nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'order_cases':
         variables = node['vars']
@@ -555,7 +557,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
                                       for lemma in substituted_lemmas]
             replay(branch['child'], substituted, new_domains,
                    substituted_givens, goal_op, tuple(substituted_lemmas),
-                   nt_allowed, goal_modulus)
+                   nt_allowed, goal_modulus, descent_rules)
         return
     if rule == 'residue_divide':
         require(goal_op == '|', 'residue_divide 只用于整除目标')
@@ -599,9 +601,16 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
     require(False, f'未知规则 {rule}')
 
 
-def verify(goal, certificate, given='', domain='real'):
+def verify(goal, certificate, given='', domain='real', *, descent_rules=GENERIC_RULES):
     """按原题独立重放证书。返回最长分支深度（计数见 replay 的节点数由调用方另行统计时可忽略）。"""
     try:
+        from .qformula import quantified_context
+        context = quantified_context(goal, given)
+        if context is not None:
+            from .qcheck import verify as verify_quantified
+            require(verify_quantified(goal, certificate, context, domain), '量化证明无效')
+            # 量化子证明在统一核验树中占一个节点。
+            return 1
         problem = parse_problem(goal, given, domain)
         require(set(certificate) == {'goal', 'given', 'domain', 'proof'},
                 '证书字段不完整')
@@ -672,7 +681,7 @@ def verify(goal, certificate, given='', domain='real'):
             nt_allowed.add(_json3.dumps(_nt_fact, sort_keys=True))
         replay(node, problem.goal.fact.p, domains, givens, problem.goal.fact.op,
                nt_allowed=nt_allowed,
-               goal_modulus=problem.goal.fact.modulus or None)
+               goal_modulus=problem.goal.fact.modulus or None, descent_rules=descent_rules)
         return 1
     except InvalidProof:
         raise

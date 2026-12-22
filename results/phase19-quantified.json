@@ -1,0 +1,1216 @@
+{
+ "py": {
+  "goal": "∃m. ∃n. (a+n^2=m^2 ∧ 2*m*n=b ∧ m^2+n^2=c)",
+  "given": "a^2+b^2=c^2;gcd(a,b)=1;2|b;2|a-1",
+  "domain": "positive",
+  "proof": {
+   "kind": "roots",
+   "source": 1,
+   "evidence": {
+    "version": 1,
+    "source": 1,
+    "exponent": 2,
+    "factors": [
+     {
+      "coeffs": [
+       [
+        "a",
+        1,
+        -1
+       ],
+       [
+        "c",
+        1,
+        1
+       ]
+      ],
+      "denominator": 2,
+      "root": "A"
+     },
+     {
+      "coeffs": [
+       [
+        "a",
+        1,
+        1
+       ],
+       [
+        "c",
+        1,
+        1
+       ]
+      ],
+      "denominator": 2,
+      "root": "B"
+     }
+    ],
+    "integrality": [
+     {
+      "factor": 0,
+      "divisor": 2,
+      "refs": [
+       4,
+       7
+      ]
+     },
+     {
+      "factor": 1,
+      "divisor": 2,
+      "refs": [
+       4,
+       7
+      ]
+     }
+    ],
+    "positivity": [
+     {
+      "factor": 0,
+      "multiplier": {
+       "terms": [
+        [
+         [
+          [
+           "a",
+           1
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           "c",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": [
+        [
+         [],
+         -1
+        ]
+       ]
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "b",
+           2
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "factor": 1,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "a",
+           1
+          ]
+         ],
+         1
+        ],
+        [
+         [
+          [
+           "c",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     }
+    ],
+    "identity": {
+     "value": [
+      1,
+      4
+     ],
+     "resultant_term": {
+      "coeff": 1,
+      "factors": [
+       [
+        "b",
+        1
+       ]
+      ]
+     },
+     "multiple": {
+      "terms": [
+       [
+        [],
+        -1
+       ]
+      ]
+     }
+    },
+    "coprime_pairs": [
+     {
+      "pair": [
+       0,
+       1
+      ],
+      "combinations": [
+       [
+        1,
+        1
+       ],
+       [
+        -1,
+        1
+       ]
+      ],
+      "values": [
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "c",
+          1
+         ]
+        ]
+       },
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "a",
+          1
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "valuations": {
+     "version": 1,
+     "order": [
+      "factor_0",
+      "factor_1"
+     ],
+     "goals": {
+      "factor_0": {
+       "k": 2,
+       "root": "A",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_0",
+         "valuation": 0,
+         "divisor": 2
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_0",
+         "eliminated": [
+          {
+           "symbol": "factor_1",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "constant_2",
+           "coefficient": 2,
+           "known_multiple": 1,
+           "depends_on": null
+          },
+          {
+           "symbol": "variable_b",
+           "coefficient": -2,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 2,
+         "gcd": 1,
+         "quotient": 2,
+         "divisor": 2
+        }
+       ],
+       "construction": {
+        "root": "A",
+        "base": "factor_0",
+        "exponent": 2,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 2
+        },
+        "empty_product": 1
+       }
+      },
+      "factor_1": {
+       "k": 2,
+       "root": "B",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_1",
+         "valuation": 0,
+         "divisor": 2
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_1",
+         "eliminated": [
+          {
+           "symbol": "factor_0",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "constant_2",
+           "coefficient": 2,
+           "known_multiple": 1,
+           "depends_on": null
+          },
+          {
+           "symbol": "variable_b",
+           "coefficient": -2,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 2,
+         "gcd": 1,
+         "quotient": 2,
+         "divisor": 2
+        }
+       ],
+       "construction": {
+        "root": "B",
+        "base": "factor_1",
+        "exponent": 2,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 2
+        },
+        "empty_product": 1
+       }
+      }
+     }
+    },
+    "recoveries": [
+     {
+      "coeffs": [
+       -1,
+       1
+      ],
+      "value": {
+       "coeff": 1,
+       "factors": [
+        [
+         "a",
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "coeffs": [
+       1,
+       1
+      ],
+      "value": {
+       "coeff": 1,
+       "factors": [
+        [
+         "c",
+         1
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "witnesses": [
+    "m",
+    "n"
+   ],
+   "roots": [
+    "A",
+    "B"
+   ],
+   "bijection": {
+    "A": "n",
+    "B": "m"
+   }
+  }
+ },
+ "sq": {
+  "goal": "∃u. ∃v. (u^2=a ∧ v^2=b ∧ u*v=c)",
+  "given": "a*b=c^2;gcd(a,b)=1",
+  "domain": "positive",
+  "proof": {
+   "kind": "roots",
+   "source": 1,
+   "evidence": {
+    "version": 1,
+    "source": 1,
+    "exponent": 2,
+    "factors": [
+     {
+      "coeffs": [
+       [
+        "b",
+        1,
+        1
+       ]
+      ],
+      "denominator": 1,
+      "root": "A"
+     },
+     {
+      "coeffs": [
+       [
+        "a",
+        1,
+        1
+       ]
+      ],
+      "denominator": 1,
+      "root": "B"
+     }
+    ],
+    "integrality": [
+     {
+      "factor": 0,
+      "divisor": 1,
+      "refs": []
+     },
+     {
+      "factor": 1,
+      "divisor": 1,
+      "refs": []
+     }
+    ],
+    "positivity": [
+     {
+      "factor": 0,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "b",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "factor": 1,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "a",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     }
+    ],
+    "identity": {
+     "value": [
+      1,
+      1
+     ],
+     "resultant_term": {
+      "coeff": 1,
+      "factors": [
+       [
+        "c",
+        1
+       ]
+      ]
+     },
+     "multiple": {
+      "terms": [
+       [
+        [],
+        1
+       ]
+      ]
+     }
+    },
+    "coprime_pairs": [
+     {
+      "pair": [
+       0,
+       1
+      ],
+      "combinations": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "values": [
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "b",
+          1
+         ]
+        ]
+       },
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "a",
+          1
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "valuations": {
+     "version": 1,
+     "order": [
+      "factor_0",
+      "factor_1"
+     ],
+     "goals": {
+      "factor_0": {
+       "k": 2,
+       "root": "A",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_0",
+         "valuation": 0,
+         "divisor": 2
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_0",
+         "eliminated": [
+          {
+           "symbol": "factor_1",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "variable_c",
+           "coefficient": -2,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 2,
+         "gcd": 1,
+         "quotient": 2,
+         "divisor": 2
+        }
+       ],
+       "construction": {
+        "root": "A",
+        "base": "factor_0",
+        "exponent": 2,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 2
+        },
+        "empty_product": 1
+       }
+      },
+      "factor_1": {
+       "k": 2,
+       "root": "B",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_1",
+         "valuation": 0,
+         "divisor": 2
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_1",
+         "eliminated": [
+          {
+           "symbol": "factor_0",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "variable_c",
+           "coefficient": -2,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 2,
+         "gcd": 1,
+         "quotient": 2,
+         "divisor": 2
+        }
+       ],
+       "construction": {
+        "root": "B",
+        "base": "factor_1",
+        "exponent": 2,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 2
+        },
+        "empty_product": 1
+       }
+      }
+     }
+    },
+    "recoveries": []
+   },
+   "witnesses": [
+    "u",
+    "v"
+   ],
+   "roots": [
+    "A",
+    "B"
+   ],
+   "bijection": {
+    "A": "v",
+    "B": "u"
+   }
+  }
+ },
+ "cube": {
+  "goal": "∃r. ∃s. ∃t. (r^3=x ∧ s^3=y ∧ t^3=z ∧ r*s*t=h)",
+  "given": "x*y*z=h^3;gcd(x,y)=1;gcd(y,z)=1;gcd(x,z)=1",
+  "domain": "positive",
+  "proof": {
+   "kind": "roots",
+   "source": 1,
+   "evidence": {
+    "version": 1,
+    "source": 1,
+    "exponent": 3,
+    "factors": [
+     {
+      "coeffs": [
+       [
+        "z",
+        1,
+        1
+       ]
+      ],
+      "denominator": 1,
+      "root": "A"
+     },
+     {
+      "coeffs": [
+       [
+        "y",
+        1,
+        1
+       ]
+      ],
+      "denominator": 1,
+      "root": "B"
+     },
+     {
+      "coeffs": [
+       [
+        "x",
+        1,
+        1
+       ]
+      ],
+      "denominator": 1,
+      "root": "C"
+     }
+    ],
+    "integrality": [
+     {
+      "factor": 0,
+      "divisor": 1,
+      "refs": []
+     },
+     {
+      "factor": 1,
+      "divisor": 1,
+      "refs": []
+     },
+     {
+      "factor": 2,
+      "divisor": 1,
+      "refs": []
+     }
+    ],
+    "positivity": [
+     {
+      "factor": 0,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "z",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "factor": 1,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "y",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     },
+     {
+      "factor": 2,
+      "multiplier": {
+       "terms": [
+        [
+         [],
+         1
+        ]
+       ]
+      },
+      "multiple": {
+       "terms": []
+      },
+      "target": {
+       "terms": [
+        [
+         [
+          [
+           "x",
+           1
+          ]
+         ],
+         1
+        ]
+       ]
+      }
+     }
+    ],
+    "identity": {
+     "value": [
+      1,
+      1
+     ],
+     "resultant_term": {
+      "coeff": 1,
+      "factors": [
+       [
+        "h",
+        1
+       ]
+      ]
+     },
+     "multiple": {
+      "terms": [
+       [
+        [],
+        1
+       ]
+      ]
+     }
+    },
+    "coprime_pairs": [
+     {
+      "pair": [
+       0,
+       1
+      ],
+      "combinations": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "values": [
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "z",
+          1
+         ]
+        ]
+       },
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "y",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "pair": [
+       0,
+       2
+      ],
+      "combinations": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "values": [
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "z",
+          1
+         ]
+        ]
+       },
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "x",
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "pair": [
+       1,
+       2
+      ],
+      "combinations": [
+       [
+        1,
+        0
+       ],
+       [
+        0,
+        1
+       ]
+      ],
+      "values": [
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "y",
+          1
+         ]
+        ]
+       },
+       {
+        "coeff": 1,
+        "factors": [
+         [
+          "x",
+          1
+         ]
+        ]
+       }
+      ]
+     }
+    ],
+    "valuations": {
+     "version": 1,
+     "order": [
+      "factor_0",
+      "factor_1",
+      "factor_2"
+     ],
+     "goals": {
+      "factor_0": {
+       "k": 3,
+       "root": "A",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_0",
+         "valuation": 0,
+         "divisor": 3
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_0",
+         "eliminated": [
+          {
+           "symbol": "factor_1",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          },
+          {
+           "symbol": "factor_2",
+           "edge": [
+            "factor_0",
+            "factor_2"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "variable_h",
+           "coefficient": -3,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 3,
+         "gcd": 1,
+         "quotient": 3,
+         "divisor": 3
+        }
+       ],
+       "construction": {
+        "root": "A",
+        "base": "factor_0",
+        "exponent": 3,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 3
+        },
+        "empty_product": 1
+       }
+      },
+      "factor_1": {
+       "k": 3,
+       "root": "B",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_1",
+         "valuation": 0,
+         "divisor": 3
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_1",
+         "eliminated": [
+          {
+           "symbol": "factor_0",
+           "edge": [
+            "factor_0",
+            "factor_1"
+           ]
+          },
+          {
+           "symbol": "factor_2",
+           "edge": [
+            "factor_1",
+            "factor_2"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "variable_h",
+           "coefficient": -3,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 3,
+         "gcd": 1,
+         "quotient": 3,
+         "divisor": 3
+        }
+       ],
+       "construction": {
+        "root": "B",
+        "base": "factor_1",
+        "exponent": 3,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 3
+        },
+        "empty_product": 1
+       }
+      },
+      "factor_2": {
+       "k": 3,
+       "root": "C",
+       "coefficient": 1,
+       "cases": [
+        {
+         "case": "not_divides",
+         "symbol": "factor_2",
+         "valuation": 0,
+         "divisor": 3
+        },
+        {
+         "case": "divides",
+         "symbol": "factor_2",
+         "eliminated": [
+          {
+           "symbol": "factor_0",
+           "edge": [
+            "factor_0",
+            "factor_2"
+           ]
+          },
+          {
+           "symbol": "factor_1",
+           "edge": [
+            "factor_1",
+            "factor_2"
+           ]
+          }
+         ],
+         "remaining": [
+          {
+           "symbol": "variable_h",
+           "coefficient": -3,
+           "known_multiple": 1,
+           "depends_on": null
+          }
+         ],
+         "modulus": 3,
+         "gcd": 1,
+         "quotient": 3,
+         "divisor": 3
+        }
+       ],
+       "construction": {
+        "root": "C",
+        "base": "factor_2",
+        "exponent": 3,
+        "exponent_rule": {
+         "numerator": "v_p(base)",
+         "denominator": 3
+        },
+        "empty_product": 1
+       }
+      }
+     }
+    },
+    "recoveries": []
+   },
+   "witnesses": [
+    "r",
+    "s",
+    "t"
+   ],
+   "roots": [
+    "A",
+    "B",
+    "C"
+   ],
+   "bijection": {
+    "A": "t",
+    "B": "s",
+    "C": "r"
+   }
+  }
+ },
+ "quotient": {
+  "goal": "∀x. (3|x+1 ⇒ ∃y. 3*y=x+1)",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+   "kind": "proved",
+   "tree": {
+    "rule": "forall_intro",
+    "eigen": "a",
+    "proof": {
+     "rule": "imp_intro",
+     "proof": {
+      "rule": "exists_intro",
+      "witness": {
+       "": "1/3",
+       "a": "1/3"
+      },
+      "proof": {
+       "rule": "atom",
+       "evidence": {
+        "method": "identity"
+       }
+      },
+      "integer_ref": 0
+     }
+    }
+   }
+  }
+ },
+ "elim": {
+  "goal": "(∃x. x^2=a) ⇒ (∃y. y^2=a)",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+   "kind": "proved",
+   "tree": {
+    "rule": "forall_intro",
+    "eigen": "b",
+    "proof": {
+     "rule": "imp_intro",
+     "proof": {
+      "rule": "exists_elim",
+      "formula": {
+       "kind": "exists",
+       "var": "x",
+       "body": {
+        "kind": "atom",
+        "poly": {
+         "b": "-1",
+         "xx": "1"
+        },
+        "op": "=",
+        "modulus": 0
+       }
+      },
+      "premise": {
+       "rule": "assumption",
+       "index": 0
+      },
+      "eigen": "a",
+      "body": {
+       "rule": "exists_intro",
+       "witness": {
+        "a": "1"
+       },
+       "proof": {
+        "rule": "assumption",
+        "index": 1
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "negative": {
+  "goal": "∃y. y^2=-1",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+   "kind": "counterexample",
+   "env": {}
+  }
+ }
+}

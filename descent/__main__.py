@@ -45,6 +45,11 @@ def main():
         from .server import serve
         serve(args.port, open_browser=args.open)
         return 0
+    if args.command in ('prove', 'verify'):
+        from .qformula import quantified_context
+        context = quantified_context(args.goal, args.given)
+        if context is not None:
+            return quantified(args, context)
     rules = ALL_RULES.difference(args.disable)
     if args.command == 'verify':
         data = json.loads(args.proof.read_text(encoding='utf-8'))
@@ -101,6 +106,41 @@ def main():
     print(f'已证明并核验 {cert["goal"]} 无正整数解。'
           f'采用 {cert["candidate"]}，最长分支 {result["depth"]} 步。')
     save(args, cert, markdown(result))
+    return 0
+
+
+def quantified(args, given):
+    """量化证书走独立入口，不能被解释为普通多项式或旧递降记录。"""
+    from .qcheck import verify as check
+    if set(args.disable) - {'PY', 'SQ'}:
+        raise ValueError('量化入口固定使用自然演绎与精确算术，不支持裁剪旧证明器的其他规则')
+    domain = args.domain or 'real'
+    if args.command == 'verify':
+        cert = json.loads(args.proof.read_text(encoding='utf-8'))
+        check(args.goal, cert, given, domain)
+        print('核验通过。' + ('反例成立。' if cert['proof']['kind'] == 'counterexample' else '命题成立。'))
+        return 0
+    from .qsearch import prove
+    if args.library or args.reverse or args.original_only or args.depth != DEFAULT_DEPTH:
+        raise ValueError('量化搜索尚不支持旧入口的定理库、反转、递降与深度选项')
+    if args.proof and args.markdown and args.proof.resolve() == args.markdown.resolve():
+        raise ValueError('证明和 Markdown 需要使用不同的文件名')
+    result = prove(args.goal, given, domain)
+    if result['status'] == 'unknown':
+        print('UNKNOWN，' + result['stats']['reason'])
+        return 1
+    cert = result['certificate']
+    verdict = '已证明并核验' if result['status'] == 'proved' else '已核验反例'
+    print(verdict + '。')
+    if args.proof or args.markdown:
+        report = f"# {verdict}\n\n变量取{DOMAINS[domain]}。\n\n"
+        if given:
+            report += f"已知条件\n\n```text\n{given}\n```\n\n"
+        report += f"命题 `{args.goal}`\n"
+        if args.markdown:
+            tree = json.dumps(cert['proof'], ensure_ascii=False, indent=2)
+            report += f"\n核验记录\n\n```json\n{tree}\n```\n"
+        save(args, cert, report)
     return 0
 
 

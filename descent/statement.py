@@ -403,6 +403,8 @@ class _Parser:
         return all(term_nonnegative(k) for k in den)
 
     def statement(self):
+        if re.search(r'[∀∃]|\b(?:exists|forall)\b', self.source, re.IGNORECASE):
+            raise ValueError('含量词，请使用量化命题入口')
         if not 0 < len(self.source) <= 256 or self.source.count('(') > 32:
             raise ValueError('每条关系需要 1 至 256 个字符，括号不超过 32 对')
         if re.search(r'[0-9][Ee][+-]?[0-9]', self.source):

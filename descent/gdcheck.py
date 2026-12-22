@@ -3,15 +3,17 @@
 只认白名单里的通用规则：最小解、整除与同次幂整除、最大公因数分支、
 互素传播、模推理、奇偶分支、勾股参数化、互素乘积开方、公因子缩放、
 代入与平方常数约分。这里不导入任何搜索代码；逐步重放记录，并对
-勾股参数化与下降链做独立的语义检查。
+勾股参数化与下降链做独立的语义检查。构造模式逐项重放根的子证明。
 """
 from collections import Counter
 
 from .algebra import Equation, Term, parse, var
-from .facts import RULES, Conflict, Coprime, InvalidProof, Parity, State, require, saturate
+from .facts import Conflict, Coprime, InvalidProof, Parity, State, require, saturate
 from .rules import apply, order_edges
 
 GENERIC_RULES = frozenset('EQ DIV POW GCD COP MOD CASE SQ PY ORD MIN'.split())
+# 显式选择构造模式。只增加携带子证明的见证步骤，同时移除两条预置规则。
+CONSTRUCTIVE_RULES = (GENERIC_RULES - {'PY', 'SQ'}) | {'ROOTS'}
 GENERIC_OPS = frozenset({'GCD', 'PARITY', 'SCALE', 'PY', 'SUB', 'CANCEL', 'SQ'})
 
 
@@ -96,6 +98,15 @@ def _check_minimum(state, i, chain, measure=None):
         require(False, '未知度量类型')
 
 
+def check_roots(state, index, evidence):
+    from .power_check import realize
+    state.needs('ROOTS')
+    require(('ROOTS', index) not in state.used, '同一方程重复引入根')
+    child = realize(state, index, evidence)
+    child.used.add(('ROOTS', index))
+    return {'next': saturate(child)}
+
+
 def _replay(state, node, path):
     require(isinstance(node, dict) and set(node) == {'facts', 'action', 'branches'},
             f'{path} 证明节点不完整')
@@ -113,9 +124,13 @@ def _replay(state, node, path):
             require(len(args) == 1, '矛盾依据数量错误')
             state.at(args[0], Conflict)
         return 0, None
-    require(op in GENERIC_OPS, f'{path} 不在通用白名单内：{op}')
+    require(op in GENERIC_OPS or op == 'ROOTS', f'{path} 不在通用白名单内：{op}')
     try:
-        children = apply(state, action)
+        if op == 'ROOTS':
+            require(len(args) == 2, '缺少根见证的前提或子证明')
+            children = check_roots(state, *args)
+        else:
+            children = apply(state, action)
     except InvalidProof as error:
         raise InvalidProof(f'{path} {op}：{error}') from error
     require(set(branches) == set(children), f'{path} {op} 分支未全部覆盖')
@@ -145,14 +160,15 @@ def _replay(state, node, path):
 def verify(source, certificate, rules=GENERIC_RULES):
     """按原题与通用白名单核验递降证书，返回核实过的最大分支深度。"""
     try:
-        require(set(rules) <= RULES, '规则集合超出已知规则')
-        require(set(rules) <= GENERIC_RULES, '规则集合超出通用白名单')
+        rules = frozenset(rules)
+        require(rules <= GENERIC_RULES or rules <= CONSTRUCTIVE_RULES,
+                '规则集合超出白名单或混用了预置与构造模式')
         original = parse(source)
         require(set(certificate) == {'goal', 'candidate', 'map', 'rules', 'tree'},
                 '证明文件字段不完整')
         require(str(original) == certificate['goal'], '证明与指定原题不一致')
         declared = certificate['rules']
-        require(isinstance(declared, list) and set(declared) <= set(rules),
+        require(isinstance(declared, list) and set(declared) <= rules,
                 '证明使用了白名单以外的规则')
         target = parse(certificate['candidate'])
         name, e = target.rhs.atom

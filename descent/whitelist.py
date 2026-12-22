@@ -10,6 +10,14 @@ E3 以命名定理形式进入、尚未在证书内展开的规则（必须显�
 
 # rule -> (等级, 依赖说明)
 RULES = {
+    'ROOTS': ('E2', '正整数因子整性、正性、乘积、互素、逐素指数与有限支撑重建'),
+    'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
+    **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
+        'assumption', 'false_elim', 'and_intro', 'and_elim_left', 'and_elim_right',
+        'or_intro_left', 'or_intro_right', 'or_elim', 'imp_intro', 'imp_elim',
+        'not_intro', 'not_elim', 'cut', 'forall_intro', 'exists_elim')},
+    'forall_elim': ('E2', '全称实例化，检查实例项的域与整除依据'),
+    'exists_intro': ('E2', '存在引入，检查见证的域、整除依据与代入结果'),
     # proofcheck / proofengine
     'eq_linear_combination': ('E0', '等式有理线性组合'),
     'factor_eq': ('E0', '乘积展开恒等式'),
@@ -54,7 +62,7 @@ RULES = {
     'lemma': ('E1', '仅组织证明结构；引理证明本身须过同一白名单且不许用其他引理（防循环）'),
     'lemma_combo': ('E1', '等式自由组合 + 不等式非负组合'),
     'scaling_descent': ('E2', '良序原理（最小正整数解）+ 齐次缩放'),
-    'descent': ('E1/E2', '证书内含 gdcheck 的 PY/SQ/MIN（见下），等级由内层规则决定'),
+    'descent': ('E1/E2', '按 gdcheck 的实际动作展开，构造模式不得混用预置规则'),
     'counterexample': ('E0', '在具体有理/整数点求值'),
     'power_allocate': ('E2', '有界 gcd 下逐素数赋值剩余类唯一时提取常数×完全幂（唯一分解+模约束枚举）'),
     'extract_alloc_root': ('E2', '引入新整数变量满足分配等式'),
@@ -160,6 +168,8 @@ def rules_used(node):
         rule = node.get('rule')
         if rule is not None:
             found.add(rule)
+        if node.get('kind') == 'roots':
+            found.add('ROOTS')
         if rule == 'descent':
             found.update(_tree_actions(node.get('cert', {}).get('tree', {})))
         for value in node.values():
