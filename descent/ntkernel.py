@@ -72,7 +72,8 @@ class _State:
         self.keys.add(key)
         if rule in ('extract_root', 'substitute_mod',
                     'extract_alloc_root', 'quotient_substitute'):
-            self.domains[aux['new_var']] = aux.get('domain', 'int')
+            # 见证域只能来自前提的存在性（整数根/商/带余参数），不得信任 aux 自行加强
+            self.domains[aux['new_var']] = 'int'
         return True
 
     def find(self, kind):

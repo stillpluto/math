@@ -152,7 +152,7 @@ def verify(source, certificate, rules=GENERIC_RULES):
                 '证明文件字段不完整')
         require(str(original) == certificate['goal'], '证明与指定原题不一致')
         declared = certificate['rules']
-        require(isinstance(declared, list) and set(declared) <= GENERIC_RULES,
+        require(isinstance(declared, list) and set(declared) <= set(rules),
                 '证明使用了白名单以外的规则')
         target = parse(certificate['candidate'])
         name, e = target.rhs.atom

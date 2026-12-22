@@ -320,10 +320,47 @@ def derive(rule, premises, aux, domains):
         return None
 
 
+_INT_DOMAIN_KINDS = ('int', 'nnint', 'posint')
+
+
 def _require_modulus(fact):
     modulus = int(fact['modulus'])
     require(modulus > 0, '同余模数必须为正')
     return modulus
+
+
+def _require_int_poly(poly, domains, what):
+    require(all(c.denominator == 1 for c in poly.values()),
+            f'{what}须为整系数多项式')
+    for term in poly:
+        for var in set(term):
+            require(domains.get(var) in _INT_DOMAIN_KINDS,
+                    f'{what}的变量须为整数域')
+
+
+def _require_int_power(value):
+    require(isinstance(value, int) and not isinstance(value, bool) and value >= 2,
+            '幂次须为至少 2 的整数')
+    return value
+
+
+def _fresh_introduced_var(aux, premises, domains):
+    """引入变量只能是当前作用域之外的新整数见证。
+
+    aux['domain'] 不被信任：出现时必须恰为 'int'，缺省也只给 'int'，
+    任何加强（posint/nnint 等）一律拒绝，因为存在性前提只给出整数根/商。
+    """
+    require(isinstance(aux, dict), '引入规则须带辅助数据')
+    new_var = aux.get('new_var')
+    require(isinstance(new_var, str) and len(new_var) == 1,
+            '引入变量名须为单个字符')
+    require(aux.get('domain', 'int') == 'int',
+            '引入变量只能声明整数域，不得自行加强')
+    require(new_var not in domains, '引入变量与已有域变量重名')
+    for premise in premises:
+        require(new_var not in _fact_vars(premise),
+                '引入变量与前提变量重名')
+    return new_var
 
 
 def _derive(rule, premises, aux, domains):
@@ -417,12 +454,18 @@ def _derive(rule, premises, aux, domains):
     if rule == 'power_allocate':
         return _derive_power_allocate(premises, aux, domains)
     if rule == 'extract_alloc_root':
-        require(premises[0]['kind'] == 'alloc_power', '前提必须是分配完全幂')
+        require(len(premises) == 1 and premises[0]['kind'] == 'alloc_power',
+                '前提必须是分配完全幂')
         alloc = premises[0]
-        new_var = aux['new_var']
-        body = power({new_var: Fraction(1)}, alloc['power'])
+        k = _require_int_power(alloc['power'])
+        new_var = _fresh_introduced_var(aux, premises, domains)
+        _require_int_poly(decode_poly(alloc['expr']), domains, '分配幂表达式')
         scale_factor = decode_poly(alloc['constant'])
-        scaled = {k: v for k, v in mul_unchecked(body, scale_factor).items()}
+        const = _const_value(scale_factor)
+        require(const is not None and const.denominator == 1 and int(const) > 0,
+                '分配常数须为正整数常数')
+        body = power({new_var: Fraction(1)}, k)
+        scaled = {k2: v for k2, v in mul_unchecked(body, scale_factor).items()}
         poly = add(decode_poly(alloc['expr']), scaled, -1)
         return {'kind': 'eq', 'poly': encode_poly(poly)}
     if rule == 'gcd_dvd_reduce_prime':
@@ -463,9 +506,13 @@ def _derive(rule, premises, aux, domains):
         return {'kind': 'divides', 'divisor': encode_poly(divisor),
                 'expr': encode_poly(expr)}
     if rule == 'quotient_substitute':
-        require(premises[0]['kind'] == 'divides', '前提必须是整除')
+        require(len(premises) == 1 and premises[0]['kind'] == 'divides',
+                '前提必须是整除')
         divisor = decode_poly(premises[0]['divisor'])
-        new_var = aux['new_var']
+        require(divisor != {}, '整除前提的除数不得为零多项式')
+        _require_int_poly(divisor, domains, '整除除数')
+        _require_int_poly(decode_poly(premises[0]['expr']), domains, '被整除式')
+        new_var = _fresh_introduced_var(aux, premises, domains)
         body = mul_unchecked(divisor, {new_var: Fraction(1)})
         poly = add(decode_poly(premises[0]['expr']), body, -1)
         return {'kind': 'eq', 'poly': encode_poly(poly)}
@@ -627,22 +674,30 @@ def _derive(rule, premises, aux, domains):
         return {'kind': 'perfect_power', 'expr': factors[index],
                 'power': power_fact['power']}
     if rule == 'extract_root':
-        require(premises[0]['kind'] == 'perfect_power', '前提必须是完全幂')
-        k = premises[0]['power']
-        new_var = aux['new_var']
+        require(len(premises) == 1 and premises[0]['kind'] == 'perfect_power',
+                '前提必须是完全幂')
+        k = _require_int_power(premises[0]['power'])
+        _require_int_poly(decode_poly(premises[0]['expr']), domains, '完全幂表达式')
+        new_var = _fresh_introduced_var(aux, premises, domains)
         body = power({new_var: Fraction(1)}, k)
         poly = add(decode_poly(premises[0]['expr']), body, -1)
         return {'kind': 'eq', 'poly': encode_poly(poly)}
     if rule == 'substitute_mod':
-        require(premises[0]['kind'] == 'congruent', '前提必须为同余')
+        require(len(premises) == 1 and premises[0]['kind'] == 'congruent',
+                '前提必须为同余')
         cong = premises[0]
         var = cong['expr']
         require(len(var) == 1 and Fraction(list(var.values())[0]) == 1 and len(next(iter(var))) == 1,
                 'substitute_mod 要求单变量同余')
         name = next(iter(var))
+        require(domains.get(name) in _INT_DOMAIN_KINDS,
+                'substitute_mod 的变量须为整数域')
         modulus, residue = cong['modulus'], cong['residue']
-        require(int(modulus) > 0, 'substitute_mod 模数须为正')
-        new_var = aux['new_var']
+        require(isinstance(modulus, int) and not isinstance(modulus, bool)
+                and modulus > 0, 'substitute_mod 模数须为正整数')
+        require(isinstance(residue, int) and not isinstance(residue, bool),
+                'substitute_mod 残数须为整数')
+        new_var = _fresh_introduced_var(aux, premises, domains)
         body = add({name: Fraction(1)},
                    add({new_var: Fraction(modulus)}, {'': Fraction(residue)}), -1)
         return {'kind': 'eq', 'poly': encode_poly(body)}
@@ -1225,28 +1280,40 @@ _DOMAIN_KINDS = ('real', 'int', 'nn', 'nnint', 'pos', 'posint')
 
 
 def verify(cert, expected_domains=None):
-    """重放证书。cert = {givens, domains, steps, target}，返回目标下标。
+    """返回目标下标。调用方指定的变量一律是外层参数，不能被局部见证绑定。
 
-    前提与变量域必须合法可得（补充第 5 项）：cert['domains'] 中与外部
-    expected_domains 共享的变量须完全一致；givens 中出现的每个变量
-    必须有域声明；证书预声明的域不得包含未被 givens/引入步解释的
-    变量；引入变量只能由引入规则以 aux 声明的域引入且不与预声明冲突。"""
+    独立重放时，含新见证的目标只陈述分支内的存在关系。
+    兼容提取器将局部见证以 int 写回 domains，但不得提前使用或加强它的域。
+    """
+    return _verify(cert, expected_domains, set(expected_domains or {}))
+
+
+def _verify(cert, expected_domains, outer_vars):
     try:
         facts = [dict(f) for f in cert['givens']]
-        domains = dict(cert['domains'])
-        declared_domains = dict(domains)
+        declared_domains = dict(cert['domains'])
         givens_vars = set()
         for fact in facts:
             givens_vars.update(_fact_vars(fact))
         for var in givens_vars:
-            require(var in domains, f'前提变量 {var} 缺少域声明')
-            require(domains[var] in _DOMAIN_KINDS, f'变量 {var} 域种类不合法')
+            require(var in declared_domains, f'前提变量 {var} 缺少域声明')
+            require(declared_domains[var] in _DOMAIN_KINDS, f'变量 {var} 域种类不合法')
         if expected_domains is not None:
             for var, kind in expected_domains.items():
                 if var in declared_domains:
                     require(declared_domains[var] == kind,
                             f'变量 {var} 域与外部上下文不一致')
+        # 尚未被引入步解释的见证变量不进入当前作用域：预声明（如提取证书
+        # 把已引入变量写回 domains）不得在引入之前被当作已有变量使用。
+        future_vars = {
+            step.get('aux', {}).get('new_var')
+            for step in cert['steps']
+            if isinstance(step, dict) and step.get('rule') in _INTRODUCING_RULES
+            and isinstance(step.get('aux', {}), dict)
+        }
+        domains = {k: v for k, v in declared_domains.items() if k not in future_vars}
         seen_vars = set(givens_vars)
+        introduced_vars = set()
         step_vars = set()
         for step in cert['steps']:
             premises = []
@@ -1272,7 +1339,9 @@ def verify(cert, expected_domains=None):
                     require(branch['givens'][:-1] == cert['givens']
                             and branch['givens'][-1] == expected_given,
                             '分支上下文与主证明不一致')
-                    target_idx = verify(branch, expected_domains=dict(domains))
+                    # 分支可以从头重放已引入的见证，不能占用外层参数。
+                    branch_outer = (outer_vars | set(declared_domains)) - introduced_vars
+                    target_idx = _verify(branch, domains, branch_outer)
                     branch_facts = branch['givens'] + [s['fact'] for s in branch['steps']]
                     require(branch_facts[target_idx].get('kind') == 'false',
                             '分支未推出矛盾')
@@ -1282,20 +1351,23 @@ def verify(cert, expected_domains=None):
                 continue
             derived = derive(step['rule'], premises, step.get('aux', {}), domains)
             require(derived is not None, f"规则 {step['rule']} 不适用")
-            step_vars.update(_fact_vars(step['fact']))
             require(derived == step['fact'], f"规则 {step['rule']} 结论与记录不符")
             if step['rule'] in _INTRODUCING_RULES:
                 new_var = step.get('aux', {}).get('new_var')
                 require(isinstance(new_var, str) and len(new_var) == 1,
                         '引入变量名不合法')
+                require(new_var not in outer_vars,
+                        '引入变量与外层已有变量重名')
                 require(new_var not in seen_vars, '引入变量与已有变量重名')
-                new_domain = step.get('aux', {}).get('domain', 'int')
-                require(new_domain in _DOMAIN_KINDS, '引入变量域种类不合法')
+                require(new_var not in step_vars,
+                        '引入变量已在此前步骤中出现，不得冒充新见证')
                 if new_var in declared_domains:
-                    require(declared_domains[new_var] == new_domain,
-                            '引入变量域与证书预声明不一致')
-                domains[new_var] = new_domain
+                    require(declared_domains[new_var] == 'int',
+                            '引入变量的预声明域不得强于整数域')
+                domains[new_var] = 'int'
                 seen_vars.add(new_var)
+                introduced_vars.add(new_var)
+            step_vars.update(_fact_vars(step['fact']))
             facts.append(derived)
         # 步骤结论中出现的变量只能来自 givens、引入步或外部上下文；
         # 独立重放（无外部域）时以证书自身声明的变量域为限
