@@ -10,7 +10,7 @@ from fractions import Fraction
 from itertools import product
 
 from .proofcheck import decode_poly, encode_poly
-from .statement import add, mul_unchecked, power
+from .statement import add, degree_in, leading_coeff_in, mul_unchecked, power
 
 
 class InvalidProof(ValueError):
@@ -130,6 +130,10 @@ def _const_int(poly):
     return int(value)
 
 
+def _require_nonzero_poly(poly):
+    require(bool(poly), '模数/因子不得为零多项式')
+
+
 def _eval_poly_mod(poly, env, modulus):
     total = 0
     for term, coeff in poly.items():
@@ -180,11 +184,14 @@ def _derive_power_allocate(premises, aux, domains):
     power_fact = next((p for p in premises if p['kind'] == 'perfect_power'), None)
     require(factored is not None and power_fact is not None, '缺分解或完全幂前提')
     require(power_fact['expr'] == factored['expr'], '完全幂对象与分解右端不符')
-    k = int(power_fact['power'])
-    require(k >= 2, '完全幂指数至少 2')
+    k = _require_int_power(power_fact['power'])
     factors = factored['factors']
-    index = int(aux['factor_index'])
-    constant = int(aux['constant'])
+    index = aux['factor_index']
+    constant = aux['constant']
+    require(type(index) is int and 0 <= index < len(factors), '分配因子下标越界')
+    require(type(constant) is int, '分配常数须为整数')
+    for factor in factors:
+        _require_int_poly(decode_poly(factor), domains, '完全幂因子')
     require(constant > 0, '分配常数须为正')
     if k % 2 == 0:
         require(any(p['kind'] == 'ge' and p['poly'] == factors[index] for p in premises),
@@ -197,7 +204,6 @@ def _derive_power_allocate(premises, aux, domains):
         bound = _const_value(decode_poly(premise['bound']))
         require(bound is not None and bound.denominator == 1 and bound != 0,
                 'gcd 界必须是常数')
-        pair = tuple(sorted([premise['a'], premise['b']], key=str))
         # 以下边界按因子在 factors 中的位置匹配
         idx_a = factors.index(premise['a']) if premise['a'] in factors else None
         idx_b = factors.index(premise['b']) if premise['b'] in factors else None
@@ -222,6 +228,10 @@ def _derive_power_allocate(premises, aux, domains):
         for premise in premises:
             if premise.get('kind') == 'valuation_mod' and premise.get('prime') == prime \
                     and premise.get('expr') in factors:
+                # v ≡ r (mod m) 只有在 k | m 时才能确定 v mod k。
+                modulus = premise['modulus']
+                require(type(modulus) is int and modulus > 0 and modulus % k == 0,
+                        '赋值剩余类模数不足以确定幂次剩余类')
                 val_mod[factors.index(premise['expr'])] = premise['residue']
             if premise.get('prime') != prime:
                 continue
@@ -249,7 +259,7 @@ def _fact_vars(fact):
     vars_ = set()
     for constraint in fact.get('constraints') or []:
         vars_.update(_fact_vars(constraint))
-    for key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value'):
+    for key in ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly'):
         value = fact.get(key)
         if isinstance(value, dict):
             vars_.update(ch for term in value for ch in term)
@@ -274,7 +284,7 @@ def _substituted_fact(fact, mapping):
     非缩放参数保持不变；结果可直接与前提列表中的像约束事实比对。
     """
     import copy
-    poly_keys = ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value')
+    poly_keys = ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly')
 
     def sub_poly(data):
         out = {}
@@ -383,7 +393,7 @@ def _require_modulus(fact):
     return modulus
 
 
-def _require_int_poly(poly, domains, what):
+def _require_int_poly(poly, domains, what='多项式'):
     require(all(c.denominator == 1 for c in poly.values()),
             f'{what}须为整系数多项式')
     for term in poly:
@@ -448,6 +458,9 @@ def _derive(rule, premises, aux, domains):
         bound = decode_poly(aux['bound'])
         u = decode_poly(aux['u'])
         v = decode_poly(aux['v'])
+        # Bézout 整除界要求整数线性组合，不能用分数系数约掉公因子。
+        for poly in (a, b, bound, u, v):
+            _require_int_poly(poly, domains)
         require(add(mul_unchecked(u, a), mul_unchecked(v, b)) == bound,
                 'Bezout 恒等式不成立')
         return {'kind': 'gcd_dvd', 'a': encode_poly(a), 'b': encode_poly(b),
@@ -457,11 +470,16 @@ def _derive(rule, premises, aux, domains):
         bound_fact, coprime_fact = premises
         require(bound_fact['kind'] == 'gcd_dvd' and coprime_fact['kind'] == 'coprime',
                 '前提类型不符')
-        const = int(aux['const'])
+        const = aux['const']
+        require(type(const) is int, '整除界常数须为整数')
         u = decode_poly(aux['u'])
         v = decode_poly(aux['v'])
         a = decode_poly(aux['a'])
         b = decode_poly(aux['b'])
+        require(a == decode_poly(bound_fact['a']) and b == decode_poly(bound_fact['b']),
+                '待约化的 gcd 数对与前提不符')
+        for poly in (a, b, u, v):
+            _require_int_poly(poly, domains)
         require(decode_poly(bound_fact['bound'])
                 == _poly_prod([{'' : Fraction(const)}, u, v]), '界的分解不符')
         require(add(u, v) == a
@@ -1131,6 +1149,224 @@ def _derive(rule, premises, aux, domains):
                         and _scaling_preserving(constraint, constraint_vars),
                         '最小解附加约束须有像约束前提或同一缩放关系证据')
         return {'kind': 'false'}
+    return _derive_euclid(rule, premises, aux, domains)
+
+
+# 这些规则也能直接消费外部给定的事实，不能假定其已经过某条生成规则检查。
+_EUCLID_FIELDS = {
+    'cong_poly': ('a', 'b', 'modpoly'),
+    'divides': ('divisor', 'expr'),
+    'coprime': ('a', 'b'),
+    'gcd_dvd': ('a', 'b', 'bound'),
+    'gcd_eq_pair': ('a', 'b', 'c', 'd'),
+}
+
+
+def _derive_euclid(rule, premises, aux, domains):
+    require(isinstance(aux, dict), '辅助数据须为字典')
+    for fact in premises:
+        for field in _EUCLID_FIELDS[fact['kind']]:
+            require(isinstance(fact[field], dict), '前提多项式格式错误')
+            _require_int_poly(decode_poly(fact[field]), domains, field)
+    for key, value in aux.items():
+        if key in ('power', 'sign', 'exponent'):
+            require(type(value) is int, '幂次与符号须为整数')
+        elif key != 'var':
+            require(isinstance(value, dict), '辅助多项式格式错误')
+            _require_int_poly(decode_poly(value), domains, key)
+    if rule == 'poly_pseudo_divmod':
+        # 符号模数伪带余除法：scale*dividend = quotient*divisor + remainder，
+        # 其中 scale = lc(divisor)^exponent（不要求除式首一、不做任何求逆），
+        # remainder 在主元中的次数小于除式。核验器只复核恒等式与次数条件，
+        # 不信任生成算法。结论 cong_poly 语义：modpoly 整除 a-b（整数值）。
+        require(not premises, 'poly_pseudo_divmod 无前提（纯多项式恒等式）')
+        dividend = decode_poly(aux['dividend'])
+        divisor = decode_poly(aux['divisor'])
+        quotient = decode_poly(aux['quotient'])
+        remainder = decode_poly(aux['remainder'])
+        scale = decode_poly(aux['scale'])
+        exponent = aux['exponent']
+        var = aux['var']
+        require(isinstance(var, str) and len(var) == 1, '主元须为单个变量')
+        _require_nonzero_poly(divisor)
+        deg_div = degree_in(divisor, var)
+        require(deg_div >= 1, '除式在主元中的次数须至少为 1')
+        require(0 <= exponent <= max(0, degree_in(dividend, var) - deg_div + 1),
+                '伪除法指数超出次数界')
+        require(scale == power(leading_coeff_in(divisor, var), exponent),
+                'scale 须等于首项系数的指定幂（伪除法缩放）')
+        require(not remainder or degree_in(remainder, var) < deg_div,
+                '余式次数须小于除式次数')
+        lhs = mul_unchecked(scale, dividend)
+        require(lhs == add(mul_unchecked(quotient, divisor), remainder),
+                '伪带余除法恒等式不成立')
+        return {'kind': 'cong_poly', 'a': encode_poly(lhs),
+                'b': encode_poly(remainder), 'modpoly': encode_poly(divisor)}
+    if rule in ('cong_poly_add', 'cong_poly_sub', 'cong_poly_mul'):
+        require(len(premises) == 2
+                and all(p['kind'] == 'cong_poly' for p in premises),
+                '前提须为两条符号同余事实')
+        mods = [decode_poly(p['modpoly']) for p in premises]
+        require(mods[0] == mods[1], '符号模数必须相同')
+        _require_nonzero_poly(mods[0])
+        a1, b1 = decode_poly(premises[0]['a']), decode_poly(premises[0]['b'])
+        a2, b2 = decode_poly(premises[1]['a']), decode_poly(premises[1]['b'])
+        if rule == 'cong_poly_add':
+            a_out, b_out = add(a1, a2), add(b1, b2)
+        elif rule == 'cong_poly_sub':
+            a_out, b_out = add(a1, a2, -1), add(b1, b2, -1)
+        else:
+            a_out, b_out = mul_unchecked(a1, a2), mul_unchecked(b1, b2)
+        return {'kind': 'cong_poly', 'a': encode_poly(a_out),
+                'b': encode_poly(b_out), 'modpoly': encode_poly(mods[0])}
+    if rule == 'cong_poly_pow':
+        require(len(premises) == 1 and premises[0]['kind'] == 'cong_poly',
+                '前提须为符号同余事实')
+        k = aux['power']
+        require(0 <= k <= 64, '幂指数须在 0 至 64 之间')
+        mod = decode_poly(premises[0]['modpoly'])
+        _require_nonzero_poly(mod)
+        return {'kind': 'cong_poly',
+                'a': encode_poly(power(decode_poly(premises[0]['a']), k)),
+                'b': encode_poly(power(decode_poly(premises[0]['b']), k)),
+                'modpoly': encode_poly(mod)}
+    if rule == 'cong_poly_of_divides':
+        require(len(premises) == 1 and premises[0]['kind'] == 'divides',
+                '前提须为整除事实')
+        mod = decode_poly(premises[0]['divisor'])
+        _require_nonzero_poly(mod)
+        a_out = decode_poly(aux['a'])
+        require(a_out == decode_poly(premises[0]['expr']) and not decode_poly(aux['b']),
+                '结论须为 expr ≡ 0（符号模数）')
+        return {'kind': 'cong_poly', 'a': encode_poly(a_out),
+                'b': encode_poly({}), 'modpoly': encode_poly(mod)}
+    if rule == 'divides_of_cong_poly':
+        require(len(premises) == 1 and premises[0]['kind'] == 'cong_poly',
+                '前提须为符号同余事实')
+        mod = decode_poly(premises[0]['modpoly'])
+        _require_nonzero_poly(mod)
+        expr = add(decode_poly(premises[0]['a']), decode_poly(premises[0]['b']), -1)
+        return {'kind': 'divides', 'divisor': encode_poly(mod),
+                'expr': encode_poly(expr)}
+    if rule == 'gcd_dvd_elim_coprime_factor':
+        # gcd(a,b) | bound = factor*rest 且 gcd(a,factor)=1（或 gcd(b,factor)=1）
+        # 蕴涵 gcd(a,b) | rest：冗余因子的消除只用互素整除引理与展开恒等式。
+        require(len(premises) == 2 and premises[0]['kind'] == 'gcd_dvd'
+                and premises[1]['kind'] == 'coprime', '前提类型不符')
+        a = decode_poly(premises[0]['a'])
+        b = decode_poly(premises[0]['b'])
+        bound = decode_poly(premises[0]['bound'])
+        factor = decode_poly(aux['factor'])
+        rest = decode_poly(aux['rest'])
+        _require_nonzero_poly(bound)
+        _require_nonzero_poly(factor)
+        _require_nonzero_poly(rest)
+        require(bound == mul_unchecked(factor, rest), '界的因子分解恒等式不成立')
+        # 被消因子须为互素基底的幂 base^power（power=1 时即基底本身）：
+        # 若素数整除 gcd(a,b) 且整除 a，则不整除 base，故在界中的赋值贡献为 0。
+        base = decode_poly(aux.get('base', aux['factor']))
+        power_k = aux.get('power', 1)
+        require(power_k >= 1, '幂指数须为正')
+        _require_nonzero_poly(base)
+        require(power(base, power_k) == factor, '被消因子须等于基底的幂')
+        pair = _pair_key(premises[1]['a'], premises[1]['b'])
+        ok = (pair == _pair_key(encode_poly(a), encode_poly(base))
+              or pair == _pair_key(encode_poly(b), encode_poly(base)))
+        require(ok, '缺与因子基底互素的前提')
+        return {'kind': 'gcd_dvd', 'a': encode_poly(a), 'b': encode_poly(b),
+                'bound': encode_poly(rest)}
+    if rule == 'coprime_euclid':
+        # gcd 不变量：gcd(P,Q)=1 蕴涵 gcd(P,Q+qP)=1 等四种欧几里得变体。
+        require(len(premises) == 1 and premises[0]['kind'] == 'coprime',
+                '前提须为互素事实')
+        p_poly = decode_poly(premises[0]['a'])
+        q_poly = decode_poly(premises[0]['b'])
+        a_out = decode_poly(aux['a'])
+        b_out = decode_poly(aux['b'])
+        mult = decode_poly(aux['mult'])
+        cand1 = add(q_poly, mul_unchecked(mult, p_poly))
+        cand2 = add(p_poly, mul_unchecked(mult, q_poly))
+        require((a_out, b_out) in ((p_poly, cand1), (q_poly, cand2),
+                                   (cand1, p_poly), (cand2, q_poly)),
+                '结论不是欧几里得变体（gcd(a,b)=gcd(a,b+qa) 型）')
+        return {'kind': 'coprime', 'a': encode_poly(a_out), 'b': encode_poly(b_out)}
+    if rule == 'gcd_eq_euclid':
+        # 无条件符号 gcd 等式：gcd(a,b) = gcd(a, sign*b + q*a)，sign 为 ±1。
+        require(not premises, 'gcd_eq_euclid 无前提（整数值恒等变形）')
+        a = decode_poly(aux['a'])
+        b = decode_poly(aux['b'])
+        mult = decode_poly(aux['mult'])
+        sign = aux['sign']
+        require(sign in (1, -1), 'sign 须为 1 或 -1')
+        require(a or b, 'a、b 不得同时为零多项式')
+        b2 = add(mul_unchecked(mult, a), b, sign)
+        return {'kind': 'gcd_eq_pair', 'a': encode_poly(a), 'b': encode_poly(b),
+                'c': encode_poly(a), 'd': encode_poly(b2)}
+    if rule == 'gcd_eq_pair_symm':
+        require(len(premises) == 1 and premises[0]['kind'] == 'gcd_eq_pair',
+                '前提须为 gcd 等式事实')
+        f = premises[0]
+        return {'kind': 'gcd_eq_pair', 'a': f['c'], 'b': f['d'],
+                'c': f['a'], 'd': f['b']}
+    if rule == 'gcd_eq_pair_trans':
+        require(len(premises) == 2
+                and all(p['kind'] == 'gcd_eq_pair' for p in premises),
+                '前提须为两条 gcd 等式事实')
+        require(decode_poly(premises[0]['c']) == decode_poly(premises[1]['a'])
+                and decode_poly(premises[0]['d']) == decode_poly(premises[1]['b']),
+                '中间数对不匹配')
+        return {'kind': 'gcd_eq_pair', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'c': premises[1]['c'], 'd': premises[1]['d']}
+    if rule == 'coprime_of_gcd_eq_pair':
+        require(len(premises) == 2 and premises[0]['kind'] == 'gcd_eq_pair'
+                and premises[1]['kind'] == 'coprime', '前提类型不符')
+        require(_pair_key(premises[1]['a'], premises[1]['b'])
+                == _pair_key(premises[0]['c'], premises[0]['d']),
+                '互素前提须对应等式右端数对')
+        return {'kind': 'coprime', 'a': premises[0]['a'], 'b': premises[0]['b']}
+    if rule == 'gcd_dvd_of_gcd_eq_pair':
+        require(len(premises) == 2 and premises[0]['kind'] == 'gcd_eq_pair'
+                and premises[1]['kind'] == 'gcd_dvd', '前提类型不符')
+        require(decode_poly(premises[1]['a']) == decode_poly(premises[0]['c'])
+                and decode_poly(premises[1]['b']) == decode_poly(premises[0]['d']),
+                '界前提须对应等式右端数对')
+        bound = decode_poly(premises[1]['bound'])
+        _require_nonzero_poly(bound)
+        return {'kind': 'gcd_dvd', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'bound': premises[1]['bound']}
+    if rule == 'gcd_eq_pair_elim_coprime':
+        # gcd(c,d)=gcd(c,rest)（d=factor*rest 且 gcd(c,factor)=1）传递到等式左端。
+        require(len(premises) == 2 and premises[0]['kind'] == 'gcd_eq_pair'
+                and premises[1]['kind'] == 'coprime', '前提类型不符')
+        c_poly = decode_poly(premises[0]['c'])
+        d_poly = decode_poly(premises[0]['d'])
+        factor = decode_poly(aux['factor'])
+        rest = decode_poly(aux['rest'])
+        _require_nonzero_poly(factor)
+        _require_nonzero_poly(rest)
+        require(d_poly == mul_unchecked(factor, rest), '右端表达式的因子分解不符')
+        base = decode_poly(aux.get('base', aux['factor']))
+        power_k = aux.get('power', 1)
+        require(power_k >= 1, '幂指数须为正')
+        _require_nonzero_poly(base)
+        require(power(base, power_k) == factor, '被消因子须等于基底的幂')
+        require(_pair_key(premises[1]['a'], premises[1]['b'])
+                == _pair_key(encode_poly(c_poly), encode_poly(base)),
+                '缺与被消因子基底互素的前提')
+        return {'kind': 'gcd_eq_pair', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'c': premises[0]['c'], 'd': encode_poly(rest)}
+    if rule == 'gcd_dvd_trans':
+        # gcd(a,b)|mid 且 gcd(a,mid)|bound 蕴涵 gcd(a,b)|bound
+        # （gcd(a,b) 整除 a 与 mid 之 gcd，从而整除 bound）。
+        require(len(premises) == 2
+                and all(p['kind'] == 'gcd_dvd' for p in premises), '前提类型不符')
+        require(decode_poly(premises[0]['a']) == decode_poly(premises[1]['a'])
+                and decode_poly(premises[0]['bound']) == decode_poly(premises[1]['b']),
+                '中间表达式不匹配')
+        bound = decode_poly(premises[1]['bound'])
+        _require_nonzero_poly(bound)
+        return {'kind': 'gcd_dvd', 'a': premises[0]['a'], 'b': premises[0]['b'],
+                'bound': premises[1]['bound']}
     raise InvalidProof(f'未知规则 {rule}')
 
 

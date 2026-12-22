@@ -1,5 +1,8 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+多项式欧几里得约化新增符号同余与 gcd 等式，收紧整系数与赋值核验，
+规划器跟踪新增多项式字段。解冻依据与复测见 reports/poly-euclid.md。
+
 阶段 21 纳入跨核分支证据、范数与分配、半和差、规划器作用域核验。见 reports/phase21.md。
 
 阶段 20 更新数论谓词、余数、乘积序、参数序、平方和障碍及良序核验。
@@ -36,8 +39,8 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/phase21-1.0'
-PLANNER_VERSION = 'proofplan/phase21-1.0'
+KERNEL_VERSION = 'nt-kernel/poly-euclid-1.0'
+PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
     'descent/branches.py',
@@ -91,13 +94,13 @@ KERNEL_HASHES = {
     'descent/qorder.py': 'd3ca515d568b5e2d46858281cb36937cd3ffa08230d4b9d6e701f70bbf0fcd44',
     'descent/qshift.py': 'c232f20b8f36f8bdb92d46300634a7b5e238683f1645b2bcfd236c63f81edaa3',
     'descent/qdescent.py': 'bc07e778e787b36f9564d438be1852671881e8bc28b1ad3b57406a084eba6410',
-    'descent/ntkernel.py': '6e4131545602d45faa42b326bdf27a8157e428fd7c7fbb58202e5d07546d5ebf',
-    'descent/ntcheck.py': 'a670483cb3872dcd335f6008fb740a64c9daad4ddfd047a20a4148cc3b9f4d68',
-    'descent/bidir.py': '1a16a5d3d55d10529012f678834ce903c85de0008682c9030bbf6564e30b80f0',
-    'descent/whitelist.py': '155d122d2ca1a3b8d396e98527d03122c1f35feeb1a15dc431f9ec7de3c72008',
+    'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
+    'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
+    'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
+    'descent/whitelist.py': '3f11081b4ba07b442797511bfbd6550937ea407af4583a5f7d2892e6fe008f15',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
-    'descent/statement.py': '640f556e6f84c7ea724c0155b27ab4db30fe984176f1810c353804b0cad2cb43',
+    'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
     'descent/qcheck.py': 'de69e6a9860250fe57a5f67f2b5e91540b8535f8980f8e60181d222e140a172d',
@@ -106,7 +109,7 @@ KERNEL_HASHES = {
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',
 }
 PLANNER_HASHES = {
-    'descent/proofplan.py': '9ef4f79419ceb53dc403d29d93c3d9886cbda7dcc7f6092a87c8b1b81ef22cba',
+    'descent/proofplan.py': '84b2d8fd375071f9b137f4f37772de165fb4338aa28dea73a688999a11ecac7b',
     'descent/planner_interface.py': 'de1e0b7e659de8ef37fc358f2757ca2d8037a4c66290859a708d411cfb0026cc',
 }
 

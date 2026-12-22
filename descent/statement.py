@@ -101,6 +101,67 @@ def power(p, n):
     return result
 
 
+def degree_in(p, var):
+    """多项式 p 在变量 var 中的次数；零多项式返回 -1。"""
+    if not p:
+        return -1
+    return max(term.count(var) for term in p)
+
+
+def leading_coeff_in(p, var):
+    """p 按 var 的首项系数（其余变量的多项式，不含 var）。零多项式为空。"""
+    deg = degree_in(p, var)
+    if deg < 0:
+        return {}
+    out = {}
+    for term, coeff in p.items():
+        if term.count(var) == deg:
+            out[term.replace(var, '')] = out.get(term.replace(var, ''), Fraction(0)) + coeff
+    return {k: v for k, v in out.items() if v}
+
+
+def pseudo_divmod(dividend, divisor, var):
+    """以 var 为主元的伪带余除法（整系数，不要求除式首一）。
+
+    返回 (scale, quotient, remainder, exponent)，满足恒等式
+        scale * dividend == quotient * divisor + remainder，
+    其中 scale = leading_coeff_in(divisor, var) ** exponent，
+    remainder 在 var 中的次数小于除式，或 remainder 为零多项式。
+    除式在 var 中次数为 0 或除式为零多项式时返回 None。
+    调用方/核验器不得信任本实现，只应复核返回的恒等式与次数条件。
+    """
+    if not divisor:
+        return None
+    deg_div = degree_in(divisor, var)
+    if deg_div < 1:
+        return None
+    lc = leading_coeff_in(divisor, var)
+    if not lc:
+        return None
+    quotient = {}
+    remainder = dict(dividend)
+    scale = dict(ONE)
+    exponent = 0
+    # 不变式：scale * dividend == quotient * divisor + remainder
+    while remainder and degree_in(remainder, var) >= deg_div:
+        dr = degree_in(remainder, var)
+        lc_r = leading_coeff_in(remainder, var)
+        term = {}
+        shift = var * (dr - deg_div)
+        for t, c in lc_r.items():
+            key = ''.join(sorted(t + shift))
+            term[key] = term.get(key, Fraction(0)) + c
+        term = {k: v for k, v in term.items() if v}
+        quotient = add(mul_unchecked(lc, quotient), term)
+        remainder = add(mul_unchecked(lc, remainder),
+                        mul_unchecked(term, divisor), -1)
+        scale = mul_unchecked(lc, scale)
+        exponent += 1
+        if degree_in(remainder, var) >= dr:  # 每次必须消去首项
+            return None
+    return scale, quotient, remainder, exponent
+
+
 def replace(p, name, value):
     # 幂次缓存加原地累积，避免逐项拷贝累积多项式（大残差时是平方级开销）；
     # 系数全为整数时走整数累积路径，省去逐项 Fraction 归一化。

@@ -47,7 +47,7 @@ def _is_posint_coeff_nonzero(poly, domains):
 
 
 _INT_DOMAIN_KINDS = ('int', 'nnint', 'posint')
-_POLY_FACT_KEYS = ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value')
+_POLY_FACT_KEYS = ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly')
 
 
 def _fact_vars(fact):

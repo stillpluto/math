@@ -13,7 +13,7 @@ from . import ntcheck, ntresidue
 from .proofcheck import decode_poly, encode_poly
 from .proofengine import (_coeff_ok, _monomials, _mono_of, _rref_solve,
                           _solve_unique, _vars_of)
-from .statement import add, mono, mul_unchecked, power, scale
+from .statement import TooLarge, add, degree_in, mono, mul_unchecked, power, pseudo_divmod, scale
 
 _INT_KINDS = ('int', 'nnint', 'posint')
 
@@ -36,6 +36,7 @@ class _State:
     def __init__(self, givens, domains, max_facts=300):
         self.max_facts = max_facts
         self.focus = []
+        self.target = {}
         self.facts = list(givens)
         self.keys = {_canon(f) for f in self.facts}
         self.domains = dict(domains)
@@ -80,7 +81,7 @@ class _State:
         return [(i, f) for i, f in enumerate(self.facts) if f['kind'] == kind]
 
 
-def _factor_poly(poly):
+def _factor_poly(poly, expired=None):
     """试除小系数线性因子，返回因子列表（乘积等于原多项式）或 None。"""
     from math import gcd
     if not poly:
@@ -102,6 +103,8 @@ def _factor_poly(poly):
             break
         found = None
         for factor in _linear_trials(variables):
+            if expired and expired():
+                return None
             quotient = _divide(work, factor, variables)
             if quotient is not None:
                 found = (factor, quotient)
@@ -205,7 +208,7 @@ def _apply_factorization(state):
             target = add(poly, expr)
             if target == {}:
                 continue
-            factors = _factor_poly(target)
+            factors = _factor_poly(target, state.expired)
             if factors is None:
                 continue
             factors = sorted(factors, key=lambda f: str(sorted(encode_poly(f).items())))
@@ -223,7 +226,7 @@ def _apply_factorization(state):
             return added
         if decode_poly(expr) == {}:
             continue
-        factors = _factor_poly(decode_poly(expr))
+        factors = _factor_poly(decode_poly(expr), state.expired)
         if factors is None:
             continue
         factors = sorted(factors, key=lambda f: str(sorted(encode_poly(f).items())))
@@ -238,6 +241,8 @@ def _apply_factorization(state):
 def _collect_polys(state):
     polys = set()
     for fact in state.facts:
+        if fact['kind'] in ('cong_poly', 'gcd_eq_pair'):
+            continue  # 不把派生同余式和 gcd 等式再次送入全局试除分解
         for key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor'):
             if key in fact and isinstance(fact[key], dict):
                 polys.add(tuple(sorted(fact[key].items())))
@@ -361,7 +366,7 @@ def _apply_gcd_reduce(state):
             content = _gcd(content, abs(int(c)))
         else:
             primitive = scale(bound, Fraction(1, content)) if content else bound
-            factors = _factor_poly(primitive) or [primitive]
+            factors = _factor_poly(primitive, state.expired) or [primitive]
             mono_factors = [f for f in factors if set(f) <= set(''.join(f)) and len(f) == 1]
             candidates = []
             if len(factors) >= 2:
@@ -410,6 +415,390 @@ def _apply_gcd_reduce(state):
                        'v': encode_poly(v_poly), 'a': encode_poly(a_poly),
                        'b': encode_poly(decode_poly(fact['b']))}
                 if state.add('gcd_reduce_coprime', [idx, coprime_idx], aux, claimed):
+                    added += 1
+    return added
+
+
+def _euclid_enabled(kind):
+    return kind in ('gcd_dvd', 'gcd_eq_pair', 'gcd_eq', 'coprime', 'cong_poly', 'alloc_power')
+
+
+def _cong_enabled(kind):
+    return kind in ('cong_poly', 'divides')
+
+
+def _euclid_applicators(kind):
+    # 只在目标消费这些事实时展开。否则同余闭包和互素变体会挤占原搜索预算。
+    rules = []
+    if _euclid_enabled(kind):
+        rules.extend((_apply_poly_euclid, _apply_coprime_euclid, _apply_gcd_elim))
+    if _cong_enabled(kind):
+        rules.append(_apply_cong_poly)
+    return rules
+
+
+def _apply_poly_euclid(state):
+    """多项式伪带余除法约化：对候选数对计算带余除式，一次生成三条已核验事实：
+    cong_poly（符号同余 scale*dividend ≡ remainder (mod divisor)）、
+    gcd_dvd（Bezout 界 gcd(divisor,dividend) | remainder）、
+    scale 为 ±1 时的 gcd_eq_pair 符号等式。生成算法只供候选，
+    每条事实在加入前都由 ntcheck.derive 按恒等式独立复核。"""
+    if getattr(state, '_saturate_round', 0) >= 3:
+        return 0
+    tried = getattr(state, '_euclid_tried', None)
+    if tried is None:
+        tried = set()
+        state._euclid_tried = tried
+    pairs = []
+    seen_pairs = set()
+
+    def _push(divisor_enc, dividend_enc):
+        key = (_canon(divisor_enc), _canon(dividend_enc))
+        if key not in seen_pairs and divisor_enc != dividend_enc:
+            seen_pairs.add(key)
+            pairs.append((divisor_enc, dividend_enc))
+
+    if state.target.get('kind') in ('gcd_dvd', 'gcd_eq', 'gcd_eq_pair', 'coprime'):
+        _push(state.target['a'], state.target['b'])
+    if state.target.get('kind') == 'cong_poly':
+        _push(state.target['modpoly'], state.target['a'])
+    for _idx, fact in state.find('eq_factored'):
+        factors = fact['factors']
+        for i in range(len(factors)):
+            for j in range(len(factors)):
+                if i != j:
+                    _push(factors[i], factors[j])
+    for _idx, fact in state.find('gcd_dvd'):
+        # 余式已作为 bound 出现时，继续对 (a, bound) 做下一轮欧几里得步
+        _push(fact['a'], fact['bound'])
+        _push(fact['b'], fact['bound'])
+        _push(fact['bound'], fact['a'])
+        _push(fact['bound'], fact['b'])
+    collected = []
+    for enc in _collect_polys(state):
+        poly = decode_poly(enc)
+        is_const = set(poly) <= {''}
+        if not is_const \
+                and max((len(t) for t in poly), default=0) <= 16 \
+                and len(poly) <= 60:
+            collected.append(enc)
+    collected.sort(key=lambda e: (sum(len(t) for t in decode_poly(e)),
+                                  len(decode_poly(e))))
+    for divisor_enc in collected[:14]:
+        for dividend_enc in collected[:14]:
+            _push(divisor_enc, dividend_enc)
+    added = 0
+    for divisor_enc, dividend_enc in pairs:
+        if added >= 24 or state.expired():
+            return added
+        divisor = decode_poly(divisor_enc)
+        dividend = decode_poly(dividend_enc)
+        if not divisor or not dividend:
+            continue
+        if any(c.denominator != 1 for c in divisor.values()) \
+                or any(c.denominator != 1 for c in dividend.values()):
+            continue
+        for var in sorted({ch for term in divisor for ch in term}):
+            deg_div = degree_in(divisor, var)
+            if deg_div < 1 or degree_in(dividend, var) < deg_div:
+                continue
+            tkey = (_canon(divisor_enc), _canon(dividend_enc), var)
+            if tkey in tried:
+                continue
+            tried.add(tkey)
+            try:
+                result = pseudo_divmod(dividend, divisor, var)
+            except TooLarge:
+                continue
+            if result is None:
+                continue
+            scale_poly, quotient, remainder, exponent = result
+            if not remainder:
+                continue  # 整除情形由 divides_of_multiple/既有规则处理，不产生 gcd 界
+            # 只接受有进展的余式：总次数下降，或余式为单项式（主元已消去，
+            # 如 (x+y) 整除余因子得 n*y^(n-1) 型单项式）；
+            # 避免 (x, x^n+y^n-z^2) 型余式污染后续试除分解
+            if len(remainder) > 1 and max((len(t) for t in remainder), default=0) \
+                    >= max((len(t) for t in dividend), default=0):
+                continue
+            if len(remainder) > 60 or len(quotient) > 200:
+                continue
+            aux = {'dividend': dividend_enc, 'divisor': divisor_enc,
+                   'quotient': encode_poly(quotient),
+                   'remainder': encode_poly(remainder),
+                   'scale': encode_poly(scale_poly),
+                   'exponent': exponent, 'var': var}
+            lhs = mul_unchecked(scale_poly, dividend)
+            claimed_cong = {'kind': 'cong_poly', 'a': encode_poly(lhs),
+                            'b': encode_poly(remainder), 'modpoly': divisor_enc}
+            if state.add('poly_pseudo_divmod', [], aux, claimed_cong):
+                added += 1
+            # remainder = scale*dividend - quotient*divisor：Bezout 界
+            neg_q = {t: -c for t, c in quotient.items()}
+            claimed_bound = {'kind': 'gcd_dvd', 'a': divisor_enc, 'b': dividend_enc,
+                             'bound': encode_poly(remainder)}
+            aux_bound = {'a': divisor_enc, 'b': dividend_enc,
+                         'bound': encode_poly(remainder),
+                         'u': encode_poly(neg_q), 'v': encode_poly(scale_poly)}
+            if state.add('gcd_bound', [], aux_bound, claimed_bound):
+                added += 1
+            # scale 为 ±1 时可给更强的符号等式 gcd(divisor,dividend)=gcd(divisor,remainder)
+            scale_const = scale_poly.get('', None) if set(scale_poly) <= {''} else None
+            if scale_const in (Fraction(1), Fraction(-1)):
+                claimed_eq = {'kind': 'gcd_eq_pair', 'a': divisor_enc,
+                              'b': dividend_enc, 'c': divisor_enc,
+                              'd': encode_poly(remainder)}
+                aux_eq = {'a': divisor_enc, 'b': dividend_enc,
+                          'mult': encode_poly(neg_q), 'sign': int(scale_const)}
+                if state.add('gcd_eq_euclid', [], aux_eq, claimed_eq):
+                    added += 1
+            if added >= 24:
+                return added
+    return added
+
+
+def _apply_cong_poly(state):
+    """符号同余的传播：与整除事实互转，以及同模下的加/减/乘/乘方。"""
+    added = 0
+    for idx, fact in list(state.find('divides')):
+        if added >= 24 or state.expired():
+            return added
+        divisor = decode_poly(fact['divisor'])
+        if not divisor or any(c.denominator != 1 for c in divisor.values()):
+            continue  # 零模数与非整系数除式被严格排除
+        claimed = {'kind': 'cong_poly', 'a': fact['expr'],
+                   'b': encode_poly({}), 'modpoly': fact['divisor']}
+        if state.add('cong_poly_of_divides', [idx],
+                     {'a': fact['expr'], 'b': encode_poly({})}, claimed):
+            added += 1
+    def _cong_small(fact):
+        return all(max((len(t) for t in decode_poly(fact[k])), default=0) <= 16
+                   and len(decode_poly(fact[k])) <= 48 for k in ('a', 'b'))
+
+    congs = [(i, f) for i, f in state.find('cong_poly') if _cong_small(f)]
+    congs.sort(key=lambda item: (max((len(t) for t in decode_poly(item[1]['a'])),
+                                     default=0), item[0]))
+    congs = congs[:28]
+    for idx, fact in congs:
+        if added >= 24 or state.expired():
+            return added
+        mod = decode_poly(fact['modpoly'])
+        if not mod:
+            continue
+        expr = add(decode_poly(fact['a']), decode_poly(fact['b']), -1)
+        claimed = {'kind': 'divides', 'divisor': fact['modpoly'],
+                   'expr': encode_poly(expr)}
+        if state.add('divides_of_cong_poly', [idx], {}, claimed):
+            added += 1
+    for (i, fi), (j, fj) in combinations(congs, 2):
+        if added >= 24 or state.expired():
+            return added
+        if decode_poly(fi['modpoly']) != decode_poly(fj['modpoly']):
+            continue
+        a1, b1 = decode_poly(fi['a']), decode_poly(fi['b'])
+        a2, b2 = decode_poly(fj['a']), decode_poly(fj['b'])
+        for rule, a_out, b_out in (
+                ('cong_poly_add', add(a1, a2), add(b1, b2)),
+                ('cong_poly_sub', add(a1, a2, -1), add(b1, b2, -1)),
+                ('cong_poly_mul', mul_unchecked(a1, a2), mul_unchecked(b1, b2))):
+            claimed = {'kind': 'cong_poly', 'a': encode_poly(a_out),
+                       'b': encode_poly(b_out), 'modpoly': fi['modpoly']}
+            if state.add(rule, [i, j], {}, claimed):
+                added += 1
+    for idx, fact in congs:
+        if added >= 24 or state.expired():
+            return added
+        deg_a = max((len(t) for t in decode_poly(fact['a'])), default=0)
+        for k in (2, 3):
+            if deg_a * k > 32:
+                continue
+            claimed = {'kind': 'cong_poly',
+                       'a': encode_poly(power(decode_poly(fact['a']), k)),
+                       'b': encode_poly(power(decode_poly(fact['b']), k)),
+                       'modpoly': fact['modpoly']}
+            if state.add('cong_poly_pow', [idx], {'power': k}, claimed):
+                added += 1
+    return added
+
+
+def _apply_coprime_euclid(state):
+    """由 coprime(a,b) 生成欧几里得变形后的互素事实（乘子取常数 ±1 与一次单项式）。"""
+    added = 0
+    for idx, fact in list(state.find('coprime')):
+        if added >= 20 or state.expired():
+            return added
+        a = decode_poly(fact['a'])
+        b = decode_poly(fact['b'])
+        if any(c.denominator != 1 for c in a.values()) \
+                or any(c.denominator != 1 for c in b.values()):
+            continue
+        if max((len(t) for t in list(a) + list(b)), default=0) > 8:
+            continue
+        variables = sorted({ch for t in list(a) + list(b) for ch in t})
+        mults = [{'' : Fraction(1)}, {'': Fraction(-1)}]
+        for var in variables:
+            mults.append(mono(var))
+            mults.append(scale(mono(var), Fraction(-1)))
+        for mult in mults:
+            cand_b = add(b, mul_unchecked(mult, a))
+            claimed = {'kind': 'coprime', 'a': fact['a'], 'b': encode_poly(cand_b)}
+            if state.add('coprime_euclid', [idx],
+                         {'a': fact['a'], 'b': encode_poly(cand_b),
+                          'mult': encode_poly(mult)}, claimed):
+                added += 1
+            cand_a = add(a, mul_unchecked(mult, b))
+            claimed2 = {'kind': 'coprime', 'a': encode_poly(cand_a), 'b': fact['b']}
+            if state.add('coprime_euclid', [idx],
+                         {'a': encode_poly(cand_a), 'b': fact['b'],
+                          'mult': encode_poly(mult)}, claimed2):
+                added += 1
+            if added >= 20:
+                return added
+    return added
+
+
+def _bound_factor_candidates(bound, expired):
+    """界多项式的候选因子分解 (factor, rest)（乘积恒等式由核验器复核）：
+    单项式界的全部单项式因子，以及试除分解得到的因子。"""
+    out = []
+    seen = set()
+
+    def _push(factor, rest):
+        if not factor or not rest:
+            return
+        key = (tuple(sorted(factor.items())), tuple(sorted(rest.items())))
+        if key not in seen and mul_unchecked(factor, rest) == bound:
+            seen.add(key)
+            out.append((factor, rest))
+
+    if len(bound) == 1:
+        (term, coeff), = bound.items()
+        if term:
+            variables = sorted(set(term))
+            total = 1
+            for var in variables:
+                total *= term.count(var) + 1
+            if total <= 256:
+                ranges = [range(term.count(v) + 1) for v in variables]
+                splits = []
+                for exps in product(*ranges):
+                    if not any(exps):
+                        continue
+                    f_term = ''.join(v * e for v, e in zip(variables, exps))
+                    r_term = ''.join(v * (term.count(v) - e)
+                                     for v, e in zip(variables, exps))
+                    splits.append((len(f_term), f_term, r_term))
+                splits.sort(reverse=True)
+                for _deg, f_term, r_term in splits:
+                    _push({f_term: Fraction(1)},
+                          {r_term: coeff} if r_term else {'': coeff})
+            else:
+                _push({term: Fraction(1)}, {'': coeff})
+    # 试除分解只对小次数界做：高次界的昂贵试除没有信息增益（单项式候选已覆盖主要情形）
+    factors = None
+    if 1 < len(bound) <= 12 and max(map(len, bound)) <= 6:
+        factors = _factor_poly(bound, expired)
+    if factors and len(factors) >= 2:
+        for i in range(len(factors)):
+            rest = _poly_prod([f for j, f in enumerate(factors) if j != i])
+            _push(factors[i], rest)
+            _push(rest, factors[i])
+    return out
+
+
+def _apply_gcd_elim(state):
+    """用互素性消除 gcd 界/gcd 等式中的冗余因子，并做界的传递与等式传播。"""
+    added = 0
+    coprime_keys = {}
+    cop_list = list(state.find('coprime'))
+    for i, f in cop_list:
+        coprime_keys[_pair_key(f['a'], f['b'])] = i
+
+    def _power_match(factor, target_encs):
+        """找 coprime(target, base) 使 factor == base^k（k>=1）；返回 (idx, base_enc, k)。"""
+        f_deg = max((len(t) for t in factor), default=0)
+        for ci, cf in cop_list:
+            for side_enc, other_enc in ((cf['a'], cf['b']), (cf['b'], cf['a'])):
+                if side_enc not in target_encs:
+                    continue
+                base = decode_poly(other_enc)
+                if not base:
+                    continue
+                prod = base
+                k = 1
+                while k <= 64:
+                    if prod == factor:
+                        return ci, encode_poly(base), k
+                    if max((len(t) for t in prod), default=0) >= f_deg:
+                        break
+                    prod = mul_unchecked(prod, base)
+                    k += 1
+        return None
+
+    # gcd_dvd 界消去冗余因子（常数界已由既有规则处理）
+    for idx, fact in list(state.find('gcd_dvd')):
+        if added >= 24 or state.expired():
+            return added
+        bound = decode_poly(fact['bound'])
+        if not bound or set(bound) <= {''}:
+            continue
+        for factor, rest in _bound_factor_candidates(bound, state.expired):
+            found = _power_match(factor, (fact['a'], fact['b']))
+            if found is None:
+                continue
+            match, base_enc, power_k = found
+            claimed = {'kind': 'gcd_dvd', 'a': fact['a'], 'b': fact['b'],
+                       'bound': encode_poly(rest)}
+            if state.add('gcd_dvd_elim_coprime_factor', [idx, match],
+                         {'factor': encode_poly(factor), 'rest': encode_poly(rest),
+                          'base': base_enc, 'power': power_k}, claimed):
+                added += 1
+                break  # 候选按因子次数降序：取一次最大消除，避免中间界泛滥
+    # gcd 界的传递：gcd(a,b)|mid 与 gcd(a,mid)|bound
+    bounds = list(state.find('gcd_dvd'))
+    for (i, fi), (j, fj) in combinations(bounds, 2):
+        if added >= 24 or state.expired():
+            return added
+        for first, second in ((fi, fj), (fj, fi)):
+            if first['a'] == second['a'] and first['bound'] == second['b']:
+                claimed = {'kind': 'gcd_dvd', 'a': first['a'], 'b': first['b'],
+                           'bound': second['bound']}
+                src = i if first is fi else j
+                dst = j if first is fi else i
+                if state.add('gcd_dvd_trans', [src, dst], {}, claimed):
+                    added += 1
+    # gcd 等式右端消去冗余因子，并把界/互素沿等式传播
+    for idx, fact in list(state.find('gcd_eq_pair')):
+        if added >= 24 or state.expired():
+            return added
+        d_poly = decode_poly(fact['d'])
+        if d_poly and not set(d_poly) <= {''}:
+            for factor, rest in _bound_factor_candidates(d_poly, state.expired):
+                found = _power_match(factor, (fact['c'],))
+                if found is None:
+                    continue
+                match, base_enc, power_k = found
+                claimed = {'kind': 'gcd_eq_pair', 'a': fact['a'], 'b': fact['b'],
+                           'c': fact['c'], 'd': encode_poly(rest)}
+                if state.add('gcd_eq_pair_elim_coprime', [idx, match],
+                             {'factor': encode_poly(factor), 'rest': encode_poly(rest),
+                              'base': base_enc, 'power': power_k}, claimed):
+                    added += 1
+                    break  # 同上：每条等式只取一次最大消除
+        symm = {'kind': 'gcd_eq_pair', 'a': fact['c'], 'b': fact['d'],
+                'c': fact['a'], 'd': fact['b']}
+        if state.add('gcd_eq_pair_symm', [idx], {}, symm):
+            added += 1
+        match = coprime_keys.get(_pair_key(fact['c'], fact['d']))
+        if match is not None:
+            claimed = {'kind': 'coprime', 'a': fact['a'], 'b': fact['b']}
+            if state.add('coprime_of_gcd_eq_pair', [idx, match], {}, claimed):
+                added += 1
+        for gi, gf in list(state.find('gcd_dvd')):
+            if gf['a'] == fact['c'] and gf['b'] == fact['d']:
+                claimed = {'kind': 'gcd_dvd', 'a': fact['a'], 'b': fact['b'],
+                           'bound': gf['bound']}
+                if state.add('gcd_dvd_of_gcd_eq_pair', [idx, gi], {}, claimed):
                     added += 1
     return added
 
@@ -1006,7 +1395,8 @@ def _weaken_to_target(state, target):
 
 
 _STRUCTURAL_KINDS = {'eq', 'eq_factored', 'gcd_dvd', 'perfect_power', 'alloc_power',
-                     'valuation_eq', 'valuation_ge', 'coprime', 'gcd_eq', 'false'}
+                     'valuation_eq', 'valuation_ge', 'coprime', 'gcd_eq', 'false',
+                     'cong_poly', 'gcd_eq_pair'}
 
 
 def _vars_in_fact(fact):
@@ -1126,7 +1516,7 @@ def _apply_power_allocate(state):
                     for gi, gf in state.find('gcd_dvd'):
                         if _pair_key(gf['a'], gf['b']) == _pair_key(factors[i], factors[j]):
                             bound_poly = decode_poly(gf['bound'])
-                            if set(bound_poly) <= {''}:
+                            if set(bound_poly) == {''} and bound_poly[''].denominator == 1:
                                 match = (gi, gf)
                                 bounds[(i, j)] = bound_poly
                                 break
@@ -1157,7 +1547,8 @@ def _apply_power_allocate(state):
                     val_mod = {}
                     val_premises = []
                     for vi, vf in state.find('valuation_mod'):
-                        if vf['prime'] == prime and vf['expr'] in factors:
+                        if vf['prime'] == prime and vf['expr'] in factors \
+                                and vf['modulus'] > 0 and vf['modulus'] % k == 0:
                             val_mod[factors.index(vf['expr'])] = vf['residue']
                             val_premises.append(vi)
                     for vi, vf in state.find('valuation_eq') + state.find('valuation_ge'):
@@ -1186,6 +1577,8 @@ def _apply_power_allocate(state):
                 # 无法看到把它唯一化所依据的剩余类）
                 for vi, vf in (state.find('valuation_mod') + state.find('valuation_eq')
                                + state.find('valuation_ge')):
+                    if vf['kind'] == 'valuation_mod' and (vf['modulus'] <= 0 or vf['modulus'] % k):
+                        continue
                     if vf['prime'] in bad_primes and vf['expr'] in factors \
                             and vi not in premises:
                         premises.append(vi)
@@ -1437,7 +1830,7 @@ def _normalize_poly(poly):
 def _normalize_fact(fact):
     out = {}
     for key, value in fact.items():
-        if key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value') \
+        if key in ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly') \
                 and isinstance(value, dict):
             out[key] = _normalize_poly(value)
         elif key in ('factors', 'exprs') and isinstance(value, list):
@@ -1450,7 +1843,7 @@ def _normalize_fact(fact):
 def _rename_vars(fact, mapping):
     out = {}
     for key, value in fact.items():
-        if key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value') \
+        if key in ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly') \
                 and isinstance(value, dict):
             out[key] = {''.join(mapping.get(ch, ch) for ch in mono): coeff
                         for mono, coeff in value.items()}
@@ -1945,6 +2338,7 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
             state.focus.append(decode_poly(target[_key]))
     target_key = _canon(target)
     state.mode = mode
+    state.target = target
     state._qshift_target_false = target.get('kind') == 'false'
     state.target_vars = _vars_in_fact(target)
     if not state.target_vars:
@@ -1975,7 +2369,8 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
     else:
         _bridge_mid = [_apply_valuation_bridges, _apply_valuation_ge_bridges]
         _bridge_rest = [fn for fn in new_applicators if fn not in _bridge_mid]
-        applicators = (phase8_applicators[:4] + _bridge_mid
+        applicators = (_euclid_applicators(target.get('kind'))
+                       + phase8_applicators[:4] + _bridge_mid
                        + phase8_applicators[4:] + _bridge_rest)
     if mode == 'C' and target.get('kind') == 'false' \
             and _apply_residue_obstruction in applicators:
@@ -1988,21 +2383,27 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
         boost = {
             'perfect_power': ('_apply_power_allocate', '_apply_extract_alloc',
                               '_apply_perfect_powers', '_apply_valuation_mod_bridges'),
-            'alloc_power': ('_apply_power_allocate', '_apply_extract_alloc',
+            'alloc_power': ('_apply_poly_euclid', '_apply_coprime_euclid', '_apply_gcd_elim',
+                            '_apply_power_allocate', '_apply_extract_alloc',
                             '_apply_valuation_mod_bridges', '_apply_valuation_bridges',
                             '_apply_valuation_ge_bridges'),
             'divides': ('_apply_mod_enum', '_apply_divides_congruent',
-                        '_apply_valuation_ge_of_dvd'),
+                        '_apply_valuation_ge_of_dvd', '_apply_cong_poly'),
             'valuation_eq': ('_apply_valuations', '_apply_gcd_reduce_prime',
                              '_apply_valuation_bridges', '_apply_valuation_ge_bridges'),
             'valuation_ge': ('_apply_valuations', '_apply_valuation_ge_of_dvd',
                              '_apply_valuation_ge_bridges'),
             'valuation_mod': ('_apply_valuation_mod_bridges', '_apply_valuations',
                               '_apply_valuation_bridges', '_apply_valuation_ge_bridges'),
-            'gcd_dvd': ('_apply_gcd_bounds', '_apply_gcd_reduce', '_apply_coprime_bridges'),
-            'gcd_eq': ('_apply_coprime_and_gcd_eq', '_apply_divides_congruent_bridges'),
+            'gcd_dvd': ('_apply_gcd_bounds', '_apply_gcd_reduce', '_apply_coprime_bridges',
+                        '_apply_poly_euclid', '_apply_gcd_elim', '_apply_coprime_euclid'),
+            'gcd_eq': ('_apply_coprime_and_gcd_eq', '_apply_divides_congruent_bridges',
+                       '_apply_poly_euclid', '_apply_gcd_elim'),
+            'gcd_eq_pair': ('_apply_poly_euclid', '_apply_gcd_elim', '_apply_coprime_euclid'),
+            'cong_poly': ('_apply_poly_euclid', '_apply_cong_poly'),
             'coprime': ('_apply_coprime_and_gcd_eq', '_apply_gcd_bounds',
-                        '_apply_coprime_bridges', '_apply_valuation_bridges'),
+                        '_apply_coprime_bridges', '_apply_valuation_bridges',
+                        '_apply_coprime_euclid', '_apply_poly_euclid', '_apply_gcd_elim'),
             'false': ('_apply_residue_obstruction', '_apply_contradictions',
                       '_apply_mod_enum'),
             'congruent': ('_apply_mod_enum', '_apply_divides_congruent'),

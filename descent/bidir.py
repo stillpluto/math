@@ -89,8 +89,7 @@ class _Solver:
         self.deadline = deadline
         self.mode = mode
         self.state = _ntk._State(self.givens, dict(domains), 800)
-        # 前向饱和期启用与目标变量相关的过滤（目标在 solve 时才知，
-        # 先用全部原始变量作相关域）；后向 _add 不走此过滤。
+        # 前向饱和以全部原始变量作相关域；后向 _add 不走此过滤。
         self.state.mode = 'C'
         self.memo = {}
         self.forward_errors = 0
@@ -109,10 +108,15 @@ class _Solver:
                                 time.monotonic() + 0.65 * max(0.0, self.deadline - time.monotonic()))
         # applicator 内部循环同样受截止时间约束（严格预算）
         self.state.deadline = forward_deadline
+        target = self.state.target
+        order = _ntk._euclid_applicators(target.get('kind')) + _FORWARD
+        key = _ntk._canon(target)
         for _round in range(6):
             self.state._saturate_round = _round
             added = 0
-            for applicator in _FORWARD:
+            for applicator in order:
+                if key in self.state.keys:
+                    return
                 if time.monotonic() > forward_deadline or len(self.state.facts) >= 800:
                     return
                 try:
@@ -1268,8 +1272,10 @@ class _Budget(Exception):
 def prove_bidir(target, givens, domains, time_budget=25.0, mode='C'):
     started = time.monotonic()
     deadline = started + time_budget
-    solver = _Solver(givens, domains, deadline, mode)
+    solver = _Solver(givens, domains, deadline, mode, forward=False)
     target = _normalize_fact(target)
+    solver.state.target = target
+    solver._forward_saturate()
     try:
         idx = solver.solve(target, depth=8, top=True)
     except _Budget:

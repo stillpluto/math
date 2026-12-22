@@ -102,9 +102,22 @@ class StrictBudgetTests(unittest.TestCase):
                             time_budget=0.5, mode='C')
         elapsed = time.monotonic() - started
         self.assertLess(elapsed, 1.5)
+        # 多项式欧几里得约化加入后此例可在预算内证得：已证明时证书须可核验，
+        # 未证明时须如实报告超时。两种情形下预算约束都必须被遵守。
+        if result['status'] == 'proved':
+            ntcheck.verify(result['certificate'])
+        else:
+            self.assertEqual(result['status'], 'unknown')
+            self.assertTrue(result['stats']['timed_out'])
+        self.assertLessEqual(result['stats']['overrun_s'], 0.5)
+
+    def test_exhausted_budget_does_not_start_euclid(self):
+        case = next(c for c in CASES if c['name'] == 'gcd_bound_const3')
+        result = prove_fact(case['target'], case['givens'], case['domains'],
+                            time_budget=0, mode='C')
         self.assertEqual(result['status'], 'unknown')
         self.assertTrue(result['stats']['timed_out'])
-        self.assertLessEqual(result['stats']['overrun_s'], 0.5)
+        self.assertEqual(result['stats']['rounds'], 0)
 
     def test_prove_fact_normal_case_still_proved(self):
         case = next(c for c in CASES if c['name'] == 'gcd_bound_const3')

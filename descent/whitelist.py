@@ -122,6 +122,25 @@ RULES = {
     'contradiction_mod_enum_empty': ('E2', '有限剩余类枚举无满足元组则前提在 Z 中矛盾（过滤条件仅在模数可判定时使用）'),
     'contradiction_minimal_smaller': ('E2', '良序原理：像变量给出更小正整数解时与最小性矛盾（核验器逐项检查替换像与和差）；每条附加约束须有替换后的事实或保持该约束的共同缩放证据'),
     'nt_kernel_ge': ('E2', '内嵌 NT 内核证书（等级由内层规则决定）'),
+    # 多项式同余与欧几里得约化（第九阶段补充）：伪带余除法只做多项式恒等式
+    # 复核与次数检查，核验器重算首项系数幂，不信任搜索端的除法实现；
+    # 符号模数须为非零整系数多项式，变量须在整数域内。
+    'poly_pseudo_divmod': ('E2', '伪带余除法恒等式 scale*a=q*b+r 的展开复核（scale=lc(b)^s，不求逆）'),
+    'cong_poly_add': ('E2', '符号同余在加法下传播（同模）'),
+    'cong_poly_sub': ('E2', '符号同余在减法下传播（同模）'),
+    'cong_poly_mul': ('E2', '符号同余在乘法下传播（同模）'),
+    'cong_poly_pow': ('E2', '符号同余在乘方下传播'),
+    'cong_poly_of_divides': ('E2', '整除事实改写为符号同余 expr≡0'),
+    'divides_of_cong_poly': ('E2', '符号同余改写为整除事实（模整除差）'),
+    'gcd_dvd_elim_coprime_factor': ('E2', 'gcd 界中与 a（或 b）互素的基底的幂因子可消去（互素整除引理）'),
+    'coprime_euclid': ('E2', 'gcd 不变量 gcd(P,Q)=gcd(P,Q+qP) 保持互素性'),
+    'gcd_eq_euclid': ('E2', '符号 gcd 等式 gcd(a,b)=gcd(a,±b+qa)（整数值欧几里得变形）'),
+    'gcd_eq_pair_symm': ('E2', 'gcd 等式事实的对称改写（仅交换数对）'),
+    'gcd_eq_pair_trans': ('E2', 'gcd 等式事实的传递（中间数对须精确匹配）'),
+    'coprime_of_gcd_eq_pair': ('E2', '由 gcd 等式与右端互素推出左端互素'),
+    'gcd_dvd_of_gcd_eq_pair': ('E2', '由 gcd 等式把右端 gcd 界搬到左端'),
+    'gcd_eq_pair_elim_coprime': ('E2', 'gcd 等式右端中与首项互素的基底的幂因子可消去'),
+    'gcd_dvd_trans': ('E2', 'gcd 界经中间表达式传递（gcd(a,b)|mid 且 gcd(a,mid)|bound）'),
     # logic（通用证明器）
     'IDENTITY': ('E0', '展开比较'),
     'COMBINE': ('E1', '等式可任意组合；不等式只能非负权重组合'),
