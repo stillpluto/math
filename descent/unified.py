@@ -467,7 +467,11 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
     return None
 
 
-def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
+def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
+                  lemma_bank=None, lemma_mode='hybrid'):
+    """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。"""
+    if lemma_bank is not None and level != 'C':
+        raise ValueError('跨题引理仅适用于 C 模式')
     started = time.monotonic()
     deadline = started + time_budget
     stats = {'tactics': [], 'lemmas_proved': 0, 'lemma_candidates_tried': 0}
@@ -501,6 +505,19 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     if problem.sums:
         return {'status': 'unknown', 'certificate': None,
                 'stats': {**stats, 'reason': '不支持求和命题'}}
+    if lemma_bank is not None:
+        from .lemma_search import search
+        # 在读取旧结果缓存前独立尝试，库引导的证明不写回任何共享缓存。
+        stop = started + min(1.0, time_budget / 3)
+        found = search(problem, lemma_bank, deadline=stop, mode=lemma_mode)
+        if found is not None:
+            node, evidence = found
+            stats.update(evidence)
+            stats['tactics'].append('auxiliary')
+            return finish('proved', node, 'auxiliary')
+        # 保留旧入口的回退路径，重新传入剩余预算，不把回退计作迁移。
+        return prove_unified(goal, given, domain, remaining(), level)
+
     # 缓存严格按策略（level）隔离：禁止跨策略复用结果污染消融归因（补充第 7 项）
     cache_key = (goal, given, domain, level)
     if cache_key in _RESULT_CACHE:
