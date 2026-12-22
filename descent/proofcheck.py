@@ -608,7 +608,8 @@ def verify(goal, certificate, given='', domain='real', *, descent_rules=GENERIC_
         context = quantified_context(goal, given)
         if context is not None:
             from .qcheck import verify as verify_quantified
-            require(verify_quantified(goal, certificate, context, domain), '量化证明无效')
+            require(verify_quantified(goal, certificate, context, domain,
+                                      descent_rules=descent_rules), '量化证明无效')
             # 量化子证明在统一核验树中占一个节点。
             return 1
         # given 列表按换行拼成文本后与字符串同义；仅 qcheck 形状证书
@@ -620,7 +621,8 @@ def verify(goal, certificate, given='', domain='real', *, descent_rules=GENERIC_
                 and isinstance(certificate.get('proof'), dict)
                 and certificate['proof'].get('kind') in ('proved', 'counterexample', 'roots')):
             from .qcheck import verify as verify_arithmetic
-            require(verify_arithmetic(goal, certificate, given_text, domain), '算术证明无效')
+            require(verify_arithmetic(goal, certificate, given_text, domain,
+                                      descent_rules=descent_rules), '算术证明无效')
             return 1
         problem = parse_problem(goal, given, domain)
         require(set(certificate) == {'goal', 'given', 'domain', 'proof'},

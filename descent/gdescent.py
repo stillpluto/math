@@ -183,6 +183,9 @@ class _Search:
         if not remaining:
             self.counts['cutoffs'] += 1
             return None
+        # NT 同余闭合不单独剪枝：GENERIC_RULES 含 NTRES 时 saturate 已把
+        # 经核验的 clash 记为 Conflict 并由此走 FALSE 闭合（见 _closure），
+        # 回放按证书 declared rules 重建；未声明 NTRES 的旧证书不变。
         key = (frozenset(state.index),
                frozenset(act for act in state.used if act[0] in ('PY', 'SQ', 'ROOTS', 'CANCEL', 'SCALE')))
         if self.failed.get(key, -1) >= remaining:

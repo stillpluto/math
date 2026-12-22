@@ -6,8 +6,22 @@ from . import DEFAULT_DEPTH
 from .algebra import Equation, fresh, parse, var
 from .check import verify
 from .facts import RULES, Common, Conflict, Coprime, InvalidProof, State, saturate
-from .forms import Multiple, Representation, Value, factor, signatures
+from .distribution import derived_primes, form_from_equation, known_divisibility
+from .forms import Multiple, PrimeTo, Representation, Value, factor, signatures
+from .normring import is_prime, is_pure_power, prime_factors, spec_for_form, statement_from_equation
 from .rules import BRANCH, apply, order_edges
+
+
+def _norm_away_present(state, stmt):
+    if stmt.coeffs == (1, 0, 3):
+        return PrimeTo(stmt.root, 6) in state.index or \
+            (PrimeTo(stmt.root, 2) in state.index and PrimeTo(stmt.root, 3) in state.index)
+    if stmt.prime == 1:
+        return PrimeTo(stmt.root, 2 * stmt.spec.d) in state.index or \
+            all(PrimeTo(stmt.root, q) in state.index for q in prime_factors(2 * stmt.spec.d))
+    return stmt.prime <= stmt.spec.disc_abs and is_prime(stmt.prime) \
+        and is_pure_power(stmt.spec.disc_abs, stmt.prime) \
+        and PrimeTo(stmt.root, stmt.prime) in state.index
 
 
 def candidates(original, generalize=True):
@@ -44,6 +58,12 @@ def proposals(state):
                     yield ('PARITY', i)
                 else:
                     yield ('PY', i)
+            # 初始等式先读成 Value，才可能进入整除分支与因子分配。
+            candidate = form_from_equation(eq)
+            if candidate is not None and candidate.exponent >= 2 \
+                    and candidate not in state.index and factor(candidate.form)[1] \
+                    and candidate.form.degree >= 2:
+                yield ('VALUE', i)
         if len(eq.lhs) == 1 and eq.rhs.atom and eq.rhs.atom[1] > 2:
             if len(eq.lhs[0].names) >= 2 and eq.lhs[0].coeff == 1:
                 yield ('POWER', i)
@@ -67,17 +87,33 @@ def proposals(state):
                 if (combined and combined not in state.index
                         and (combined.powers or combined.matches(state.goal))):
                     yield ('CONJ', i, ref)
+        # 普通正定型等式（非 Value 事实）也可直接进入 NORM 提取（s=1 或分歧 s）。
+        stmt = statement_from_equation(eq)
+        if stmt and stmt.spec and type(stmt.prime) is int and stmt.prime >= 1 \
+                and stmt.exponent >= 2 and Coprime(*stmt.axes) in state.index \
+                and _norm_away_present(state, stmt):
+            yield ('NORM', i)
     for i, value in state.facts(Value):
         if value.exponent < 2:
             continue
         _, lines, rest = factor(value.form)
-        if lines and rest.degree:
+        if lines and value.form.degree >= 2:
             for ref, multiple in state.facts(Multiple):
                 if multiple.name == value.root:
                     yield ('DISTRIBUTE', i, ref)
+            for ref, prime_to in state.facts(PrimeTo):
+                if prime_to.name == value.root:
+                    yield ('DISTRIBUTE', i, ref)
+            known, _ = known_divisibility(state, value.root)
+            for p in derived_primes(value.form, value.scale, value.exponent):
+                if p not in known:
+                    yield ('PDIVIDE', i, p)
         if len(lines) >= 2 and not rest.degree:
             yield ('ABS', i)
-        if value.form.degree == 2 and value.scale > 1:
+        if value.form.degree == 2 and type(value.scale) is int and value.scale >= 1 \
+                and len(value.axes) == 2 and all(isinstance(x, str) and x for x in value.axes) \
+                and value.axes[0] != value.axes[1] and isinstance(value.root, str) and value.root \
+                and spec_for_form(value.form):
             yield ('NORM', i)
         for ref, rep in state.facts(Representation):
             if value.axes == rep.source and value.form.degree == 1:
@@ -122,7 +158,8 @@ def _priority(state, action):
         if len(eq.lhs) == 1:
             c = eq.lhs[0].replace({name: value}).coeff
             square = c > 1 and isqrt(c)**2 == c
-    return action[0] in BRANCH, not square, action
+    # VALUE 与整除分支排在已有动作之后，避免改变旧证明路径的选择顺序。
+    return action[0] in BRANCH or action[0] == 'VALUE', not square, action
 
 
 class _Trace:
@@ -197,6 +234,8 @@ def _visit(state, remaining, counters, reverse, failed, blockers,
 
 def search(source, *, max_depth=DEFAULT_DEPTH, rules=RULES, generalize=True, reverse=False,
            on_event=None):
+    # NTRES 在默认 RULES 内：每分支经 facts.saturate 回流（浅层门控
+    # 避免放慢常用路径）。旧证书未声明 NTRES，回放时不产生新记录。
     original = parse(source)
     if max_depth < 0 or not rules <= RULES:
         raise ValueError('深度必须非负，规则必须来自可用清单')

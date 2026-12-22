@@ -1,235 +1,69 @@
-"""通用同余晋升：由等式、常数整除与 gcd=1 等必要条件筛剩余类。
+"""通用同余晋升：由等式、常数整除/非整除、互素与变量整除等必要条件筛剩余类。
 
-promote 在指定模数下枚举全部合法剩余类（成本有硬上限），多项式在
-所有合法情形下余数唯一时产出 ``modulus | (poly - residue)`` 原子。
-verify 只重算节点声明的枚举模数，不采样、不调用搜索端；合法集合
-为空时绝不晋升。所有过滤条件都是整数赋值下的真实必要条件：
-等式模 E、常数整除模其除数、gcd 条件仅排除与枚举模数共享的素数
-（p | E 且 p 同时整除两式则与 gcd 值矛盾）。
+枚举原语与约束提取统一在 ntresidue（描述符口径与数学依据见该模块）；
+本模块保留 residue_fact 证书格式、promote 目标口径与独立重放 verify：
+verify 只按节点声明的枚举模数重算，不采样、不调用搜索端；合法集合
+为空时绝不晋升。residue_clash 节点则在合法集合为空时证明 FalseF。
 """
 from __future__ import annotations
 
-from collections import Counter
 from fractions import Fraction
-from itertools import product as _product
-from math import gcd
 
-from .qformula import And, Atom, Predicate, atom, check_domain, poly_from_json, poly_to_json, poly_vars
-from .statement import add, checked, mono
+from . import ntresidue
+from .ntresidue import (MAX_ENUM_ASSIGNMENTS, MAX_ENUM_MODULUS, BudgetExceeded,
+                        analyze)
+from .qformula import Atom, Predicate, atom, check_domain, poly_from_json, poly_to_json, poly_vars
+from .statement import add, checked
 
-MAX_ENUM_ASSIGNMENTS = 65536
-MAX_ENUM_MODULUS = 4096
-_INTEGER_DOMAINS = frozenset(('integer', 'natural', 'positive'))
+_BudgetExceeded = BudgetExceeded
+_INTEGER_DOMAINS = ntresidue._INTEGER_DOMAINS
 _FIELDS = frozenset(('rule', 'poly', 'modulus', 'residue', 'enum_modulus', 'vars', 'premises'))
-
-
-class _BudgetExceeded(Exception):
-    pass
+_CLASH_FIELDS = frozenset(('rule', 'enum_modulus', 'vars', 'premises'))
 
 
 def _flatten(gamma):
-    """And 展平、前提顺序稳定；Not 等其余复合式不参与剩余类过滤。"""
-    if isinstance(gamma, (Atom, Predicate)):
-        items = [gamma]
-    elif isinstance(gamma, (tuple, list)):
-        items = list(gamma)
-    else:
-        raise ValueError('gamma 应为公式序列或单个公式')
-
-    flat = []
-
-    def walk(node):
-        if isinstance(node, And):
-            walk(node.left)
-            walk(node.right)
-        elif isinstance(node, (Atom, Predicate)):
-            flat.append(node)
-
-    for item in items:
-        walk(item)
-    return flat
+    """旧口径兼容：只返回正向 Atom/Predicate 展平序列（前提紧凑口径见 ntresidue.flatten_q）。"""
+    return [node for node, neg in ntresidue.flatten_q(gamma) if not neg]
 
 
 def _poly_terms(poly):
-    """整数系数多项式 -> ((coeff, ((var, exp), ...)), ...)，否则 None。"""
-    terms = []
-    for key in sorted(poly):
-        coeff = Fraction(poly[key])
-        if coeff.denominator != 1:
-            return None
-        exps = tuple(sorted(Counter(key).items()))
-        terms.append((int(coeff), exps))
-    return tuple(terms)
+    return ntresidue.poly_terms(poly)
 
 
 def _const_value(poly):
-    if set(poly) <= {''}:
-        v = Fraction(poly.get('', Fraction(0)))
-        if v.denominator == 1:
-            return int(v)
-    return None
+    return ntresidue.const_int(poly)
 
 
 def _eval_mod(terms, env, modulus):
-    total = 0
-    for coeff, exps in terms:
-        value = coeff % modulus
-        for name, exp in exps:
-            value = value * pow(env[name], exp, modulus) % modulus
-        total = (total + value) % modulus
-    return total
+    return ntresidue.eval_mod(terms, env, modulus)
 
 
 def _prime_factors(n):
-    out = []
-    d = 2
-    value = abs(int(n))
-    while d * d <= value:
-        if value % d == 0:
-            out.append(d)
-            while value % d == 0:
-                value //= d
-        d += 1 if d == 2 else 2
-    if value > 1:
-        out.append(value)
-    return tuple(out)
-
-
-def _extract(flat):
-    """提取可用的剩余类约束与候选多项式；不可用条件只弱化（视为无约束）。"""
-    constraints = []  # (gamma_index, kind, payload)
-    candidates = {}
-    all_vars = []
-
-    def note_var(v):
-        if v not in all_vars:
-            all_vars.append(v)
-
-    def note_candidate(poly):
-        poly = {k: Fraction(v) for k, v in poly.items() if v}
-        if not poly or set(poly) <= {''}:
-            return
-        if _poly_terms(poly) is None:
-            return
-        candidates[tuple(sorted(poly.items()))] = poly
-        if len(poly) > 1:
-            for key in poly:
-                if key:
-                    candidates[(key, Fraction(1))] = {key: Fraction(1)}
-
-    for idx, node in enumerate(flat):
-        if isinstance(node, Atom):
-            poly = node.p
-            for v in poly_vars(poly):
-                note_var(v)
-            note_candidate(poly)
-            terms = _poly_terms(poly)
-            if node.op == '=' and terms is not None:
-                constraints.append((idx, 'eq', terms))
-            elif node.op == '|' and terms is not None and node.modulus > 0:
-                constraints.append((idx, 'div', (node.modulus, terms)))
-        elif isinstance(node, Predicate):
-            polys = []
-            ok = True
-            for raw in node.polys:
-                if not isinstance(raw, dict):
-                    ok = False
-                    break
-                try:
-                    p = {k: Fraction(v) for k, v in raw.items() if v}
-                except (TypeError, ValueError, ZeroDivisionError):
-                    ok = False
-                    break
-                polys.append(p)
-                for v in poly_vars(p):
-                    note_var(v)
-                note_candidate(p)
-            if not ok or not polys:
-                continue
-            if node.name == 'gcd' and len(polys) == 3:
-                a_terms = _poly_terms(polys[0])
-                b_terms = _poly_terms(polys[1])
-                c_poly = polys[2]
-                c_val = _const_value(c_poly)
-                if a_terms is not None and b_terms is not None and c_val is not None:
-                    constraints.append((idx, 'gcd', (a_terms, b_terms, c_val)))
-            elif node.name == 'divides' and len(polys) >= 2:
-                divisor = _const_value(polys[0])
-                terms = _poly_terms(polys[1])
-                if divisor is not None and divisor > 0 and terms is not None:
-                    constraints.append((idx, 'div', (divisor, terms)))
-            # is_prime 等其余谓词不给出可判定剩余过滤，按无约束处理。
-    for v in all_vars:
-        note_candidate(mono(v))
-    constraint_vars = set()
-    for _idx, kind, payload in constraints:
-        polys = []
-        if kind == 'eq':
-            polys = [payload]
-        elif kind == 'div':
-            polys = [payload[1]]
-        elif kind == 'gcd':
-            polys = [payload[0], payload[1]]
-        for terms in polys:
-            for _coeff, exps in terms:
-                constraint_vars.update(name for name, _e in exps)
-    constraint_moduli = [payload[0] for _i, kind, payload in constraints if kind == 'div']
-    premises = sorted({idx for idx, _k, _p in constraints})
-    return constraints, constraint_vars, constraint_moduli, premises, candidates
+    return ntresidue.prime_factors(n)
 
 
 def _cost_ok(enum_modulus, n_vars):
-    if enum_modulus > MAX_ENUM_MODULUS:
-        return False
-    total = 1
-    for _ in range(n_vars):
-        total *= enum_modulus
-        if total > MAX_ENUM_ASSIGNMENTS:
-            return False
-    return True
+    return ntresidue.cost_ok(enum_modulus, n_vars)
 
 
-def _legal_assignments(constraints, enum_modulus, var_names):
-    """枚举 Z/enum_modulus 中满足全部必要过滤的赋值；超预算抛 _BudgetExceeded。"""
-    if not _cost_ok(enum_modulus, len(var_names)):
-        raise _BudgetExceeded('剩余类枚举成本超上限')
-    primes = _prime_factors(enum_modulus)
-    legal = []
-    for values in _product(range(enum_modulus), repeat=len(var_names)):
-        env = dict(zip(var_names, values))
-        good = True
-        for _idx, kind, payload in constraints:
-            if kind == 'eq':
-                if _eval_mod(payload, env, enum_modulus) != 0:
-                    good = False
-                    break
-            elif kind == 'div':
-                divisor, terms = payload
-                if _eval_mod(terms, env, divisor) != 0:
-                    good = False
-                    break
-            elif kind == 'gcd':
-                a_terms, b_terms, c_val = payload
-                for p in primes:
-                    if c_val % p == 0:
-                        continue
-                    if _eval_mod(a_terms, env, p) == 0 and _eval_mod(b_terms, env, p) == 0:
-                        good = False
-                        break
-                if not good:
-                    break
-        if good:
-            legal.append(env)
-    return legal
+def _extract(gamma):
+    """返回 (描述符, 约束变量集, 整除/非整除模数列表, 前提下标, 候选多项式)。"""
+    info = ntresidue.extract_q(gamma)
+    div_moduli = [desc[1] for desc in info['descriptors'] if desc[0] in ('div', 'ndiv')]
+    return (info['descriptors'], info['constraint_vars'], div_moduli,
+            info['premises'], info['candidates'])
+
+
+def _legal_assignments(descriptors, enum_modulus, var_names):
+    return ntresidue.legal_assignments(descriptors, enum_modulus, var_names)
 
 
 def _lcm(a, b):
-    return a // gcd(a, b) * b if a and b else 0
+    return ntresidue.lcm_int(a, b)
 
 
 def _divisors_descending(m):
-    small = [d for d in range(2, m) if m % d == 0]
-    return [m] + sorted(small, reverse=True)
+    return ntresidue.divisors_descending(m)
 
 
 def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
@@ -237,12 +71,10 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
     if domain not in _INTEGER_DOMAINS:
         return []
     try:
-        flat = _flatten(gamma)
+        descriptors, constraint_vars, div_moduli, premises, candidates = _extract(gamma)
     except (ValueError, TypeError):
         return []
-    constraints, constraint_vars, constraint_moduli, premises, candidates = _extract(flat)
     if target is not None:
-        # 只搜当前整除目标所需的多项式，允许不同整数代表和多变量线性组合。
         if (not isinstance(target, Atom) or target.op != '|' or not poly_vars(target.p)
                 or _poly_terms(target.p) is None or not 2 <= target.modulus <= MAX_ENUM_MODULUS):
             return []
@@ -257,7 +89,7 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
     legal_cache = {}
     for m in req:
         enum_modulus = m
-        for d in constraint_moduli:
+        for d in div_moduli:
             enum_modulus = _lcm(enum_modulus, d)
         if enum_modulus > MAX_ENUM_MODULUS:
             continue
@@ -266,8 +98,8 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
             key = (enum_modulus, tuple(cand_vars))
             if key not in legal_cache:
                 try:
-                    legal_cache[key] = _legal_assignments(constraints, enum_modulus, cand_vars)
-                except _BudgetExceeded:
+                    legal_cache[key] = _legal_assignments(descriptors, enum_modulus, cand_vars)
+                except BudgetExceeded:
                     legal_cache[key] = None
             legal = legal_cache[key]
             if not legal:
@@ -316,17 +148,50 @@ def _goal_parts(goal):
     raise ValueError('同余事实的目标必须是整除原子')
 
 
-def verify(node, gamma, domain, goal):
-    """独立重算：按节点枚举模数复核唯一余数；任何不符抛 ValueError。"""
+def verify_clash(node, gamma, domain):
+    """独立重算：节点枚举模数下合法剩余类为空才成立；任何不符抛 ValueError。"""
     try:
+        if domain not in _INTEGER_DOMAINS:
+            raise ValueError('同余矛盾只在整数类域中成立')
+        if not isinstance(node, dict) or set(node) != _CLASH_FIELDS:
+            raise ValueError('同余矛盾节点字段不合法')
+        if node.get('rule') != 'residue_clash':
+            raise ValueError('同余矛盾规则不合法')
+        check_domain(domain, *gamma)
+        descriptors, constraint_vars, _div_moduli, premises, _c = _extract(gamma)
+        enum_modulus = node['enum_modulus']
+        cand_vars = sorted(constraint_vars)
+        if node['vars'] != cand_vars:
+            raise ValueError('同余矛盾变量集与重算不符')
+        if node['premises'] != premises:
+            raise ValueError('同余矛盾前提集与重算不符')
+        if type(enum_modulus) is not int or enum_modulus < 2 or enum_modulus > MAX_ENUM_MODULUS:
+            raise ValueError('枚举模数不合法')
+        if not _cost_ok(enum_modulus, len(cand_vars)):
+            raise ValueError('剩余类枚举成本超上限')
+        legal = _legal_assignments(descriptors, enum_modulus, cand_vars)
+        if legal:
+            raise ValueError('合法剩余类非空，不能推出矛盾')
+        return True
+    except ValueError:
+        raise
+    except Exception as error:
+        raise ValueError(f'同余矛盾无法核验：{error}') from None
+
+
+def verify(node, gamma, domain, goal):
+    """独立重算：按节点枚举模数复核唯一余数；goal 为 FalseF 时按矛盾节点复核。"""
+    try:
+        from .qformula import FalseF
+        if isinstance(goal, FalseF):
+            return verify_clash(node, gamma, domain)
         if domain not in _INTEGER_DOMAINS:
             raise ValueError('同余事实只在整数类域中成立')
         if not isinstance(node, dict) or set(node) != _FIELDS:
             raise ValueError('同余事实节点字段不合法')
         if node.get('rule') != 'residue_fact':
             raise ValueError('同余事实规则不合法')
-        flat = _flatten(gamma)
-        check_domain(domain, goal, *flat)
+        check_domain(domain, goal, *gamma)
         goal_poly, modulus = _goal_parts(goal)
         m = node['modulus']
         residue = node['residue']
@@ -343,18 +208,18 @@ def verify(node, gamma, domain, goal):
         expected_goal = add(poly, {'': Fraction(1)}, weight=-residue) if residue else dict(poly)
         if checked(dict(goal_poly)) != checked(expected_goal):
             raise ValueError('同余事实与目标不符')
-        constraints, constraint_vars, constraint_moduli, premises, _c = _extract(flat)
+        descriptors, constraint_vars, div_moduli, premises, _c = _extract(gamma)
         cand_vars = sorted(constraint_vars | set(poly_vars(poly)))
         if node['vars'] != cand_vars:
             raise ValueError('同余事实变量集与重算不符')
         if node['premises'] != premises:
             raise ValueError('同余事实前提集与重算不符')
-        for d in constraint_moduli:
+        for d in div_moduli:
             if enum_modulus % d:
                 raise ValueError('枚举模数未覆盖整除约束的模数')
         if enum_modulus > MAX_ENUM_MODULUS or not _cost_ok(enum_modulus, len(cand_vars)):
             raise ValueError('剩余类枚举成本超上限')
-        legal = _legal_assignments(constraints, enum_modulus, cand_vars)
+        legal = _legal_assignments(descriptors, enum_modulus, cand_vars)
         if not legal:
             raise ValueError('合法剩余类为空，不晋升')
         terms = _poly_terms(poly)
@@ -364,5 +229,7 @@ def verify(node, gamma, domain, goal):
         return True
     except ValueError:
         raise
+    except BudgetExceeded:
+        raise ValueError('剩余类枚举成本超上限') from None
     except Exception as error:  # 格式/类型错误统一拒绝
         raise ValueError(f'同余事实无法核验：{error}') from None

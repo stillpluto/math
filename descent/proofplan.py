@@ -18,7 +18,7 @@ from fractions import Fraction
 from itertools import combinations
 
 from . import ntcheck
-from .ntkernel import _canon, _normalize_fact, _vars_in_fact, prove_fact
+from .ntkernel import _canon, _normalize_fact, prove_fact
 from .proofcheck import decode_poly, encode_poly
 from .proofengine import _coeff_ok
 from .statement import add as _padd, mono
@@ -44,6 +44,80 @@ def _is_posint_coeff_nonzero(poly, domains):
     if not poly or any(c < 0 for c in poly.values()):
         return False
     return all(domains.get(v) in ('posint', 'pos') for t in poly for v in set(t))
+
+
+_INT_DOMAIN_KINDS = ('int', 'nnint', 'posint')
+_POLY_FACT_KEYS = ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value')
+
+
+def _fact_vars(fact):
+    """事实中实际出现的变量（只看多项式字段与约束子事实，不把
+    kind 名或字符串值当变量）"""
+    out = set()
+    if not isinstance(fact, dict):
+        return out
+    for key, val in fact.items():
+        if key in _POLY_FACT_KEYS and isinstance(val, dict):
+            out.update(ch for term in val for ch in term)
+        elif key in ('factors', 'exprs') and isinstance(val, list):
+            for item in val:
+                if isinstance(item, dict):
+                    out.update(ch for term in item for ch in term)
+        elif key == 'constraints' and isinstance(val, list):
+            for item in val:
+                out.update(_fact_vars(item))
+    return out
+
+
+def _is_integer_valued(poly, domains):
+    """多项式在给定域上恒为整数：系数整数且每个变量均为整数类域。
+    数学依据：整数系数组合整数变量仍为整数；反例 x/2(x=1) 或
+    实数域 0<x<1 不为整数。"""
+    return (all(c.denominator == 1 for c in poly.values())
+            and all(domains.get(v) in _INT_DOMAIN_KINDS
+                    for term in poly for v in set(term)))
+
+
+def _rename_fact(fact, perm):
+    """按单字符变量置换重命名事实的多项式字段（递归 constraints）"""
+    if not isinstance(fact, dict):
+        return fact
+    out = {}
+    for key, val in fact.items():
+        if key in _POLY_FACT_KEYS and isinstance(val, dict):
+            out[key] = {''.join(perm.get(ch, ch) for ch in term): c
+                        for term, c in val.items()}
+        elif key in ('factors', 'exprs') and isinstance(val, list):
+            out[key] = [{''.join(perm.get(ch, ch) for ch in term): c
+                         for term, c in item.items()}
+                        if isinstance(item, dict) else item for item in val]
+        elif key == 'constraints' and isinstance(val, list):
+            out[key] = [_rename_fact(item, perm) if isinstance(item, dict)
+                        else item for item in val]
+        else:
+            out[key] = val
+    return out
+
+
+def _perm_invariant(perm, domains, context, goal):
+    """对称置换合法性：双射（键域=值域、单射）且保持变量域、
+    父上下文集合与目标。数学依据：置换重命名原分支证明后，
+    前提集合与待证目标不变、域赋值不变时像分支同理成立。"""
+    if not isinstance(perm, dict) or not perm:
+        return False
+    if any(not isinstance(k, str) or not isinstance(v, str)
+           or len(k) != 1 or len(v) != 1 for k, v in perm.items()):
+        return False
+    if set(perm) != set(perm.values()):
+        return False
+    if any(k not in domains for k in perm):
+        return False
+    if any(domains.get(perm.get(v, v)) != d for v, d in domains.items()):
+        return False
+    if _key(_rename_fact(goal, perm)) != _key(goal):
+        return False
+    return sorted(_key(_rename_fact(f, perm)) for f in context) \
+        == sorted(_key(f) for f in context)
 
 
 LEAF_MODES = ('F', 'C', 'bidir')
@@ -385,9 +459,10 @@ class _Planner:
                                    'aux': {'expr': encode_poly(expr), 'modulus': m},
                                    'branches': branches,
                                    'score': static_score(branches)})
-        # 符号分类（仅整数域表达式）
-        int_exprs = [e for e in exprs
-                     if any(domains.get(v) == 'int' for t in e for v in set(t))]
+        # 符号分类（仅整值表达式：整数系数且全部变量为整数类域，
+        # 否则 e>=1/e=0/e<=-1 不覆盖如 e=1/2 的取值）
+        int_exprs = [e for e in exprs if _is_integer_valued(e, domains)
+                     and any(domains.get(v) == 'int' for t in e for v in set(t))]
         for expr in int_exprs[:3]:
             ge1 = _padd(expr, {'': Fraction(-1)})
             ge2 = _padd({t: -c for t, c in expr.items()}, {'': Fraction(-1)})
@@ -442,44 +517,23 @@ class _Planner:
         return closed, results, progress
 
     # ---------- 对称性 ----------
-    def _symmetry_perm(self, context, goal):
-        variables = sorted({v for f in list(context) + [goal]
-                            for v in _vars_in_fact(f)})
-        base_ctx = sorted(_key(f) for f in context)
-        base_goal = _key(goal)
+    def _symmetry_perm(self, context, goal, domains=None):
+        # 只考虑域内实际出现的变量，且两变量域种类须相同（保持域）；
+        # 上下文集合与目标须在置换下不变（与 verify_tree 的复用核查同口径）
+        domains = self.base_domains if domains is None else domains
+        variables = sorted((set(domains)
+                            & {v for f in list(context) + [goal]
+                               for v in _fact_vars(f)}))
         for u, v in combinations(variables, 2):
-            def rename(fact):
-                out = {}
-                for k, val in fact.items():
-                    if isinstance(val, dict):
-                        out[k] = {''.join(v if ch == u else u if ch == v else ch
-                                           for ch in term): c
-                                  for term, c in val.items()}
-                    elif isinstance(val, list) and val and isinstance(val[0], dict):
-                        out[k] = [{''.join(v if ch == u else u if ch == v else ch
-                                            for ch in term): c
-                                   for term, c in item.items()} for item in val]
-                    else:
-                        out[k] = val
-                return out
-            if sorted(_key(rename(f)) for f in context) == base_ctx \
-                    and _key(rename(goal)) == base_goal:
+            if domains.get(u) != domains.get(v):
+                continue
+            if _perm_invariant({u: v, v: u}, domains, context, goal):
                 return {u: v, v: u}
         return None
 
     @staticmethod
     def _apply_perm_fact(fact, perm):
-        out = {}
-        for k, val in fact.items():
-            if isinstance(val, dict):
-                out[k] = {''.join(perm.get(ch, ch) for ch in term): c
-                          for term, c in val.items()}
-            elif isinstance(val, list) and val and isinstance(val[0], dict):
-                out[k] = [{''.join(perm.get(ch, ch) for ch in term): c
-                           for term, c in item.items()} for item in val]
-            else:
-                out[k] = val
-        return out
+        return _rename_fact(fact, perm)
 
     # ---------- 递降尝试 ----------
     def _try_descent(self, context, domains, derived_hints, parent_node):
@@ -693,7 +747,7 @@ class _Planner:
         node['status'] = 'partial'
         node['split'] = {'kind': best['kind'], 'aux': best['aux'],
                          'probe_closed': best_key[1], 'probe_score': best_key[0]}
-        perm = self._symmetry_perm(context, goal)
+        perm = self._symmetry_perm(context, goal, domains)
         branch_nodes = []
         for bi, branch_fact in enumerate(best['branches']):
             if len(self.nodes) >= self.max_nodes or self._remaining() <= 0.3:
@@ -775,20 +829,6 @@ class _Planner:
         return tree
 
 
-def _rename_fact(fact, perm):
-    out = {}
-    for k, val in fact.items():
-        if isinstance(val, dict):
-            out[k] = {''.join(perm.get(ch, ch) for ch in term): c
-                      for term, c in val.items()}
-        elif isinstance(val, list) and val and isinstance(val[0], dict):
-            out[k] = [{''.join(perm.get(ch, ch) for ch in term): c
-                       for term, c in item.items()} for item in val]
-        else:
-            out[k] = val
-    return out
-
-
 def _expected_branches(split_kind, aux, context, domains):
     """返回 (期望分支假设列表, 错误信息)；覆盖由构造保证，验证器复核集合。"""
     if split_kind == 'divides_split':
@@ -829,6 +869,11 @@ def _expected_branches(split_kind, aux, context, domains):
                 for r in range(m)], None
     if split_kind == 'sign_split':
         expr = decode_poly(aux['expr'])
+        # 覆盖条件：expr 须整值（整系数+整数类域变量），此时
+        # expr>=1 / expr=0 / expr<=-1 穷尽全部整数取值；实数域或
+        # 分数系数时 0<expr<1 落空，分类不合法（数学依据同上）
+        if not _is_integer_valued(expr, domains):
+            return None, 'sign_split 表达式非整值，分支不覆盖全部取值'
         from .statement import add as _add
         ge1 = _add(expr, {'': Fraction(-1)})
         ge2 = _add({t: -c for t, c in expr.items()}, {'': Fraction(-1)})
@@ -977,7 +1022,7 @@ def verify_tree(tree):
             aux = node.get('aux', {})
             vars_ = list(aux.get('vars', []))
             image_vars = list(aux.get('image_vars', []))
-            ctx_vars = {v for f in parent_ctx for v in _vars_in_fact(f)}
+            ctx_vars = {v for f in parent_ctx for v in _fact_vars(f)}
             basis = (len(vars_) == len(image_vars) and len(image_vars) >= 1
                      and all(domains.get(iv) == 'posint' for iv in image_vars)
                      and not (set(image_vars) & ctx_vars)
@@ -1005,12 +1050,35 @@ def verify_tree(tree):
             return gate(node, basis, '无全部闭合的派生叶子')
         if kind == 'minimal_counterexample':
             aux = node.get('aux', {})
-            eq_matches = [f for f in parent_ctx if f.get('kind') == 'eq'
-                          and f.get('poly') == aux.get('poly')]
+            # 最小声明绑定：aux 多项式须为父上下文中的主方程，其变量
+            # 恰为方程变量且全为正整数（良序最小元只对正整数成立，
+            # 正实数域无最小元），度量为变量和
+            try:
+                aux_poly = decode_poly(aux.get('poly') or {})
+            except Exception:
+                aux_poly = None
+            eq_matches = []
+            if aux_poly:
+                for f in parent_ctx:
+                    if f.get('kind') != 'eq':
+                        continue
+                    try:
+                        if decode_poly(f.get('poly') or {}) == aux_poly:
+                            eq_matches.append(f)
+                    except Exception:
+                        continue
             if not eq_matches:
                 errors.append(f"节点 {nid} 最小解方程与上下文不一致")
                 return False
             eq_key = _key(eq_matches[0])
+            aux_vars = list(aux.get('vars') or [])
+            poly_vars = {ch for t in aux_poly for ch in t}
+            if set(aux_vars) != poly_vars \
+                    or len(aux_vars) != len(set(aux_vars)) \
+                    or not all(domains.get(v) == 'posint' for v in aux_vars) \
+                    or aux.get('measure', 'sum') != 'sum':
+                errors.append(f"节点 {nid} 最小解变量/度量/域绑定不一致")
+                return False
             # 最小性约束绑定：子上下文中的 minimal_solution 声明须与
             # "主方程之外的全部父上下文事实"一致（缺省 constraints=[]
             # 为旧格式的全局最小语义，与仅有主方程时一致）
@@ -1021,43 +1089,90 @@ def verify_tree(tree):
                     skipped_eq = True
                     continue
                 expected_constraints.append(_key(fact))
+
+            def _min_binding(child):
+                """返回 (合法, min 事实键)：子上下文在最小节点上下文
+                之后须恰以同一 minimal_solution（多项式=主方程、约束=
+                预期集合）开头，新增引理只能在其后"""
+                child_ctx = context_of(child)
+                if keys_of(child_ctx)[:len(ctx)] != keys_of(ctx):
+                    return False, None
+                extras = child_ctx[len(ctx):]
+                min_facts = [f for f in extras
+                             if f.get('kind') == 'minimal_solution']
+                if len(min_facts) != 1 or not extras \
+                        or _key(extras[0]) != _key(min_facts[0]):
+                    return False, None
+                try:
+                    if decode_poly(min_facts[0].get('poly') or {}) != aux_poly:
+                        return False, None
+                except Exception:
+                    return False, None
+                constraints = min_facts[0].get('constraints') or []
+                if not isinstance(constraints, (list, tuple)) \
+                        or any(not isinstance(c, dict) for c in constraints):
+                    return False, None
+                actual = sorted(_key(_normalize_fact(c)) for c in constraints)
+                if sorted(expected_constraints) != actual:
+                    return False, None
+                return True, _key(min_facts[0])
+
             main_results = []
-            for cid in node.get('children', []):
-                child = nodes.get(cid)
-                if child is None:
+            proved_lemmas = set()
+            child_ids = list(node.get('children', []))
+            for cid in child_ids:
+                if cid not in nodes:
                     errors.append(f"节点 {nid} 子节点 {cid} 缺失")
                     main_results.append(False)
+            # 先行复核本原约化：其派生引理只有在该子树真正闭合时
+            # 才可进入主分支上下文（未证引理不得污染主分支）
+            for cid in child_ids:
+                child = nodes.get(cid)
+                if child is None or child.get('kind') != 'primitive_reduction':
                     continue
-                child_ctx = context_of(child)
-                min_facts = [f for f in child_ctx
-                             if f.get('kind') == 'minimal_solution']
-                constraints = (min_facts[0].get('constraints')
-                               if min_facts else None)
-                actual = sorted(_key(_normalize_fact(c))
-                                for c in (constraints or []))
-                if not min_facts or sorted(expected_constraints) != actual:
+                ok_min, min_key = _min_binding(child)
+                if not ok_min:
+                    errors.append(
+                        f"节点 {cid} 最小解假设与父上下文约束不一致")
+                    continue
+                prim_closed = walk(child, ctx, goal_key, domains,
+                                   allowed_extra_keys=frozenset({min_key}))
+                if prim_closed:
+                    for _dcid in child.get('children', []):
+                        _dchild = nodes.get(_dcid)
+                        if _dchild is not None \
+                                and _dchild.get('kind') == 'derive':
+                            proved_lemmas.add(_key(_normalize_fact(
+                                _dchild.get('goal', {}))))
+            for cid in child_ids:
+                child = nodes.get(cid)
+                if child is None or child.get('kind') == 'primitive_reduction':
+                    continue
+                ok_min, min_key = _min_binding(child)
+                if not ok_min:
                     errors.append(
                         f"节点 {cid} 最小解假设与父上下文约束不一致")
                     main_results.append(False)
                     continue
-                _allowed = {_key(min_facts[0])}
-                if child.get('kind') != 'primitive_reduction':
-                    for _sibling in node.get('children', []):
-                        _prim = nodes.get(_sibling)
-                        if _prim is not None and _prim.get('kind') == 'primitive_reduction':
-                            for _dcid in _prim.get('children', []):
-                                _dchild = nodes.get(_dcid)
-                                if _dchild is not None:
-                                    _allowed.add(_key(_normalize_fact(
-                                        _dchild.get('goal', {}))))
                 result = walk(child, ctx, goal_key, domains,
-                              allowed_extra_keys=frozenset(_allowed))
-                if child.get('kind') != 'primitive_reduction':
-                    main_results.append(result)
+                              allowed_extra_keys=frozenset(
+                                  {min_key} | proved_lemmas))
+                main_results.append(result)
             basis = bool(main_results) and all(main_results)
             return gate(node, basis, '最小反例子树未全部闭合（不得 discharge）')
         if kind == 'descent_close':
             aux = node.get('aux', {})
+            # 像变量新鲜性：须为未在父域中出现的单个字符变量（不得把
+            # 父作用域已有变量覆写为 posint），且与原变量不交、无重复
+            if not isinstance(aux.get('image_vars'), list) \
+                    or not isinstance(aux.get('vars'), list) \
+                    or any(not isinstance(v, str) or len(v) != 1
+                           for v in aux.get('image_vars') + aux.get('vars')) \
+                    or len(set(aux['image_vars'])) != len(aux['image_vars']) \
+                    or set(aux['image_vars']) & set(aux['vars']) \
+                    or set(aux['image_vars']) & set(parent_domains or {}):
+                errors.append(f"节点 {nid} 像变量不新鲜或与原变量/父域重名")
+                return False
             image_vars = list(aux.get('image_vars', []))
             expected_domains = dict(parent_domains)
             for iv in image_vars:
@@ -1066,32 +1181,116 @@ def verify_tree(tree):
                 errors.append(f"节点 {nid} 递降域不是父域加像变量正整数域")
                 return False
             premises = list(ctx)
-            stack = list(node.get('children', []))
-            seen = set()
             derive_results = []
-            intro_ok = False
-            while stack:
-                cid = stack.pop()
-                if cid in seen or cid not in nodes:
+            intro_results = []
+            # 顺序依赖：derive 子节点只能假设排在它之前的 derive 目标
+            # （生成器 ext_ctx 逐条追加已导出链接）；假设自身/后续节点
+            # 即循环引用，allowed_extra_keys 不包含之而被拒绝。
+            # 缺失子节点、孙节点冒充前提一律记错，不静默跳过。
+            preceding_keys = []
+            # 像变量绑定跟踪：同一像变量只能被一个 derive 子节点作为
+            # 新见证引入（_INTRODUCING_RULES 给出 ∃iv∈ℤ）；此后任何
+            # 子节点都必须在自身 domains 中显式声明该变量（进入
+            # ntcheck 外层域），禁止在另一子节点以同名再次引入出
+            # 互不相关的局部见证（shadowing）。introduce_vars 只是
+            # 递降作用域声明，不算绑定。
+            bound_image_vars = set()
+            _introducing = ('extract_root', 'quotient_substitute',
+                            'substitute_mod', 'extract_alloc_root')
+
+            def _note_bound(child):
+                goal = child.get('goal', {})
+                bound_image_vars.update(
+                    _fact_vars(goal) & set(image_vars))
+                cert = child.get('certificate') or {}
+                for step in cert.get('steps') or []:
+                    if isinstance(step, dict) \
+                            and step.get('rule') in _introducing:
+                        new_var = (step.get('aux') or {}).get('new_var')
+                        if new_var in image_vars:
+                            bound_image_vars.add(new_var)
+
+            for cid in node.get('children', []):
+                if cid not in nodes:
+                    errors.append(f"节点 {nid} 子节点 {cid} 缺失")
+                    derive_results.append(False)
                     continue
-                seen.add(cid)
                 child = nodes[cid]
+                # 子节点域绑定：原变量域须与递降域一致；未绑定的像
+                # 变量可省略（由该子节点首次引入）或弱化为 int；已绑
+                # 定像变量必须显式出现，不得再次作为新见证被引入
+                _cdom = dict(child.get('domains', {}))
+                _missing_bound = {v for v in bound_image_vars if v not in _cdom}
+                _dom_ok = set(_cdom) <= set(domains) and all(
+                    _cdom.get(v) in (None, d, 'int') if v in image_vars
+                    else _cdom.get(v) == d for v, d in domains.items())
+                if not _dom_ok or _missing_bound:
+                    errors.append(f"节点 {cid} 递降子节点变量域与递降域不一致")
+                    if _missing_bound:
+                        errors.append(
+                            f"节点 {cid} 未显式绑定先前引入的像变量 "
+                            f"{sorted(_missing_bound)}（禁止同名重复引入）")
+                    derive_results.append(False)
+                    if child.get('kind') == 'derive':
+                        preceding_keys.append(
+                            _key(_normalize_fact(child.get('goal', {}))))
+                        premises.append(_normalize_fact(child.get('goal', {})))
+                        _note_bound(child)
+                    continue
                 if child.get('kind') == 'derive':
-                    _sibling_goals = frozenset(
-                        _key(_normalize_fact(nodes[c2]['goal']))
-                        for c2 in node.get('children', [])
-                        if c2 in nodes and nodes[c2].get('kind') == 'derive')
-                    derive_results.append(
-                        walk(child, ctx, goal_key, domains, in_descent=True,
-                             allowed_extra_keys=_sibling_goals))
-                    premises.append(_normalize_fact(child['goal']))
+                    result = walk(child, ctx, goal_key, domains,
+                                  in_descent=True,
+                                  allowed_extra_keys=frozenset(preceding_keys))
+                    derive_results.append(result)
+                    child_goal = _normalize_fact(child.get('goal', {}))
+                    premises.append(child_goal)
+                    preceding_keys.append(_key(child_goal))
+                    _note_bound(child)
                 elif child.get('kind') == 'introduce_vars':
-                    intro_ok = walk(child, ctx, goal_key, domains,
-                                    in_descent=True)
+                    _iaux = child.get('aux', {})
+                    if list(_iaux.get('vars', [])) != list(aux.get('vars', [])) \
+                            or list(_iaux.get('image_vars', [])) != image_vars:
+                        errors.append(f"节点 {cid} 引入变量与递降像变量不一致")
+                        intro_results.append(False)
+                        continue
+                    intro_results.append(
+                        walk(child, ctx, goal_key, domains, in_descent=True))
                 else:
                     errors.append(f"节点 {cid} 不是递降子节点")
                     derive_results.append(False)
-                stack.extend(child.get('children', []))
+            intro_ok = bool(intro_results) and all(intro_results)
+            # 像变量正整数性：局部引入只给出 ∃iv∈ℤ，不能升格为
+            # posint。进入良序闭合前，每个像变量须有前提证据：
+            # 链接等式 v=k*iv（v 为父域正整数变量、整数 k>=1，
+            # 故 iv=v/k 为正整数），或显式 ge(iv-1) 类事实
+            def _image_positive(iv):
+                for _f in premises:
+                    if _f.get('kind') not in ('eq', 'ge'):
+                        continue
+                    try:
+                        _p = decode_poly(_f.get('poly') or {})
+                    except Exception:
+                        continue
+                    if _f['kind'] == 'eq' and len(_p) == 2 and iv in _p:
+                        _other = next(t for t in _p if t != iv)
+                        if len(_other) == 1 \
+                                and (parent_domains or {}).get(_other) == 'posint' \
+                                and _p[_other] > 0 and _p[iv] < 0:
+                            _k = -_p[iv] / _p[_other]
+                            if _k >= 1 and _k.denominator == 1:
+                                return True
+                    elif _f['kind'] == 'ge' and set(_p) <= {iv, ''} \
+                            and _p.get(iv, Fraction(0)) > 0 \
+                            and _p.get('', Fraction(0)) <= -_p[iv]:
+                        return True
+                return False
+
+            _unproved_pos = [iv for iv in image_vars
+                             if not _image_positive(iv)]
+            if _unproved_pos:
+                errors.append(
+                    f"节点 {nid} 像变量 {_unproved_pos} 缺少正整数性依据"
+                    f"（链接 v=k*iv 或 ge(iv-1)）")
             derive_ok = False
             try:
                 derived = ntcheck.derive('contradiction_minimal_smaller',
@@ -1101,8 +1300,8 @@ def verify_tree(tree):
                 errors.append(f"节点 {nid} 递降复核异常: {exc}")
             if not derive_ok:
                 errors.append(f"节点 {nid} 递降闭合未通过核验器")
-            basis = derive_ok and intro_ok and bool(derive_results) \
-                and all(derive_results)
+            basis = derive_ok and not _unproved_pos and intro_ok \
+                and bool(derive_results) and all(derive_results)
             return gate(node, basis, '递降闭合依据不完整')
         if kind in ('split', 'descent_root'):
             split = node.get('split') or {}
@@ -1123,13 +1322,8 @@ def verify_tree(tree):
                     if child.get('kind') in ('branch', 'symmetry_reuse'):
                         branch_facts.append(
                             _normalize_fact(child.get('assumption', {})))
-                        if child.get('kind') == 'symmetry_reuse':
-                            perm = child.get('aux', {}).get('perm', {})
-                            if sorted(_key(_rename_fact(f, perm))
-                                      for f in ctx) != sorted(keys_of(ctx)):
-                                errors.append(
-                                    f"节点 {cid} 对称置换不保持父上下文")
-                                coverage_ok = False
+                        # symmetry_reuse 的置换双射/域/目标/上下文不变性
+                        # 由其自身走访复核（见下方 symmetry_reuse 分支）
                     else:
                         extra_child = [f for f in context_of(child)
                                        if _key(f) not in set(keys_of(ctx))]
@@ -1186,13 +1380,19 @@ def verify_tree(tree):
             if reused is None or not perm:
                 errors.append(f"节点 {nid} 对称复用缺少被复用节点或置换")
                 return False
+            if reused.get('kind') not in ('branch', 'symmetry_reuse'):
+                errors.append(f"节点 {nid} 对称复用目标不是已解分支")
+                return False
+            # 双射与不变性：perm 须为变量域上的双射、保持各变量域种类、
+            # 父上下文集合与目标事实（重命名证明的前提/目标不变才可复用）
+            if not _perm_invariant(perm, domains, parent_ctx,
+                                   _normalize_fact(node.get('goal', {}))):
+                errors.append(
+                    f"节点 {nid} 对称置换非双射或不保持域/目标/父上下文")
+                return False
             if _key(_rename_fact(reused.get('assumption', {}), perm)) != \
                     _key(_normalize_fact(node.get('assumption', {}))):
                 errors.append(f"节点 {nid} 对称置换不映射分支假设")
-                return False
-            if sorted(_key(_rename_fact(f, perm)) for f in parent_ctx) != \
-                    sorted(keys_of(parent_ctx)):
-                errors.append(f"节点 {nid} 对称置换不保持父上下文")
                 return False
             reused_closed = walk(
                 reused, parent_ctx, parent_goal_key, parent_domains,

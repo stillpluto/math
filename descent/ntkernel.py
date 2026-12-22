@@ -9,7 +9,7 @@ import time
 from fractions import Fraction
 from itertools import combinations, product
 
-from . import ntcheck
+from . import ntcheck, ntresidue
 from .proofcheck import decode_poly, encode_poly
 from .proofengine import (_coeff_ok, _monomials, _mono_of, _rref_solve,
                           _solve_unique, _vars_of)
@@ -425,6 +425,7 @@ def _apply_mod_enum(state):
     if getattr(state, '_saturate_round', 0) >= 2:
         return 0
     added = 0
+    _int_vars = {v for v, d in state.domains.items() if d in _INT_KINDS}
     eq_facts = state.find('eq')
     eq_polys = []
     eq_indices = []
@@ -434,6 +435,8 @@ def _apply_mod_enum(state):
         if any(c.denominator != 1 for c in poly.values()):
             continue
         pvars = set(_vars_of(poly))
+        if not pvars <= _int_vars:
+            continue  # 混合域等式不进剩余类枚举（核验端亦拒绝非整数域）
         if eq_polys and len(_eq_vars | pvars) > 4:
             continue
         _eq_vars |= pvars
@@ -441,24 +444,24 @@ def _apply_mod_enum(state):
         eq_indices.append(_i)
     expr_polys = []
     seen_expr = set()
-    for fact in state.facts:
-        for key in ('expr', 'a', 'b'):
-            if key in fact and isinstance(fact[key], dict):
-                marker = _canon(fact[key])
-                if marker not in seen_expr:
-                    seen_expr.add(marker)
-                    expr_polys.append(decode_poly(fact[key]))
-        if fact['kind'] == 'eq_factored':
-            for factor in fact['factors']:
-                marker = _canon(factor)
-                if marker not in seen_expr:
-                    seen_expr.add(marker)
-                    expr_polys.append(decode_poly(factor))
-    for poly in state.focus:
-        marker = _canon(encode_poly(poly)) if False else _canon(encode_poly(poly))
+
+    def _push_expr(poly):
+        if not set(_vars_of(poly)) <= _int_vars:
+            return
+        marker = _canon(encode_poly(poly))
         if marker not in seen_expr:
             seen_expr.add(marker)
             expr_polys.append(poly)
+
+    for fact in state.facts:
+        for key in ('expr', 'a', 'b'):
+            if key in fact and isinstance(fact[key], dict):
+                _push_expr(decode_poly(fact[key]))
+        if fact['kind'] == 'eq_factored':
+            for factor in fact['factors']:
+                _push_expr(decode_poly(factor))
+    for poly in state.focus:
+        _push_expr(poly)
     variables = sorted({v for poly in eq_polys + expr_polys for v in _vars_of(poly)
                         if state.domains.get(v) in _INT_KINDS})
     if not variables or len(variables) > 4:
@@ -501,15 +504,18 @@ def _apply_mod_enum(state):
     _tuples_cache = {}
 
     def tuples_for(modulus):
+        # None 表示过期/超预算跳过（未知），与 []（真空集）严格区分：
+        # 空集才可触发 contradiction_mod_enum_empty，None 者只跳过该模数。
         if state.expired():
-            return []
+            return None
         if modulus in _tuples_cache:
             return _tuples_cache[modulus]
-        tuples = list(ntcheck._residue_tuples(eq_polys, variables, modulus))
-        if filter_facts:
-            descriptors = ntcheck._make_filter_descriptors(filter_facts, modulus)
-            tuples = [env for env in tuples
-                      if ntcheck._env_ok_descriptors(env, descriptors)]
+        try:
+            tuples = ntresidue.nt_legal_tuples(
+                eq_polys, variables, modulus, filter_facts,
+                deadline=state.deadline, max_assignments=200000)
+        except ntresidue.BudgetExceeded:
+            tuples = None
         _tuples_cache[modulus] = tuples
         return tuples
 
@@ -534,6 +540,8 @@ def _apply_mod_enum(state):
         if pass1_done or state.expired():
             break
         tuples = tuples_for(modulus)
+        if tuples is None:
+            continue
         if not tuples:
             if filter_facts and state.add(
                     'contradiction_mod_enum_empty', eq_indices,
@@ -567,7 +575,7 @@ def _apply_mod_enum(state):
         if pass2_done or state.expired():
             break
         tuples = tuples_for(modulus)
-        if not tuples:
+        if tuples is None or not tuples:
             continue
         for expr in expr_polys:
             if pass2_done or state.expired():
@@ -597,7 +605,7 @@ def _apply_mod_enum(state):
             if enum_modulus > 27 or enum_modulus ** len(variables) > 200000:
                 continue
             ptuples = tuples_for(enum_modulus)
-            if not ptuples:
+            if ptuples is None or not ptuples:
                 continue
             subsets = [tuple([mono(v)]) for v in variables]
             subsets += [tuple(mono(v) for v in pair)
@@ -1269,6 +1277,44 @@ def _apply_valuation_ge_of_dvd(state):
     return added
 
 
+def _apply_residue_obstruction(state):
+    """二次型非剩余障碍桥接：仅 C 模式且目标为 false 时调用 qshift 搜索。
+
+    gamma 由当前可翻译事实按原顺序构成（下标即所引前提），搜索成功后
+    经 ntcheck.derive 独立重放才加入 false 事实。同一 gamma 不重复
+    搜索，实际搜索至多两次且每次不超 0.5 秒；门控见 qshift_bridge。
+    """
+    if state.mode != 'C' or not getattr(state, '_qshift_target_false', False):
+        return 0
+    if getattr(state, '_qshift_attempts', 0) >= 2 or state.expired():
+        return 0
+    from . import qshift_bridge as bridge
+    from .qformula import FalseF, free_vars as _free_vars
+    gamma, indices = bridge.gamma_from_nt_facts(state.facts)
+    sig = indices
+    if sig == getattr(state, '_qshift_sig', None) or not gamma:
+        return 0
+    state._qshift_sig = sig
+    if len(gamma) > 32:
+        return 0
+    variables = sorted({v for f in gamma for v in _free_vars(f)})
+    domain = bridge.nt_domain(state.domains, variables)
+    if domain is None or not bridge.applicable(gamma, FalseF(), domain):
+        return 0
+    state._qshift_attempts = getattr(state, '_qshift_attempts', 0) + 1
+    deadline = time.monotonic() + 0.5
+    if state.deadline is not None:
+        deadline = min(deadline, state.deadline)
+    if time.monotonic() >= deadline:
+        return 0
+    node = bridge.propose(gamma, FalseF(), domain, deadline=deadline)
+    if node is None:
+        return 0
+    import copy as _copy
+    return 1 if state.add('residue_obstruction', list(indices),
+                          {'node': _copy.deepcopy(node)}, {'kind': 'false'}) else 0
+
+
 def _poly_power_root(poly, k):
     if len(poly) != 1:
         return None
@@ -1899,6 +1945,7 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
             state.focus.append(decode_poly(target[_key]))
     target_key = _canon(target)
     state.mode = mode
+    state._qshift_target_false = target.get('kind') == 'false'
     state.target_vars = _vars_in_fact(target)
     if not state.target_vars:
         for _given in givens:
@@ -1917,7 +1964,7 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
         _apply_perfect_power_of_pow, _apply_valuation_bridges,
         _apply_valuation_ge_bridges, _apply_divides_congruent_bridges,
         _apply_valuation_mod_bridges, _apply_coprime_bridges,
-        _apply_ge_square, _apply_ge_of_ge_eq,
+        _apply_ge_square, _apply_ge_of_ge_eq, _apply_residue_obstruction,
     ]
     # mode='A' 是第八阶段历史对照（仅 phase8 规则）；mode='F' 与 B/C/D
     # 共享全部当前规则，仅关闭相关性过滤/效用调度/跳过，即纯前向策略本身。
@@ -1930,6 +1977,12 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
         _bridge_rest = [fn for fn in new_applicators if fn not in _bridge_mid]
         applicators = (phase8_applicators[:4] + _bridge_mid
                        + phase8_applicators[4:] + _bridge_rest)
+    if mode == 'C' and target.get('kind') == 'false' \
+            and _apply_residue_obstruction in applicators:
+        # 首轮先以初始事实构成的 gamma 试一次障碍搜索，避免其他规则
+        # 饱和出大量事实后 gamma 超限；失败后至多再试一次（见 applicator）。
+        applicators.remove(_apply_residue_obstruction)
+        applicators.insert(0, _apply_residue_obstruction)
     utility = {fn.__name__: 0 for fn in applicators}
     if mode == 'C':
         boost = {
@@ -1950,7 +2003,8 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
             'gcd_eq': ('_apply_coprime_and_gcd_eq', '_apply_divides_congruent_bridges'),
             'coprime': ('_apply_coprime_and_gcd_eq', '_apply_gcd_bounds',
                         '_apply_coprime_bridges', '_apply_valuation_bridges'),
-            'false': ('_apply_contradictions', '_apply_mod_enum'),
+            'false': ('_apply_residue_obstruction', '_apply_contradictions',
+                      '_apply_mod_enum'),
             'congruent': ('_apply_mod_enum', '_apply_divides_congruent'),
         }.get(target.get('kind'), ())
         for name in boost:

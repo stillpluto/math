@@ -19,12 +19,42 @@ from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
 from . import qcheck
 
 
+def _promotion_match(goal, promotions):
+    """在 analyze 晋升中找恰证明 goal 的节点（常数整除谓词对应整除原子）。"""
+    targets = [goal]
+    if isinstance(goal, Predicate) and goal.name == 'divides' and len(goal.polys) >= 2:
+        d_poly = {k: Fraction(v) for k, v in goal.polys[0].items() if v}
+        if set(d_poly) <= {''}:
+            dv = d_poly.get('', Fraction(0))
+            if dv.denominator == 1 and dv > 0:
+                targets.append(atom({k: Fraction(v) for k, v in goal.polys[1].items() if v},
+                                    '|', int(dv)))
+    for fact, proof in promotions:
+        if fact in targets:
+            return proof
+    return None
+
+
 class _Budget(Exception):
     pass
 
 
 class _Timeout(Exception):
     pass
+
+
+class _SubtreeBudget(Exception):
+    """某个量词子树累计节点数超限时在 _tick 抛出，token 标明所属子树帧。"""
+
+    def __init__(self, token):
+        super().__init__('quantifier_budget')
+        self.token = token
+
+
+# 搜索资源默认值（与全局 node/witness 预算相互独立，用户拉高全局预算
+# 不会自动放大这些单子树/单节点上限；均可由 prove() 参数单独调整）。
+_DEFAULT_EXIST_CANDIDATES = 48
+_DEFAULT_QUANTIFIER_NODES = 256
 
 
 def _clash(gamma):
@@ -46,23 +76,63 @@ def _domain_ok_obvious(term, domain):
 
 
 class _Prover:
-    def __init__(self, domain, deadline, node_budget=2048, witness_budget=96):
+    def __init__(self, domain, deadline, node_budget=2048, witness_budget=96,
+                 exists_budget=None, quantifier_budget=None, descent_rules=None):
         self.domain = domain
         self.deadline = deadline
+        self.descent_rules = descent_rules
         self.nodes = 0
         self.candidates = 0
         self.node_budget = node_budget
         self.witness_budget = witness_budget
+        # 每个 Exists 引入节点独立的候选上限；默认是独立的固定资源上限，
+        # 不随用户拉高的全局 witness_budget 放大（全局仍是最后硬顶）。
+        self.exists_budget = (_DEFAULT_EXIST_CANDIDATES
+                              if exists_budget is None else exists_budget)
+        # 量词子树（∀/∃ 引入点）累计节点硬限，同样独立于全局 node_budget。
+        self.quantifier_budget = (_DEFAULT_QUANTIFIER_NODES
+                                  if quantifier_budget is None else quantifier_budget)
+        self.exists_nodes = 0
+        self.budget_reasons = {'node_budget': 0, 'witness_budget': 0,
+                               'exists_budget': 0, 'quick_reject': 0,
+                               'degree_reject': 0, 'quantifier_budget': 0}
+        self._qt_frames = []   # 活动量词子树帧：[token, 累计节点数]
+        self._qt_token = 0
         self._atom_cache = {}
         self._qprime_positive_cache = {}
         self._promotions = {}
+        self._residue_cache = {}
+        self._kernel_cache = {}
+        self._kernel_tries = 0
+        self._kernel_failed = set()
+        self._quick_env_cache = {}
+
+    def _push_qt(self):
+        self._qt_token += 1
+        self._qt_frames.append([self._qt_token, 0])
+        return self._qt_token
+
+    def _pop_qt(self, token):
+        for i in range(len(self._qt_frames) - 1, -1, -1):
+            if self._qt_frames[i][0] == token:
+                del self._qt_frames[i]
+                return
 
     def _tick(self):
         if self.nodes >= self.node_budget:
+            self.budget_reasons['node_budget'] += 1
             raise _Budget('node_budget')
         self.nodes += 1
+        for frame in self._qt_frames:
+            frame[1] += 1
         if time.monotonic() > self.deadline:
             raise _Timeout()
+        # 交替量词子树累计超限：最内层超限帧先被报告，外层帧在回溯中
+        # 若继续累计也会被报告，由对应引入点局部剪枝（见 _intros）。
+        for frame in reversed(self._qt_frames):
+            if frame[1] > self.quantifier_budget:
+                self.budget_reasons['quantifier_budget'] += 1
+                raise _SubtreeBudget(frame[0])
 
     def fresh(self, gamma, params, goal, extra=()):
         forbidden = set(params) | set(extra)
@@ -359,12 +429,125 @@ class _Prover:
                 out.append(w)
         return out
 
+    @staticmethod
+    def _ground(f, env):
+        for v, val in env.items():
+            f = subst(f, v, {'': val})
+        return f
+
+    def _quick_envs(self, gamma, params):
+        """满足 gamma 且符合变量域的小赋值（按 (gamma, params) 缓存）。
+
+        只用 qcheck 的保守真值判定 _truth 筛出确定满足前提的赋值；
+        参数多于三个或域未知时返回空元组，表示预判不可用。
+        """
+        key = (gamma, params)
+        if key in self._quick_env_cache:
+            return self._quick_env_cache[key]
+        pools = {
+            'positive': (Fraction(1), Fraction(2), Fraction(3)),
+            'natural': (Fraction(0), Fraction(1), Fraction(2)),
+            'integer': (Fraction(0), Fraction(1), Fraction(2), Fraction(-1), Fraction(-2)),
+            'real': (Fraction(0), Fraction(1), Fraction(2), Fraction(-1), Fraction(1, 2)),
+        }
+        pool = pools.get(self.domain, ())
+        if len(params) == 3:
+            pool = pool[:3]
+        envs = []
+        if params and len(params) <= 3 and pool:
+            for values in product(pool, repeat=len(params)):
+                if time.monotonic() > self.deadline:
+                    raise _Timeout()
+                env = dict(zip(params, values))
+                if all(qcheck._truth(self._ground(g, env), {}) is True for g in gamma):
+                    envs.append(env)
+        result = tuple(envs)
+        self._quick_env_cache[key] = result
+        return result
+
+    def _quick_reject(self, gamma, params, inst, w):
+        """低阶多项式见证的快速预判：小赋值使实例可判定为假时才剪枝该候选。
+
+        依据：params 是当前分支的全称特征变量，实例的证明必须对一切满足
+        gamma 的赋值成立；某一允许赋值使实例为假（qcheck._falsity 只肯定
+        证成时返回 True）即说明该候选在本分支无证明，只能淘汰候选本身，
+        不能据此断定 Exists 目标或原命题为假。查不到这样的赋值时返回
+        False，保留原有有限回溯搜索。
+        """
+        if max((len(m) for m in w), default=0) > 2 or not params:
+            return False
+        for env in self._quick_envs(gamma, params):
+            if qcheck._falsity(self._ground(inst, env), {}) is True:
+                return True
+        return False
+
+    def _degree_reject(self, gamma, body, var, w):
+        """符号代数（最高次）预判：等式合取项的必要幂次条件不满足时剪枝。
+
+        依据：把等式原子按见证变量 v 的次数分组为 Σ c_i(params)·v^i，
+        最高次 d>=1。若某参数 u 满足 d·deg_u(w)+deg_u(c_d) 严格大于
+        其余各项的 u 次数，则最高次项无法消去，代入后不可能成为恒等式。
+
+        只有在参数可遍历整个正整数网格时才要求恒等（逐变量用非零
+        多项式只有有限个根）。仅识别在该网格上显然成立的序前提。
+        例如 n>=1 与 n<=1 能将 n 固定成常数，复合前提也可能隐含等式。
+        此时保留候选，交给常规证明搜索。
+        """
+        for g in gamma:
+            if (not isinstance(g, Atom) or g.op not in ('>', '>=')
+                    or any(c < 0 for c in g.p.values()) or (not g.p and g.op == '>')):
+                return False
+
+        def required(f):
+            if isinstance(f, And):
+                yield from required(f.left)
+                yield from required(f.right)
+            elif isinstance(f, Atom) and f.op == '=' and var in ''.join(f.p):
+                yield f
+
+        for eq in required(body):
+            coeffs = {}
+            for mono_key, coeff in eq.p.items():
+                if not coeff:
+                    continue
+                i = mono_key.count(var)
+                rest = mono_key.replace(var, '')
+                coeffs.setdefault(i, []).append(rest)
+            if not coeffs or max(coeffs) < 1:
+                continue
+            d = max(coeffs)
+            if not w:
+                # w=0 时只剩常数项 c_0(params)，非零即非恒等。
+                if coeffs.get(0):
+                    return True
+                continue
+            probe_vars = set(poly_vars(w))
+            for rest in coeffs.values():
+                for m in rest:
+                    probe_vars.update(m)
+            for u in probe_vars:
+                t = max(m.count(u) for m in w)
+                top = d * t + max(m.count(u) for m in coeffs[d])
+                if all(top > i * t + max(m.count(u) for m in rest)
+                       for i, rest in coeffs.items() if i != d):
+                    return True
+        return False
+
     def _promotion(self, gamma, target):
         from .qresidue import promote
         key = gamma, target
         if key not in self._promotions:
             self._promotions[key] = dict(promote(gamma, self.domain, target=target)).get(target)
         return self._promotions[key]
+
+    def _residue_analyze(self, gamma):
+        """同余分析（同 gamma 只算一次）：返回 (clash, promotions)。"""
+        if gamma not in self._residue_cache:
+            from .ntresidue import ANALYZE_MAX_TOTAL_ASSIGNMENTS, analyze
+            self._residue_cache[gamma] = analyze(
+                gamma, self.domain, deadline=self.deadline,
+                max_assignments=ANALYZE_MAX_TOTAL_ASSIGNMENTS)
+        return self._residue_cache[gamma]
 
     def _projection(self, gamma):
         # 先把合取条件放回局部上下文，每个投影都必须在 cut 中重放。
@@ -375,16 +558,38 @@ class _Prover:
                         return comp, {'rule': rule, 'formula': formula_to_json(g),
                                       'proof': {'rule': 'assumption', 'index': i}}
 
-    def _facts(self, gamma, params, goal):
+    def _facts(self, gamma, params, goal, promotions=()):
+        emitted = set()
         if isinstance(goal, Exists) and gamma and self.domain != 'real':
             for w in self._linear_witnesses(goal.body, goal.var, params):
                 modulus = lcm(*(c.denominator for c in w.values()))
                 if modulus > 1:
                     target = atom(scale(w, modulus), '|', modulus)
                     if target not in gamma:
-                        proof = self._promotion(gamma, target)
+                        proof = self._promotion(gamma, target) \
+                            or _promotion_match(target, promotions)
                         if proof:
+                            emitted.add(target)
                             yield target, proof
+        # analyze 回流：只引与当前结论相关的晋升（变量须在作用域内且与结论相交，
+        # FalseF 时与 gamma 变量相交），控制冗余 cut；至多两条。
+        if promotions:
+            if isinstance(goal, FalseF):
+                relevant_vars = {v for g in gamma for v in free_vars(g)}
+            else:
+                relevant_vars = set(free_vars(goal))
+            generic = 0
+            for fact, proof in promotions:
+                if generic >= 2:
+                    break
+                if fact in gamma or fact in emitted:
+                    continue
+                fvars = set(poly_vars(fact.p))
+                if not fvars <= set(params) or not fvars & relevant_vars:
+                    continue
+                emitted.add(fact)
+                generic += 1
+                yield fact, proof
         if any(isinstance(g, Predicate) for g in gamma):
             from .qprime_search import facts
             yield from facts(self, gamma, params, goal)
@@ -397,14 +602,37 @@ class _Prover:
             if proof:
                 return proof
         if (isinstance(goal, Predicate) or any(isinstance(g, Predicate) for g in gamma)
+                or isinstance(goal, (Or, FalseF))
                 or (isinstance(goal, Atom) and (goal.op == '|' or
                     (goal.op == '=' and any(isinstance(g, Atom) and g.op == '=' for g in gamma))))):
             from .qprime_search import direct
             proof = direct(self, gamma, params, goal)
             if proof:
                 return proof
+        # 通用递降路由只挂在 _direct（try_arithmetic 走 _special，不受影响）；
+        # plan() 廉价形状门控后才启动有界的 gdescent 尝试，同分支结果缓存、
+        # 同等式失败不再重试，总尝试次数随节点预算有界。
+        key = (gamma, params, goal)
+        if key not in self._kernel_cache:
+            node = None
+            from .kernel_route import build, plan
+            info = plan(gamma, params, goal, self.domain)
+            if info is not None:
+                fresh = [c for c in info['candidates']
+                         if str(c['equation']) not in self._kernel_failed]
+                if fresh and self._kernel_tries < max(1, self.node_budget // 256):
+                    self._kernel_tries += 1
+                    info = {**info, 'candidates': fresh}
+                    node = build(info, deadline=self.deadline,
+                                 allowed_rules=self.descent_rules)
+                    if node is None:
+                        self._kernel_failed.update(
+                            str(c['equation']) for c in fresh)
+            self._kernel_cache[key] = node
+        if self._kernel_cache[key] is not None:
+            return self._kernel_cache[key]
         if isinstance(goal, (Atom, FalseF)):
-            return _special(gamma, goal, self.domain, self.deadline)
+            return _special(gamma, goal, self.domain, self.deadline, params)
 
     # ---------- 主搜索 ----------
     def search(self, gamma, params, goal, depth=0, path=frozenset()):
@@ -422,6 +650,7 @@ class _Prover:
                 yield {'rule': 'assumption', 'index': i}
                 return
         projection = self._projection(gamma)
+        residue_promotions = ()
         if projection is None:
             clash = _clash(gamma)
             if clash:
@@ -431,7 +660,18 @@ class _Prover:
             if proof is not None:
                 yield proof
                 return
-        for fact, proof in ([projection] if projection else self._facts(gamma, params, goal)):
+            # 同余剪枝+事实回流（每分支自动；_direct 优先以保留既有证书路径）。
+            residue_clash, residue_promotions = self._residue_analyze(gamma)
+            if residue_clash:
+                yield residue_clash if isinstance(goal, FalseF) else {
+                    'rule': 'false_elim', 'proof': residue_clash}
+                return
+            promo = _promotion_match(goal, residue_promotions)
+            if promo is not None:
+                yield promo
+                return
+        for fact, proof in ([projection] if projection
+                            else self._facts(gamma, params, goal, residue_promotions)):
             if fact in gamma:
                 continue
             for tail in self.search(gamma + (fact,), params, goal, depth + 1, path):
@@ -518,43 +758,78 @@ class _Prover:
             if e in (set(free_vars(goal.body)) - {goal.var}):
                 return
             inst = subst(goal.body, goal.var, mono(e))
-            for p in self.search(gamma, params + (e,), inst, depth + 1, path):
-                yield {'rule': 'forall_intro', 'eigen': e, 'proof': p}
-                return
-        elif isinstance(goal, Exists):
-            for w in self.witness_candidates(goal.body, goal.var, params):
-                if self.candidates >= self.witness_budget:
-                    raise _Budget('witness_budget')
-                self.candidates += 1
-                ref = None
-                if self.domain != 'real' and any(v.denominator != 1 for v in w.values()):
-                    ref = next((i for i, g in enumerate(gamma) if isinstance(g, Atom)
-                                and g.op == '|' and scale(w, g.modulus) == g.p), None)
-                    if ref is None:
-                        continue
-                inst = subst(goal.body, goal.var, w)
-                # 无前提时，统一多项式见证必须使每个等式合取项恒等。
-                # 未通过只丢弃当前候选，不能据此否定存在性。
-                if not gamma and _fails_identity(inst):
-                    continue
-                ok, dproof = self.domain_proof_for(gamma, params, w)
-                if not ok:
-                    continue
-                for p in self.search(gamma, params, inst, depth + 1, path):
-                    node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
-                    if ref is not None:
-                        node['integer_ref'] = ref
-                    if dproof is not None:
-                        node['domain_proof'] = dproof
-                    yield node
+            token = self._push_qt()
+            try:
+                for p in self.search(gamma, params + (e,), inst, depth + 1, path):
+                    yield {'rule': 'forall_intro', 'eigen': e, 'proof': p}
                     return
+            except _SubtreeBudget as err:
+                if err.token != token:
+                    raise
+                # 本全称子树累计节点超限：剪枝该子树，交由上层回溯。
+            finally:
+                self._pop_qt(token)
+        elif isinstance(goal, Exists):
+            self.exists_nodes += 1
+            token = self._push_qt()
+            try:
+                local = 0
+                for w in self.witness_candidates(goal.body, goal.var, params):
+                    if self.candidates >= self.witness_budget:
+                        self.budget_reasons['witness_budget'] += 1
+                        raise _Budget('witness_budget')
+                    if local >= self.exists_budget:
+                        # 本 Exists 节点的独立候选熔断：只放弃该节点继续枚举
+                        # 候选，回溯到上层其他分支；全局上限仍是最后硬顶。
+                        self.budget_reasons['exists_budget'] += 1
+                        break
+                    local += 1
+                    self.candidates += 1
+                    if self._degree_reject(gamma, goal.body, goal.var, w):
+                        self.budget_reasons['degree_reject'] += 1
+                        continue
+                    ref = None
+                    if self.domain != 'real' and any(v.denominator != 1 for v in w.values()):
+                        ref = next((i for i, g in enumerate(gamma) if isinstance(g, Atom)
+                                    and g.op == '|' and scale(w, g.modulus) == g.p), None)
+                        if ref is None:
+                            continue
+                    inst = subst(goal.body, goal.var, w)
+                    # 无前提时，统一多项式见证必须使每个等式合取项恒等。
+                    # 未通过只丢弃当前候选，不能据此否定存在性。
+                    if not gamma and _fails_identity(inst):
+                        continue
+                    if self._quick_reject(gamma, params, inst, w):
+                        self.budget_reasons['quick_reject'] += 1
+                        continue
+                    ok, dproof = self.domain_proof_for(gamma, params, w)
+                    if not ok:
+                        continue
+                    for p in self.search(gamma, params, inst, depth + 1, path):
+                        node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
+                        if ref is not None:
+                            node['integer_ref'] = ref
+                        if dproof is not None:
+                            node['domain_proof'] = dproof
+                        yield node
+                        return
+            except _SubtreeBudget as err:
+                if err.token != token:
+                    raise
+                # 本存在子树累计节点超限：剪枝该子树，交由上层回溯
+                # （外层 ∃ 的下一个候选或其它规则仍可继续，故非反例）。
+            finally:
+                self._pop_qt(token)
 
     def _cuts(self, gamma, params, goal, depth, path):
-        # 全称实例化
+        # 全称实例化：结论中出现的参数单项式优先实例化（更易命中相关
+        # 全称前提的实例，如展开素数定义的因子实例），其余顺序不变。
         atoms = []
-        if isinstance(goal, Atom):
-            atoms.append(goal)
+        self._collect_atoms(goal, atoms)
         terms = self._simple_terms(params, atoms)
+        goal_monos = [mono(v) for v in free_vars(goal)]
+        if goal_monos:
+            terms.sort(key=lambda t: 0 if any(t == m for m in goal_monos) else 1)
         for i, g in enumerate(gamma):
             if not isinstance(g, ForAll):
                 continue
@@ -643,7 +918,7 @@ def _counterexample(goal, given, domain, goal_f, given_fs, deadline):
     return None
 
 
-def _special(gamma, goal, domain, deadline):
+def _special(gamma, goal, domain, deadline, params=()):
     if time.monotonic() >= deadline:
         return None
     if isinstance(goal, Atom) and goal.op in ('>', '>='):
@@ -651,9 +926,12 @@ def _special(gamma, goal, domain, deadline):
             return None
         from .qorder_search import propose
         return propose(gamma, goal, domain, deadline=min(deadline, time.monotonic() + 0.35))
-    if isinstance(goal, FalseF) or (isinstance(goal, Atom) and goal.op == '!='):
-        from . import qdescent_search, qshift_search
-        return (qdescent_search.propose(gamma, goal, domain)
+    if isinstance(goal, FalseF) or (isinstance(goal, Atom) and goal.op == '!=') \
+            or (isinstance(goal, Not) and isinstance(goal.sub, Atom)
+                and goal.sub.op == '='):
+        from . import qdescent_search, qhalf_search, qshift_search
+        return (qhalf_search.propose(gamma, goal, domain, deadline=deadline, params=params)
+                or qdescent_search.propose(gamma, goal, domain)
                 or qshift_search.propose(gamma, goal, domain, deadline=deadline))
 
 
@@ -691,9 +969,22 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
 
 
 def prove(goal, given='', domain='integer', time_budget=10.0, *,
-          node_budget=2048, witness_budget=96):
+          node_budget=2048, witness_budget=96, exists_budget=None,
+          quantifier_budget=None, descent_rules=None):
+    """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
+    quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
+    两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
+    node/witness 预算不会放大它们。熔断只剪枝该节点/子树并回溯。"""
     start = time.monotonic()
-    stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': ''}
+    stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
+             'exists_nodes': 0,
+             'exists_budget': (_DEFAULT_EXIST_CANDIDATES
+                               if exists_budget is None else exists_budget),
+             'quantifier_budget': (_DEFAULT_QUANTIFIER_NODES
+                                   if quantifier_budget is None else quantifier_budget),
+             'reasons': {'node_budget': 0, 'witness_budget': 0,
+                         'exists_budget': 0, 'quick_reject': 0,
+                         'degree_reject': 0, 'quantifier_budget': 0}}
     try:
         budget = float(time_budget)
     except (TypeError, ValueError):
@@ -710,6 +1001,11 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             raise ValueError('未知变量范围')
         if any(type(n) is not int or n < 1 for n in (node_budget, witness_budget)):
             raise ValueError('node_budget 和 witness_budget 必须是正整数')
+        if exists_budget is not None and (type(exists_budget) is not int or exists_budget < 1):
+            raise ValueError('exists_budget 必须是正整数或 None')
+        if quantifier_budget is not None and (type(quantifier_budget) is not int
+                                              or quantifier_budget < 1):
+            raise ValueError('quantifier_budget 必须是正整数或 None')
         encoded, premises, _ = compile_context(goal, given)
         goal_f = parse_formula(encoded)
         given_fs = parse_given(premises)
@@ -726,7 +1022,13 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     except ValueError as e:
         stats['reason'] = f'拒绝：{e}'
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
-    prover = _Prover(domain, deadline, node_budget, witness_budget)
+    prover = _Prover(domain, deadline, node_budget, witness_budget,
+                     exists_budget, quantifier_budget, descent_rules=descent_rules)
+
+    def _sync():
+        stats.update({'nodes': prover.nodes, 'candidates': prover.candidates,
+                      'exists_nodes': prover.exists_nodes,
+                      'reasons': dict(prover.budget_reasons)})
     cert = None
     try:
         for proof in prover.search(gamma, params, wrapped):
@@ -743,9 +1045,10 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         stats['reason'] = str(error)
     if cert is not None:
         try:
-            if qcheck.verify(goal, cert, given=given, domain=domain) is True:
-                stats.update({'time': time.monotonic() - start, 'nodes': prover.nodes,
-                              'candidates': prover.candidates, 'reason': 'proved'})
+            if qcheck.verify(goal, cert, given=given, domain=domain,
+                             descent_rules=descent_rules) is True:
+                _sync()
+                stats.update({'time': time.monotonic() - start, 'reason': 'proved'})
                 return {'status': 'proved', 'certificate': cert, 'stats': stats}
             stats['reason'] = '内部核验未通过，放弃该证书'
         except ValueError as e:
@@ -754,13 +1057,13 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     if not stats['reason'] and time.monotonic() < deadline:
         ccert = _counterexample(goal, given, domain, goal_f, given_fs, deadline)
         if ccert is not None:
-            stats.update({'time': time.monotonic() - start, 'nodes': prover.nodes,
-                          'candidates': prover.candidates, 'reason': 'disproved'})
+            _sync()
+            stats.update({'time': time.monotonic() - start, 'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': ccert, 'stats': stats}
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:
         stats['reason'] = 'unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）'
-    stats.update({'time': time.monotonic() - start, 'nodes': prover.nodes,
-                  'candidates': prover.candidates})
+    _sync()
+    stats.update({'time': time.monotonic() - start})
     return {'status': 'unknown', 'certificate': None, 'stats': stats}

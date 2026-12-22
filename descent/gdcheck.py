@@ -11,7 +11,7 @@ from .algebra import Equation, Term, parse, var
 from .facts import Conflict, Coprime, InvalidProof, Parity, State, require, saturate
 from .rules import apply, order_edges
 
-GENERIC_RULES = frozenset('EQ DIV POW GCD COP MOD CASE SQ PY ORD MIN'.split())
+GENERIC_RULES = frozenset('EQ DIV POW GCD COP MOD CASE SQ PY ORD MIN NTRES'.split())
 # 显式选择构造模式。只增加携带子证明的见证步骤，同时移除两条预置规则。
 CONSTRUCTIVE_RULES = (GENERIC_RULES - {'PY', 'SQ'}) | {'ROOTS'}
 GENERIC_OPS = frozenset({'GCD', 'PARITY', 'SCALE', 'PY', 'SUB', 'CANCEL', 'SQ'})

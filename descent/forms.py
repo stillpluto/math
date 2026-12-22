@@ -115,6 +115,46 @@ def norm(t, a, b):
     return a*a + t*(a*b) + b*b
 
 
+# 参数化范数型系数 (A,B,C)：Q(a,b)=A*a²+B*a*b+C*b²，恒有 A=1。
+# d=1: Z[i] 的 a²+b²；d=2: Z[√-2] 的 a²+2b²；d=3: Eisenstein 的 a²±ab+b²，
+# 以及对角型 a²+3b²（经 (x+y,2y) 映至 Eisenstein，见 normring 模块说明；
+# 其乘法在 Eisenstein 环中进行，不用 Z[√-3] 次序乘法）。
+RING_COEFFS = {(1, 0, 1): 1, (1, 0, 2): 2, (1, -1, 1): 3, (1, 1, 1): 3, (1, 0, 3): 3}
+
+
+def spec_norm(coeffs, a, b):
+    """系数 (A,B,C) 的二次型在整数对或齐次式对上的值。"""
+    A, B, C = coeffs
+    return A*(a*a) + B*(a*b) + C*(b*b)
+
+
+def spec_multiply(coeffs, left, right):
+    """基 {1,w}（w²=B*w-C）下的乘法，对整数对与齐次式对一致。"""
+    _, B, C = coeffs
+    a, b = left
+    c, d = right
+    return a*c - C*(b*d), a*d + b*c + B*(b*d)
+
+
+def spec_conjugate(coeffs, pair):
+    a, b = pair
+    return a + coeffs[1]*b, -b
+
+
+def spec_vectors(coeffs, size):
+    # 三个范数型均满足 Q(a,b) >= (a²+b²)/2，故 |a|,|b| <= sqrt(2*size) 完整。
+    bound = isqrt(2*size)
+    return [(a, b) for a, b in product(range(-bound, bound+1), repeat=2)
+            if spec_norm(coeffs, a, b) == size]
+
+
+def spec_pair_power(coeffs, exponent):
+    result = (X, Y)
+    for _ in range(1, exponent):
+        result = spec_multiply(coeffs, result, (X, Y))
+    return result
+
+
 def multiply(t, left, right):
     """整数对的乘法，形式元满足 w²=t w−1。同一实现也可展开多项式。"""
     a, b = left
@@ -198,6 +238,21 @@ class Representation:
     prime: int
     root: str
     divisor: tuple[int, int]
+    # 参数化整环编号 d=1,2,3；0 表示旧记录，由 t 推断（t=0 时为 Gaussian d=1）。
+    d: int = 0
+
+    @property
+    def ring_d(self):
+        return self.d or (1 if self.t == 0 else 3)
+
+    @property
+    def form_coeffs(self):
+        """源二次型的系数：对角 d=3 由 (d=3,t=0) 区分，其余由 t 与 d=2 区分。"""
+        if self.ring_d == 3 and self.t == 0:
+            return (1, 0, 3)
+        if self.ring_d == 2:
+            return (1, 0, 2)
+        return (1, self.t, 1)
 
     def __str__(self):
         return ', '.join(f'{name} = {image.text(self.axes)}'

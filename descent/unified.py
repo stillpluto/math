@@ -471,7 +471,9 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
                   lemma_bank=None, lemma_mode='hybrid', lemma_trace=None,
                   lemma_residual=False, lemma_ranker=None, lemma_batch=None,
-                  lemma_reduce=False, lemma_match=False, descent_rules=GENERIC_RULES):
+                  lemma_reduce=False, lemma_match=False, descent_rules=GENERIC_RULES,
+                  node_budget=2048, witness_budget=96, exists_budget=None,
+                  quantifier_budget=None):
     """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
 
     descent_rules 仅限定通用递降子证明，随缓存键与独立核验传递。
@@ -482,12 +484,18 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
     保持原顺序与统计口径）；显式 lemma_batch 时 stats 另含 residual_used/
     ranked，且辅助搜索失败回退后仍保留实际值。
     """
-    descent_rules = frozenset(descent_rules)
+    descent_rules = frozenset(GENERIC_RULES if descent_rules is None else descent_rules)
+    if isinstance(given, (tuple, list)) and all(isinstance(g, str) for g in given):
+        given = '\n'.join(given)
     from .qformula import arithmetic_context, quantified_context
     context = quantified_context(goal, given)
     if context is not None:
         from .qsearch import prove
-        result = prove(goal, context, domain, time_budget)
+        result = prove(goal, context, domain, time_budget,
+                       descent_rules=descent_rules,
+                       node_budget=node_budget, witness_budget=witness_budget,
+                       exists_budget=exists_budget,
+                       quantifier_budget=quantifier_budget)
         stats = result['stats']
         stats.update(tactic='quantified', tactics=['quantified'], elapsed_s=stats['time'],
                      lemmas_proved=0, lemma_candidates_tried=0)

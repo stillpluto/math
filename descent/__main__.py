@@ -7,6 +7,7 @@ import sys
 from . import DEFAULT_DEPTH
 from .check import verify
 from .facts import RULES
+from .gdcheck import GENERIC_RULES
 from .logic import ALL_RULES, verify as verify_statement
 from .statement import DOMAINS
 
@@ -37,6 +38,17 @@ def parser():
         cmd.add_argument('--markdown', type=Path, help='保存可读报告')
     check.add_argument('proof', type=Path, help='JSON 证明文件')
     return cli
+
+
+def _descent_rules(args):
+    """CLI --disable 到递降内核规则集的映射。
+
+    量化/算术入口的递降子证明只用通用白名单 (GENERIC_RULES)：
+    禁用 PY/SQ 即从该集合中扣除，得到其子集而非构造模式规则集
+    (构造集额外引入 ROOTS，只供 gdescent 构造搜索使用，
+    qsearch 路由并不产生 ROOTS 步骤)。
+    """
+    return GENERIC_RULES - set(args.disable)
 
 
 def _arithmetic_cli_eligible(args):
@@ -145,7 +157,8 @@ def arithmetic(args, given):
         if set(args.disable) - {'PY', 'SQ'}:
             raise ValueError('算术入口固定使用自然演绎与精确算术，不支持裁剪旧证明器的其他规则')
         from .proofcheck import verify as check_arithmetic
-        check_arithmetic(args.goal, cert, given, domain)
+        check_arithmetic(args.goal, cert, given, domain,
+                         descent_rules=_descent_rules(args))
         print('核验通过。' + ('反例成立。' if cert['proof']['kind'] == 'counterexample' else '命题成立。'))
         return 0
     if args.proof and args.markdown and args.proof.resolve() == args.markdown.resolve():
@@ -157,7 +170,8 @@ def arithmetic(args, given):
     cert = result['certificate']
     from .proofcheck import InvalidProof, verify as check_arithmetic
     try:
-        check_arithmetic(args.goal, cert, given, domain)
+        check_arithmetic(args.goal, cert, given, domain,
+                         descent_rules=_descent_rules(args))
     except InvalidProof:
         return None
     return _report_formula(args, given, domain, result)
@@ -171,7 +185,8 @@ def quantified(args, given):
     domain = args.domain or 'real'
     if args.command == 'verify':
         cert = json.loads(args.proof.read_text(encoding='utf-8'))
-        check(args.goal, cert, given, domain)
+        check(args.goal, cert, given, domain,
+              descent_rules=_descent_rules(args))
         print('核验通过。' + ('反例成立。' if cert['proof']['kind'] == 'counterexample' else '命题成立。'))
         return 0
     from .qsearch import prove
@@ -179,7 +194,7 @@ def quantified(args, given):
         raise ValueError('量化搜索尚不支持旧入口的定理库、反转、递降与深度选项')
     if args.proof and args.markdown and args.proof.resolve() == args.markdown.resolve():
         raise ValueError('证明和 Markdown 需要使用不同的文件名')
-    result = prove(args.goal, given, domain)
+    result = prove(args.goal, given, domain, descent_rules=_descent_rules(args))
     if result['status'] == 'unknown':
         print('UNKNOWN，' + result['stats']['reason'])
         return 1

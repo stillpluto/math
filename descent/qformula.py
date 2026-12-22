@@ -362,6 +362,26 @@ def _fresh_name(forbidden):
     raise ValueError('没有可用的单字母变量来避免捕获，请减少变量或改名')
 
 
+def _gcd_divides_formula(a, b, rhs, bound=()):
+    """``gcd(a,b)|rhs`` 的域无关一阶翻译（不扩展到任意嵌套多项式）。
+
+    数学依据：gcd(0,0)=0 且 0|c 当且仅当 c=0；一般情形取
+    d=gcd(a,b)（非负、且 a=b=0 时为 0）。因此在整数、非负与正整数
+    域中均等价于 ``(a=0∧b=0∧rhs=0) ∨ ∃d.(gcd(a,b)=d ∧ d|rhs)``：
+    整数/非负域零支已被存在支（d=0）覆盖，正整数域中零支单独覆盖
+    a=b=rhs=0 的情形（此时无正 witness d）。新鲜变量 d 避开 bound
+    与 a、b、rhs 的全部变量，避免捕获。
+    """
+    forbidden = set(bound)
+    for p in (a, b, rhs):
+        forbidden.update(poly_vars(p))
+    d = _fresh_name(forbidden)
+    zero = And(atom(a, '='), And(atom(b, '='), atom(rhs, '=')))
+    main = Exists(d, And(predicate('gcd', a, b, mono(d)),
+                         predicate('divides', mono(d), rhs)))
+    return Or(zero, main)
+
+
 def subst(f, var, term):
     """把自由的 var 替换为多项式 term；若内层绑定变量与 term 冲突则 alpha 改名。"""
     term = checked(dict(term))
@@ -830,8 +850,14 @@ class _Parser:
             return predicate('is_prime', p)
         if self.tok == '@GCD':
             a, b = self._gcd_args()
+            if self.tok == '|':
+                self.take()
+                rhs = self.poly_expr()
+                if self.tok in self._CMP_OPS:
+                    raise ValueError('gcd(a,b)|c 不能再与后续比较符链式连接')
+                return _gcd_divides_formula(a, b, rhs, self.bound)
             if self.tok not in ('=', '=='):
-                raise ValueError('gcd(a,b) 只能与“=”比较（如 gcd(a,b)=t），不支持其他关系或链式比较')
+                raise ValueError('gcd(a,b) 只能与“=”比较（如 gcd(a,b)=t）或与“|”连接（如 gcd(a,b)|c），不支持其他关系或链式比较')
             self.take()
             rhs = self.poly_expr()
             if self.tok in self._CMP_OPS:

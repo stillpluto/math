@@ -14,7 +14,7 @@ from .algebra import Equation, Term, var
 from .facts import Coprime, InvalidProof, Parity, State, saturate
 from .qformula import And, Atom, Exists, Predicate, compile_context, formula_from_json, formula_to_json, parse_formula, poly_from_json, poly_to_json, poly_vars, split_given
 from .qresidue import promote as _residue_promote, verify as _residue_verify
-from .statement import add as _poly_add, scale as _poly_scale
+from .statement import add as _poly_add, mul as _poly_mul, scale as _poly_scale
 
 _RULES = frozenset('EQ DIV POW GCD COP MOD CASE ORD MIN'.split())
 _MAX_GIVEN_LEN = 2048
@@ -335,6 +335,80 @@ def _diff_sign_ok(diff, strict, positive_vars):
     return True
 
 
+def _factor_sign(poly, positive_vars):
+    """positive 域（各变量>=1）下乘积因子的符号：'pos'|'nonneg'|'zero'|None。
+
+    数学依据：变量均在 positive_vars 内时，正系数单项式的和 >0（每项>=1 倍系数）；
+    形如 m-1（m 为正变量单项式、系数 1）满足 m>=1 故 >=0。含域外变量或
+    其他负系数一律 None，不预设符号。
+    """
+    if not poly:
+        return 'zero'
+    if any(v < 0 for v in poly.values()):
+        if len(poly) == 2 and poly.get('', Fraction(0)) == -1:
+            (mk, mc), = [(k, v) for k, v in poly.items() if k != '']
+            if mc == 1 and set(poly_vars({mk: mc})) <= set(positive_vars):
+                return 'nonneg'
+        return None
+    return 'pos' if set(poly_vars(poly)) <= set(positive_vars) else None
+
+
+def _product_entry(left, right, strict, positive_vars):
+    """product_compare 搜索：差 L-R = P*Q（P 为单项式）且两因子符号可判。
+
+    例如 m<=m*n：差 = m*(n-1)；a<=a*b：差 = a*(b-1)。正域中 n-1>=0，
+    故乘积 >=0；只有两因子都 >0 时才声称严格。不成立返回 None。
+    """
+    from collections import Counter as _Counter
+    diff = _poly_add(left, right, weight=-1)
+    if not diff:
+        return None
+    cand, seen = [], set()
+
+    def push_mono(mk):
+        if mk and mk not in seen:
+            seen.add(mk)
+            cand.append(mk)
+
+    for mk in diff:
+        push_mono(mk)
+    for side_poly in (left, right):
+        for mk in side_poly:
+            push_mono(mk)
+    for v in positive_vars:
+        if len(v) == 1:
+            push_mono(v)
+    for pk in cand:
+        pc = _Counter(pk)
+        quot, ok = {}, True
+        for mk, mc in diff.items():
+            qc = _Counter(mk) - pc
+            if sum((pc - _Counter(mk)).values()) > 0:
+                ok = False
+                break
+            qk = ''.join(sorted(qc.elements()))
+            quot[qk] = quot.get(qk, Fraction(0)) + mc
+        if not ok or not quot:
+            continue
+        p_poly, q_poly = {pk: Fraction(1)}, {k: v for k, v in quot.items() if v}
+        sp = _factor_sign(p_poly, positive_vars)
+        sq = _factor_sign(q_poly, positive_vars)
+        if sp is None or sq is None:
+            continue
+        proven_strict = sp == 'pos' and sq == 'pos'
+        if strict and not proven_strict:
+            continue
+        return {
+            'method': 'product_compare',
+            'left': poly_to_json(left),
+            'right': poly_to_json(right),
+            'strict': bool(strict),
+            'factor_left': poly_to_json(p_poly),
+            'factor_right': poly_to_json(q_poly),
+        }
+    return None
+
+
 def _representations(side, established):
     reps = [(1, dict(side), None)]
     for eq_poly in established:
@@ -390,8 +464,13 @@ def _power_entry(left, right, strict, established, positive_vars):
     return None
 
 
+def _step_entry(left, right, strict, established, positive_vars):
+    return (_power_entry(left, right, strict, established, positive_vars)
+            or _product_entry(left, right, strict, positive_vars))
+
+
 def _order_entry(left, right, strict, established, positive_vars):
-    direct = _power_entry(left, right, strict, established, positive_vars)
+    direct = _step_entry(left, right, strict, established, positive_vars)
     if direct is not None:
         return direct
     combos = ((True, False), (False, True), (True, True)) if strict else ((False, False),)
@@ -402,10 +481,10 @@ def _order_entry(left, right, strict, established, positive_vars):
         if mid == left or mid == right:
             continue
         for first_strict, second_strict in combos:
-            first = _power_entry(left, mid, first_strict, established, positive_vars)
+            first = _step_entry(left, mid, first_strict, established, positive_vars)
             if first is None:
                 continue
-            second = _power_entry(mid, right, second_strict, established, positive_vars)
+            second = _step_entry(mid, right, second_strict, established, positive_vars)
             if second is None:
                 continue
             return {
@@ -484,6 +563,32 @@ def _check_order_entry(entry, left, right, strict, established, positive_vars):
                 if not _check_side(expr_right, node['right_eq'], node_right, k, established_keys):
                     return None
                 return node_left, node_right, node['strict']
+            if method == 'product_compare':
+                fields = {'method', 'left', 'right', 'strict', 'factor_left', 'factor_right'}
+                if 'atom' in node:
+                    fields = fields | {'atom'}
+                if set(node) != fields or type(node['strict']) is not bool:
+                    return None
+                node_left = poly_from_json(node['left'])
+                node_right = poly_from_json(node['right'])
+                for side in (node_left, node_right):
+                    if (not set(poly_vars(side)) <= set(positive_vars)
+                            or any(c < 0 for c in side.values())):
+                        return None
+                p_poly = poly_from_json(node['factor_left'])
+                q_poly = poly_from_json(node['factor_right'])
+                if _poly_mul(p_poly, q_poly) != _poly_add(node_left, node_right, weight=-1):
+                    return None
+                sp = _factor_sign(p_poly, positive_vars)
+                sq = _factor_sign(q_poly, positive_vars)
+                if sp is None or sq is None:
+                    return None
+                proven_strict = sp == 'pos' and sq == 'pos'
+                if node['strict'] and not proven_strict:
+                    return None
+                if need_strict and not node['strict']:
+                    return None
+                return node_left, node_right, node['strict']
             if method == 'chain':
                 fields = {'method', 'left', 'right', 'strict', 'steps'}
                 if 'atom' in node:
@@ -507,9 +612,9 @@ def _check_order_entry(entry, left, right, strict, established, positive_vars):
                     return None
                 if any(sides[i][1] != sides[i + 1][0] for i in range(len(sides) - 1)):
                     return None
-                if need_strict and not effective:
+                if (need_strict and not node['strict']) or (node['strict'] and not effective):
                     return None
-                return node_left, node_right, effective
+                return node_left, node_right, node['strict']
             return None
 
         top = rec(entry, strict)

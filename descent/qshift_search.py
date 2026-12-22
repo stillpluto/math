@@ -1,7 +1,9 @@
 """residue_obstruction 的有界搜索：返回单个 JSON 证明节点或 None。
 
 不按题目/变量名/常数分派：只枚举通用有界常数偏移、通用因子对与
-平方和分解，候选必须通过 qshift 独立核验后才返回。
+二次型 U^2+c*V^2（c=1 或 2）分解，候选必须通过 qshift 独立核验后
+才返回。直接整除允许变量因子 A 与常数复合模数的子因子；正性允许
+引用/域证据与正定二次型的 SOS 分解（见 qshift）。
 """
 from __future__ import annotations
 
@@ -13,7 +15,7 @@ from math import gcd, isfinite, isqrt
 
 from .statement import add, checked, mono, mul, power, scale
 from .qformula import Atom, FalseF, Predicate, atom, poly_to_json, poly_vars
-from .qshift import (_basis_text, _find_coprime_evidence, _find_mod4_evidence,
+from .qshift import (_basis_text, _find_coprime_evidence, _find_mod_evidence,
                      _find_positive_evidence, _is_int_poly, formula_vars)
 from . import qshift as _verifier
 
@@ -248,6 +250,7 @@ def _pattern_factors(poly):
 
 _FACTOR_CACHE = {}
 _SUM_CACHE = {}
+_FORM_CACHE = {}
 
 
 def factor_pairs(poly, *, deadline=None):
@@ -286,7 +289,14 @@ def factor_pairs(poly, *, deadline=None):
     lead_mono, lead_coeff = _lead(poly)
     candidates = []
 
+    _push_tick = [0]
+
     def push_candidate(A):
+        # 候选生成是最贵枚举段：周期性检查 deadline，避免单次因子分解远超预算
+        _push_tick[0] += 1
+        if deadline is not None and _push_tick[0] % 64 == 0 \
+                and time.monotonic() >= deadline:
+            raise _Deadline()
         A = _clean(dict(A))
         if not A or len(candidates) >= _MAX_FACTOR_CANDIDATES:
             return
@@ -557,6 +567,37 @@ def _sum_squares(poly, *, deadline=None):
     return out
 
 
+def _form_squares(poly, second_coeff=1, *, deadline=None):
+    """分解 poly = U^2 + second_coeff*V^2（保留 (U,V) 定向并去重）。"""
+    if second_coeff == 1:
+        return _sum_squares(poly, deadline=deadline)
+    if not poly or max(len(m) for m in poly) % 2:
+        return []
+    key = (second_coeff, _key(poly))
+    if key in _FORM_CACHE:
+        return [tuple(dict(x) for x in pr) for pr in _FORM_CACHE[key]]
+    out, seen = [], set()
+    for U in _sum_square_bases(poly):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise _Deadline()
+        R = _clean(add(poly, power(U, 2), -1))
+        scaled = scale(R, Fraction(1, second_coeff)) if R else {}
+        V = _square_root_poly(scaled, deadline=deadline)
+        if V is None:
+            continue
+        # 系数 2 的一侧不可交换：保留 (U,V) 定向，不排序
+        k = (_key(U), _key(V))
+        if k not in seen:
+            seen.add(k)
+            out.append((dict(U), dict(V)))
+        if len(out) >= 12:
+            break
+    if len(_FORM_CACHE) > 500:
+        _FORM_CACHE.clear()
+    _FORM_CACHE[key] = [(dict(a), dict(b)) for a, b in out]
+    return out
+
+
 def _rep_masks(D):
     terms = list(D.items())
     n = len(terms)
@@ -627,7 +668,30 @@ def _propose(gamma, goal, domain, deadline=None):
     if len(params) > _MAX_ENUM_VARS + 2:
         return None
 
-    counters = {'factor': 0, 'factor_max': _MAX_FACTOR_CALLS, 'sum': 0}
+    counters = {'factor': 0, 'factor_max': _MAX_FACTOR_CALLS, 'sum': 0,
+                'factor2': 0, 'factor2_max': 0}
+    _ev_cache = {'pos': {}, 'mod': {}, 'cop': {}}
+
+    def _pos_ev(A):
+        k = _key(A)
+        c = _ev_cache['pos']
+        if k not in c:
+            c[k] = _find_positive_evidence(A, eff, domain)
+        return c[k]
+
+    def _mod_ev(A, second_coeff):
+        k = (second_coeff, _key(A))
+        c = _ev_cache['mod']
+        if k not in c:
+            c[k] = _find_mod_evidence(A, eff, second_coeff)
+        return c[k]
+
+    def _cop_ev(U, V):
+        k = (_key(U), _key(V))
+        c = _ev_cache['cop']
+        if k not in c:
+            c[k] = _find_coprime_evidence(U, V, eff)
+        return c[k]
 
     def factor_cached(p):
         _check_deadline()
@@ -637,16 +701,29 @@ def _propose(gamma, goal, domain, deadline=None):
                 raise _Budget()
         return factor_pairs(p, deadline=deadline)
 
-    def sum_cached(p):
+    def factor_for(p, second_coeff):
+        """系数 2 尝试单独小预算，不挤占系数 1 的原有因子预算。"""
+        if second_coeff == 1:
+            return factor_cached(p)
         _check_deadline()
-        if _key(p) not in _SUM_CACHE:
+        if _key(p) not in _FACTOR_CACHE:
+            counters['factor2'] += 1
+            if counters['factor2'] > counters.get('factor2_max', 0):
+                raise _Budget()
+        return factor_pairs(p, deadline=deadline)
+
+    def sum_cached(p, second_coeff=1):
+        _check_deadline()
+        cache = _SUM_CACHE if second_coeff == 1 else _FORM_CACHE
+        ckey = _key(p) if second_coeff == 1 else (second_coeff, _key(p))
+        if ckey not in cache:
             counters['sum'] += 1
             if counters['sum'] > _MAX_SUM_CALLS:
                 raise _Budget()
-        return _sum_squares(p, deadline=deadline)
+        return _form_squares(p, second_coeff, deadline=deadline)
 
     def build(kind, source, A, B, U, V, left=None, right=None, shift=None,
-              product_side=None):
+              product_side=None, second_coeff=1, divisor=None, divisor_quotient=None):
         _check_deadline()
         if not (_is_int_poly(A) and _is_int_poly(U) and _is_int_poly(V)):
             return None
@@ -657,13 +734,13 @@ def _propose(gamma, goal, domain, deadline=None):
             varset.update(poly_vars(p))
         if not varset <= params or not A:
             return None
-        pos = _find_positive_evidence(A, eff, domain)
+        pos = _pos_ev(A)
         if pos is None:
             return None
-        mod4 = _find_mod4_evidence(A, eff)
-        if mod4 is None:
+        mod_ev = _mod_ev(A, second_coeff)
+        if mod_ev is None:
             return None
-        cop = _find_coprime_evidence(U, V, eff)
+        cop = _cop_ev(U, V)
         if cop is None:
             return None
         node = {
@@ -671,16 +748,23 @@ def _propose(gamma, goal, domain, deadline=None):
             'kind': kind,
             'source': source,
             'assumed_goal': assumed,
-            'basis': _basis_text(kind, source, assumed, A, B, U, V, pos, mod4, cop,
+            'basis': _basis_text(kind, source, assumed, A, B, U, V, pos, mod_ev, cop,
                                  left=left, right=right, shift=shift,
-                                 product_side=product_side),
+                                 product_side=product_side, second_coeff=second_coeff,
+                                 divisor=divisor, divisor_quotient=divisor_quotient),
             'factor_a': poly_to_json(A),
             'square_u': poly_to_json(U),
             'square_v': poly_to_json(V),
             'positive': pos,
-            'mod4': mod4,
             'coprime': cop,
         }
+        if second_coeff == 2:
+            node['second_coeff'] = '2'
+            node['mod8'] = mod_ev
+        else:
+            node['mod4'] = mod_ev
+        if divisor_quotient is not None and kind == 'dvd':
+            node['divisor_quotient'] = poly_to_json(divisor_quotient)
         if B is not None:
             node['factor_b'] = poly_to_json(B)
         if kind == 'shift':
@@ -695,35 +779,72 @@ def _propose(gamma, goal, domain, deadline=None):
             return None
         return None
 
-    # 1) 直接给定整除：常数模数原子，或 Predicate('divides', A, U^2+V^2)
+    # 1) 直接给定整除：常数模数原子（允许复合模数的子因子），或
+    #    Predicate('divides', D, S)（D 为变量因子时允许其多项式子因子）。
     for i, g in enumerate(eff):
-        if isinstance(g, Atom) and g.op == '|' and g.modulus > 0 and g.modulus % 4 == 3 \
+        if isinstance(g, Atom) and g.op == '|' and g.modulus > 0 \
                 and _is_int_poly(g.p):
-            A = {'': Fraction(g.modulus)}
-            for U, V in sum_cached(g.p):
-                node = build('dvd_const', i, A, None, U, V)
-                if node is not None:
-                    return node
+            divs = _divisors(g.modulus)
+            for second_coeff, ok in ((1, lambda d: d % 4 == 3),
+                                     (2, lambda d: d % 8 in (5, 7))):
+                cands = [d for d in divs if ok(d)]
+                if not cands:
+                    continue
+                ordered = ([g.modulus] if g.modulus in cands else []) + \
+                    [d for d in cands if d != g.modulus]
+                decomps = sum_cached(g.p, second_coeff)
+                for d in ordered:
+                    A = {'': Fraction(d)}
+                    div_poly = None
+                    div_quo = None
+                    if d != g.modulus:
+                        div_poly = {'': Fraction(g.modulus)}
+                        div_quo = {'': Fraction(g.modulus // d)}
+                    for U, V in decomps:
+                        node = build('dvd_const', i, A, None, U, V,
+                                     second_coeff=second_coeff, divisor=div_poly,
+                                     divisor_quotient=div_quo)
+                        if node is not None:
+                            return node
         elif isinstance(g, Predicate) and g.name == 'divides' and len(g.polys) == 2:
-            A, S = g.polys
-            if not (_is_int_poly(A) and _is_int_poly(S)) or not S:
+            A_src, S = g.polys
+            if not (_is_int_poly(A_src) and _is_int_poly(S)) or not S:
                 continue
-            if _find_positive_evidence(A, eff, domain) is None \
-                    or _find_mod4_evidence(A, eff) is None:
-                continue
-            for U, V in sum_cached(S):
-                node = build('dvd', i, A, None, U, V)
-                if node is not None:
-                    return node
+            cand_list = [(dict(A_src), None)]
+            try:
+                sub_pairs = factor_cached(A_src)
+            except _Budget:
+                sub_pairs = []
+            seen_cand = {_key(A_src)}
+            for A2, Q in sub_pairs:
+                k2 = _key(A2)
+                if k2 in seen_cand or _const_is_unit(A2):
+                    continue
+                seen_cand.add(k2)
+                cand_list.append((dict(A2), dict(Q)))
+            for second_coeff in (1, 2):
+                decomps = None
+                for A2, Q in cand_list:
+                    if _pos_ev(A2) is None or _mod_ev(A2, second_coeff) is None:
+                        continue
+                    if decomps is None:
+                        decomps = sum_cached(S, second_coeff)
+                    for U, V in decomps:
+                        node = build('dvd', i, A2, None, U, V,
+                                     second_coeff=second_coeff,
+                                     divisor=A_src if Q is not None else None,
+                                     divisor_quotient=Q)
+                        if node is not None:
+                            return node
 
     eq_sources = [(i, g.p) for i, g in enumerate(eff)
                   if isinstance(g, Atom) and g.op == '=' and g.p and _is_int_poly(g.p)]
 
-    # 1b) 低成本定向移项（优先于通用搜索）：掩码距符号拆分 <=2 的换边表示、
-    #     简单平方和底（单项式底/常数 1）、乘积的两个方向；仅当 U^2+V^2 与
-    #     和侧的差为有界常数时才做因子分解，避免通用搜索挤出廉价移项。
-    counters['factor'] = 0
-    counters['factor_max'] = 12
+    # 0) 廉价预扫：仅 shift=0 的精确二次型匹配（掩码距符号拆分 <=2、简单底、
+    #    双系数双定向，系数 2 优先），最多 3 次新因子分解（已分解多项式走全局
+    #    缓存）；命中即返回，避免短预算下被系数 1 全量阶段的昂贵因子分解挡住
+    #    （如 x^2+2y^2=15z^2 的 (x,y) 系数 2 精确匹配）。
+    _cheap_left = [3]
     try:
         for i, D in eq_sources:
             terms = list(D.items())
@@ -758,125 +879,248 @@ def _propose(gamma, goal, domain, deadline=None):
                         push_simple(mono(v))
                     for U, V in combinations_with_replacement(bases, 2):
                         _check_deadline()
-                        if _find_coprime_evidence(U, V, eff) is None:
+                        if _cop_ev(U, V) is None:
                             continue
-                        delta = _clean(add(add(power(U, 2), power(V, 2)), sum_side, -1))
-                        if set(delta) - {''}:
+                        orientations = [(U, V, 2)]
+                        if _key(U) != _key(V):
+                            orientations.append((V, U, 2))
+                        orientations.append((U, V, 1))
+                        for UU, VV, second_coeff in orientations:
+                            S = add(power(UU, 2), scale(power(VV, 2), second_coeff))
+                            if _clean(add(S, sum_side, -1)):
+                                continue
+                            if not prod_side:
+                                continue
+                            if _key(prod_side) not in _FACTOR_CACHE:
+                                if _cheap_left[0] <= 0:
+                                    continue
+                                _cheap_left[0] -= 1
+                            for A, B in factor_pairs(prod_side, deadline=deadline):
+                                if _const_is_unit(A):
+                                    continue
+                                node = build('shift', i, A, B, UU, VV, left=P, right=Q,
+                                             shift=0, product_side=side,
+                                             second_coeff=second_coeff)
+                                if node is not None:
+                                    return node
+    except _Deadline:
+        raise
+    except _Budget:
+        pass
+
+    for phase in (1, 2):
+        # 1b) 低成本定向移项（优先于通用搜索）：掩码距符号拆分 <=2 的换边表示、
+        #     简单平方和底（单项式底/常数 1）、乘积的两个方向；仅当 U^2+V^2 与
+        #     和侧的差为有界常数时才做因子分解，避免通用搜索挤出廉价移项。
+        counters['factor'] = 0
+        counters['factor_max'] = 12 if phase == 1 else 0
+        counters['factor2'] = 0
+        counters['factor2_max'] = 0 if phase == 1 else 4
+        try:
+            for i, D in eq_sources:
+                terms = list(D.items())
+                sign_mask = 0
+                for j, (_, c) in enumerate(terms):
+                    if c > 0:
+                        sign_mask |= 1 << j
+                for mask in _rep_masks(D):
+                    if bin(mask ^ sign_mask).count('1') > 2:
+                        break
+                    _check_deadline()
+                    P = {m: c for j, (m, c) in enumerate(terms) if mask >> j & 1}
+                    Q = _clean(add(P, D, -1))
+                    for sum_side, prod_side, side in ((Q, P, 'left'), (P, Q, 'right')):
+                        bases, bseen = [], set()
+
+                        def push_simple(Bp):
+                            Bp = _clean(dict(Bp))
+                            k = _key(Bp)
+                            if k not in bseen and len(bases) < 10:
+                                bseen.add(k)
+                                bases.append(Bp)
+
+                        push_simple({})
+                        push_simple({'': Fraction(1)})
+                        for m in sorted(sum_side):
+                            rm = _mono_root(m, 2)
+                            if rm is not None:
+                                push_simple({rm: Fraction(1)} if rm else {'': Fraction(1)})
+                            push_simple({m: Fraction(1)})
+                        for v in _vars_of(sum_side):
+                            push_simple(mono(v))
+                        for U, V in combinations_with_replacement(bases, 2):
+                            _check_deadline()
+                            if _cop_ev(U, V) is None:
+                                continue
+                            # 系数 2 时 (U,V) 与 (V,U) 给出不同二次型，两者都试（系数 1 对称只试一次）
+                            if phase == 1:
+                                orientations = [(U, V, 1)]
+                            else:
+                                orientations = [(U, V, 2)]
+                                if _key(U) != _key(V):
+                                    orientations.append((V, U, 2))
+                            for UU, VV, second_coeff in orientations:
+                                S = add(power(UU, 2), scale(power(VV, 2), second_coeff))
+                                delta = _clean(add(S, sum_side, -1))
+                                if set(delta) - {''}:
+                                    continue
+                                c = delta.get('', Fraction(0))
+                                if c.denominator != 1 or abs(int(c)) > _MAX_SHIFT:
+                                    continue
+                                prod_poly = _clean(add(prod_side,
+                                                       {'': Fraction(int(c))} if c else {}))
+                                if not prod_poly:
+                                    continue
+                                try:
+                                    pairs_list = factor_for(prod_poly, second_coeff)
+                                except _Deadline:
+                                    raise
+                                except _Budget:
+                                    continue
+                                for A, B in pairs_list:
+                                    if _const_is_unit(A):
+                                        continue
+                                    node = build('shift', i, A, B, UU, VV, left=P, right=Q,
+                                                 shift=int(c), product_side=side,
+                                                 second_coeff=second_coeff)
+                                    if node is not None:
+                                        return node
+        except _Deadline:
+            raise
+        except _Budget:
+            pass
+
+        # 2) 直接给定 A*B = U^2+V^2：用单项式底候选拼出平方和后分解 D+S
+        counters['factor'] = 0
+        counters['factor_max'] = 20 if phase == 1 else 0
+        counters['factor2'] = 0
+        counters['factor2_max'] = 0 if phase == 1 else 6
+        try:
+            for i, D in eq_sources:
+                bases = []
+                seen = set()
+
+                def push_base(P):
+                    k = _key(P)
+                    if k not in seen and len(bases) < 16:
+                        seen.add(k)
+                        bases.append(_clean(P))
+
+                push_base({'': Fraction(1)})
+                push_base({})
+                for m in _mono_pool(D):
+                    if m:
+                        push_base({m: Fraction(1)})
+                for v in _vars_of(D):
+                    push_base(mono(v))
+                for U, V in combinations(bases, 2):
+                    _check_deadline()
+                    if _cop_ev(U, V) is None:
+                        continue
+                    if phase == 1:
+                        orientations = [(U, V, 1)]
+                    else:
+                        orientations = [(U, V, 2), (V, U, 2)]
+                    for UU, VV, second_coeff in orientations:
+                        S = add(power(UU, 2), scale(power(VV, 2), second_coeff))
+                        T = _clean(add(D, S))
+                        if not T:
                             continue
-                        c = delta.get('', Fraction(0))
-                        if c.denominator != 1 or abs(int(c)) > _MAX_SHIFT:
+                        try:
+                            pairs_list = factor_for(T, second_coeff)
+                        except _Deadline:
+                            raise
+                        except _Budget:
                             continue
-                        prod_poly = _clean(add(prod_side,
-                                               {'': Fraction(int(c))} if c else {}))
-                        if not prod_poly:
-                            continue
-                        for A, B in factor_cached(prod_poly):
+                        for A, B in pairs_list:
                             if _const_is_unit(A):
                                 continue
-                            node = build('shift', i, A, B, U, V, left=P, right=Q,
-                                         shift=int(c), product_side=side)
+                            node = build('product', i, A, B, UU, VV,
+                                         second_coeff=second_coeff)
                             if node is not None:
                                 return node
-    except _Deadline:
-        raise
-    except _Budget:
-        pass
-
-    # 2) 直接给定 A*B = U^2+V^2：用单项式底候选拼出平方和后分解 D+S
-    counters['factor'] = 0
-    counters['factor_max'] = 20
-    try:
-        for i, D in eq_sources:
-            bases = []
-            seen = set()
-
-            def push_base(P):
-                k = _key(P)
-                if k not in seen and len(bases) < 16:
-                    seen.add(k)
-                    bases.append(_clean(P))
-
-            push_base({'': Fraction(1)})
-            push_base({})
-            for m in _mono_pool(D):
-                if m:
-                    push_base({m: Fraction(1)})
-            for v in _vars_of(D):
-                push_base(mono(v))
-            for U, V in combinations(bases, 2):
-                if _find_coprime_evidence(U, V, eff) is None:
-                    continue
-                S = add(power(U, 2), power(V, 2))
-                T = _clean(add(D, S))
-                if not T:
-                    continue
-                for A, B in factor_cached(T):
-                    if _const_is_unit(A):
+                for U in (bases if phase == 1 else []):
+                    _check_deadline()
+                    if not U:
                         continue
-                    node = build('product', i, A, B, U, V)
-                    if node is not None:
-                        return node
-            for U in bases:
-                if not U:
-                    continue
-                S = power(U, 2)
-                T = _clean(add(D, S))
-                if not T:
-                    continue
-                for A, B in factor_cached(T):
-                    if _const_is_unit(A):
+                    S = power(U, 2)
+                    T = _clean(add(D, S))
+                    if not T:
                         continue
-                    node = build('product', i, A, B, U, {})
-                    if node is not None:
-                        return node
-    except _Deadline:
-        raise
-    except _Budget:
-        pass
+                    for A, B in factor_cached(T):
+                        if _const_is_unit(A):
+                            continue
+                        node = build('product', i, A, B, U, {})
+                        if node is not None:
+                            return node
+        except _Deadline:
+            raise
+        except _Budget:
+            pass
 
-    # 3) 常数偏移（定向）：对每条等式的换边表示 P,Q，
-    #    由平方和候选 S=U^2+V^2 反推常数差 c=S-(和侧)，
-    #    再对乘积侧 P/Q+c 做因子分解并核验。
-    counters['factor'] = 0
-    counters['factor_max'] = 30
-    pair_attempts = [0]
-    try:
-        for i, D in eq_sources:
-            terms = list(D.items())
-            for mask in _rep_masks(D):
-                P = {m: c for j, (m, c) in enumerate(terms) if mask >> j & 1}
-                Q = _clean(add(P, D, -1))
-                for sum_side, prod_side, side in ((Q, P, 'left'), (P, Q, 'right')):
-                    bases = _sum_square_bases(sum_side if sum_side else D)
-                    for U, V in combinations_with_replacement(bases, 2):
-                        _check_deadline()
-                        pair_attempts[0] += 1
-                        if pair_attempts[0] > 15000:
-                            raise _Budget()
-                        if _find_coprime_evidence(U, V, eff) is None:
-                            continue
-                        S = add(power(U, 2), power(V, 2))
-                        delta = _clean(add(S, sum_side, -1))
-                        if set(delta) - {''}:
-                            continue
-                        c = delta.get('', Fraction(0))
-                        if c.denominator != 1 or abs(int(c)) > _MAX_SHIFT:
-                            continue
-                        c = int(c)
-                        prod_poly = _clean(add(prod_side, {'': Fraction(c)} if c else {}))
-                        if not prod_poly:
-                            continue
-                        for A, B in factor_cached(prod_poly):
-                            if _const_is_unit(A):
+        # 3) 常数偏移（定向）：对每条等式的换边表示 P,Q，
+        #    由二次型候选 S=U^2+c*V^2 反推常数差 c0=S-(和侧)，
+        #    再对乘积侧 P/Q+c0 做因子分解并核验。先系数 1 全量（原有行为
+        #    与预算不变），失败后才以较小配对/因子预算补试系数 2，避免
+        #    系数 1 的成功路径被交错尝试拖慢。
+        counters['factor'] = 0
+        counters['factor_max'] = 30 if phase == 1 else 0
+        counters['factor2'] = 0
+        counters['factor2_max'] = 0 if phase == 1 else 8
+        pair_attempts = [0]
+        pair_cap = 15000 if phase == 1 else 8000
+        try:
+            for i, D in eq_sources:
+                terms = list(D.items())
+                for mask in _rep_masks(D):
+                    P = {m: c for j, (m, c) in enumerate(terms) if mask >> j & 1}
+                    Q = _clean(add(P, D, -1))
+                    for sum_side, prod_side, side in ((Q, P, 'left'), (P, Q, 'right')):
+                        bases = _sum_square_bases(sum_side if sum_side else D)
+                        for U, V in combinations_with_replacement(bases, 2):
+                            _check_deadline()
+                            pair_attempts[0] += 1
+                            if pair_attempts[0] > pair_cap:
+                                raise _Budget()
+                            if _cop_ev(U, V) is None:
                                 continue
-                            node = build('shift', i, A, B, U, V, left=P, right=Q,
-                                         shift=c, product_side=side)
-                            if node is not None:
-                                return node
-    except _Deadline:
-        raise
-    except _Budget:
-        pass
+                            if phase == 1:
+                                orientations = [(U, V, 1)]
+                            else:
+                                orientations = [(U, V, 2)]
+                                if _key(U) != _key(V):
+                                    orientations.append((V, U, 2))
+                            for UU, VV, second_coeff in orientations:
+                                S = add(power(UU, 2), scale(power(VV, 2), second_coeff))
+                                delta = _clean(add(S, sum_side, -1))
+                                if set(delta) - {''}:
+                                    continue
+                                c = delta.get('', Fraction(0))
+                                if c.denominator != 1 or abs(int(c)) > _MAX_SHIFT:
+                                    continue
+                                c = int(c)
+                                prod_poly = _clean(add(prod_side,
+                                                       {'': Fraction(c)} if c else {}))
+                                if not prod_poly:
+                                    continue
+                                try:
+                                    pairs_list = factor_for(prod_poly, second_coeff)
+                                except _Deadline:
+                                    raise
+                                except _Budget:
+                                    continue
+                                for A, B in pairs_list:
+                                    if _const_is_unit(A):
+                                        continue
+                                    node = build('shift', i, A, B, UU, VV, left=P, right=Q,
+                                                 shift=c, product_side=side,
+                                                 second_coeff=second_coeff)
+                                    if node is not None:
+                                        return node
+        except _Deadline:
+            raise
+        except _Budget:
+            pass
     return None
 
 

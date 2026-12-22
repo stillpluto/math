@@ -1,10 +1,12 @@
 """从已经核验的证明树排版。证明文字不作为任何推理步骤的输入。"""
 import re
 from collections import defaultdict
+from math import gcd
 
 from .algebra import Equation, parse, var
 from .facts import Common, Parity, State, saturate
-from .forms import Value, Multiple, Representation, factor, norm, X, Y
+from .forms import Form, Value, Multiple, Representation, factor, norm, X, Y
+from .normring import statement_from_equation
 from .rules import apply
 
 
@@ -21,7 +23,19 @@ def fact(text):
     return math(text)
 
 
-def _tree(node, earlier, lines, level, state):
+def _norm_info(state, i):
+    fact = state.at(i, (Value, Equation))
+    if isinstance(fact, Value):
+        return fact.axes, fact.form.coeffs, fact.scale, fact.root, fact.exponent
+    stmt = statement_from_equation(fact)
+    if stmt is None:
+        raise ValueError('NORM 前提不是正定型等式')
+    return stmt.axes, stmt.coeffs, stmt.prime, stmt.root, stmt.exponent
+
+
+def _tree(node, earlier, lines, level, state, modes=None):
+    if modes is None:
+        modes = set()
     records = earlier | {row['id']: row for row in node['facts']}
     action, branches = node['action'], node['branches']
     op, i, *args = action
@@ -64,31 +78,82 @@ def _tree(node, earlier, lines, level, state):
         deductions(ref for ref in records[i]['from'] if isinstance(state.records[ref-1].fact, Parity))
         paragraph('已知 ' + join(refs) + '。但' + premise + '，矛盾。')
     elif op == 'NORM':
-        value = state.at(i, Value)
-        t, p = value.form.coeffs[1], value.scale
-        axes = ','.join(value.axes)
-        form = norm(t, X, Y).text(('u', 'v'))
+        axes_tuple, coeffs, p, root, exponent = _norm_info(state, i)
+        axes = ','.join(axes_tuple)
+        form = Form(coeffs).text(('u', 'v'))
+        diag = coeffs == (1, 0, 3)
+        classic = p > 1 and coeffs in ((1, -1, 1), (1, 0, 1), (1, 1, 1))
+        modes.add('classic' if classic else 'new')
         parameter = next(iter(next_states.values()))
-        rep = parameter.at(parameter.start+1, Representation)
+        rep = next(rec.fact for rec in parameter.records[parameter.start:]
+                   if isinstance(rec.fact, Representation))
         u, v = rep.axes
         r, s = rep.divisor
         paragraph('#' * level + ' 整数对的幂')
-        paragraph(f'令 {math("Q(u,v) = " + form)}，使用文末定义的整数对乘法。'
-                  f'取 {math(f"({r},{s})")}，它的范数为 {p}。'
-                  f'枚举模 {p} 的坐标可验，只要 {p} 整除 {math("Q(" + axes + ")")}，'
-                  f'这个整数对就整除 {math(f"({axes})")}。')
-        paragraph(f'由 {math(premise)}、两坐标互素和 {math(f"gcd({value.root},{p}) = 1")}，'
-                  f'用整数对引理可得 '
-                  + math(f'({axes}) = (a,b)*({u},{v})^{value.exponent}') + '。'
-                  f'其中 {math(f"Q({u},{v}) = {value.root}")}，'
-                  f'{math(f"gcd({u},{v}) = 1")}。')
-        signs = '将总负号吸收到奇次幂中，' if value.exponent % 2 else ''
-        paragraph(f'枚举 {math(f"Q(a,b) = {p}")} 的整数解，{signs}需要检查 '
-                  f'{len(branches)} 种系数。')
+        if classic:
+            t = coeffs[1]
+            form = norm(t, X, Y).text(('u', 'v'))
+            paragraph(f'令 {math("Q(u,v) = " + form)}，使用文末定义的整数对乘法。'
+                      f'取 {math(f"({r},{s})")}，它的范数为 {p}。'
+                      f'枚举模 {p} 的坐标可验，只要 {p} 整除 {math("Q(" + axes + ")")}，'
+                      f'这个整数对就整除 {math(f"({axes})")}。')
+            paragraph(f'由 {math(premise)}、两坐标互素和 {math(f"gcd({root},{p}) = 1")}，'
+                      f'用整数对引理可得 '
+                      + math(f'({axes}) = (a,b)*({u},{v})^{exponent}') + '。'
+                      f'其中 {math(f"Q({u},{v}) = {root}")}，'
+                      f'{math(f"gcd({u},{v}) = 1")}。')
+            signs = '将总负号吸收到奇次幂中，' if exponent % 2 else ''
+            paragraph(f'枚举 {math(f"Q(a,b) = {p}")} 的整数解，{signs}需要检查 '
+                      f'{len(branches)} 种系数。')
+        else:
+            d = {(1, 0, 1): 1, (1, 0, 2): 2}.get(coeffs, 3)
+            if diag:
+                paragraph(f'对角型 {math(form)} 经 Eisenstein 坐标 '
+                          f'{math(f"({axes_tuple[0]}+{axes_tuple[1]},2{axes_tuple[1]})")} '
+                          f'（$w^2+w+1=0$ 的环）对应 Eisenstein 范数，两范数相等；'
+                          f'不使用 Z[√-3] 次序的乘法。')
+            else:
+                paragraph(f'令 {math("Q(u,v) = " + form)}，使用文末定义的整数对乘法。')
+            if p == 1:
+                ring = 'Eisenstein 环中' if diag else '环中'
+                paragraph(f'单位模式在{ring}取平凡除数 {math("(1,0)")}，其范数为 1。')
+            elif diag:
+                paragraph(f'取 Eisenstein 整数对 {math(f"({r},{s})")}，其 Eisenstein 范数为 {p}。'
+                          f'枚举模 {p} 的相容坐标可验，映射后的整数对被它整除。')
+            else:
+                paragraph(f'取 {math(f"({r},{s})")}，它的范数为 {p}。'
+                          f'枚举模 {p} 的坐标可验，只要 {p} 整除 {math("Q(" + axes + ")")}，'
+                          f'这个整数对就整除 {math(f"({axes})")}。')
+            away = f'gcd({root},{2*d}) = 1' if (p == 1 or diag) else f'gcd({root},{p}) = 1'
+            paragraph(f'由 {math(premise)}、两坐标互素和 {math(away)}，'
+                      f'用整数对引理可得 '
+                      + (math(f'({axes}) = (a,b)*({u}+{v},2{v})^{exponent}（Eisenstein 幂）')
+                         if diag else
+                         math(f'({axes}) = (a,b)*({u},{v})^{exponent}')) + '。'
+                      f'其中 {math(f"Q({u},{v}) = {root}")}，'
+                      f'{math(f"gcd({u},{v}) = 1")}。')
+            signs = '将总负号吸收到奇次幂中，' if exponent % 2 else ''
+            if diag:
+                paragraph(f'枚举 Eisenstein 范数为 {p} 且模 2 同余 (1,0) 的系数 (a,b)'
+                          f'（整数像约束），{signs}需要检查 {len(branches)} 种系数。')
+            elif p == 1:
+                paragraph(f'枚举 {math("Q(a,b) = 1")} 的整数解（单位），{signs}需要检查 '
+                          f'{len(branches)} 种系数。')
+            else:
+                paragraph(f'枚举 {math(f"Q(a,b) = {p}")} 的整数解，{signs}需要检查 '
+                          f'{len(branches)} 种系数。')
         for label, child in sorted(branches.items(), key=lambda pair: _size(pair[1])):
             paragraph('#' * (level+1) + ' ' + math('(a,b) = ' + label))
             paragraph('展开整数对的幂得到 ' + math(child['facts'][0]['fact']) + '。')
-            _tree(child, records, lines, level+2, next_states[label])
+            _tree(child, records, lines, level+2, next_states[label], modes)
+    elif op == 'PDIVIDE':
+        value = state.at(i, Value)
+        p = args[0]
+        paragraph(f'对 {math(premise)} 与素数 {p}：或 {p} 整除 {math(value.root)}，'
+                  f'或 {math(value.root)} 与 {p} 互素，二者必居其一，按此分情况。')
+        for label, child in branches.items():
+            paragraph('#' * level + ' ' + math(label))
+            _tree(child, records, lines, level + 1, next_states[label], modes)
     elif op in ('GCD', 'PARITY'):
         eq = state.at(i)
         pair = eq.gcd_pair if op == 'GCD' else [term.atom[0] for term in eq.lhs]
@@ -101,12 +166,14 @@ def _tree(node, earlier, lines, level, state):
                 continue
             label = join(r for r in child['facts'] if r['by'] in ('CASE', 'GCD'))
             paragraph('#' * level + ' ' + label)
-            _tree(child, records, lines, level + 1, next_states[key])
+            _tree(child, records, lines, level + 1, next_states[key], modes)
     else:
         child = branches['next']
         rows = child['facts']
         after = next_states['next']
-        if op == 'ORIENT':
+        if op == 'VALUE':
+            paragraph(f'把 {math(premise)} 按定义读成齐次式 {fact(rows[0]["fact"])}，不增加假设。')
+        elif op == 'ORIENT':
             p, = args
             (x, k), (y, _), (z, _) = state.at(i).powers
             m = p*p
@@ -124,17 +191,48 @@ def _tree(node, earlier, lines, level, state):
                       f'{math(f"0 < {w} <= {z}")}。')
         elif op == 'DISTRIBUTE':
             value = state.at(i, Value)
-            p = state.at(args[0], Multiple).prime
-            _, (line,), q = factor(value.form)
-            a, b = line.coeffs
-            product = f'({line.text(value.axes)})({q.text(value.axes)}) = {value.root}^{value.exponent}'
-            paragraph('分解为 ' + math(product) + '。奇次幂严格递增，因此底数和为正，余因子也为正。'
-                      f'若有公共素因子，则模这个素数时，两坐标是 {math(f"({b},{-a})")} 的非零倍数。'
-                      '因此该素数整除余因子在这点的值 '
-                      f'{abs(q.value(b,-a))}。')
-            paragraph(f'因 {p} 整除 {math(value.root)}，逐一检查模 {p*p} 的相容剩余类，'
-                      f'余因子恰含一个因子 {p}。其他素因子只在一侧出现。'
-                      f'比较两侧的素因子指数，得到 {join(rows[:3])}，从而 {fact(rows[3]["fact"])}。')
+            evidence = next((rec.fact for rec in after.records[after.start:]
+                             if getattr(rec.fact, 'pseudo_quotient', None) is not None
+                             and hasattr(rec.fact, 'remainder')), None)
+            if evidence is None:
+                p = state.at(args[0], Multiple).prime
+                _, (line,), q = factor(value.form)
+                a, b = line.coeffs
+                product = f'({line.text(value.axes)})({q.text(value.axes)}) = {value.root}^{value.exponent}'
+                paragraph('分解为 ' + math(product) + '。奇次幂严格递增，因此底数和为正，余因子也为正。'
+                          f'若有公共素因子，则模这个素数时，两坐标是 {math(f"({b},{-a})")} 的非零倍数。'
+                          '因此该素数整除余因子在这点的值 '
+                          f'{abs(q.value(b,-a))}。')
+                paragraph(f'因 {p} 整除 {math(value.root)}，逐一检查模 {p*p} 的相容剩余类，'
+                          f'余因子恰含一个因子 {p}。其他素因子只在一侧出现。'
+                          f'比较两侧的素因子指数，得到 {join(rows[:3])}，从而 {fact(rows[3]["fact"])}。')
+            else:
+                modes.add('distribute_new')
+                added_values = [rec.fact for rec in after.records[after.start:]
+                                if isinstance(rec.fact, Value)]
+                added_eqs = [rec.fact for rec in after.records[after.start:]
+                             if isinstance(rec.fact, Equation)]
+                lhs, rhs = added_values[0], added_values[1]
+                a, b = evidence.linear.coeffs
+                g0 = gcd(a, b) or 1
+                primitive = Form((a // g0, b // g0))
+                pa, pb = primitive.coeffs
+                m = evidence.quotient.degree
+                axis_name = value.axes[1] if evidence.axis == 'Y' else value.axes[0]
+                lead = pa if evidence.axis == 'Y' else pb
+                rem = evidence.remainder
+                rem_term = f'+ {rem}*{axis_name}^{m}' if rem >= 0 else f'- {abs(rem)}*{axis_name}^{m}'
+                pseudo = (f'{lead}^{m}*({evidence.quotient.text(value.axes)}) = '
+                          f'({primitive.text(value.axes)})({evidence.pseudo_quotient.text(value.axes)}) '
+                          f'{rem_term}')
+                content_prefix = '' if evidence.content == 1 else f'{evidence.content}*'
+                product = f'{content_prefix}({evidence.linear.text(value.axes)})({evidence.quotient.text(value.axes)})'
+                paragraph('分解为 ' + math(product) + f'，即 {math(str(value))}。'
+                          f'伪除恒等式 {math(pseudo)} 表明，两因子的任一公因数整除界 {math(str(evidence.bound))}；'
+                          f'余因子取符号 {evidence.sign} 后恒为正，一次因子取相应符号后也为正。')
+                paragraph(f'例外素数（该界、右侧系数与内容的素因子）的赋值余数在全部相容本原剩余类上一致，'
+                          f'结合根在素数 {evidence.prime} 处的已知整除性，得到 {math(str(lhs))}、{math(str(rhs))}，'
+                          f'从而 {math(str(added_eqs[0]))}。')
         elif op == 'COMPOSE':
             paragraph(f'代入 {math(premise)} 得 {fact(rows[0]["fact"])}。')
         elif op == 'ABS':
@@ -193,7 +291,7 @@ def _tree(node, earlier, lines, level, state):
                       '由同次幂整除性质，可以写成 ' +
                       join(r for r in rows if r['by'] in ('DIV', 'POW')) +
                       f'。代回约去 {divisor}，得到 {fact(rows[3]["fact"])}。')
-        _tree(child, records, lines, level, after)
+        _tree(child, records, lines, level, after, modes)
 
 
 def _size(node):
@@ -223,10 +321,15 @@ def markdown(result):
            else '所有新变量均取正整数。'), ''
     ]
     state = saturate(State(parse(cert['candidate']), set(cert['rules']), parse(cert['goal']).names))
-    _tree(cert['tree'], {}, lines, 3, state)
+    modes = set()
+    _tree(cert['tree'], {}, lines, 3, state, modes)
     lines.extend(['## 结论', '', f'所有情形都导致矛盾。因此 {candidate} 无正整数解，原方程 {goal} 也无正整数解。', ''])
-    if _uses(cert['tree'], 'NORM'):
+    if 'classic' in modes:
         lines.extend([NORM_LEMMA, ''])
+    if 'new' in modes:
+        lines.extend([NORM_LEMMA_NEW, ''])
+    if 'distribute_new' in modes:
+        lines.extend([DISTRIBUTE_LEMMA, ''])
     lines.extend(['## 搜索记录', ''])
     counts = totals(result)
     lines.extend([f'核验通过。最长分支为 {result["depth"]} 步。'
@@ -272,3 +375,19 @@ $$
 把单位并入 $D$，就有 $P=(a,b)G^k$，其中 $Q(a,b)=p$、$Q(G)=f$。若某整数大于 1 且整除 $G$ 的两个坐标，它也会整除 $P$ 的两个坐标，故 $G$ 两坐标互素。由 $2Q(a,b)\ge a^2+b^2$ 可知系数可穷举。
 
 关于 $t=-1$ 时的范数和带余除法，另见 [Clark 大学代数讲义，第 86 页](https://mathcs.clarku.edu/~djoyce/ma225/algebra.pdf#page=96)。"""
+
+
+NORM_LEMMA_NEW = r"""## 整数对引理（单位模式、对角型与 $\mathbb Z[\sqrt{-2}]$）
+
+设 $d=1$ 时环为 $\mathbb Z[i]$、范数 $Q(u,v)=u^2+v^2$；$d=2$ 时环为 $\mathbb Z[\sqrt{-2}]$、范数 $Q(u,v)=u^2+2v^2$，乘法 $(a,b)(c,d)=(ac-2bd,ad+bc)$；$d=3$ 时环为 Eisenstein 环 $\mathbb Z[\omega]$（$\omega^2+\omega+1=0$）、范数 $Q(u,v)=u^2-uv+v^2$，乘法 $(a,b)(c,d)=(ac-bd,ad+bc-bd)$。三环均关于范数是欧几里得的：按坐标取最近整数，误差范数至多 $3/4$。
+
+对角型 $x^2+3y^2$ 经坐标 $(A,B)=(x+y,2y)$ 对应 Eisenstein 范数 $A^2-AB+B^2$，两范数相等，不使用次序 $\mathbb Z[\sqrt{-3}]$（它不是唯一分解整环）。若 $\gcd(x,y)=1$ 且 $x^2+3y^2$ 为奇数，则 $x,y$ 异奇偶，$(x+y,2y)$ 本原。
+
+设整数对 $P$ 坐标互素，$Q(P)=s f^k$。两种模式：$s=p$ 为分歧素数且环判别式绝对值是 $p$ 的正整数次幂、$p\nmid f$，先由模 $p$ 枚举得范数 $p$ 的除数 $D$ 写 $P=DU$；或 $s=1$ 且 $\gcd(f,2d)=1$，取 $D=1$。以下同：若 $V\mid U,\bar U$，则 $Q(V)$ 同时整除 $f^k$ 与 $s_0^2\cdot|\mathrm{disc}|$（$U=(r,s_0)$），而 $\gcd(s_0,f)=1$ 且 $\gcd(f,\mathrm{disc})=1$，故 $V$ 是单位。令 $G=\gcd(U,f)$：由 $(\alpha x+\beta y)^{m+n-1}=1$ 的展开知互素元的任意幂仍互素，故 $\gcd(U^k,f^k)$ 与 $G^k$ 只差单位；又 $f^k=U\bar U$，$\gcd(U^k,U\bar U)=U\gcd(U^{k-1},\bar U)$ 且后一因子为单位，所以 $G^k$ 与 $U$ 只差单位。于是 $P=(a,b)G^k$，$Q(G)=f$，$G$ 坐标互素。奇次幂吸收总负号，偶次幂保留全部单位倍分支。
+
+对角 $d=3$ 时再取单位 $\delta$ 使 $H=\delta G$ 的第二坐标为偶数（模 2 时 $G$ 非零，$\delta$ 可取 $\mathbb F_4^*$ 中的逆），记 $H=(p+q,2q)$。则系数须同余 $(1,0)\pmod 2$（整数像约束），此时 $H^k$ 的第二坐标系数全偶，对角像为整数齐次式并满足 $A^2+3B^2=s(u^2+3v^2)^k$。"""
+
+
+DISTRIBUTE_LEMMA = r"""## 一次因子分配（伪除与赋值）
+
+设二元齐次式 $F=c\cdot L\cdot Q$，$L$ 为一次因子，$Q$ 为余因子。取 $L$ 的本原方向 $L'$，伪除恒等式为 $a'^m Q=L'H+R\,Y^m$（$m=\deg Q$，首项系数为零时交换 $X,Y$ 角色），其中 $R=Q(-b',a')$。在互素整数点上，两因子的任一公因数整除 $|g_0 R|$（$g_0=\gcd$ 方向系数）。记此界为 $M$，只须对 $M$、右侧系数与 $c$ 的素因子逐个在模 $\ell^{\mu+1}$（$\mu=v_\ell(M)$）下枚举本原代表元 $(1,v)$ 与 $(u,1)$：最小赋值不超过 $\mu$ 故精确，另一赋值由总和同余决定。全部相容类的余数对相同（在已知根整除性下）时分配才确定；余因子须恒号（二次正定、偶次非负系数或奇次幂和商给出三个可核验的充分条件）。"""

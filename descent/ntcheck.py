@@ -618,6 +618,8 @@ def _derive(rule, premises, aux, domains):
         require(all(domains.get(v) == 'posint' for term in poly for v in set(term)),
                 '变量必须均为正整数域')
         return {'kind': 'nonzero', 'poly': encode_poly(poly)}
+    if rule == 'residue_obstruction':
+        return _derive_residue_obstruction(premises, aux, domains)
     if rule in ('mod_enum_congruent', 'mod_enum_not_congruent', 'mod_enum_not_divides',
                 'mod_enum_exists', 'mod_enum_not_both'):
         return _derive_mod_enum(rule, premises, aux, domains)
@@ -1026,6 +1028,10 @@ def _derive(rule, premises, aux, domains):
             else:
                 require(False, '模枚举矛盾前提类型不符')
         variables = sorted(variables)
+        # 有限剩余类枚举只对整数赋值成立：实数域变量（如 2x=1 在实数域有解）
+        # 剩余类为空不能推出矛盾，混合域/缺失域同样拒绝（与 _derive_mod_enum 同口径）。
+        require(all(domains.get(v) in ('int', 'nnint', 'posint') for v in variables),
+                '模枚举矛盾要求全部变量为整数域')
         enum_modulus = int(aux['enum_modulus'])
         require(enum_modulus >= 2 and enum_modulus ** len(variables) <= 300000,
                 '模枚举规模过大')
@@ -1128,8 +1134,40 @@ def _derive(rule, premises, aux, domains):
     raise InvalidProof(f'未知规则 {rule}')
 
 
+def _derive_residue_obstruction(premises, aux, domains):
+    """二次型非剩余障碍 -> false（C 模式目标 false 的桥接规则）。
+
+    独立重放：从所引前提事实按原顺序重建 gamma与作用域（域取最弱
+    整数类映射），再调用 qshift.verify 核验 residue_obstruction
+    节点，不运行搜索。数学依据与适用条件见 qshift_bridge 文档。
+    """
+    require(isinstance(aux, dict) and set(aux) == {'node'}, '障碍规则须只带 node 证据')
+    require(bool(premises) and all(isinstance(p, dict) for p in premises),
+            '障碍规则缺少前提事实')
+    from . import qshift_bridge as bridge
+    from .qformula import FalseF, free_vars as _free_vars
+    translated = bridge.gamma_from_nt_facts(premises, strict=True)
+    require(translated is not None, '障碍前提无法重建作用域')
+    gamma, _indices = translated
+    variables = sorted({v for f in gamma for v in _free_vars(f)})
+    domain = bridge.nt_domain(domains, variables)
+    require(domain is not None, '障碍规则要求全部变量为整数类域')
+    require(bridge.applicable(gamma, FalseF(), domain), '障碍前提不满足适用条件')
+    try:
+        bridge.verify(aux['node'], gamma, domain, FalseF())
+    except Exception as error:
+        raise InvalidProof(f'二次型障碍证据无法核验：{error}') from error
+    return {'kind': 'false'}
+
+
 _FILTER_KINDS = ('congruent', 'divides', 'not_divides', 'coprime', 'gcd_eq',
                  'valuation_ge', 'valuation_eq', 'valuation_mod')
+
+
+def _bounded_prime(p):
+    """valuation 素数防护：假定 p 已是 int；p<2（含 0/-2）或超过有界
+    试除范围（>10^8，试除至多 10000）一律弱化跳过，绝不除零/无界试除。"""
+    return type(p) is int and 2 <= p <= 10 ** 8 and _is_prime(p)
 
 
 def _make_filter_descriptors(filter_facts, enum_modulus):
@@ -1158,12 +1196,12 @@ def _make_filter_descriptors(filter_facts, enum_modulus):
                 descriptors.append(('coprime', decode_poly(fact['a']),
                                     decode_poly(fact['b']), primes))
         elif kind == 'valuation_ge':
-            p = int(fact['prime'])
-            if int(fact['bound']) >= 1 and enum_modulus % p == 0:
+            p = fact['prime']
+            if _bounded_prime(p) and int(fact['bound']) >= 1 and enum_modulus % p == 0:
                 descriptors.append(('vge1', decode_poly(fact['expr']), p, 0))
         elif kind == 'valuation_eq':
-            p = int(fact['prime'])
-            if int(fact['bound']) >= 0 and enum_modulus % p == 0:
+            p = fact['prime']
+            if _bounded_prime(p) and int(fact['bound']) >= 0 and enum_modulus % p == 0:
                 descriptors.append(('veq0' if int(fact['bound']) == 0 else 'veqge',
                                     decode_poly(fact['expr']), p, 0))
         elif kind == 'valuation_mod':

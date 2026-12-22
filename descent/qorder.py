@@ -2,7 +2,8 @@
 
 只重算证书，不导入搜索模块。证书乘积恒等式由等式前提的常数系数线性组合
 给出；因子与积的符号由可重放的符号证据给出（线性组合、积的同号因子、
-偶次单项式）。主目标是单个严格/非严格 Atom：X*Y=Z、Y 恒非零、Z 的符号
+偶次单项式；正整数域中非零单项式平方在组合中亦严格正，差的平方不然）。
+主目标是单个严格/非严格 Atom：X*Y=Z、Y 恒非零、Z 的符号
 决定 X 的符号，进而核对目标。
 
 节点格式（JSON）::
@@ -129,6 +130,10 @@ def _combination_signs(payload, gamma, params, domain):
         base = _poly(s['poly'], params, '平方底多项式')
         p_ev = add(p_ev, power(base, 2), coeff)
         weak = True
+        # 正整数域中非零单项式底必非零，其平方严格正；多项式底（如差）
+        # 可为零，自然/整数/实数域的变量单项式也可为零，均只给非严格性。
+        if domain == 'positive' and len(base) == 1:
+            strict = True
     offset = _num(payload['offset'])
     _req(offset >= 0, '常数偏移必须非负')
     if offset:

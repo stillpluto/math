@@ -6,7 +6,7 @@ from itertools import combinations, product
 from .algebra import Equation, var
 from .forms import Multiple, PrimeTo, Representation, Value
 
-RULES = frozenset('EQ DIV POW GCD COP MOD CASE SQ PY ORD MIN FACTOR NORM POWER CONJ'.split())
+RULES = frozenset('EQ DIV POW GCD COP MOD CASE SQ PY ORD MIN FACTOR NORM POWER CONJ NTRES'.split())
 
 
 class InvalidProof(ValueError):
@@ -78,6 +78,7 @@ class State:
         self.cop_checked = {}
         self.used = set()
         self.start = 0
+        self._nt_snapshot = None
         self.add(goal, 'MIN')
 
     def child(self):
@@ -90,6 +91,7 @@ class State:
         other.cop_checked = self.cop_checked.copy()
         other.used = self.used.copy()
         other.start = len(self.records)
+        other._nt_snapshot = getattr(self, '_nt_snapshot', None)
         return other
 
     def needs(self, *names):
@@ -221,6 +223,38 @@ def _coprimality(state, i, eq):
                     state.add(Coprime(other, factor), 'COP', ref, i)
 
 
+def _nt_step(state):
+    """NT 同余回流：仅当 NTRES 与 MOD 都启用时运行（禁用项检查）。
+
+    clash 经 qcheck 独立核验后记为 Conflict；promotion 中能译为
+    Parity 的记为新事实。refs 为 gamma 对应的全部记录编号，与旧
+    MOD 推理同形。未启用 NTRES 的旧证书在回放时不产生这些记录，
+    编号与事实序列不变；启用时搜索与回放共用 saturate，确定性
+    复现同序列。不传 deadline，保证记录级确定性。
+    """
+    if 'NTRES' not in state.rules or 'MOD' not in state.rules:
+        return
+    from . import branches
+    if not branches.nt_applicable(state):
+        return
+    snapshot = tuple(rec.fact for rec in state.records)
+    if getattr(state, '_nt_snapshot', None) == snapshot:
+        return
+    gamma, refs = branches.state_gamma(state)
+    # 有界局部分析（累计枚举 <=512、按 gamma 缓存），不走完整 analyze；
+    # 结果是 gamma 的确定性函数，搜索与回放同源复现。
+    clash, promotions = branches.local_analysis(gamma, 'positive')
+    if clash is not None:
+        if not any(isinstance(rec.fact, Conflict) for rec in state.records):
+            state.add(Conflict('NT 同余枚举无相容剩余类'), 'NTRES', *refs)
+    else:
+        for goal, _node in promotions:
+            fact = branches.parity_from_atom(goal)
+            if fact is not None and fact not in state.index:
+                state.add(fact, 'NTRES', *refs)
+    state._nt_snapshot = tuple(rec.fact for rec in state.records)
+
+
 def saturate(state):
     while True:
         before = len(state.records)
@@ -237,5 +271,6 @@ def saturate(state):
             pair = Coprime(common.a, common.b)
             if pair in state.index:
                 state.add(Conflict('最大公因数同时等于 1 和大于 1'), 'GCD', i, state.ref(pair))
+        _nt_step(state)
         if len(state.records) == before or any(state.facts(Conflict)):
             return state

@@ -139,17 +139,19 @@ def _extract(state, i, rule='SQ'):
 
 
 # 分支规则与单后继规则都是无状态的。证书回放只调用指定规则，不枚举候选。
-BRANCH = {'GCD': _gcd, 'PARITY': _parity, 'NORM': binary.norm_cases}
+BRANCH = {'GCD': _gcd, 'PARITY': _parity, 'NORM': binary.norm_cases,
+          'PDIVIDE': binary.pdivide}
 SINGLE = {'SCALE': _scale, 'PY': _pythagorean, 'SUB': _substitute, 'CONJ': _conjugate,
           'CANCEL': _cancel, 'SQ': _extract, 'POWER': lambda s, i: _extract(s, i, 'POWER'),
           'ORIENT': binary.orient, 'DISTRIBUTE': binary.distribute,
+          'VALUE': binary.value_from_equation,
           'COMPOSE': binary.compose, 'ABS': binary.absolute_factors}
 
 
 def apply(state, action):
     op, *ids = action
     require(op in BRANCH or op in SINGLE, f'未知规则 {op}')
-    require(len(ids) == (2 if op in ('SCALE', 'SUB', 'CONJ', 'ORIENT', 'DISTRIBUTE', 'COMPOSE') else 1),
+    require(len(ids) == (2 if op in ('SCALE', 'SUB', 'CONJ', 'ORIENT', 'DISTRIBUTE', 'PDIVIDE', 'COMPOSE') else 1),
             '前提数量不对')
     if op in BRANCH:
         children = BRANCH[op](state, *ids)

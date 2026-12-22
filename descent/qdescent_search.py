@@ -5,6 +5,9 @@
 另一根与两条序分支（大变量跳跃）；保留约束只取自由变量不含跳跃变量对的
 gamma 原子。候选节点先经 qdescent.verify 独立重放，失败才尝试寻找
 Rest 正性/基例的非负组合证书，仍不通过即返回 None（搜索失败，不是反例）。
+positive 域分支在 Rest 已由 plain 判定或 rest_combination 证明后，附带
+product_order 节点消去另一根正性（见 _attach_other_root_order）；附件失败
+时剥离后仍可返回 plain 节点，不改变原搜索能力与旧证书格式。
 """
 from __future__ import annotations
 
@@ -15,7 +18,7 @@ from string import ascii_letters
 
 from .qlinear import solve as _solve
 from .statement import DOMAINS, add, mono, power, replace, scale
-from .qformula import Atom, And, FalseF, Not, free_vars, poly_to_json, poly_vars
+from .qformula import Atom, And, FalseF, Not, atom, free_vars, poly_to_json, poly_vars
 from . import qdescent as qd
 
 
@@ -214,6 +217,16 @@ def _try_build(gamma, goal, domain, source, eq_ref, eq_path, Fraw):
             node['eq_ref'] = eq_ref
             if eq_path:
                 node['eq_path'] = list(eq_path)
+        # Rest 已由 plain 证明的分支附另一根正性乘积序节点; 附件不可用时
+        # 剥离附件仍返回原 plain 节点 (搜索能力不回退)。
+        for br, (L, S) in zip(branches, ((u, v), (v, u))):
+            Rest = qd.rest_poly(Dpoly, Epoly, S)
+            if qd._rest_plain_ok(Rest, kept_pairs, domain, S):
+                _attach_other_root_order(br, kept_pairs, Fnorm, B, Dpoly, Epoly, L, S, domain)
+        if _accepts(node, gamma, domain, goal):
+            return node
+        for br in branches:
+            br.pop('other_root_order', None)
         if _accepts(node, gamma, domain, goal):
             return node
         # 尝试补 Rest 正性 / 含参基例组合后再验收
@@ -236,6 +249,16 @@ def _try_build(gamma, goal, domain, source, eq_ref, eq_path, Fraw):
                 if comb is not None:
                     br['combination'] = comb
                     improved = True
+        # rest_combination 已证 Rest>0 的分支同样可附乘积序附件
+        for br, (L, S) in zip(node2['branches'], ((u, v), (v, u))):
+            Rest = qd.rest_poly(Dpoly, Epoly, S)
+            if ('rest_combination' in br
+                    or qd._rest_plain_ok(Rest, kept_pairs, domain, S)):
+                _attach_other_root_order(br, kept_pairs, Fnorm, B, Dpoly, Epoly, L, S, domain)
+        if improved and _accepts(node2, gamma, domain, goal):
+            return node2
+        for br in node2['branches']:
+            br.pop('other_root_order', None)
         if improved and _accepts(node2, gamma, domain, goal):
             return node2
     return None
@@ -245,6 +268,37 @@ def _accepts(node, gamma, domain, goal):
     try:
         json.dumps(node)
         return qd.verify(node, gamma, domain, goal) is True
+    except Exception:
+        return False
+
+
+def _attach_other_root_order(br, kept_pairs, Fnorm, B, Dpoly, Epoly, L, S, domain):
+    """positive 域分支附件: 以乘积序消去另一根正性, 成功时写入 br 并返回 True。
+
+    调用方必须已证明 Rest(S)>0 (plain 判定或 rest_combination 已附在分支),
+    且本附件在 qdescent.verify 中同样先重演该证明、后把 Rest>0 加入
+    qorder 的 gamma。gamma_q 布局与核验侧逐字一致: kept 原子 (按
+    kept_refs 顺序) + 方程 Fnorm=0 + Rest>0 + 分支序 L>=S。
+    数学: L*L'=Rest-F/A (A 为归一化前二次系数), F=0 且 L>0、Rest>0 时
+    由 qorder_search.propose_composite 给出 L'>0 的 product_order 节点。
+    不声称 L'<L: 其上界 Rest<L^2 在分支内未证 (Ip>=0 恰是其反面),
+    只在基例 case 系统内由 Ip>=0 参与矛盾, 不在此附件中引用。
+    构造失败返回 False 且不改分支, 调用方回退原 plain 节点。
+    """
+    if domain != 'positive':
+        return False
+    try:
+        from .qorder_search import propose_composite
+        other = qd.other_root_poly(B, Dpoly, L, S)
+        Rest = qd.rest_poly(Dpoly, Epoly, S)
+        gamma_q = tuple(at for _i, at in kept_pairs) + (
+            atom(Fnorm, '='), atom(Rest, '>'),
+            atom(add(mono(L), mono(S), -1), '>='))
+        node = propose_composite(gamma_q, atom(other, '>'), domain)
+        if node is None:
+            return False
+        br['other_root_order'] = node
+        return True
     except Exception:
         return False
 

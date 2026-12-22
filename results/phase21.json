@@ -1,0 +1,2507 @@
+{
+  "base": "7b9ec03608a4ea0a7a6c6ee36fa350d2adb2cc93",
+  "interpreter": "3.14.10",
+  "inputs": {
+    "diophantine_benchmark.py": "42b629cb655f663c2f8b75e38da7db664993fb43a8becc746410c51db786bf59",
+    "diophantine_elementary.json": "e593b37fdb40dd546007f69b83f1f319b71d361966ec8eac4ee386b8783b053c"
+  },
+  "tests": {
+    "baseline": 842,
+    "final": 1147,
+    "added": 305,
+    "missing": [],
+    "duplicate": [],
+    "lean_tests": 24,
+    "lean_skipped": 2,
+    "shards": {
+      "nt0": [
+        "tests.test_phase10diag.Blind20Tests.test_blind_fact"
+      ],
+      "nt1": [
+        "tests.test_phase10diag.Blind20Tests.test_blind_bidir"
+      ],
+      "nt2": [
+        "tests.test_phase10diag.Phase10DiagTests",
+        "tests.test_phase10diag.CheckerGuardTests"
+      ],
+      "nt3": [
+        "tests.test_bidir",
+        "tests.test_ntcheck_soundness",
+        "tests.test_ntkernel",
+        "tests.test_phase9"
+      ],
+      "plans": [
+        "tests.test_kernel_planproof",
+        "tests.test_planner_interface",
+        "tests.test_proofplan"
+      ],
+      "inv": [
+        "tests.test_conjecture",
+        "tests.test_conjecture2",
+        "tests.test_discovery",
+        "tests.test_familycheck",
+        "tests.test_invariant"
+      ],
+      "routes": [
+        "tests.test_descent",
+        "tests.test_descent_policy",
+        "tests.test_generic_descent",
+        "tests.test_kernel_branches",
+        "tests.test_kernel_distribution",
+        "tests.test_kernel_norms",
+        "tests.test_kernel_route",
+        "tests.test_mixed",
+        "tests.test_odd",
+        "tests.test_phase7",
+        "tests.test_prover",
+        "tests.test_scaling",
+        "tests.test_server"
+      ],
+      "other": [
+        "tests.test_audit",
+        "tests.test_benchmark15",
+        "tests.test_benchmark17",
+        "tests.test_cases",
+        "tests.test_coefficients",
+        "tests.test_conjecture_log",
+        "tests.test_constructive",
+        "tests.test_entry",
+        "tests.test_euclid",
+        "tests.test_factorproof",
+        "tests.test_frozen",
+        "tests.test_geometry",
+        "tests.test_lemma_bank",
+        "tests.test_lemma_cone",
+        "tests.test_lemma_match",
+        "tests.test_lemma_net",
+        "tests.test_lemma_products",
+        "tests.test_lemma_reduce",
+        "tests.test_lemma_refresh",
+        "tests.test_lemma_residual",
+        "tests.test_lemma_sources",
+        "tests.test_lemma_squares",
+        "tests.test_lemma_trace",
+        "tests.test_lemma_weights",
+        "tests.test_local_bank",
+        "tests.test_phase115_soundness",
+        "tests.test_phase116_soundness",
+        "tests.test_phase117_replay",
+        "tests.test_phase117_soundness",
+        "tests.test_phase18_benchmark",
+        "tests.test_phase18_rank",
+        "tests.test_phase18_transfer",
+        "tests.test_phase5",
+        "tests.test_phase6",
+        "tests.test_plan_witness",
+        "tests.test_power_witness",
+        "tests.test_refine",
+        "tests.test_reuse",
+        "tests.test_search17",
+        "tests.test_transfer15",
+        "tests.test_valuation_proof",
+        "tests.test_whitelist",
+        "tests.test_witness_scope",
+        "test_phase115_independent"
+      ],
+      "quant": [
+        "tests.test_arithmetic_entry",
+        "tests.test_arithmetic_integration",
+        "tests.test_arithmetic_syntax",
+        "tests.test_kernel_bridges",
+        "tests.test_kernel_guards",
+        "tests.test_kernel_halves",
+        "tests.test_kernel_logicbound",
+        "tests.test_kernel_obstacles",
+        "tests.test_kernel_orders",
+        "tests.test_kernel_residues",
+        "tests.test_qdescent",
+        "tests.test_qorder",
+        "tests.test_qprime",
+        "tests.test_qpromotion",
+        "tests.test_qroots",
+        "tests.test_qshift",
+        "tests.test_quantified"
+      ],
+      "ordersign": [
+        "tests.test_kernel_ordersign"
+      ]
+    }
+  },
+  "original": [
+    {
+      "total": 10,
+      "proved": [
+        "T3_sum_of_two_squares_mod4",
+        "T4_fermat_n4"
+      ],
+      "timeout": [],
+      "failed": [
+        "T1_bezout_linear",
+        "T2_pythagorean_triples",
+        "T5_markov_vieta_jumping",
+        "T6_sophie_germain_quartic",
+        "T7_mordell_x3_plus_7",
+        "T8_fermat_two_squares",
+        "T9_pell_existence",
+        "T10_lagrange_four_squares"
+      ],
+      "elapsed_s": 27.205
+    },
+    {
+      "total": 10,
+      "proved": [
+        "T3_sum_of_two_squares_mod4",
+        "T4_fermat_n4",
+        "T7_mordell_x3_plus_7"
+      ],
+      "timeout": [],
+      "failed": [
+        "T1_bezout_linear",
+        "T2_pythagorean_triples",
+        "T5_markov_vieta_jumping",
+        "T6_sophie_germain_quartic",
+        "T8_fermat_two_squares",
+        "T9_pell_existence",
+        "T10_lagrange_four_squares"
+      ],
+      "elapsed_s": 24.846
+    }
+  ],
+  "instrumented": [
+    {
+      "total": 10,
+      "proved": [
+        "T3_sum_of_two_squares_mod4",
+        "T4_fermat_n4"
+      ],
+      "timeout": [],
+      "failed": [
+        "T1_bezout_linear",
+        "T2_pythagorean_triples",
+        "T5_markov_vieta_jumping",
+        "T6_sophie_germain_quartic",
+        "T7_mordell_x3_plus_7",
+        "T8_fermat_two_squares",
+        "T9_pell_existence",
+        "T10_lagrange_four_squares"
+      ],
+      "elapsed_s": 28.684
+    },
+    {
+      "total": 10,
+      "proved": [
+        "T3_sum_of_two_squares_mod4",
+        "T4_fermat_n4",
+        "T7_mordell_x3_plus_7"
+      ],
+      "timeout": [],
+      "failed": [
+        "T1_bezout_linear",
+        "T2_pythagorean_triples",
+        "T5_markov_vieta_jumping",
+        "T6_sophie_germain_quartic",
+        "T8_fermat_two_squares",
+        "T9_pell_existence",
+        "T10_lagrange_four_squares"
+      ],
+      "elapsed_s": 28.402
+    }
+  ],
+  "diophantine": {
+    "T1_bezout_linear/parse_gcd": {
+      "before": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.042
+      },
+      "after": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.036
+      }
+    },
+    "T1_bezout_linear/q_gcd_atom": {
+      "before": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 0,
+        "candidates": 0,
+        "verified": null,
+        "elapsed_s": 0.044
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 112,
+        "candidates": 96,
+        "verified": null,
+        "elapsed_s": 1.134
+      }
+    },
+    "T1_bezout_linear/univ_probe": {
+      "before": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 19,
+        "verified": true,
+        "elapsed_s": 0.059,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 19,
+        "verified": true,
+        "elapsed_s": 0.067,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      }
+    },
+    "T2_pythagorean_triples/factored_identity": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.052,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.051,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      }
+    },
+    "T2_pythagorean_triples/four_dvd_y2": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 2,
+        "verified": true,
+        "elapsed_s": 0.051,
+        "rules": {
+          "method": {
+            "RESIDUE": 1
+          },
+          "op": {
+            "RESIDUE": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 2,
+        "verified": true,
+        "elapsed_s": 0.073,
+        "rules": {
+          "method": {
+            "RESIDUE": 1
+          },
+          "op": {
+            "RESIDUE": 1
+          }
+        }
+      }
+    },
+    "T2_pythagorean_triples/nt_pp_extract": {
+      "before": {
+        "kernel": "nt",
+        "status": "unknown",
+        "facts": 783,
+        "verified": null,
+        "elapsed_s": 23.889
+      },
+      "after": {
+        "kernel": "nt",
+        "status": "unknown",
+        "facts": 783,
+        "verified": null,
+        "elapsed_s": 23.773
+      }
+    },
+    "T2_pythagorean_triples/qroots_shape": {
+      "before": {
+        "kernel": "qprove",
+        "status": "proved",
+        "nodes": 1,
+        "candidates": 0,
+        "verified": true,
+        "elapsed_s": 0.07,
+        "rules": {
+          "kind": {
+            "roots": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "proved",
+        "nodes": 1,
+        "candidates": 0,
+        "verified": true,
+        "elapsed_s": 0.066,
+        "rules": {
+          "kind": {
+            "roots": 1
+          }
+        }
+      }
+    },
+    "T2_pythagorean_triples/qroots_no_parity": {
+      "before": {
+        "kernel": "qprove",
+        "status": "proved",
+        "nodes": 1,
+        "candidates": 0,
+        "verified": true,
+        "elapsed_s": 0.099,
+        "rules": {
+          "rule": {
+            "residue_fact": 3
+          },
+          "op": {
+            "|": 3
+          },
+          "kind": {
+            "atom": 3,
+            "roots": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "proved",
+        "nodes": 1,
+        "candidates": 0,
+        "verified": true,
+        "elapsed_s": 0.097,
+        "rules": {
+          "rule": {
+            "residue_fact": 3
+          },
+          "op": {
+            "|": 3
+          },
+          "kind": {
+            "atom": 3,
+            "roots": 1
+          }
+        }
+      }
+    },
+    "T3_sum_of_two_squares_mod4/prove_main": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 5,
+        "verified": true,
+        "elapsed_s": 0.058,
+        "rules": {
+          "method": {
+            "RESIDUE": 1
+          },
+          "op": {
+            "RESIDUE": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 5,
+        "verified": true,
+        "elapsed_s": 0.063,
+        "rules": {
+          "method": {
+            "RESIDUE": 1
+          },
+          "op": {
+            "RESIDUE": 1
+          }
+        }
+      }
+    },
+    "T3_sum_of_two_squares_mod4/nt_false": {
+      "before": {
+        "kernel": "nt",
+        "status": "proved",
+        "facts": 62,
+        "verified": true,
+        "elapsed_s": 0.565,
+        "rules": {
+          "rule": {
+            "valuation_eq_of_constant": 8,
+            "mod_enum_not_divides": 5,
+            "mod_enum_congruent": 2,
+            "congruent_add": 1,
+            "congruent_sub": 1,
+            "contradiction_mod_enum_empty": 1
+          },
+          "kind": {
+            "valuation_eq": 8,
+            "not_divides": 5,
+            "congruent": 4,
+            "eq": 1,
+            "false": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "nt",
+        "status": "proved",
+        "facts": 62,
+        "verified": true,
+        "elapsed_s": 0.82,
+        "rules": {
+          "rule": {
+            "valuation_eq_of_constant": 8,
+            "mod_enum_not_divides": 5,
+            "mod_enum_congruent": 2,
+            "congruent_add": 1,
+            "congruent_sub": 1,
+            "contradiction_mod_enum_empty": 1
+          },
+          "kind": {
+            "valuation_eq": 8,
+            "not_divides": 5,
+            "congruent": 4,
+            "eq": 1,
+            "false": 1
+          }
+        }
+      }
+    },
+    "T4_fermat_n4/prove_main": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 870,
+        "tried": 1649,
+        "verified": true,
+        "elapsed_s": 0.413,
+        "rules": {
+          "method": {
+            "DESCENT": 1
+          },
+          "by": {
+            "COP": 31,
+            "PY": 8,
+            "CASE": 6,
+            "EQ": 6,
+            "MOD": 6,
+            "SQ": 3,
+            "DIV": 2,
+            "GCD": 2,
+            "POW": 2,
+            "MIN": 1
+          },
+          "action": {
+            "SUB": 4,
+            "FALSE": 2,
+            "MIN": 2,
+            "PY": 2,
+            "CANCEL": 1,
+            "GCD": 1,
+            "PARITY": 1,
+            "SCALE": 1,
+            "SQ": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 870,
+        "tried": 1649,
+        "verified": true,
+        "elapsed_s": 0.516,
+        "rules": {
+          "method": {
+            "DESCENT": 1
+          },
+          "by": {
+            "COP": 31,
+            "PY": 8,
+            "CASE": 6,
+            "EQ": 6,
+            "MOD": 5,
+            "SQ": 3,
+            "DIV": 2,
+            "GCD": 2,
+            "NTRES": 2,
+            "POW": 2,
+            "MIN": 1
+          },
+          "action": {
+            "SUB": 4,
+            "FALSE": 2,
+            "MIN": 2,
+            "PY": 2,
+            "CANCEL": 1,
+            "GCD": 1,
+            "PARITY": 1,
+            "SCALE": 1,
+            "SQ": 1
+          }
+        }
+      }
+    },
+    "T5_markov_vieta_jumping/closure_identity": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.06,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.065,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      }
+    },
+    "T5_markov_vieta_jumping/positivity": {
+      "before": {
+        "kernel": "prove",
+        "status": "unknown",
+        "visited": 64,
+        "tried": 83,
+        "verified": null,
+        "elapsed_s": 0.091
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 17,
+        "tried": 22,
+        "verified": true,
+        "elapsed_s": 0.086,
+        "rules": {
+          "method": {
+            "PRODUCT": 1
+          },
+          "rule": {
+            "product_order": 1
+          },
+          "op": {
+            ">": 2,
+            "PRODUCT": 1
+          },
+          "kind": {
+            "combination": 2
+          }
+        }
+      }
+    },
+    "T5_markov_vieta_jumping/strict_descent": {
+      "before": {
+        "kernel": "prove",
+        "status": "unknown",
+        "visited": 64,
+        "tried": 83,
+        "verified": null,
+        "elapsed_s": 0.074
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "unknown",
+        "visited": 64,
+        "tried": 83,
+        "verified": null,
+        "elapsed_s": 0.122
+      }
+    },
+    "T5_markov_vieta_jumping/q_full": {
+      "before": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 12,
+        "candidates": 0,
+        "verified": null,
+        "elapsed_s": 0.473
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 13,
+        "candidates": 0,
+        "verified": null,
+        "elapsed_s": 0.463
+      }
+    },
+    "T6_sophie_germain_quartic/identity": {
+      "before": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.063,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 1,
+        "verified": true,
+        "elapsed_s": 0.084,
+        "rules": {
+          "method": {
+            "IDENTITY": 1
+          },
+          "op": {
+            "IDENTITY": 1
+          }
+        }
+      }
+    },
+    "T6_sophie_germain_quartic/parse_prime": {
+      "before": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.043
+      },
+      "after": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.061
+      }
+    },
+    "T7_mordell_x3_plus_7/prove_main": {
+      "before": {
+        "kernel": "prove",
+        "status": "unknown",
+        "visited": 4,
+        "tried": 21,
+        "verified": null,
+        "elapsed_s": 0.056
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "proved",
+        "visited": 2,
+        "tried": 14,
+        "verified": true,
+        "elapsed_s": 0.145,
+        "rules": {
+          "method": {
+            "NTRES": 1,
+            "enum": 1,
+            "sos": 1,
+            "unit_const": 1
+          },
+          "rule": {
+            "residue_obstruction": 1
+          },
+          "op": {
+            "NTRES": 1
+          },
+          "kind": {
+            "shift": 1
+          }
+        }
+      }
+    },
+    "T7_mordell_x3_plus_7/nt_false": {
+      "before": {
+        "kernel": "nt",
+        "status": "unknown",
+        "facts": 800,
+        "verified": null,
+        "elapsed_s": 0.831
+      },
+      "after": {
+        "kernel": "nt",
+        "status": "proved",
+        "facts": 2,
+        "verified": true,
+        "elapsed_s": 0.095,
+        "rules": {
+          "method": {
+            "enum": 1,
+            "sos": 1,
+            "unit_const": 1
+          },
+          "rule": {
+            "residue_obstruction": 2
+          },
+          "kind": {
+            "eq": 1,
+            "false": 1,
+            "shift": 1
+          }
+        }
+      }
+    },
+    "T7_mordell_x3_plus_7/q_notexists": {
+      "before": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 4,
+        "candidates": 0,
+        "verified": null,
+        "elapsed_s": 1.283
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "proved",
+        "nodes": 4,
+        "candidates": 0,
+        "verified": true,
+        "elapsed_s": 0.229,
+        "rules": {
+          "method": {
+            "enum": 1,
+            "sos": 1,
+            "unit_const": 1
+          },
+          "rule": {
+            "assumption": 2,
+            "exists_elim": 2,
+            "not_intro": 1,
+            "residue_obstruction": 1
+          },
+          "op": {
+            "=": 2
+          },
+          "kind": {
+            "exists": 3,
+            "atom": 2,
+            "proved": 1,
+            "shift": 1
+          }
+        }
+      }
+    },
+    "T8_fermat_two_squares/parse_prime": {
+      "before": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.051
+      },
+      "after": {
+        "kernel": "parse_probe",
+        "status": "rejected",
+        "verified": null,
+        "elapsed_s": 0.043
+      }
+    },
+    "T8_fermat_two_squares/univ_probe": {
+      "before": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 26,
+        "verified": true,
+        "elapsed_s": 0.057,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 26,
+        "verified": true,
+        "elapsed_s": 0.064,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      }
+    },
+    "T9_pell_existence/q_pell": {
+      "before": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 152,
+        "candidates": 96,
+        "verified": null,
+        "elapsed_s": 0.053
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 152,
+        "candidates": 96,
+        "verified": null,
+        "elapsed_s": 0.061
+      }
+    },
+    "T9_pell_existence/univ_probe": {
+      "before": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 11,
+        "tried": 13,
+        "verified": true,
+        "elapsed_s": 0.066,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 11,
+        "tried": 13,
+        "verified": true,
+        "elapsed_s": 0.06,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      }
+    },
+    "T10_lagrange_four_squares/q_lagrange": {
+      "before": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 67,
+        "candidates": 96,
+        "verified": null,
+        "elapsed_s": 0.059
+      },
+      "after": {
+        "kernel": "qprove",
+        "status": "unknown",
+        "nodes": 12,
+        "candidates": 96,
+        "verified": null,
+        "elapsed_s": 0.059
+      }
+    },
+    "T10_lagrange_four_squares/univ_probe": {
+      "before": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 19,
+        "verified": true,
+        "elapsed_s": 0.074,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      },
+      "after": {
+        "kernel": "prove",
+        "status": "disproved",
+        "visited": 17,
+        "tried": 19,
+        "verified": true,
+        "elapsed_s": 0.063,
+        "rules": {
+          "method": {
+            "WITNESS": 1
+          }
+        }
+      }
+    }
+  },
+  "phase7_summary": [
+    {
+      "migration_correct": 8,
+      "blind_by_mode": {
+        "A": 6,
+        "B": 12,
+        "C": 12
+      },
+      "elapsed_s": 56.006,
+      "peak_mb": 26.3
+    },
+    {
+      "migration_correct": 8,
+      "blind_by_mode": {
+        "A": 6,
+        "B": 12,
+        "C": 12
+      },
+      "elapsed_s": 55.359,
+      "peak_mb": 30.1
+    }
+  ],
+  "phase7": {
+    "rename_vars": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.083,
+        "verify_s": 0.0013
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.232,
+        "verify_s": 0.0018
+      }
+    },
+    "swap_lhs_order": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.061,
+        "verify_s": 0.0014
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.221,
+        "verify_s": 0.0018
+      }
+    },
+    "swap_sides": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.066,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.073,
+        "verify_s": 0.0018
+      }
+    },
+    "expanded_squares": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.062,
+        "verify_s": 0.0016
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.073,
+        "verify_s": 0.0018
+      }
+    },
+    "scaled_equation": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.074,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.073,
+        "verify_s": 0.002
+      }
+    },
+    "rename_rhs": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.07,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.081,
+        "verify_s": 0.0018
+      }
+    },
+    "direct_square": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.03,
+        "verify_s": 0.0014
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.033,
+        "verify_s": 0.0018
+      }
+    },
+    "scaling_renamed": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0003
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_scaling_7sum/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_scaling_7sum/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_scaling_7sum/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 1.099,
+        "verify_s": 0.0008
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 1.003,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_scaling_5/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.0,
+        "verify_s": 0.0
+      }
+    },
+    "blind_scaling_5/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.006,
+        "verify_s": 0.0018
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_scaling_5/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.857,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.989,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_scaling_3y2/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.0,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.0,
+        "verify_s": 0.0
+      }
+    },
+    "blind_scaling_3y2/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.0,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_scaling_3y2/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 1.007,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "scaling",
+        "elapsed_s": 0.918,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_descent_rename/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.002,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_descent_rename/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.032,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.054,
+        "verify_s": 0.0018
+      }
+    },
+    "blind_descent_rename/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.163,
+        "verify_s": 0.0026
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.068,
+        "verify_s": 0.0018
+      }
+    },
+    "blind_swapped_sides/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.003,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_swapped_sides/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.004,
+        "verify_s": 0.0033
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0019
+      }
+    },
+    "blind_swapped_sides/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.268,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.237,
+        "verify_s": 0.0018
+      }
+    },
+    "blind_scaled_equation/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.002,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.002,
+        "verify_s": 0.0
+      }
+    },
+    "blind_scaled_equation/B": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0015
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0019
+      }
+    },
+    "blind_scaled_equation/C": {
+      "before": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.237,
+        "verify_s": 0.0014
+      },
+      "after": {
+        "status": "proved",
+        "tactic": "descent",
+        "elapsed_s": 1.237,
+        "verify_s": 0.0019
+      }
+    },
+    "blind_mixed_unknown/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.002,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_mixed_unknown/B": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 1.712,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 1.453,
+        "verify_s": 0.0
+      }
+    },
+    "blind_mixed_unknown/C": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 3.447,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 4.07,
+        "verify_s": 0.0
+      }
+    },
+    "blind_mixed_exists/A": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_mixed_exists/B": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_mixed_exists/C": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.073,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.022,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_no_solution_9_unknown/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_no_solution_9_unknown/B": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 20.015,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 20.007,
+        "verify_s": 0.0
+      }
+    },
+    "blind_no_solution_9_unknown/C": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 4.026,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 3.903,
+        "verify_s": 0.0
+      }
+    },
+    "blind_quartic_4y4_unknown/A": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.002,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 0.001,
+        "verify_s": 0.0
+      }
+    },
+    "blind_quartic_4y4_unknown/B": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 4.21,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 3.478,
+        "verify_s": 0.0
+      }
+    },
+    "blind_quartic_4y4_unknown/C": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 3.238,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 3.404,
+        "verify_s": 0.0
+      }
+    },
+    "blind_false_pythagorean/A": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.002,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_false_pythagorean/B": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.001,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_false_pythagorean/C": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.194,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.004,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_false_mixed/A": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.0,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.0,
+        "verify_s": 0.0002
+      }
+    },
+    "blind_false_mixed/B": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.0,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 0.0,
+        "verify_s": 0.0001
+      }
+    },
+    "blind_false_mixed/C": {
+      "before": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.018,
+        "verify_s": 0.0002
+      },
+      "after": {
+        "status": "disproved",
+        "tactic": "phase5",
+        "elapsed_s": 1.003,
+        "verify_s": 0.0002
+      }
+    },
+    "flt3": {
+      "before": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 8.924,
+        "verify_s": 0.0
+      },
+      "after": {
+        "status": "unknown",
+        "tactic": null,
+        "elapsed_s": 8.7,
+        "verify_s": 0.0
+      }
+    }
+  },
+  "paths": {
+    "clash_prune": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 2,
+          "candidates": 0,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 0.34
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 1,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.163,
+        "rules": {
+          "rule": {
+            "false_elim": 1,
+            "residue_clash": 1
+          },
+          "kind": {
+            "proved": 1
+          }
+        }
+      }
+    },
+    "clash_sub": {
+      "entry": "sub",
+      "api": "ntresidue.analyze+qresidue.verify_clash",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.041
+      },
+      "after": {
+        "nodes": {
+          "promotions": 0,
+          "clash_present": true
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.038,
+        "rules": {
+          "rule": {
+            "residue_clash": 1
+          }
+        }
+      }
+    },
+    "backflow_var_divides": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 21,
+          "candidates": 21,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 0.05
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 3,
+          "candidates": 1,
+          "exists_nodes": 1,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.062,
+        "rules": {
+          "method": {
+            "identity": 1
+          },
+          "rule": {
+            "atom": 1,
+            "cut": 1,
+            "exists_intro": 1,
+            "residue_fact": 1
+          },
+          "op": {
+            "|": 1
+          },
+          "kind": {
+            "atom": 1,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "backflow_nondivides": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 39,
+          "candidates": 13,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 0.048
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 5,
+          "candidates": 1,
+          "exists_nodes": 1,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.047,
+        "rules": {
+          "method": {
+            "identity": 1
+          },
+          "rule": {
+            "atom": 1,
+            "cut": 1,
+            "exists_intro": 1,
+            "residue_fact": 1
+          },
+          "op": {
+            "|": 1
+          },
+          "kind": {
+            "atom": 1,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "not_exists_descent": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 5,
+          "candidates": 0,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 2.616
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 1,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.279,
+        "rules": {
+          "rule": {
+            "kernel_descent": 1
+          },
+          "kind": {
+            "gamma": 1,
+            "proved": 1
+          },
+          "by": {
+            "COP": 31,
+            "PY": 8,
+            "CASE": 6,
+            "EQ": 6,
+            "MOD": 5,
+            "SQ": 3,
+            "DIV": 2,
+            "GCD": 2,
+            "NTRES": 2,
+            "POW": 2,
+            "MIN": 1
+          },
+          "action": {
+            "SUB": 4,
+            "FALSE": 2,
+            "MIN": 2,
+            "PY": 2,
+            "CANCEL": 1,
+            "GCD": 1,
+            "PARITY": 1,
+            "SCALE": 1,
+            "SQ": 1
+          }
+        }
+      }
+    },
+    "not_exists_route_sub": {
+      "entry": "sub",
+      "api": "kernel_route.propose+verify",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.033
+      },
+      "after": {
+        "nodes": {
+          "node_rule": "kernel_descent",
+          "eigen": [
+            "x",
+            "y",
+            "z"
+          ],
+          "rules": [
+            "CASE",
+            "COP",
+            "DIV",
+            "EQ",
+            "GCD",
+            "MIN",
+            "MOD",
+            "NTRES",
+            "ORD",
+            "POW",
+            "PY",
+            "SQ"
+          ]
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.274,
+        "rules": {
+          "rule": {
+            "kernel_descent": 1
+          },
+          "kind": {
+            "gamma": 1
+          },
+          "by": {
+            "COP": 31,
+            "PY": 8,
+            "CASE": 6,
+            "EQ": 6,
+            "MOD": 5,
+            "SQ": 3,
+            "DIV": 2,
+            "GCD": 2,
+            "NTRES": 2,
+            "POW": 2,
+            "MIN": 1
+          },
+          "action": {
+            "SUB": 4,
+            "FALSE": 2,
+            "MIN": 2,
+            "PY": 2,
+            "CANCEL": 1,
+            "GCD": 1,
+            "PARITY": 1,
+            "SCALE": 1,
+            "SQ": 1
+          }
+        }
+      }
+    },
+    "not_divides_bang": {
+      "entry": "public",
+      "api": "unified.prove_unified",
+      "before": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "reason": "proved"
+        },
+        "verified": true,
+        "elapsed_s": 0.112,
+        "rules": {
+          "method": {
+            "ref": 2,
+            "enum": 1
+          },
+          "rule": {
+            "cut": 2,
+            "gcd_divides": 2,
+            "not_intro": 1,
+            "residue_obstruction": 1
+          },
+          "op": {
+            "|": 2
+          },
+          "kind": {
+            "atom": 2,
+            "dvd": 1,
+            "proved": 1
+          }
+        }
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.52,
+        "rules": {
+          "method": {
+            "ref": 2,
+            "enum": 1
+          },
+          "rule": {
+            "cut": 2,
+            "gcd_divides": 2,
+            "not_intro": 1,
+            "residue_obstruction": 1
+          },
+          "op": {
+            "|": 2
+          },
+          "kind": {
+            "atom": 2,
+            "dvd": 1,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "is_prime_expand": {
+      "entry": "public",
+      "api": "unified.prove_unified",
+      "before": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 11,
+          "candidates": 0,
+          "reason": "proved"
+        },
+        "verified": true,
+        "elapsed_s": 0.072,
+        "rules": {
+          "method": {
+            "combination": 3
+          },
+          "rule": {
+            "assumption": 5,
+            "cut": 5,
+            "atom": 3,
+            "and_elim_left": 2,
+            "and_elim_right": 2,
+            "forall_intro": 2,
+            "and_intro": 1,
+            "imp_intro": 1,
+            "prime_bound": 1,
+            "prime_split": 1
+          },
+          "op": {
+            ">": 13,
+            "=": 3
+          },
+          "kind": {
+            "atom": 16,
+            "and": 7,
+            "proved": 1
+          }
+        }
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 11,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.073,
+        "rules": {
+          "method": {
+            "combination": 3
+          },
+          "rule": {
+            "assumption": 5,
+            "cut": 5,
+            "atom": 3,
+            "and_elim_left": 2,
+            "and_elim_right": 2,
+            "forall_intro": 2,
+            "and_intro": 1,
+            "imp_intro": 1,
+            "prime_bound": 1,
+            "prime_split": 1
+          },
+          "op": {
+            ">": 13,
+            "=": 3
+          },
+          "kind": {
+            "atom": 16,
+            "and": 7,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "half_public": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 2.017
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.056,
+        "rules": {
+          "method": {
+            "enum": 1,
+            "ref": 1
+          },
+          "rule": {
+            "cut": 2,
+            "gcd_divides": 2,
+            "forall_intro": 1,
+            "half_obstruction": 1
+          },
+          "op": {
+            "|": 2
+          },
+          "kind": {
+            "atom": 2,
+            "congruence": 1,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "half_sub": {
+      "entry": "sub",
+      "api": "qhalf_search.propose+qhalf.verify",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.034
+      },
+      "after": {
+        "nodes": {
+          "node_rule": "half_obstruction"
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.039,
+        "rules": {
+          "method": {
+            "enum": 1,
+            "ref": 1
+          },
+          "rule": {
+            "half_obstruction": 1
+          },
+          "kind": {
+            "congruence": 1
+          }
+        }
+      }
+    },
+    "product_order_public": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 1,
+          "candidates": 0,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 0.409
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 1,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.046,
+        "rules": {
+          "rule": {
+            "product_order": 1
+          },
+          "op": {
+            ">": 2
+          },
+          "kind": {
+            "combination": 2,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "product_order_sub": {
+      "entry": "sub",
+      "api": "qorder_search.propose_composite+qorder.verify",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.038
+      },
+      "after": {
+        "nodes": {
+          "node_rule": "product_order"
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.039,
+        "rules": {
+          "rule": {
+            "product_order": 1
+          },
+          "op": {
+            ">": 2
+          },
+          "kind": {
+            "combination": 2
+          }
+        }
+      }
+    },
+    "norm_d2_local": {
+      "entry": "local",
+      "api": "normring.build_local_proof+check.verify_norm_local",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.038
+      },
+      "after": {
+        "nodes": {
+          "d": 2,
+          "branches": [
+            [
+              0,
+              1
+            ]
+          ],
+          "branch_count": 1,
+          "divisor": [
+            0,
+            -1
+          ]
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.039,
+        "rules": {}
+      }
+    },
+    "form2_obstacle": {
+      "entry": "public",
+      "api": "qsearch.prove",
+      "before": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        "verified": null,
+        "elapsed_s": 0.097
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 4,
+          "candidates": 0,
+          "exists_nodes": 0,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.4,
+        "rules": {
+          "method": {
+            "ref": 2,
+            "enum": 1
+          },
+          "rule": {
+            "cut": 2,
+            "gcd_divides": 2,
+            "not_intro": 1,
+            "residue_obstruction": 1
+          },
+          "op": {
+            "|": 2
+          },
+          "kind": {
+            "atom": 2,
+            "dvd": 1,
+            "proved": 1
+          }
+        }
+      }
+    },
+    "distribute_local": {
+      "entry": "local",
+      "api": "distribution.pseudo_division",
+      "before": {
+        "status": "missing",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing)"
+        },
+        "elapsed_s": 0.032
+      },
+      "after": {
+        "nodes": {
+          "primitive": "Form(coeffs=(1, 1))",
+          "quotient": "Form(coeffs=(1, -1))",
+          "axis": "Y",
+          "bound": 4,
+          "remainder": 2
+        },
+        "verified": true,
+        "status": "proved",
+        "elapsed_s": 0.035
+      }
+    },
+    "alt_budget_proved": {
+      "entry": "public",
+      "api": "qsearch.prove(exists_budget=9)",
+      "before": {
+        "status": "missing_api",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing_api)"
+        },
+        "elapsed_s": 0.037
+      },
+      "after": {
+        "status": "proved",
+        "nodes": {
+          "nodes": 6,
+          "candidates": 17,
+          "exists_nodes": 2,
+          "quantifier_budget": 256,
+          "reason": "proved",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 2,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": true,
+        "elapsed_s": 0.045,
+        "rules": {
+          "method": {
+            "identity": 2
+          },
+          "rule": {
+            "atom": 2,
+            "exists_intro": 2,
+            "and_intro": 1,
+            "forall_intro": 1
+          },
+          "kind": {
+            "proved": 1
+          }
+        }
+      }
+    },
+    "alt_budget_capped": {
+      "entry": "public",
+      "api": "qsearch.prove(exists_budget=8)",
+      "before": {
+        "status": "missing_api",
+        "verified": null,
+        "nodes": {
+          "missing": "无节点指标(status=missing_api)"
+        },
+        "elapsed_s": 0.038
+      },
+      "after": {
+        "status": "unknown",
+        "nodes": {
+          "nodes": 5,
+          "candidates": 16,
+          "exists_nodes": 2,
+          "quantifier_budget": 256,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 1,
+            "quick_reject": 0,
+            "degree_reject": 2,
+            "quantifier_budget": 0
+          }
+        },
+        "verified": null,
+        "elapsed_s": 0.046
+      }
+    }
+  },
+  "guard": {
+    "q_gcd_atom": {
+      "time": 1.1721425409778021,
+      "nodes": 258,
+      "candidates": 242,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "exists_nodes": 9,
+      "exists_budget": 48,
+      "quantifier_budget": 256,
+      "reasons": {
+        "node_budget": 0,
+        "witness_budget": 0,
+        "exists_budget": 0,
+        "quick_reject": 0,
+        "degree_reject": 0,
+        "quantifier_budget": 1
+      }
+    },
+    "q_pell": {
+      "time": 0.010924417001660913,
+      "nodes": 258,
+      "candidates": 165,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "exists_nodes": 16,
+      "exists_budget": 48,
+      "quantifier_budget": 256,
+      "reasons": {
+        "node_budget": 0,
+        "witness_budget": 0,
+        "exists_budget": 0,
+        "quick_reject": 0,
+        "degree_reject": 0,
+        "quantifier_budget": 1
+      }
+    },
+    "q_lagrange": {
+      "time": 0.0353054580045864,
+      "nodes": 81,
+      "candidates": 1003,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "exists_nodes": 79,
+      "exists_budget": 48,
+      "quantifier_budget": 256,
+      "reasons": {
+        "node_budget": 0,
+        "witness_budget": 0,
+        "exists_budget": 0,
+        "quick_reject": 855,
+        "degree_reject": 28,
+        "quantifier_budget": 0
+      }
+    }
+  }
+}

@@ -22,7 +22,10 @@ RULES = {
     'incompatible': ('E1', '正数不为零'),
     'product_order': ('E1', '非零因子符号和乘积序关系'),
     'residue_fact': ('E2', '穷尽相容剩余类后得到唯一余数'),
-    'residue_obstruction': ('E2', '模四余三的正因子不能整除互素平方和'),
+    'residue_clash': ('E2', '当前整数分支必要同余条件无相容剩余类'),
+    'half_obstruction': ('E2', '同奇偶整数半和差、展开约分和剩余类全覆盖'),
+    'kernel_descent': ('E2', '分支中正整数方程的通用递降子证书'),
+    'residue_obstruction': ('E2', '互素二次型的模四或模八非剩余因子障碍'),
     'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
     'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
     **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
@@ -144,6 +147,7 @@ RULES = {
     'PARITY': ('E2', '奇偶/模 4 剩余类全覆盖'),
     'CASE': ('E2', '分支覆盖声明（由各分支规则保证）'),
     'COP': ('E2', '素因子整除与和式互素传播'),
+    'NTRES': ('E2', '独立核验同余矛盾或唯一余数'),
     'MOD': ('E2', '模 4 枚举'),
     'SCALE': ('E2', '同次幂整除 + 齐次缩放'),
     'SUB': ('E0', '定义式代入'),
@@ -156,10 +160,12 @@ RULES = {
     'ORD': ('E1', '正数乘加保序、平方单调'),
     'PYTHAGOREAN': ('E2', '同 PY'),
     # check / binary（旧递降，整数对机关）
-    'NORM': ('E3', '二次型整数对环的欧几里得性与范数分解；实例由 check._check_norm 复核，定理证明见 flt3.md 附录'),
+    'NORM': ('E3', '二次型整数对环的欧几里得性与范数分解；实例由 check._check_norm 复核，提取依据见 normring.py'),
     'CONJ': ('E0', '平方差消项恒等式（展开复核）'),
     'ORIENT': ('E2/E3', '模 p^2 恰一项整除的方向选择，依赖剩余类枚举'),
-    'DISTRIBUTE': ('E3', '一次因子与余因子的公因子分析（整数对分解）'),
+    'VALUE': ('E0', '齐次式与原等式的系数核对'),
+    'PDIVIDE': ('E2', '正整数根按素数整除或互素二分'),
+    'DISTRIBUTE': ('E3', '伪除恒等式、公因子界与素因子指数分配'),
     'COMPOSE': ('E0', '代入后的多项式恒等式'),
     'ABS': ('E3', '绝对值拆分依赖整数对分解的符号结论'),
     'DIV': ('E2', '整除传递与同次幂整除'),
@@ -183,6 +189,8 @@ def rules_used(node):
             found.add(rule)
         if node.get('kind') == 'roots':
             found.add('ROOTS')
+        if rule == 'kernel_descent':
+            found.update(_tree_actions(node.get('certificate', {}).get('tree', {})))
         if rule == 'descent':
             found.update(_tree_actions(node.get('cert', {}).get('tree', {})))
         for value in node.values():

@@ -181,12 +181,17 @@ def _premise(node, gamma, name):
 
 
 class _Verifier:
-    def __init__(self, domain):
+    def __init__(self, domain, descent_rules=None):
         self.domain = domain
+        self.descent_rules = descent_rules
         self.count = 0
 
     def verify_node(self, node, gamma, params, goal, depth=0):
         self.count += 1
+        if depth == 0:
+            # 入口统一域校验：直接调用内部 API 时不得绕开 check_domain
+            # (如 '=' 带 modulus!=0 的伪同余原子会冒充等式/序事实)。
+            check_domain(self.domain, goal, *gamma)
         _req(self.count <= 2000, '证明节点过多')
         _req(depth <= MAX_DEPTH + 60, '证明嵌套过深')
         _req(isinstance(node, dict) and isinstance(node.get('rule'), str), '证明节点格式不合法')
@@ -199,6 +204,11 @@ class _Verifier:
         from .qresidue import verify
         _req(verify(node, gamma, self.domain, goal) is True, '余数推论无效')
 
+    def _r_residue_clash(self, node, gamma, params, goal, depth):
+        from .qresidue import verify_clash
+        _req(isinstance(goal, FalseF), '同余矛盾只能证明矛盾')
+        _req(verify_clash(node, gamma, self.domain) is True, '同余矛盾无效')
+
     def _r_product_order(self, node, gamma, params, goal, depth):
         from .qorder import verify
         _req(verify(node, gamma, self.domain, goal) is True, '乘积序证据无效')
@@ -210,6 +220,17 @@ class _Verifier:
     def _r_residue_obstruction(self, node, gamma, params, goal, depth):
         from .qshift import verify
         _req(verify(node, gamma, self.domain, goal) is True, '平方和障碍证据无效')
+
+    def _r_half_obstruction(self, node, gamma, params, goal, depth):
+        from .qhalf import verify
+        _req(verify(node, gamma, self.domain, goal, params) is True, '半和半差证据无效')
+
+    def _r_kernel_descent(self, node, gamma, params, goal, depth):
+        # kernel_route.verify 从节点 eigen 重建分支，独立重放 gdcheck 子证书，
+        # 并受调用方 descent_rules 约束 (禁用规则不得绕开)。
+        from .kernel_route import verify
+        _req(verify(node, gamma, params, goal, self.domain,
+                    self.descent_rules) is True, '通用递降路由证据无效')
 
     def _r_predicate_value(self, node, gamma, params, goal, depth):
         _req(set(node) == {'rule'} and isinstance(goal, Predicate)
@@ -655,7 +676,7 @@ def _verify_counterexample(proof, goal_f, given_fs, domain):
     return True
 
 
-def verify(goal, certificate, given='', domain='integer'):
+def verify(goal, certificate, given='', domain='integer', *, descent_rules=None):
     """成功返回 True；任何不符/篡改/不支持情形抛 ValueError。"""
     try:
         _req(isinstance(goal, str) and isinstance(given, str), 'goal/given 应为文本')
@@ -685,7 +706,7 @@ def verify(goal, certificate, given='', domain='integer'):
             return _verify_counterexample(proof, goal_f, given_fs, domain)
         _req(proof['kind'] == 'proved' and set(proof) == {'kind', 'tree'}, '证明类型不合法')
         gamma, wrapped, params, _ = prepare(goal_f, given_fs)
-        _Verifier(domain).verify_node(proof['tree'], gamma, params, wrapped)
+        _Verifier(domain, descent_rules).verify_node(proof['tree'], gamma, params, wrapped)
         return True
     except _Bad as e:
         raise ValueError(str(e)) from None

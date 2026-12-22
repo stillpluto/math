@@ -8,7 +8,13 @@
      'branches': [{'larger': u, 'smaller': v, 'other_root': {...},
                    'd_var': 'd',
                    'rest_combination': {...} (可选),
-                   'combination': {...} (可选)}, ... 共两分支]}
+                   'combination': {...} (可选),
+                   'other_root_order': {...} (可选, product_order 节点)}, ... 共两分支]}
+
+可选 other_root_order（仅 positive 域）证明另一根 L'>0：核验器先由 plain 判定
+或 rest_combination 证明 Rest(S)>0，再把 Rest>0 作为该分支的已证事实，
+与保留约束、方程 F=0、分支序 L>=S 一起构成 qorder 的 gamma 重放该节点；
+Rest 未证时不得添加该原子。无此字段的旧证书走原 plain 路径，格式兼容。
 
 证明结构（对归一化后的二元对称二次方程 F(u,v)=0，u^2+v^2 系数为 1）：
 假设存在满足 eq 与全部 gamma 的正/非负整数解。取在保留约束
@@ -550,7 +556,8 @@ def _verify_inner(node, gamma, domain, goal):
     for br in branches:
         _req(isinstance(br, dict), '分支格式不合法')
         _req({'larger', 'smaller', 'other_root', 'd_var'} <= set(br)
-             <= {'larger', 'smaller', 'other_root', 'd_var', 'rest_combination', 'combination'},
+             <= {'larger', 'smaller', 'other_root', 'd_var', 'rest_combination', 'combination',
+                 'other_root_order'},
              '分支字段不合法')
         L, S = br['larger'], br['smaller']
         _req({L, S} == {u, v} and L != S, '分支变量对不覆盖对称两变量')
@@ -580,6 +587,20 @@ def _verify_branch(br, F, Aorig, B, Dpoly, Epoly, kept_pairs, kept_map, domain, 
         _check_rest_combination(br['rest_combination'], Rest, kept_map, domain, scope)
     else:
         _req(_rest_plain_ok(Rest, kept_pairs, domain, S), 'Rest(S) 正性无法证明（跳跃根可能出域）')
+
+    if 'other_root_order' in br:
+        # 乘积序消去另一根正性: 上面已证明 Rest>0 (positive 时), 才可把 Rest>0
+        # 作为该分支已证事实加入 qorder 的 gamma (未证时上方 _req 已拒绝);
+        # 方程 F=0 与分支序 L>=S 分别是最小解条件与 case 前提, 同在该分支上下文内。
+        # 不存在由 Rest<L^2 之类未证上界得到的节点: 基例里 Ip>=0 是最小性的
+        # 后果而非可在此引用的上界, 故此处只消去正性, 不声称 L'<L。
+        _req(domain == 'positive', '另一根乘积序证书只适用于正整数域')
+        from .qorder import verify as _product_verify
+        gamma_q = tuple(at for _i, at in kept_pairs) + (
+            atom(F, '='), atom(Rest, '>'),
+            atom(add(mono(L), mono(S), -1), '>='))
+        _req(_product_verify(br['other_root_order'], gamma_q, domain, atom(other, '>')) is True,
+             '另一根乘积序证书无法核验')
     if domain == 'natural':
         # L=0 时乘积论证失效；须另证 (0,0) 处 L' 非负（分支迫使 S=0）
         at00 = replace(replace(other, L, {}), S, {})

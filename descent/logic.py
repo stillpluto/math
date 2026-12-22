@@ -10,7 +10,7 @@ from .facts import InvalidProof, RULES, require
 from .statement import (DOMAINS, ONE, SUM_NAMES, Fact, add, checked, evaluate, mono,
                         mul, mul_unchecked, power, replace, same_source, scale, show)
 
-METHODS = (frozenset('IDENTITY COMBINE SQUARE PRODUCT RESIDUE INDUCTION DESCENT WITNESS '
+METHODS = (frozenset('IDENTITY COMBINE SQUARE PRODUCT RESIDUE NTRES INDUCTION DESCENT WITNESS '
                      'FACTORIZE SCALE_DOWN REUSE COEFF OVERLAY'.split()) | geometry.RULES | cases.RULES)
 ALL_RULES = RULES | METHODS
 MAX_RESIDUES = 32768
@@ -298,7 +298,33 @@ def derive(problem, lines, step, rules):
             detail = (f'${d}*({show(base)})$ 是整数，除以 {m} 的余数为 {r}，'
                       f'故其绝对值至少为 {distance}。平方再整理，得到 ${fact}$。')
     elif op == 'PRODUCT':
-        if len(sources) == 1:
+        if step.get('mode') == 'divide':
+            # 最小独立钩子（仅乘积序）：节点须由 qorder 在全部已知条件构成的
+            # gamma 下独立重放通过；除数符号/严格性由该核验器按证据判定，
+            # 本步只接受它已证的目标原子，不读搜索器的任何结论。
+            require(set(step) == {'op', 'mode', 'refs', 'node'}, '乘积序步骤字段不合法')
+            require('COMBINE' in rules, '乘积序证据由前提组合给出，需要组合规则')
+            require(not problem.sums and not isinstance(problem, geometry.Triangle),
+                    '乘积序除法不适用于求和或几何命题')
+            require(refs == list(range(1, len(problem.given) + 1)),
+                    '乘积序除法须按序引用全部已知条件')
+            require(goal.op in ('>', '>=') and goal.modulus == 0 and goal.p,
+                    '乘积序除法只证明单个严格或非严格原子目标')
+            try:
+                from .qformula import atom as _qatom
+                from .qorder import verify as _qorder_verify
+                gamma_q = tuple(_qatom(s.fact.p, s.fact.op, s.fact.modulus)
+                                for s in problem.given)
+                _qorder_verify(step['node'], gamma_q, problem.domain,
+                               _qatom(goal.p, goal.op, goal.modulus))
+            except InvalidProof:
+                raise
+            except Exception as error:
+                raise InvalidProof(f'乘积序证据无法核验：{error}') from error
+            fact = goal
+            detail = (f'由等式前提的乘积恒等式与严格为正的除数作商，'
+                      f'得到 ${show(fact.p)} {fact.op} 0$。')
+        elif len(sources) == 1:
             a = sources[0]
             require(a.op == '=', '未知符号的因子只能乘等式')
             factor = unpack(step['factor'])
@@ -325,9 +351,119 @@ def derive(problem, lines, step, rules):
         fact, detail = _induct(problem, step)
     elif op == 'RESIDUE':
         fact, detail = _residues(problem, sources, step['modulus'])
+    elif op == 'NTRES' and step.get('mode') == 'qshift':
+        fact, detail = _qshift_derive(problem, refs, step)
+    elif op == 'NTRES':
+        fact, detail = _nt_clash_derive(problem, sources, step)
     else:
         raise InvalidProof('不能作为单步推理的规则')
     return Line(fact, detail, depth, step)
+
+
+def _qshift_derive(problem, refs, step):
+    """NTRES/qshift 步：全部已知条件构成 gamma，目标须为 != 原子。
+
+    独立重放只从原命题的已知条件重建 gamma与作用域，再调用
+    qshift.verify 核验 residue_obstruction 节点，不运行搜索。
+    数学依据与适用条件见 qshift_bridge 模块文档；NTRES 未启用时
+    derive 入口的规则检查已拒绝本步，禁用规则不能绕过。
+    """
+    require(set(step) == {'op', 'mode', 'refs', 'node'}, '二次型障碍步骤字段不合法')
+    require(refs == list(range(1, len(problem.given) + 1)),
+            '二次型障碍须按序引用全部已知条件')
+    require(not problem.sums and not isinstance(problem, geometry.Triangle),
+            '二次型障碍不适用于求和或几何命题')
+    goal = problem.goal.fact
+    require(problem.domain in ('integer', 'natural', 'positive')
+            and goal.op == '!=' and goal.modulus == 0,
+            '二次型障碍只证明整数类域的 != 目标')
+    try:
+        from . import qshift_bridge as bridge
+        from .qformula import atom as _qatom
+        gamma = bridge.gamma_from_statement_facts([s.fact for s in problem.given])
+        require(gamma is not None, '已知条件无法重建二次型障碍作用域')
+        bridge.verify(step['node'], gamma, problem.domain,
+                      _qatom(goal.p, goal.op, goal.modulus))
+    except InvalidProof:
+        raise
+    except Exception as error:
+        raise InvalidProof(f'二次型障碍证据无法核验：{error}') from error
+    return goal, (f'在整数赋值下，假设 ${show(goal.p)} = 0$ 与已知条件由'
+                  f'二次型非剩余障碍（模 4 或模 8 素因子）矛盾，故 ${goal}$ 成立。')
+
+
+def _nt_clash_derive(problem, sources, step):
+    """NTRES 步：所引前提在指定模数下无相容剩余类则矛盾，任意目标成立。
+
+    独立重放：按 step['modulus'] 从所引事实重算合法剩余类并核验
+    residue_clash 节点（qcheck），不信搜索端报告。只在整数类域。
+    """
+    require(problem.domain != 'real', 'NT 同余矛盾需要整数类域')
+    require(sources and all(f.op in ('=', '|') for f in sources),
+            'NT 矛盾前提需要等式或整除事实')
+    require(not set(''.join(k for f in sources for k in f.p)) & set(SUM_NAMES),
+            'NT 矛盾暂不支持求和项')
+    from . import branches
+    modulus = step.get('modulus')
+    require(type(modulus) is int and 2 <= modulus <= branches.ntresidue.MAX_ENUM_MODULUS,
+            'NT 矛盾模数无效')
+    gamma = branches.gamma_from_facts(sources)
+    require(branches.clash_node_at(gamma, problem.domain, modulus) is not None,
+            f'模 {modulus} 下前提存在相容剩余类，不能推出矛盾')
+    goal = problem.goal.fact
+    return goal, (f'整数多项式余数只取决于变量余数。模 {modulus} 全枚举下，'
+                  f'所引前提无相容剩余类，矛盾，故 ${goal}$ 成立。')
+
+
+def nt_clash(problem):
+    """搜索端探测：等式/整除前提在有界枚举下矛盾时返回模数，否则 None。
+
+    只决定 prover 是否生成 NTRES 步；步本身由回放独立重验。
+    """
+    if problem.domain == 'real' or problem.sums:
+        return None
+    refs = modular_facts(problem)
+    if not refs:
+        return None
+    from . import branches
+    gamma = branches.gamma_from_facts([problem.given[i - 1].fact for i in refs])
+    clash, _promotions = branches.local_analysis(gamma, problem.domain)
+    return clash['enum_modulus'] if clash else None
+
+
+def nt_guidance(problem):
+    """已核验的 NT 同余推广（Atom 序列），只作 RESIDUE 搜索引导。
+
+    数学依据同 branches 模块：合法剩余类上余数唯一则整除成立。
+    本函数不产生证明步骤；prover 只据此优先生成既有 RESIDUE 步，
+    最终仍由 _residues 在回放时独立全枚举。域为实数、目标非整除/
+    不等、或无等式/整除前提时直接返回，避免放慢常用路径。
+    """
+    goal = problem.goal.fact
+    if problem.domain == 'real' or problem.sums or goal.op not in ('|', '!='):
+        return []
+    given_facts = [s.fact for s in problem.given]
+    if not any(f.op in ('=', '|') for f in given_facts):
+        return []
+    from . import branches
+    gamma = branches.gamma_from_facts([line.fact for line in premises(problem)])
+
+    def _matches(atom):
+        # 只核验与目标相关的推广（省去无关推广的独立重枚举）。
+        rest = {k: v for k, v in atom.p.items() if k}
+        rest_goal = {k: v for k, v in goal.p.items() if k}
+        if rest != rest_goal:
+            return False
+        shift = atom.p.get('', Fraction(0)) - goal.p.get('', Fraction(0))
+        if shift.denominator != 1:
+            return False
+        if goal.op == '|':
+            return atom.modulus % goal.modulus == 0 and int(shift) % goal.modulus == 0
+        return int(shift) % atom.modulus != 0
+
+    _clash, promotions = branches.analyze_gamma(
+        gamma, problem.domain, accept=_matches, max_assignments=8192)
+    return [goal_atom for goal_atom, _node in promotions]
 
 
 def descent_source(problem):
