@@ -11,6 +11,19 @@ E3 以命名定理形式进入、尚未在证书内展开的规则（必须显�
 # rule -> (等级, 依赖说明)
 RULES = {
     'ROOTS': ('E2', '正整数因子整性、正性、乘积、互素、逐素指数与有限支撑重建'),
+    'predicate_value': ('E2', '整数整除、最大公约数与有限试除'),
+    'unfold': ('E2', '数论谓词的一阶定义引入'),
+    'definition': ('E2', '数论谓词的一阶定义消去'),
+    'gcd_divides': ('E2', '最大公约数整除两数'),
+    'prime_bound': ('E2', '素数大于一'),
+    'prime_split': ('E2', '素数的正整数分解至少有一个单位因子'),
+    'divides_intro': ('E2', '由整数商和乘积等式推出整除'),
+    'eq_combination': ('E0', '等式的多项式倍式求和'),
+    'incompatible': ('E1', '正数不为零'),
+    'product_order': ('E1', '非零因子符号和乘积序关系'),
+    'residue_fact': ('E2', '穷尽相容剩余类后得到唯一余数'),
+    'residue_obstruction': ('E2', '模四余三的正因子不能整除互素平方和'),
+    'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
     'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
     **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
         'assumption', 'false_elim', 'and_intro', 'and_elim_left', 'and_elim_right',
@@ -104,7 +117,7 @@ RULES = {
     'coprime_of_minimal_solution': ('E2', '良序最小正整数解 + 齐次缩放：F 的单项式或只含 a,b 或为 +-c^e 时，最小解必有 gcd(a,b)=1（核验器逐单项式检查）；minimal_solution 声明的附加约束须全部作为前提传入且在缩放下保持'),
     'contradiction_valuation_mod': ('E2', '同素数同表达式同模的赋值剩余类冲突'),
     'contradiction_mod_enum_empty': ('E2', '有限剩余类枚举无满足元组则前提在 Z 中矛盾（过滤条件仅在模数可判定时使用）'),
-    'contradiction_minimal_smaller': ('E2', '良序原理：像变量给出更小正整数解时与最小性矛盾（核验器逐项检查替换像与和差）；最小性附加约束须作为前提传入且在变量替换下保持'),
+    'contradiction_minimal_smaller': ('E2', '良序原理：像变量给出更小正整数解时与最小性矛盾（核验器逐项检查替换像与和差）；每条附加约束须有替换后的事实或保持该约束的共同缩放证据'),
     'nt_kernel_ge': ('E2', '内嵌 NT 内核证书（等级由内层规则决定）'),
     # logic（通用证明器）
     'IDENTITY': ('E0', '展开比较'),

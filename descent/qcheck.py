@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from math import gcd, isqrt
 from collections import Counter
 from string import ascii_letters
 
-from .statement import DOMAINS, add, mono, power, scale
+from .statement import DOMAINS, ONE, add, evaluate, mono, mul, power, scale
 from .qformula import (MAX_DEPTH, Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
                        atom, check_domain, formula_from_json, free_vars, is_quantifier_free,
+                       Predicate, predicate, compile_context, expand_predicate,
                        parse_formula, parse_given, poly_from_json,
                        poly_vars, prepare, subst)
 
@@ -147,6 +149,37 @@ def _check_term_domain(term, gamma, params, domain, node, verify_fn):
         _req('domain_proof' not in node, '该域下见证项不需要域证明')
 
 
+def _predicate_value(f, env):
+    """只计算已赋值整数上的数论关系，大整数素性超预算则不判定。"""
+    if not set(free_vars(f)) <= set(env):
+        return None
+    values = [evaluate(p, env) for p in f.polys]
+    if any(v.denominator != 1 for v in values):
+        return None
+    args = list(map(int, values))
+    if f.name == 'gcd' and len(args) == 3:
+        a, b, t = args
+        return gcd(a, b) == t
+    if f.name == 'divides':
+        d, c = args
+        return c % d == 0 if d else c == 0
+    if f.name == 'is_prime':
+        n, = args
+        if n < 2:
+            return False
+        if isqrt(n) <= 10000:
+            return all(n % d for d in range(2, isqrt(n) + 1))
+    return None
+
+
+def _premise(node, gamma, name):
+    i = node['ref']
+    _req(type(i) is int and 0 <= i < len(gamma), '数论前提下标无效')
+    f = gamma[i]
+    _req(isinstance(f, Predicate) and f.name == name, '数论前提类型不符')
+    return f.polys
+
+
 class _Verifier:
     def __init__(self, domain):
         self.domain = domain
@@ -161,6 +194,97 @@ class _Verifier:
         handler = getattr(self, '_r_' + rule, None)
         _req(handler is not None, f'未知规则 {rule}')
         return handler(node, gamma, params, goal, depth)
+
+    def _r_residue_fact(self, node, gamma, params, goal, depth):
+        from .qresidue import verify
+        _req(verify(node, gamma, self.domain, goal) is True, '余数推论无效')
+
+    def _r_product_order(self, node, gamma, params, goal, depth):
+        from .qorder import verify
+        _req(verify(node, gamma, self.domain, goal) is True, '乘积序证据无效')
+
+    def _r_well_order(self, node, gamma, params, goal, depth):
+        from .qdescent import verify
+        _req(verify(node, gamma, self.domain, goal) is True, '良序递降证据无效')
+
+    def _r_residue_obstruction(self, node, gamma, params, goal, depth):
+        from .qshift import verify
+        _req(verify(node, gamma, self.domain, goal) is True, '平方和障碍证据无效')
+
+    def _r_predicate_value(self, node, gamma, params, goal, depth):
+        _req(set(node) == {'rule'} and isinstance(goal, Predicate)
+             and _predicate_value(goal, {}) is True, '常值数论谓词不成立')
+
+    def _r_unfold(self, node, gamma, params, goal, depth):
+        _req(set(node) == {'rule', 'proof'} and isinstance(goal, Predicate), '展开目标不符')
+        body = expand_predicate(goal, self.domain, params)
+        self._sub(node, 'proof', gamma, params, body, depth)
+
+    def _r_definition(self, node, gamma, params, goal, depth):
+        i = node['ref']
+        _req(set(node) == {'rule', 'ref'} and type(i) is int and 0 <= i < len(gamma)
+             and isinstance(gamma[i], Predicate), '被展开的谓词无效')
+        _req(expand_predicate(gamma[i], self.domain, params) == goal, '定义展开不符')
+
+    def _r_gcd_divides(self, node, gamma, params, goal, depth):
+        a, b, d = _premise(node, gamma, 'gcd')
+        i = node['index']
+        _req(set(node) == {'rule', 'ref', 'index'} and type(i) is int and i in (0, 1),
+             '最大公约数投影无效')
+        c = (a, b)[i]
+        _req(goal == predicate('divides', d, c)
+             or (isinstance(goal, Atom) and goal.op == '|' and goal.p == c
+                 and scale(ONE, goal.modulus) == d), '公因子或被除数不符')
+
+    def _r_prime_bound(self, node, gamma, params, goal, depth):
+        p, = _premise(node, gamma, 'is_prime')
+        _req(set(node) == {'rule', 'ref'} and goal == atom(add(p, ONE, -1), '>'),
+             '素数下界不符')
+
+    def _r_prime_split(self, node, gamma, params, goal, depth):
+        """素数定义的两个全称变量实例化。乘积与两个正性前提分别重放。"""
+        _req(set(node) == {'rule', 'ref', 'factors', 'positive', 'equation'}
+             and isinstance(node['factors'], list) and len(node['factors']) == 2
+             and isinstance(node['positive'], list) and len(node['positive']) == 2,
+             '素数分解格式不符')
+        p, = _premise(node, gamma, 'is_prime')
+        factors = [_poly_node(t, params) for t in node['factors']]
+        _req(all(c.denominator == 1 for t in factors for c in t.values()), '因子不是整系数多项式')
+        for f, proof in zip(factors, node['positive']):
+            self.verify_node(proof, gamma, params, atom(f, '>'), depth + 1)
+        self._sub(node, 'equation', gamma, params, atom(add(p, mul(*factors), -1)), depth)
+        _req(goal == Or(*(atom(add(f, ONE, -1)) for f in factors)), '因子为一的分类结论不符')
+
+    def _r_divides_intro(self, node, gamma, params, goal, depth):
+        _req(set(node) == {'rule', 'quotient', 'equation'} and self.domain != 'real', '整除证据无效')
+        if isinstance(goal, Predicate) and goal.name == 'divides':
+            divisor, dividend = goal.polys
+        else:
+            _req(isinstance(goal, Atom) and goal.op == '|', '整除目标不符')
+            divisor, dividend = scale(ONE, goal.modulus), goal.p
+        quotient = _poly_node(node['quotient'], params)
+        _req(all(c.denominator == 1 for c in quotient.values()), '商必须为整数')
+        self._sub(node, 'equation', gamma, params, atom(add(dividend, mul(divisor, quotient), -1)), depth)
+
+    def _r_eq_combination(self, node, gamma, params, goal, depth):
+        _req(set(node) == {'rule', 'terms'} and isinstance(node['terms'], list)
+             and 1 <= len(node['terms']) <= 32 and isinstance(goal, Atom) and goal.op == '=',
+             '等式倍式格式无效')
+        total = {}
+        for item in node['terms']:
+            _req(isinstance(item, dict) and set(item) == {'ref', 'multiplier'}, '倍式记录无效')
+            i = item['ref']
+            _req(type(i) is int and 0 <= i < len(gamma) and isinstance(gamma[i], Atom)
+                 and gamma[i].op == '=', '倍式前提须为等式')
+            total = add(total, mul(gamma[i].p, _poly_node(item['multiplier'], params)))
+        _req(total == goal.p, '等式倍式之和与目标不符')
+
+    def _r_incompatible(self, node, gamma, params, goal, depth):
+        i = node['ref']
+        _req(set(node) == {'rule', 'ref', 'proof'} and type(i) is int and 0 <= i < len(gamma)
+             and isinstance(gamma[i], Atom) and gamma[i].op == '=' and isinstance(goal, FalseF),
+             '矛盾须引用等式')
+        self._sub(node, 'proof', gamma, params, atom(gamma[i].p, '>'), depth)
 
     # --- 基础 ---
     def _r_assumption(self, node, gamma, params, goal, depth):
@@ -435,6 +559,8 @@ def _truth(f, env):
     单点赋值只能证成 ∃ 为真，不能证成 ∃ 为假；∀ 只能靠全赋值符号判定证真，
     符号不足以判定不能返回 False。保守语义避免把未知伪装成否定。
     """
+    if isinstance(f, Predicate):
+        return True if _predicate_value(f, env) is True else None
     if isinstance(f, Atom):
         g = _subst_env(f, env)
         if poly_vars(g.p):
@@ -470,6 +596,8 @@ def _truth(f, env):
 
 def _falsity(f, env):
     """只肯定证成：返回 True 表示已证明为假，其余一律 None（不得返回 False）。"""
+    if isinstance(f, Predicate):
+        return True if _predicate_value(f, env) is False else None
     if isinstance(f, Atom):
         g = _subst_env(f, env)
         if poly_vars(g.p):
@@ -538,17 +666,20 @@ def verify(goal, certificate, given='', domain='integer'):
              and certificate['domain'] == domain, '证书与指定的结论、条件或变量范围不一致')
         proof = certificate['proof']
         _req(isinstance(proof, dict) and isinstance(proof.get('kind'), str), '证明格式不合法')
+        encoded, premises, names = compile_context(goal, given)
         if proof['kind'] == 'roots':
             from .qroots import verify as verify_roots
             _req(certificate['goal'] == goal and certificate['given'] == given,
                  '根构造证书与原题不符')
-            return verify_roots(goal, proof, given, domain)
-        goal_f = parse_formula(goal)
-        given_fs = parse_given(given)
+            return verify_roots(encoded, proof, premises, domain)
+        goal_f = parse_formula(encoded)
+        given_fs = parse_given(premises)
+        claimed, assumptions, mapping = compile_context(certificate['goal'], certificate['given'])
+        _req(mapping == names, '证书标识符与原题不符')
         check_domain(domain, goal_f, *given_fs)
         # 允许空格/记号差异，但公式 AST 必须逐项相同（篡改数字、变量、量词都会被拒）
-        _req(parse_formula(certificate['goal']) == goal_f
-             and parse_given(certificate['given']) == given_fs,
+        _req(parse_formula(claimed) == goal_f
+             and parse_given(assumptions) == given_fs,
              '证书与指定的结论、条件或变量范围不一致')
         if proof['kind'] == 'counterexample':
             return _verify_counterexample(proof, goal_f, given_fs, domain)

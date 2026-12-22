@@ -542,6 +542,7 @@ class _Planner:
             node['children'].append(intro['id'])
             ext_ctx = list(context)
             mapping = dict(zip(subset, image_vars))
+            link_facts = []
             ok_all = True
             for var, ivar in zip(subset, image_vars):
                 # link 多项式: var - prime*ivar（ivar 为单字符新鲜变量名）
@@ -559,6 +560,7 @@ class _Planner:
                     node['aux']['reason'] = f'商链接未导出: {var}={prime}{ivar}'
                     break
                 ext_ctx.append(link)
+                link_facts.append(link)
             if not ok_all:
                 continue
             image_poly = {}
@@ -596,7 +598,9 @@ class _Planner:
                 continue
             ext_ctx.append(ge_fact)
             aux = {'poly': eq_fact['poly'], 'vars': subset, 'image_vars': image_vars}
-            premises = [min_fact, eq_fact, image_fact, ge_fact]
+            # 链接等式（同一素数）是附加约束缩放保持的证据，须传入核验器；
+            # verify_tree 的 descent_close 复核亦经子节点目标收集同样前提。
+            premises = [min_fact, eq_fact, image_fact, ge_fact] + link_facts
             _constraints_ok = True
             for _cf in min_fact.get('constraints') or []:
                 _match = next((f for f in context

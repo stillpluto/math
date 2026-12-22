@@ -604,12 +604,23 @@ def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None,
 def verify(goal, certificate, given='', domain='real', *, descent_rules=GENERIC_RULES):
     """按原题独立重放证书。返回最长分支深度（计数见 replay 的节点数由调用方另行统计时可忽略）。"""
     try:
-        from .qformula import quantified_context
+        from .qformula import arithmetic_context, quantified_context
         context = quantified_context(goal, given)
         if context is not None:
             from .qcheck import verify as verify_quantified
             require(verify_quantified(goal, certificate, context, domain), '量化证明无效')
             # 量化子证明在统一核验树中占一个节点。
+            return 1
+        # given 列表按换行拼成文本后与字符串同义；仅 qcheck 形状证书
+        # （proof 带 kind）走算术路径，旧 proofcheck 证书语义不变。
+        given_text = '\n'.join(given) if isinstance(given, (list, tuple)) else given
+        if (arithmetic_context(goal, given, domain)
+                and isinstance(certificate, dict)
+                and set(certificate) == {'goal', 'given', 'domain', 'proof'}
+                and isinstance(certificate.get('proof'), dict)
+                and certificate['proof'].get('kind') in ('proved', 'counterexample', 'roots')):
+            from .qcheck import verify as verify_arithmetic
+            require(verify_arithmetic(goal, certificate, given_text, domain), '算术证明无效')
             return 1
         problem = parse_problem(goal, given, domain)
         require(set(certificate) == {'goal', 'given', 'domain', 'proof'},

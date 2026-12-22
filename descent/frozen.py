@@ -1,4 +1,7 @@
-"""冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19 重新冻结）。
+"""冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
+
+阶段 20 更新数论谓词、余数、乘积序、参数序、平方和障碍及良序核验。
+规划器向最小性核验传递共同缩放等式。接口不变，依据见 reports/phase20.md。
 
 阶段 19 重新冻结原因：整数见证域与作用域收紧，递降子证明执行调用方白名单，
 新增量词、幂见证和素指数证明核验。只冻结核验依赖，不把候选枚举加入可信边界。
@@ -31,8 +34,8 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/phase19-1.0'
-PLANNER_VERSION = 'proofplan/phase11.6-1.0'
+KERNEL_VERSION = 'nt-kernel/phase20-1.0'
+PLANNER_VERSION = 'proofplan/phase20-1.0'
 KERNEL_FILES = [
     'descent/ntkernel.py',
     'descent/ntcheck.py',
@@ -45,27 +48,35 @@ KERNEL_FILES = [
     'descent/qformula.py',
     'descent/qcheck.py',
     'descent/qroots.py',
+    'descent/qresidue.py',
+    'descent/qorder.py',
+    'descent/qshift.py',
+    'descent/qdescent.py',
     'descent/power_check.py',
     'descent/valuation_proof.py',
 ]
 PLANNER_FILES = ['descent/proofplan.py', 'descent/planner_interface.py']
 KERNEL_HASHES = {
+    'descent/qresidue.py': 'bd09d38411dbe162a46fe2fd350d90cdac0a565d3f48e8c99550285d6675b08a',
+    'descent/qorder.py': 'd536e09629e68d9495757917a8d082b6d0cb9939090ce4fd8f35dec783338efb',
+    'descent/qshift.py': '387ffeec53b8131d1689c2176bb024b2780cb5a49692e06bfdbe3e51faed944e',
+    'descent/qdescent.py': 'beea369bd0b52978aebca85466c133aab6ea4ffd33137720fab0cedd66a85e03',
     'descent/ntkernel.py': '59ac97a0eaa512421ae931ed457638c66afabdac2e0a606437a5798344b12859',
-    'descent/ntcheck.py': 'e7fa432e2765164a734ca563f3a3c66c3dabcff2088ead8a89bd723cfc9e27b5',
+    'descent/ntcheck.py': 'bfbb2c67d2ab03112cf779010e22d9846ef81a60bf2d4eee90723654b30e08aa',
     'descent/bidir.py': '1a16a5d3d55d10529012f678834ce903c85de0008682c9030bbf6564e30b80f0',
-    'descent/whitelist.py': 'b027bc3eb2b380972f94611ebbb72f980bed8b61876146f39550a6950c58b139',
-    'descent/proofcheck.py': '9f596482672ec99f4ff93c5ee5c6e84ba518560425732dd4cc80c82ad53acc11',
+    'descent/whitelist.py': '873d4c8e50375c8db9dda8bbe0834888ed05233d1d70abab244b0042b4176edf',
+    'descent/proofcheck.py': '73e1868d1d47e838c72891adec57f0638a46ba76fd0b684f75d3c8c74717e438',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
     'descent/statement.py': '640f556e6f84c7ea724c0155b27ab4db30fe984176f1810c353804b0cad2cb43',
     'descent/gdcheck.py': 'b4b69f6cc2bc2649a5d5bfd90d68a488fb72aac171a55fe78e85a83fa7960542',
-    'descent/qformula.py': 'd73683b36d7cda705dd80342df5a78b0dfdbc8d98a3104297f9e1e4a4853b7c8',
-    'descent/qcheck.py': '2634a5778e8ae112e42d35d9a2481465a14a9a1ae6bfa39bd170cd2469370799',
-    'descent/qroots.py': '19828445f7390fc738fdcc055db32902048ed40dc635e2a40e061a5e3e791da4',
+    'descent/qformula.py': '303169191549ddad5dd1d131d84d70121869de4bd07560d22f4273ec4c8e4cd4',
+    'descent/qcheck.py': '2945c33893026ffeffd85ee065d4ec8f92a56958b5b6ac12df00d357f1375b9d',
+    'descent/qroots.py': 'd11a5551d63b464875de0d6671f175f1d3f05414d90957a7fbbab7d338182e32',
     'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',
 }
 PLANNER_HASHES = {
-    'descent/proofplan.py': '9b8c49841e0b2e436334fd159be54445c905c3e8879f7ead63a96ea4d22564f4',
+    'descent/proofplan.py': 'e60234bf82f518568d066fa62e532d70321dcc13116edfb57b1759d4b8f38678',
     'descent/planner_interface.py': 'de1e0b7e659de8ef37fc358f2757ca2d8037a4c66290859a708d411cfb0026cc',
 }
 

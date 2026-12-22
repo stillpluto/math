@@ -6,49 +6,34 @@
 from __future__ import annotations
 
 import time
-from math import isfinite
+from math import isfinite, lcm
 from fractions import Fraction
 from itertools import combinations, product
 from string import ascii_letters
 
+from .qlinear import solve as _solve
 from .statement import DOMAINS, add, mono, power, scale
 from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
-                       all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
+                       Predicate, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
                        parse_formula, parse_given, poly_to_json, poly_vars, prepare, subst)
 from . import qcheck
+
+
+class _Budget(Exception):
+    pass
 
 
 class _Timeout(Exception):
     pass
 
 
-def _solve(rows, rhs):
-    m = len(rows)
-    n = len(rows[0]) if rows else 0
-    aug = [list(rows[i]) + [rhs[i]] for i in range(m)]
-    piv, r = [], 0
-    for c in range(n):
-        p = next((i for i in range(r, m) if aug[i][c]), None)
-        if p is None:
-            continue
-        aug[r], aug[p] = aug[p], aug[r]
-        pv = aug[r][c]
-        aug[r] = [x / pv for x in aug[r]]
-        for i in range(m):
-            if i != r and aug[i][c]:
-                fac = aug[i][c]
-                aug[i] = [a - fac * b for a, b in zip(aug[i], aug[r])]
-        piv.append(c)
-        r += 1
-        if r == m:
-            break
-    for i in range(r, m):
-        if aug[i][n]:
-            return None
-    sol = [Fraction(0)] * n
-    for i, c in enumerate(piv):
-        sol[c] = aug[i][n]
-    return sol
+def _clash(gamma):
+    """已得到的两个不相容原子可关闭任意分支。"""
+    atoms = [(i, f) for i, f in enumerate(gamma) if isinstance(f, Atom) and f.op != '|']
+    for i, g in atoms:
+        if any(qcheck._facts_incompatible(g.p, g.op, h.p, h.op) for _, h in atoms):
+            return {'rule': 'atom', 'evidence': {'method': 'combination',
+                    'terms': [{'ref': i, 'coeff': '1'}], 'squares': [], 'offset': '0'}}
 
 
 def _domain_ok_obvious(term, domain):
@@ -61,14 +46,20 @@ def _domain_ok_obvious(term, domain):
 
 
 class _Prover:
-    def __init__(self, domain, deadline):
+    def __init__(self, domain, deadline, node_budget=2048, witness_budget=96):
         self.domain = domain
         self.deadline = deadline
         self.nodes = 0
         self.candidates = 0
+        self.node_budget = node_budget
+        self.witness_budget = witness_budget
         self._atom_cache = {}
+        self._qprime_positive_cache = {}
+        self._promotions = {}
 
     def _tick(self):
+        if self.nodes >= self.node_budget:
+            raise _Budget('node_budget')
         self.nodes += 1
         if time.monotonic() > self.deadline:
             raise _Timeout()
@@ -167,6 +158,10 @@ class _Prover:
             return idxs, sol
 
         def attempts():
+            if isinstance(goal_for_check, Atom) and goal_for_check.op == '=':
+                # 等式只能由等式线性组合得到，平方、正性和正偏移均不能参与。
+                yield tuple(eq_idx)
+                return
             # 按需生成组合，避免展开所有候选后才检查时间预算。
             for size in range(4):
                 yield from combinations(other_idx, size)
@@ -178,6 +173,9 @@ class _Prover:
             yield tuple(eq_idx + other_idx)
 
         for attempt_no, idxs in enumerate(attempts()):
+            # 见证尝试期间还须限制单个子目标所消耗的线性求解次数。
+            if self.candidates and attempt_no >= 128:
+                return None, None
             if attempt_no % 32 == 31 and time.monotonic() > self.deadline:
                 raise _Timeout()
             got = try_subset(idxs)
@@ -216,7 +214,7 @@ class _Prover:
         return None, None
 
     def atom_proof(self, gamma, params, goal):
-        key = (tuple(repr(formula_to_json(g)) for g in gamma), repr(formula_to_json(goal)), params)
+        key = (gamma, params, goal)
         if key in self._atom_cache:
             return self._atom_cache[key]
         result = self._atom_proof_inner(gamma, params, goal)
@@ -250,6 +248,8 @@ class _Prover:
                 ev = {'method': 'combination', 'terms': [{'ref': i, 'coeff': str(k)}], 'squares': [], 'offset': '0'}
                 if qcheck._fact_implies(scale(g.p, k), g.op, goal):
                     return {'rule': 'atom', 'evidence': ev}
+            if goal.op == '=' and not any(isinstance(g, Atom) and g.op == '=' for g in gamma):
+                return None
             ev, op_ev = self._combination_evidence(
                 gamma, params, goal.p, goal,
                 accept=lambda op: qcheck._fact_implies(goal.p, op, goal))
@@ -257,6 +257,9 @@ class _Prover:
                 return {'rule': 'atom', 'evidence': ev}
             return None
         if isinstance(goal, FalseF):
+            clash = _clash(gamma)
+            if clash:
+                return clash
             for i, g in enumerate(gamma):
                 if not isinstance(g, Atom) or g.op == '|':
                     continue
@@ -346,7 +349,6 @@ class _Prover:
         return [t for t in terms if self._term_usable(t, params)]
 
     def witness_candidates(self, body, var, params):
-        self.candidates += 1
         atoms = []
         self._collect_atoms(body, atoms)
         out, seen = [], set()
@@ -356,6 +358,53 @@ class _Prover:
                 seen.add(key)
                 out.append(w)
         return out
+
+    def _promotion(self, gamma, target):
+        from .qresidue import promote
+        key = gamma, target
+        if key not in self._promotions:
+            self._promotions[key] = dict(promote(gamma, self.domain, target=target)).get(target)
+        return self._promotions[key]
+
+    def _projection(self, gamma):
+        # 先把合取条件放回局部上下文，每个投影都必须在 cut 中重放。
+        for i, g in enumerate(gamma):
+            if isinstance(g, And):
+                for comp, rule in ((g.left, 'and_elim_left'), (g.right, 'and_elim_right')):
+                    if comp not in gamma:
+                        return comp, {'rule': rule, 'formula': formula_to_json(g),
+                                      'proof': {'rule': 'assumption', 'index': i}}
+
+    def _facts(self, gamma, params, goal):
+        if isinstance(goal, Exists) and gamma and self.domain != 'real':
+            for w in self._linear_witnesses(goal.body, goal.var, params):
+                modulus = lcm(*(c.denominator for c in w.values()))
+                if modulus > 1:
+                    target = atom(scale(w, modulus), '|', modulus)
+                    if target not in gamma:
+                        proof = self._promotion(gamma, target)
+                        if proof:
+                            yield target, proof
+        if any(isinstance(g, Predicate) for g in gamma):
+            from .qprime_search import facts
+            yield from facts(self, gamma, params, goal)
+
+    def _direct(self, gamma, params, goal):
+        if isinstance(goal, Atom) and not goal.p and goal.op in ('=', '>=', '|'):
+            return self.atom_proof(gamma, params, goal)
+        if isinstance(goal, Atom) and goal.op == '|' and gamma:
+            proof = self._promotion(gamma, goal)
+            if proof:
+                return proof
+        if (isinstance(goal, Predicate) or any(isinstance(g, Predicate) for g in gamma)
+                or (isinstance(goal, Atom) and (goal.op == '|' or
+                    (goal.op == '=' and any(isinstance(g, Atom) and g.op == '=' for g in gamma))))):
+            from .qprime_search import direct
+            proof = direct(self, gamma, params, goal)
+            if proof:
+                return proof
+        if isinstance(goal, (Atom, FalseF)):
+            return _special(gamma, goal, self.domain, self.deadline)
 
     # ---------- 主搜索 ----------
     def search(self, gamma, params, goal, depth=0, path=frozenset()):
@@ -372,6 +421,22 @@ class _Prover:
             if g == goal:
                 yield {'rule': 'assumption', 'index': i}
                 return
+        projection = self._projection(gamma)
+        if projection is None:
+            clash = _clash(gamma)
+            if clash:
+                yield clash if isinstance(goal, FalseF) else {'rule': 'false_elim', 'proof': clash}
+                return
+            proof = self._direct(gamma, params, goal)
+            if proof is not None:
+                yield proof
+                return
+        for fact, proof in ([projection] if projection else self._facts(gamma, params, goal)):
+            if fact in gamma:
+                continue
+            for tail in self.search(gamma + (fact,), params, goal, depth + 1, path):
+                yield {'rule': 'cut', 'formula': formula_to_json(fact), 'proof': proof, 'then': tail}
+            return
         if isinstance(goal, (Atom, FalseF)):
             proof = self.atom_proof(gamma, params, goal)
             if proof is not None:
@@ -394,7 +459,7 @@ class _Prover:
         # 4) 结论方向引入
         yield from self._intros(gamma, params, goal, depth, path)
 
-        # 5) cut：从前提导出合取分量 / 全称实例 / 蕴含后件
+        # 5) cut：从前提导出全称实例或蕴含后件
         yield from self._cuts(gamma, params, goal, depth, path)
 
     def _exists_elims(self, gamma, params, goal, depth, path):
@@ -458,16 +523,23 @@ class _Prover:
                 return
         elif isinstance(goal, Exists):
             for w in self.witness_candidates(goal.body, goal.var, params):
+                if self.candidates >= self.witness_budget:
+                    raise _Budget('witness_budget')
+                self.candidates += 1
                 ref = None
                 if self.domain != 'real' and any(v.denominator != 1 for v in w.values()):
                     ref = next((i for i, g in enumerate(gamma) if isinstance(g, Atom)
                                 and g.op == '|' and scale(w, g.modulus) == g.p), None)
                     if ref is None:
                         continue
+                inst = subst(goal.body, goal.var, w)
+                # 无前提时，统一多项式见证必须使每个等式合取项恒等。
+                # 未通过只丢弃当前候选，不能据此否定存在性。
+                if not gamma and _fails_identity(inst):
+                    continue
                 ok, dproof = self.domain_proof_for(gamma, params, w)
                 if not ok:
                     continue
-                inst = subst(goal.body, goal.var, w)
                 for p in self.search(gamma, params, inst, depth + 1, path):
                     node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
                     if ref is not None:
@@ -478,17 +550,6 @@ class _Prover:
                     return
 
     def _cuts(self, gamma, params, goal, depth, path):
-        # 合取消去
-        for i, g in enumerate(gamma):
-            if isinstance(g, And):
-                for comp, rule in ((g.left, 'and_elim_left'), (g.right, 'and_elim_right')):
-                    if comp in gamma:
-                        continue
-                    elim = {'rule': rule, 'formula': formula_to_json(g),
-                            'proof': {'rule': 'assumption', 'index': i}}
-                    for tp in self.search(gamma + (comp,), params, goal, depth + 1, path):
-                        yield {'rule': 'cut', 'formula': formula_to_json(comp), 'proof': elim, 'then': tp}
-                        return
         # 全称实例化
         atoms = []
         if isinstance(goal, Atom):
@@ -527,6 +588,12 @@ class _Prover:
                 for tp in self.search(gamma + (g.right,), params, goal, depth + 1, path):
                     yield {'rule': 'cut', 'formula': formula_to_json(g.right), 'proof': elim, 'then': tp}
                     return
+
+
+def _fails_identity(f):
+    if isinstance(f, And):
+        return _fails_identity(f.left) or _fails_identity(f.right)
+    return isinstance(f, Atom) and f.op == '=' and bool(f.p)
 
 
 def _extra_binder(goal_f):
@@ -576,7 +643,55 @@ def _counterexample(goal, given, domain, goal_f, given_fs, deadline):
     return None
 
 
-def prove(goal, given='', domain='integer', time_budget=10.0):
+def _special(gamma, goal, domain, deadline):
+    if time.monotonic() >= deadline:
+        return None
+    if isinstance(goal, Atom) and goal.op in ('>', '>='):
+        if not any(isinstance(g, Atom) and max(map(len, g.p), default=0) >= 2 for g in gamma):
+            return None
+        from .qorder_search import propose
+        return propose(gamma, goal, domain, deadline=min(deadline, time.monotonic() + 0.35))
+    if isinstance(goal, FalseF) or (isinstance(goal, Atom) and goal.op == '!='):
+        from . import qdescent_search, qshift_search
+        return (qdescent_search.propose(gamma, goal, domain)
+                or qshift_search.propose(gamma, goal, domain, deadline=deadline))
+
+
+def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
+    """普通命题只尝试新增的推理，不重复运行完整搜索或反例枚举。"""
+    from .qformula import arithmetic_context
+    if isinstance(given, (list, tuple)) and all(isinstance(x, str) for x in given):
+        given = '\n'.join(given)
+    start = time.monotonic()
+    if not isinstance(goal, str) or not any(c in goal for c in '<>≥≤≠!|∣'):
+        return None
+    if not arithmetic_context(goal, given, domain):
+        return None
+    try:
+        deadline = start + float(time_budget)
+        f = parse_formula(goal)
+        gamma = tuple(parse_given(given))
+        if f.op == '|' and gamma:
+            from .qresidue import promote
+            node = dict(promote(gamma, domain, target=f)).get(f)
+        else:
+            node = _special(gamma, f, domain, deadline)
+        if not node:
+            return None
+        _, _, _, vs = prepare(f, gamma)
+        for v in reversed(vs):
+            node = {'rule': 'forall_intro', 'eigen': v, 'proof': node}
+        cert = dict(goal=goal, given=given, domain=domain, proof=dict(kind='proved', tree=node))
+        if qcheck.verify(goal, cert, given, domain) is True:
+            return dict(status='proved', certificate=cert,
+                        stats=dict(time=time.monotonic() - start, nodes=1 + len(vs),
+                                   candidates=0, reason='proved'))
+    except (TypeError, ValueError):
+        return None
+
+
+def prove(goal, given='', domain='integer', time_budget=10.0, *,
+          node_budget=2048, witness_budget=96):
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': ''}
     try:
@@ -593,32 +708,33 @@ def prove(goal, given='', domain='integer', time_budget=10.0):
             raise ValueError('goal/given 应为文本')
         if domain not in DOMAINS:
             raise ValueError('未知变量范围')
-        goal_f = parse_formula(goal)
-        if 'gcd' in given:
-            if domain != 'positive' or not isinstance(goal_f, Exists):
-                raise ValueError('gcd 前提仅用于正整数域的存在性构造')
+        if any(type(n) is not int or n < 1 for n in (node_budget, witness_budget)):
+            raise ValueError('node_budget 和 witness_budget 必须是正整数')
+        encoded, premises, _ = compile_context(goal, given)
+        goal_f = parse_formula(encoded)
+        given_fs = parse_given(premises)
+        check_domain(domain, goal_f, *given_fs)
+        if domain == 'positive' and isinstance(goal_f, Exists) and given_fs:
             from .qroots import try_prove
-            node = try_prove(goal, given, domain)
+            node = try_prove(encoded, premises, domain)
             if node is not None:
                 cert = dict(goal=goal, given=given, domain=domain, proof=node)
                 if qcheck.verify(goal, cert, given, domain):
                     stats.update(time=time.monotonic() - start, reason='proved', nodes=1)
                     return dict(status='proved', certificate=cert, stats=stats)
-            stats.update(time=time.monotonic() - start, reason='未找到匹配的正整数根构造')
-            return dict(status='unknown', certificate=None, stats=stats)
-        given_fs = parse_given(given)
-        check_domain(domain, goal_f, *given_fs)
         gamma, wrapped, params, _ = prepare(goal_f, given_fs)
     except ValueError as e:
         stats['reason'] = f'拒绝：{e}'
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
-    prover = _Prover(domain, deadline)
+    prover = _Prover(domain, deadline, node_budget, witness_budget)
     cert = None
     try:
         for proof in prover.search(gamma, params, wrapped):
             cert = {'goal': goal, 'given': given, 'domain': domain,
                     'proof': {'kind': 'proved', 'tree': proof}}
             break
+    except _Budget as error:
+        stats['reason'] = str(error)
     except _Timeout:
         stats['reason'] = '超时'
     except RecursionError:
@@ -635,12 +751,14 @@ def prove(goal, given='', domain='integer', time_budget=10.0):
         except ValueError as e:
             stats['reason'] = f'内部核验未通过，放弃该证书：{e}'
     # 失败见证不是反例：只接受经核验的具体赋值
-    if time.monotonic() < deadline:
+    if not stats['reason'] and time.monotonic() < deadline:
         ccert = _counterexample(goal, given, domain, goal_f, given_fs, deadline)
         if ccert is not None:
             stats.update({'time': time.monotonic() - start, 'nodes': prover.nodes,
                           'candidates': prover.candidates, 'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': ccert, 'stats': stats}
+    if not stats['reason'] and time.monotonic() >= deadline:
+        stats['reason'] = '超时'
     if not stats['reason']:
         stats['reason'] = 'unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）'
     stats.update({'time': time.monotonic() - start, 'nodes': prover.nodes,

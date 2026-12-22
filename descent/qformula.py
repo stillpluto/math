@@ -2,7 +2,11 @@
 
 公式以不可变 AST 表示；多项式沿用 statement.py 的精确有理系数稀疏字典。
 原子恒归一化为 ``p op 0``，其中 op 只取 ``= != >= >`` 或整除 ``|``。
-只支持单字母变量与多项式（不支持除法），重复绑定同一变量（遮蔽/捕获）明确拒绝。
+内部变量仍是单字母；``compile_context`` 把多字符标识符统一编码为不冲突的
+单字母。数论关系用不可变 ``Predicate`` 表示：``gcd(a,b)=t`` 为三元谓词
+``Predicate('gcd', (a, b, t))``，``is_prime(p)`` 为一元，变量整除 ``d|c``
+为 ``Predicate('divides', (d, c))``；正整数常数模数仍用 ``Atom('|')``。
+重复绑定同一变量（遮蔽/捕获）明确拒绝。
 """
 from __future__ import annotations
 
@@ -76,6 +80,53 @@ class FalseF:
     pass
 
 
+PREDICATE_NAMES = ('gcd', 'is_prime', 'divides')
+_PREDICATE_ARITY = {'gcd': (3,), 'is_prime': (1,), 'divides': (2,)}
+
+
+def _canonical_poly_arg(arg):
+    """把单个多项式参数归一为 Atom.poly 形式的 tuple（dict 或键值对元组均可）。"""
+    if isinstance(arg, dict):
+        return _poly_items(checked(dict(arg)))
+    try:
+        return _poly_items(checked({k: Fraction(v) for k, v in dict(arg).items()}))
+    except (TypeError, ValueError) as e:
+        raise ValueError('Predicate 参数应为稀疏多项式 dict') from e
+
+
+@dataclass(frozen=True)
+class Predicate:
+    """数论谓词：gcd(a,b)=t、is_prime(p)、divides(d,c)。"""
+
+    name: str
+    args: tuple
+
+    def __post_init__(self):
+        if not isinstance(self.name, str):
+            raise ValueError('Predicate 名称应为字符串')
+        name = self.name.strip().lower()
+        if name not in PREDICATE_NAMES:
+            raise ValueError(f'未知数论谓词“{self.name}”')
+        raw = self.args
+        if isinstance(raw, dict):
+            raw = (raw,)
+        if not isinstance(raw, (tuple, list)):
+            raise ValueError('Predicate 参数应为多项式元组')
+        if len(raw) not in _PREDICATE_ARITY[name]:
+            raise ValueError(f'谓词 {name} 参数个数不合法：{len(raw)}')
+        object.__setattr__(self, 'name', name)
+        object.__setattr__(self, 'args', tuple(_canonical_poly_arg(a) for a in raw))
+
+    @property
+    def polys(self):
+        return tuple(dict(p) for p in self.args)
+
+
+def predicate(name, *polys):
+    """Predicate 工厂：predicate('gcd', a, b, t) 等，参数为稀疏多项式 dict。"""
+    return Predicate(name, tuple(polys))
+
+
 def atom(p, op='=', modulus=0):
     return Atom(_poly_items(checked(dict(p))), op, int(modulus))
 
@@ -128,6 +179,9 @@ def formula_to_json(f):
         return {'kind': 'forall', 'var': f.var, 'body': formula_to_json(f.body)}
     if isinstance(f, Exists):
         return {'kind': 'exists', 'var': f.var, 'body': formula_to_json(f.body)}
+    if isinstance(f, Predicate):
+        return {'kind': 'predicate', 'name': f.name,
+                'args': [poly_to_json(p) for p in f.polys]}
     raise ValueError('未知公式类型')
 
 
@@ -166,6 +220,15 @@ def formula_from_json(data):
             cls = {'and': And, 'or': Or, 'imp': Imp}[kind]
             return cls(_decode(data['left'], _depth + 1, _bound),
                        _decode(data['right'], _depth + 1, _bound))
+        if kind == 'predicate':
+            if set(data) != {'kind', 'name', 'args'}:
+                raise ValueError('数论谓词字段不合法')
+            if data['name'] not in PREDICATE_NAMES:
+                raise ValueError('数论谓词名称不合法')
+            if not isinstance(data['args'], list):
+                raise ValueError('数论谓词参数不合法')
+            # 个数/名称交叉校验与多项式合法性均在构造与 poly_from_json 中完成
+            return predicate(data['name'], *[poly_from_json(a) for a in data['args']])
         if kind in ('forall', 'exists'):
             if set(data) != {'kind', 'var', 'body'}:
                 raise ValueError('量化公式字段不合法')
@@ -185,12 +248,24 @@ def formula_from_json(data):
 
 
 def check_domain(domain, *formulas):
-    """整除关系与旧入口一样，只在整数类域中解释。"""
-    if domain == 'real':
-        for f in formulas:
-            if isinstance(f, Atom) and f.op == '|':
-                raise ValueError('整除关系需要选择整数、正整数或非负整数')
-            check_domain(domain, *children(f))
+    """整除关系与数论谓词只在整数类域中解释，实数域明确拒绝。
+
+    任何域（包括由手造 JSON 构造的公式）下，Predicate 的每个参数多项式
+    都必须为整系数，防止小数系数在整数赋值下冒充整数值。
+    """
+    for f in formulas:
+        if isinstance(f, Predicate):
+            if any(v.denominator != 1 for p in f.polys for v in p.values()):
+                raise ValueError('数论谓词参数必须为整系数多项式')
+            if domain == 'real':
+                raise ValueError('数论谓词（gcd/is_prime/整除）需要选择整数、正整数或非负整数')
+        if isinstance(f, Atom):
+            if (type(f.modulus) is not int or
+                    not ((f.op in OPS and f.modulus == 0) or (f.op == '|' and f.modulus > 0))):
+                raise ValueError('非法比较符或模数')
+        if domain == 'real' and isinstance(f, Atom) and f.op == '|':
+            raise ValueError('整除关系需要选择整数、正整数或非负整数')
+        check_domain(domain, *children(f))
 
 
 def children(f):
@@ -231,6 +306,11 @@ def free_vars(f, bound=frozenset()):
                 for ch in k:
                     if ch not in bnd and ch not in out:
                         out.append(ch)
+        elif isinstance(g, Predicate):
+            for p in g.polys:
+                for ch in poly_vars(p):
+                    if ch not in bnd and ch not in out:
+                        out.append(ch)
         elif isinstance(g, (ForAll, Exists)):
             walk(g.body, bnd | {g.var})
         else:
@@ -249,6 +329,11 @@ def all_vars(f):
             for ch in poly_vars(g.p):
                 if ch not in out:
                     out.append(ch)
+        elif isinstance(g, Predicate):
+            for p in g.polys:
+                for ch in poly_vars(p):
+                    if ch not in out:
+                        out.append(ch)
         elif isinstance(g, (ForAll, Exists)):
             if g.var not in out:
                 out.append(g.var)
@@ -288,6 +373,11 @@ def subst(f, var, term):
                 return g
             from .statement import replace as _replace
             return atom(_replace(g.p, var, term), g.op, g.modulus)
+        if isinstance(g, Predicate):
+            if all(var not in ''.join(dict(p)) for p in g.args):
+                return g
+            from .statement import replace as _replace
+            return predicate(g.name, *(_replace(dict(p), var, term) for p in g.args))
         if isinstance(g, Not):
             return Not(walk(g.sub))
         if isinstance(g, (And, Or, Imp)):
@@ -312,6 +402,11 @@ def subst(f, var, term):
                 return g
             from .statement import replace as _replace
             return atom(_replace(g.p, old, mono(new)), g.op, g.modulus)
+        if isinstance(g, Predicate):
+            if all(old not in ''.join(dict(p)) for p in g.args):
+                return g
+            from .statement import replace as _replace
+            return predicate(g.name, *(_replace(dict(p), old, mono(new)) for p in g.args))
         if isinstance(g, Not):
             return Not(walk_rename(g.sub, old, new))
         if isinstance(g, (And, Or, Imp)):
@@ -325,12 +420,73 @@ def subst(f, var, term):
     return walk(f)
 
 
+_IDENT_RE = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+
+
 def is_quantified(text):
+    """是否应路由到量化公式层：量词、新谓词、明显逻辑、变量整除、含 ``_``/数字的变量名。
+
+    纯多字母连写（如 ``xy`` 的隐式乘法）与正整数常数整除（``3|x``）不因此路由，
+    以免破坏旧命题解析；它们仍可由本层直接解析。
+    """
     if not isinstance(text, str) or not text.strip():
         return False
+    # 连续比较和多字符函数必须整体分词，未知函数不回落为字母乘积。
+    if any(len(re.findall(r'[<>]=?|[≤≥]', part)) > 1
+           for part in re.split(r'[,;，；\n]', text)):
+        return True
+    if any(m.group().lower() != 'sum' and len(m.group()) > 1
+           and _followed_by_paren(text, m.end()) for m in _IDENT_RE.finditer(text)):
+        return True
     if '∀' in text or '∃' in text:
         return True
-    return re.search(r'\b(forall|exists)\b', text, re.IGNORECASE) is not None
+    if re.search(r'\b(forall|exists)\b', text, re.IGNORECASE):
+        return True
+    if re.search(r'\b(gcd|is_prime)\s*\(', text, re.IGNORECASE):
+        return True
+    if any(c in text for c in '∧∨¬⇒→⊥') or '=>' in text or '->' in text or '&' in text:
+        return True
+    if re.search(r'\b(and|or|not|implies|false|true)\b', text, re.IGNORECASE):
+        return True
+    if re.search(r'(?<![=!<>])!(?!=)', text):
+        return True
+    for div in ('|', '∣'):
+        start = 0
+        while True:
+            idx = text.find(div, start)
+            if idx < 0:
+                break
+            prefix = text[:idx]
+            cut = max(prefix.rfind(c) for c in '=<>!&∧∨¬⇒,;:(')
+            segment = prefix[cut + 1:] if cut >= 0 else prefix
+            if re.search(r'[A-Za-z_]', segment):
+                return True
+            start = idx + 1
+    for m in _IDENT_RE.finditer(text):
+        w = m.group()
+        if '_' in w or any(ch.isdigit() for ch in w):
+            return True
+    return False
+
+
+def arithmetic_context(goal, given, domain):
+    """仅允许旧语法与公式层得到完全相同的整数多项式关系时跨入口重放。"""
+    from .statement import parse_problem
+    if domain not in ('integer', 'natural', 'positive') or not isinstance(goal, str):
+        return False
+    if isinstance(given, (list, tuple)) and all(isinstance(x, str) for x in given):
+        given = '\n'.join(given)
+    if not isinstance(given, str) or re.search(r'[A-Za-z]{2}|[/÷]', goal + ' ' + given):
+        return False
+    try:
+        problem = parse_problem(goal, given, domain)
+        fs = [parse_formula(goal), *parse_given(given)]
+        statements = [problem.goal, *problem.given]
+        return (not problem.sums and len(fs) == len(statements)
+                and all(not s.nonzero and f == atom(s.fact.p, s.fact.op, s.fact.modulus)
+                        for f, s in zip(fs, statements)))
+    except ValueError:
+        return False
 
 
 def quantified_context(goal, given):
@@ -355,6 +511,108 @@ _CHAR_MAP = str.maketrans({
 })
 _KEYWORDS = {'forall': '@A', 'exists': '@E', 'implies': '=>', 'and': '&', 'or': '@OR',
              'not': '!', 'false': '@F', 'true': '@T'}
+_FUNCTIONS = {'gcd': '@GCD', 'is_prime': '@PRIME'}
+
+
+def _followed_by_paren(text, end):
+    i = end
+    while i < len(text) and text[i].isspace():
+        i += 1
+    return i < len(text) and text[i] in '（('
+
+
+def _compile_texts(texts):
+    """在同一词法环境下编码多份文本，返回 (编码文本列表, 原名->内部字母映射)。
+
+    单字母变量保留自身且被预留，多字符标识符按首次出现顺序分配未被预留
+    的单字母；未知多字符函数（标识符后跟 ``(`` 且非 gcd/is_prime）拒绝，
+    不把 ``foo(x)`` 拆成隐式乘法。映射含单字母恒等项，顺序为首次出现序。
+    """
+    reserved = set()
+    appearances = []
+    for text in texts:
+        if not isinstance(text, str):
+            raise ValueError('公式需要文本')
+        if '@' in text:
+            raise ValueError('不能直接输入内部公式记号')
+        for m in _IDENT_RE.finditer(text):
+            word = m.group()
+            low = word.lower()
+            if low in _KEYWORDS:
+                continue
+            if low in _FUNCTIONS and _followed_by_paren(text, m.end()):
+                continue
+            if len(word) > 1 and _followed_by_paren(text, m.end()):
+                raise ValueError(f'未知函数“{word}”，仅支持 gcd 与 is_prime')
+            if word == '_':
+                raise ValueError('单独的“_”不是合法变量，请使用字母命名变量')
+            if len(word) == 1:
+                reserved.add(word)
+            appearances.append(word)
+    available = [c for c in ascii_letters if c not in reserved]
+    assigned = {}
+    for word in appearances:
+        if len(word) > 1 and word not in assigned:
+            if not available:
+                raise ValueError('没有可用的单字母变量来编码多字符标识符，请减少变量')
+            assigned[word] = available.pop(0)
+    mapping = {}
+    for word in appearances:
+        if word not in mapping:
+            mapping[word] = word if len(word) == 1 else assigned[word]
+
+    def encode(text):
+        def repl(m):
+            word = m.group()
+            low = word.lower()
+            if low in _KEYWORDS:
+                return word
+            if low in _FUNCTIONS and _followed_by_paren(text, m.end()):
+                return word
+            return mapping[word]
+
+        return _IDENT_RE.sub(repl, text)
+
+    return [encode(t) for t in texts], mapping
+
+
+def compile_context(goal, given):
+    """联合编码 (goal, given)，返回 (编码goal, 编码given, 原名->内部字母)。
+
+    given 可为字符串、字符串列表/元组（以换行连接）或 None（视为空串）。
+    编码文本保留原有符号/关键字/已知函数名，可直接交给 parse_formula。
+    """
+    if not isinstance(goal, str):
+        raise ValueError('目标公式需要文本')
+    if given is None:
+        given_texts = ['']
+    elif isinstance(given, str):
+        given_texts = [given]
+    elif isinstance(given, (tuple, list)) and all(isinstance(x, str) for x in given):
+        given_texts = list(given)
+    else:
+        raise ValueError('已知条件需要文本')
+    if len(goal) > MAX_FORMULA_LEN or len('\n'.join(given_texts)) > 4096:
+        raise ValueError('原始公式或条件过长')
+    encoded, mapping = _compile_texts([goal] + given_texts)
+    return encoded[0], '\n'.join(encoded[1:]), mapping
+
+
+def compile_text(text):
+    """单文本编码，返回 (编码文本, 映射)。"""
+    encoded, mapping = _compile_texts([text])
+    return encoded[0], mapping
+
+
+def variable_mapping(text):
+    """只计算单文本的标识符映射（不解析），供调用方在反解证书变量时使用。"""
+    if not isinstance(text, str):
+        raise ValueError('公式需要文本')
+    _, mapping = _compile_texts([text])
+    return dict(mapping)
+
+
+identifier_mapping = variable_mapping
 
 
 def _normalize(text):
@@ -394,18 +652,25 @@ def _tokenize(text):
             toks.append(text[i:i + 2])
             i += 2
             continue
-        if c.isalpha() and c.isascii():
-            j = i
-            while j < n and text[j].isascii() and text[j].isalpha():
-                j += 1
-            word = text[i:j]
+        if (c.isalpha() and c.isascii()) or c == '_':
+            m = _IDENT_RE.match(text, i)
+            word = m.group()
+            j = m.end()
             low = word.lower()
             if low in _KEYWORDS:
                 toks.append(_KEYWORDS[low])
                 i = j
                 continue
+            if low in _FUNCTIONS and _followed_by_paren(text, j):
+                toks.append(_FUNCTIONS[low])
+                i = j
+                continue
             if len(word) > 1:
-                raise ValueError(f'不支持多字母名称“{word}”，变量必须是单个字母')
+                if _followed_by_paren(text, j):
+                    raise ValueError(f'未知函数“{word}”，仅支持 gcd 与 is_prime')
+                raise ValueError(f'多字符名称“{word}”未经 compile_context 编码')
+            if word == '_':
+                raise ValueError('单独的“_”不是合法变量，请使用字母命名变量')
             toks.append(word)
             i = j
             continue
@@ -492,20 +757,44 @@ class _Parser:
 
     def quantifier(self):
         q = self.take()
-        v = self.tok
-        if not (len(v) == 1 and v in ascii_letters):
-            raise ValueError('量词后需要单个字母变量')
-        self.take()
-        if v in self.bound:
-            raise ValueError(f'变量 {v} 在当前作用域内重复绑定（遮蔽/捕获），暂不支持，请改用其他字母')
-        if self.tok in (':', '.', ','):
+
+        def is_var(t):
+            return len(t) == 1 and t in ascii_letters
+
+        # 多变量量词头：EXISTS u,v. / forall x y:（以 : 或 . 收尾才整体吞入，
+        # 否则回落为单变量，后接正文，如 forall x y=x 不把正文首变量当绑定）。
+        tmp = []
+        pos = self.pos
+        while pos < len(self.toks) and is_var(self.toks[pos]):
+            tmp.append(self.toks[pos])
+            pos += 1
+            if (pos + 1 < len(self.toks) and self.toks[pos] == ','
+                    and is_var(self.toks[pos + 1])):
+                pos += 1
+        if len(tmp) >= 2 and pos < len(self.toks) and self.toks[pos] in (':', '.'):
+            if len(set(tmp)) != len(tmp) or any(v in self.bound for v in tmp):
+                raise ValueError('量词变量在当前作用域内重复绑定（遮蔽/捕获），请改用其他字母')
+            variables = tmp
+            self.pos = pos + 1
+        else:
+            v = self.tok
+            if not is_var(v):
+                raise ValueError('量词后需要变量')
             self.take()
-        self.bound.append(v)
+            if v in self.bound:
+                raise ValueError(f'变量 {v} 在当前作用域内重复绑定（遮蔽/捕获），暂不支持，请改用其他字母')
+            variables = [v]
+            if self.tok in (':', '.', ','):
+                self.take()
+        self.bound.extend(variables)
         try:
             body = self.imp()
         finally:
-            self.bound.pop()
-        return ForAll(v, body) if q == '@A' else Exists(v, body)
+            del self.bound[-len(variables):]
+        result = body
+        for v in reversed(variables):
+            result = ForAll(v, result) if q == '@A' else Exists(v, result)
+        return result
 
     def primary(self):
         if self.tok == '(':
@@ -521,29 +810,76 @@ class _Parser:
             return f
         return self.atom()
 
+    _CMP_OPS = ('=', '==', '!=', '>=', '<=', '>', '<', '|')
+
+    def _gcd_args(self):
+        self.take('@GCD')
+        self.take('(')
+        a = self.poly_expr()
+        self.take(',')
+        b = self.poly_expr()
+        self.take(')')
+        return a, b
+
     def atom(self):
-        left = self.poly_expr()
-        op = self.tok
-        if op not in ('=', '==', '!=', '>=', '<=', '>', '<', '|'):
-            raise ValueError(f'需要比较符号，得到“{op or "结尾"}”')
-        self.take()
-        right = self.poly_expr()
-        if op == '|':
-            if set(left) != {''} or left[''].denominator != 1 or left[''] <= 0:
-                raise ValueError('整除应写成“正整数 | 多项式”')
-            return atom(right, '|', int(left['']))
-        diff = add(left, right, -1)
-        if op in ('=', '=='):
-            return atom(diff, '=')
-        if op == '!=':
-            return atom(diff, '!=')
-        if op == '>=':
-            return atom(diff, '>=')
-        if op == '>':
-            return atom(diff, '>')
-        if op == '<=':
-            return atom(scale(diff, -1), '>=')
-        return atom(scale(diff, -1), '>')
+        if self.tok == '@PRIME':
+            self.take()
+            self.take('(')
+            p = self.poly_expr()
+            self.take(')')
+            return predicate('is_prime', p)
+        if self.tok == '@GCD':
+            a, b = self._gcd_args()
+            if self.tok not in ('=', '=='):
+                raise ValueError('gcd(a,b) 只能与“=”比较（如 gcd(a,b)=t），不支持其他关系或链式比较')
+            self.take()
+            rhs = self.poly_expr()
+            if self.tok in self._CMP_OPS:
+                raise ValueError('gcd(a,b)=t 不能再与后续比较符链式连接')
+            return predicate('gcd', a, b, rhs)
+        operands = [self.poly_expr()]
+        ops = []
+        while self.tok in self._CMP_OPS:
+            op = self.take()
+            if self.tok == '@GCD':
+                if len(ops) != 0 or op not in ('=', '=='):
+                    raise ValueError('gcd(a,b) 只能单独与“=”比较（如 t=gcd(a,b)）')
+                a, b = self._gcd_args()
+                if self.tok in self._CMP_OPS:
+                    raise ValueError('t=gcd(a,b) 不能再与后续比较符链式连接')
+                return predicate('gcd', a, b, operands[0])
+            if self.tok == '@PRIME':
+                raise ValueError('is_prime(p) 是命题，不能与比较符连接')
+            ops.append(op)
+            operands.append(self.poly_expr())
+        if not ops:
+            raise ValueError(f'需要比较符号，得到“{self.tok or "结尾"}”')
+        if '|' in ops:
+            if len(ops) > 1:
+                raise ValueError('整除关系不能链式连接')
+            left, right = operands
+            if set(left) == {''} and left[''].denominator == 1 and left[''] > 0:
+                return atom(right, '|', int(left['']))
+            return predicate('divides', left, right)
+        parts = []
+        for left, op, right in zip(operands, ops, operands[1:]):
+            diff = add(left, right, -1)
+            if op in ('=', '=='):
+                parts.append(atom(diff, '='))
+            elif op == '!=':
+                parts.append(atom(diff, '!='))
+            elif op == '>=':
+                parts.append(atom(diff, '>='))
+            elif op == '>':
+                parts.append(atom(diff, '>'))
+            elif op == '<=':
+                parts.append(atom(scale(diff, -1), '>='))
+            else:
+                parts.append(atom(scale(diff, -1), '>'))
+        result = parts[0]
+        for part in parts[1:]:
+            result = And(result, part)
+        return result
 
     def poly_expr(self):
         p, _ = self.poly_term()
@@ -576,6 +912,8 @@ class _Parser:
             if self.take() == '-':
                 sign = -sign
         t = self.tok
+        if t in ('@GCD', '@PRIME'):
+            raise ValueError('gcd/is_prime 只能作为单独的公式关系，不能嵌入多项式表达式')
         if t == '(':
             self.take()
             # 括号内可能是多项式也可能误写完整公式；原子层只接受多项式
@@ -588,7 +926,7 @@ class _Parser:
             self.take()
             p = {'': Fraction(t)} if Fraction(t) else {}
         else:
-            raise ValueError(f'无法识别“{t or "结尾"}”，请使用单字母变量、数字和括号')
+            raise ValueError(f'无法识别“{t or "结尾"}”，请使用变量、数字和括号')
         if self.tok == '^':
             self.take()
             e = self.tok
@@ -605,11 +943,17 @@ class _Parser:
 
 
 def parse_formula(text):
+    """解析单条公式（含多字符标识符，内部按本文本编码）。
+
+    需要映射的调用方应先用 compile_context（单文本时 given 传空串）取得，
+    不使用任何共享可变全局状态。
+    """
     if not isinstance(text, str) or not text.strip():
         raise ValueError('公式不能为空')
     if len(text) > MAX_FORMULA_LEN:
         raise ValueError('公式过长')
-    toks = _tokenize(text)
+    encoded, _ = _compile_texts([text])
+    toks = _tokenize(encoded[0])
     if not toks:
         raise ValueError('公式不能为空')
     try:
@@ -655,11 +999,17 @@ def split_given(text):
 
 
 def parse_given(text):
-    """given 按换行或分号分隔（逗号可能作量词分隔符，故不拆逗号）。"""
+    """given 按换行或分号分隔（逗号可能作量词分隔符，故不拆逗号）。
+
+    各条先在同一词法环境下联合编码，避免不同条的多字符名在单条解析时撞字母。
+    """
     parts = split_given('' if text is None else text)
     if len(parts) > 16:
         raise ValueError('最多可输入 16 条已知条件')
-    return [parse_formula(p) for p in parts]
+    if not parts:
+        return []
+    encoded, _ = _compile_texts(parts)
+    return [parse_formula(p) for p in encoded]
 
 
 def prepare(goal_f, given_fs):
@@ -684,3 +1034,72 @@ def prepare(goal_f, given_fs):
             v = name
         goal = ForAll(v, goal)
     return tuple(given_fs), goal, tuple(given_free), wrapped_vars
+
+
+def expand_predicate(pred, domain, avoid=()):
+    """按一阶定义把 Predicate 展开为普通公式 AST（不含 Predicate）。
+
+    定义（值域为整数类时成立）：
+    - divides(d,c)：``∃k. c=d*k``；natural/positive 域用 ``∃u,v. c=d*u-d*v``
+      表示任意整数商（u,v 非负/正之差遍及全部整数），从而负商不丢失；
+      d=0 时等价于 c=0。
+    - is_prime(p)：``p>1 ∧ ∀u,v. (u>0 ∧ v>0 ∧ p=u*v ⇒ u=1 ∨ v=1)``。
+    - gcd(a,b)=t：``(a=b=t=0) ∨ (t>=0 ∧ t|a ∧ t|b ∧ ∀d. (d|a∧d|b → |d|<=t))``，
+      其中零情形单独处理（正整数域中零不可能出现，该支在该域恒假）。
+    非整数系数多项式、实数域、二元 gcd、未知域名明确拒绝。
+    新鲜变量避开 avoid（单字母名）与谓词的自由变量。
+    """
+    if not isinstance(pred, Predicate):
+        raise ValueError('expand_predicate 只接受 Predicate')
+    if domain not in ('integer', 'natural', 'positive'):
+        raise ValueError('数论谓词展开需要选择整数、正整数或非负整数域')
+    for p in pred.polys:
+        if any(v.denominator != 1 for v in p.values()):
+            raise ValueError('数论谓词参数必须为整数系数多项式，分数系数无法按整数值解释')
+    forbidden = {a for a in (avoid or ()) if isinstance(a, str) and len(a) == 1}
+    for p in pred.polys:
+        forbidden.update(poly_vars(p))
+
+    def fresh():
+        for ch in ascii_letters:
+            if ch not in forbidden:
+                forbidden.add(ch)
+                return ch
+        raise ValueError('没有可用的单字母变量来展开谓词，请减少变量或传入不同的 avoid')
+
+    def divides_expansion(d, c):
+        if domain == 'integer':
+            k = fresh()
+            return Exists(k, atom(add(c, mul(d, mono(k)), -1), '='))
+        u = fresh()
+        v = fresh()
+        expr = add(add(c, mul(d, mono(u)), -1), mul(d, mono(v)), 1)
+        return Exists(u, Exists(v, atom(expr, '=')))
+
+    if pred.name == 'divides':
+        d, c = pred.polys
+        return divides_expansion(d, c)
+    if pred.name == 'is_prime':
+        (p,) = pred.polys
+        # 展开量词 u,v 必须避开 p 的自由变量与 avoid，否则圈内自由出现会被捕获。
+        u = fresh()
+        v = fresh()
+        antecedent = And(atom(mono(u), '>'),
+                         And(atom(mono(v), '>'),
+                             atom(add(p, mul(mono(u), mono(v)), -1), '=')))
+        consequent = Or(atom(add(mono(u), ONE, -1), '='),
+                        atom(add(mono(v), ONE, -1), '='))
+        return And(atom(add(p, ONE, -1), '>'),
+                   ForAll(u, ForAll(v, Imp(antecedent, consequent))))
+    # gcd：必须带结果参数 t（第三个参数）
+    if len(pred.polys) != 3:
+        raise ValueError('gcd 谓词展开需要第三个结果参数（如 gcd(a,b)=t）')
+    a, b, t = pred.polys
+    d = fresh()
+    zero_case = And(atom(a, '='), And(atom(b, '='), atom(t, '=')))
+    common = And(divides_expansion(mono(d), a), divides_expansion(mono(d), b))
+    abs_le = And(atom(add(t, mono(d), -1), '>='), atom(add(t, mono(d), 1), '>='))
+    main = And(atom(t, '>='),
+               And(divides_expansion(t, a),
+                   And(divides_expansion(t, b), ForAll(d, Imp(common, abs_le)))))
+    return Or(zero_case, main)

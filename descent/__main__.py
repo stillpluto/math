@@ -39,6 +39,15 @@ def parser():
     return cli
 
 
+def _arithmetic_cli_eligible(args):
+    """定制选项（disable/定理库/深度/反转/递降限定）非默认时不抢占旧证明器。"""
+    return (not (set(args.disable) - {'PY', 'SQ'})
+            and args.library is None
+            and not args.reverse
+            and not args.original_only
+            and args.depth == DEFAULT_DEPTH)
+
+
 def main():
     args = parser().parse_args()
     if args.command == 'serve':
@@ -46,10 +55,20 @@ def main():
         serve(args.port, open_browser=args.open)
         return 0
     if args.command in ('prove', 'verify'):
-        from .qformula import quantified_context
+        from .qformula import arithmetic_context, quantified_context
         context = quantified_context(args.goal, args.given)
         if context is not None:
             return quantified(args, context)
+        arith_given = '\n'.join(args.given)
+        if arithmetic_context(args.goal, arith_given, args.domain or 'real'):
+            if args.command == 'verify':
+                out = arithmetic(args, arith_given)
+                if out is not None:
+                    return out
+            elif _arithmetic_cli_eligible(args):
+                out = arithmetic(args, arith_given)
+                if out is not None:
+                    return out
     rules = ALL_RULES.difference(args.disable)
     if args.command == 'verify':
         data = json.loads(args.proof.read_text(encoding='utf-8'))
@@ -109,6 +128,41 @@ def main():
     return 0
 
 
+def arithmetic(args, given):
+    """普通算术原题走 qcheck 独立入口（经 proofcheck 门控）。
+
+    prove 成功核验返回 0；不适用/失败/证书不可核验返回 None 由 main 回退旧路径。
+    verify 仅在证书为 qcheck 形状时接管，否则返回 None 回退旧核验。
+    """
+    domain = args.domain or 'real'
+    if args.command == 'verify':
+        cert = json.loads(args.proof.read_text(encoding='utf-8'))
+        if not (isinstance(cert, dict)
+                and set(cert) == {'goal', 'given', 'domain', 'proof'}
+                and isinstance(cert.get('proof'), dict)
+                and cert['proof'].get('kind') in ('proved', 'counterexample', 'roots')):
+            return None
+        if set(args.disable) - {'PY', 'SQ'}:
+            raise ValueError('算术入口固定使用自然演绎与精确算术，不支持裁剪旧证明器的其他规则')
+        from .proofcheck import verify as check_arithmetic
+        check_arithmetic(args.goal, cert, given, domain)
+        print('核验通过。' + ('反例成立。' if cert['proof']['kind'] == 'counterexample' else '命题成立。'))
+        return 0
+    if args.proof and args.markdown and args.proof.resolve() == args.markdown.resolve():
+        raise ValueError('证明和 Markdown 需要使用不同的文件名')
+    from .qsearch import try_arithmetic
+    result = try_arithmetic(args.goal, given, domain, time_budget=1.0)
+    if result is None:
+        return None
+    cert = result['certificate']
+    from .proofcheck import InvalidProof, verify as check_arithmetic
+    try:
+        check_arithmetic(args.goal, cert, given, domain)
+    except InvalidProof:
+        return None
+    return _report_formula(args, given, domain, result)
+
+
 def quantified(args, given):
     """量化证书走独立入口，不能被解释为普通多项式或旧递降记录。"""
     from .qcheck import verify as check
@@ -129,6 +183,10 @@ def quantified(args, given):
     if result['status'] == 'unknown':
         print('UNKNOWN，' + result['stats']['reason'])
         return 1
+    return _report_formula(args, given, domain, result)
+
+
+def _report_formula(args, given, domain, result):
     cert = result['certificate']
     verdict = '已证明并核验' if result['status'] == 'proved' else '已核验反例'
     print(verdict + '。')

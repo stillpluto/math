@@ -268,6 +268,60 @@ def _is_homogeneous(poly):
     return len({len(term) for term in poly}) <= 1
 
 
+def _substituted_fact(fact, mapping):
+    """把事实中全部多项式按 mapping（原变量->像变量，其余变量不变）替换。
+
+    非缩放参数保持不变；结果可直接与前提列表中的像约束事实比对。
+    """
+    import copy
+    poly_keys = ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value')
+
+    def sub_poly(data):
+        out = {}
+        for term, coeff in decode_poly(data).items():
+            new_term = ''.join(mapping.get(ch, ch) for ch in term)
+            out[new_term] = out.get(new_term, Fraction(0)) + coeff
+        return encode_poly({t: c for t, c in out.items() if c})
+
+    def rec(value, key=None):
+        if key in poly_keys and isinstance(value, dict):
+            return sub_poly(value)
+        if key in ('factors', 'exprs') and isinstance(value, list):
+            return [sub_poly(v) if isinstance(v, dict) else rec(v)
+                    for v in value]
+        if isinstance(value, dict):
+            return {k: rec(v, k) for k, v in value.items()}
+        if isinstance(value, list):
+            return [rec(v) for v in value]
+        return copy.deepcopy(value)
+
+    return rec(fact)
+
+
+def _link_ratios(premises, mapping):
+    """前提中等式 var = p*image 给出的比率集合（按原变量索引）。
+
+    链接等式须恰为两项 c*var - c*p*image（c 非零），p 为正有理数；
+    同一缩放证据要求各变量共用同一整数 p>=2（在调用处筛选）。
+    """
+    ratios = {}
+    for fact in premises:
+        if not isinstance(fact, dict) or fact.get('kind') != 'eq':
+            continue
+        try:
+            poly = decode_poly(fact['poly'])
+        except Exception:
+            continue
+        if len(poly) != 2:
+            continue
+        for var, image in mapping.items():
+            if set(poly) == {var, image} and poly[var] != 0:
+                ratio = -poly[image] / poly[var]
+                if ratio > 0:
+                    ratios.setdefault(var, set()).add(ratio)
+    return ratios
+
+
 def _scaling_preserving(fact, scaled_vars):
     """附加约束在缩放下是否保持（缩放 = 被缩放变量全体同除以素数，
     或以像变量经链接等式替换）。只接受逐项可证保持的种类：
@@ -1019,6 +1073,10 @@ def _derive(rule, premises, aux, domains):
                 and all(len(v) == 1 for v in vars_ + image_vars), '变量参数不合法')
         require(all(domains.get(v) == 'posint' for v in vars_ + image_vars),
                 '原变量与像变量须为正整数（正实数域无最小元，良序不适用）')
+        # 最小性度量取主方程变量之和：被替换变量必须是方程变量，
+        # 方程外参数不得冒充递降维度（其减小不构成更小的方程解）。
+        poly_vars = {ch for term in poly for ch in term}
+        require(set(vars_) <= poly_vars, '递降变量须为主方程变量')
         mapping = dict(zip(vars_, image_vars))
         image_poly = {}
         for term, coeff in poly.items():
@@ -1035,16 +1093,37 @@ def _derive(rule, premises, aux, domains):
         require(any(decode_poly(f['poly']) == expected_diff
                     for f in premises if f['kind'] == 'ge'),
                 '大小前提须为和之差减一的非负式')
-        # 附加约束：像解须满足最小性针对的全部附加约束才与最小性矛盾；
-        # 约束须作为前提出现且在变量替换（原变量 = 素数 × 像变量）下保持。
+        # 附加约束：像解须满足最小性针对的全部附加约束才与最小性矛盾。
+        # 仅有原约束与齐次性不能推出像满足约束（像可与原解不共缩放，
+        # 如原 (8,6,10) 与像 (3,4,5) 同为勾股解但 3x-4y=0 不传递）。
+        # 每条约束须二选一有证据：(A) 像约束事实（原约束按变量映射
+        # 替换、非缩放参数不变）本身作为前提出现；或 (B) 原约束作为
+        # 前提出现，且约束的每个变量都有同除数 p（整数>=2）的链接
+        # 等式 var=p*image，并满足 _scaling_preserving 在该共同缩放下
+        # 的保持性。未声明 constraints 时维持旧语义（只对主方程最小）。
         constraints = min_fact.get('constraints') or []
         if constraints:
             premise_keys = {_canon_fact(p) for p in premises}
+            link_ratios = _link_ratios(premises, mapping)
             for constraint in constraints:
+                try:
+                    image_fact = _substituted_fact(constraint, mapping)
+                    if _canon_fact(image_fact) in premise_keys:
+                        continue
+                except Exception:
+                    pass
                 require(_canon_fact(constraint) in premise_keys,
-                        '最小解附加约束未作为前提传入')
-                require(_scaling_preserving(constraint, set(vars_)),
-                        '最小解附加约束在变量替换下不保持')
+                        '最小解附加约束未作为前提传入且无像约束前提')
+                constraint_vars = _fact_vars(constraint)
+                common = None
+                for var in constraint_vars:
+                    ratios = link_ratios.get(var, set())
+                    common = set(ratios) if common is None else common & ratios
+                require(common is not None
+                        and any(r.denominator == 1 and r >= 2 for r in common)
+                        and constraint_vars <= set(mapping)
+                        and _scaling_preserving(constraint, constraint_vars),
+                        '最小解附加约束须有像约束前提或同一缩放关系证据')
         return {'kind': 'false'}
     raise InvalidProof(f'未知规则 {rule}')
 

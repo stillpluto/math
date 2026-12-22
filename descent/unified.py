@@ -13,7 +13,7 @@ from fractions import Fraction
 from itertools import combinations, product
 
 from .gdcheck import GENERIC_RULES
-from .proofcheck import encode_poly, verify
+from .proofcheck import InvalidProof, encode_poly, verify
 from .proofengine import (_Engine, _coeff_ok, _homogeneous_degree, _initial_domains,
                           _monomials, _mono_of, _rref_solve, _vars_of,
                           prove_proposition)
@@ -483,7 +483,7 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
     ranked，且辅助搜索失败回退后仍保留实际值。
     """
     descent_rules = frozenset(descent_rules)
-    from .qformula import quantified_context
+    from .qformula import arithmetic_context, quantified_context
     context = quantified_context(goal, given)
     if context is not None:
         from .qsearch import prove
@@ -504,6 +504,34 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
 
     def remaining():
         return max(0.0, deadline - time.monotonic())
+
+    # 普通原题先轻量尝试算术能力；任一定制选项非默认时跳过，
+    # 以免改变消融/引理库语义。try_arithmetic 返回 None 时回退旧证明器。
+    arithmetic_eligible = (
+        level == 'C' and lemma_bank is None and lemma_mode == 'hybrid'
+        and lemma_trace is None and not lemma_residual and lemma_ranker is None
+        and lemma_batch is None and not lemma_reduce and not lemma_match
+        and descent_rules == frozenset(GENERIC_RULES))
+    if arithmetic_eligible and arithmetic_context(goal, given, domain):
+        budget = min(1.0, remaining())
+        if budget > 0:
+            from .qsearch import try_arithmetic
+            arith = try_arithmetic(goal, given, domain, time_budget=budget)
+            if arith is not None:
+                try:
+                    verify(goal, arith['certificate'], given, domain,
+                           descent_rules=descent_rules)
+                except InvalidProof:
+                    pass
+                else:
+                    arith_stats = dict(arith['stats'])
+                    arith_stats.update(
+                        tactic='arithmetic', tactics=['arithmetic'],
+                        lemmas_proved=0, lemma_candidates_tried=0,
+                        elapsed_s=round(time.monotonic() - started, 3))
+                    return {'status': arith['status'],
+                            'certificate': arith['certificate'],
+                            'stats': arith_stats}
 
     def finish(status, node, tactic):
         if node is None:

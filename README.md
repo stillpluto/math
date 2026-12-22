@@ -80,7 +80,18 @@ python3 -m descent verify '∀x. ∃y. y=x+1 ∧ y>x' /tmp/exists.json --domain 
 python3 -m descent.gdescent 'x^4+y^4=z^4' --constructive --verify results/phase19-flt4.json
 ```
 
-量词也可写成 `forall x: exists y: y=x+1`。单字母变量共用指定数域，条件用分号、换行或多个 `--given` 分隔。量化入口使用独立的自然演绎核验，暂不接受旧的深度、反转、定理库和递降选项。通用递降的 `--constructive` 同时禁用 PY、SQ，要求给出根的构造与逐素指数证明。见[阶段 19 的用法、消融和可信边界](reports/phase19.md)。
+量词也可写成 `forall x: exists y: y=x+1`。公式中的变量共用指定数域，条件用分号、换行或多个 `--given` 分隔。量化入口使用独立的自然演绎核验，暂不接受旧的深度、反转、定理库和递降选项。通用递降的 `--constructive` 同时禁用 PY、SQ，要求给出根的构造与逐素指数证明。见[阶段 19 的用法、消融和可信边界](reports/phase19.md)。
+
+公式层支持多字符名、链式比较、`gcd(a,b)=d`、`d | c` 和 `is_prime(p)`。量词、逻辑连接词和数论谓词会启用公式层。在这一层，`xy` 是一个变量，乘法请写 `x*y`。旧式普通多项式仍保留隐乘。如果需要明确指定名字，可以写 `∀length,width. length*width=width*length`。
+
+下面的例子只给出一条奇偶相关条件。程序推导缺少的余数，再构造两个参数并核验严格大小关系。见[阶段 20 的规则、预算和限制](reports/phase20.md)。
+
+```sh
+goal='∃large,small. a=large^2-small^2 ∧ b=2*large*small ∧ c=large^2+small^2 ∧ large>small>0'
+given='a^2+b^2=c^2;gcd(a,b)=1;4|b'
+python3 -m descent prove "$goal" --given "$given" --domain positive --disable PY --disable SQ --proof /tmp/pair.json
+python3 -m descent verify "$goal" /tmp/pair.json --given "$given" --domain positive --disable PY --disable SQ
+```
 
 ## 怎样自己找证明
 

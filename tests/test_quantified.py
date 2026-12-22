@@ -88,8 +88,9 @@ class TestQuantified(unittest.TestCase):
             qformula.parse_formula('forall x: exists x: y=x')
         with self.assertRaises(ValueError):
             qformula.parse_formula('forall x: exists y: y/x=1')
-        with self.assertRaises(ValueError):
-            qformula.parse_formula('forall xy: y=x')
+        f = qformula.parse_formula('forall xy: y=x')
+        self.assertEqual(set(qformula.free_vars(f)), {'x', 'y'})
+        self.assertNotIn(f.var, {'x', 'y'})
         r = qsearch.prove('forall x: exists x: y=x', time_budget=2.0)
         self.assertEqual(r['status'], 'unknown')
 
