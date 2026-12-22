@@ -367,6 +367,7 @@ def _check_witness(problem, witness):
         require(problem.domain != 'natural' or value >= 0, '反例含负数')
         require(problem.domain != 'positive' or value > 0, '反例须全部为正')
     env = environment(problem, env)
+    require(problem.defined(env), '反例不在原式定义域内')
     require(all(s.fact.holds(env) for s in problem.given), '反例不满足全部已知条件')
     require(not problem.goal.fact.holds(env), '该取值没有推翻结论')
 

@@ -12,7 +12,8 @@ from fractions import Fraction
 from itertools import combinations, product
 
 from .proofcheck import domain_after_bound, encode_poly, verify
-from .statement import add, evaluate, mono, mul_unchecked, parse_problem, power, replace, scale
+from .statement import (add, evaluate, mono, mul_unchecked, nonzero_monomial_var,
+                        parse_problem, power, replace, scale)
 
 
 def _vars_of(poly):
@@ -323,6 +324,8 @@ class _Engine:
     def _circuit_on(self, poly, variables, domains):
         residual = dict(poly)
         circuits = []
+        signed = [i for i, v in enumerate(variables)
+                  if domains.get(v) not in ('nn', 'nnint', 'pos', 'posint')]
         for _round in range(200):
             negatives = [(t, c) for t, c in residual.items() if c < 0]
             if not negatives:
@@ -337,9 +340,14 @@ class _Engine:
                 ranges = [range(e + 1) for e in exp]
                 for alpha in product(*ranges):
                     rest = tuple(e - a for e, a in zip(exp, alpha))
-                    ranges_b = [range(e + 1) for e in rest]
+                    # a、b 的公共因子可平方后并入 m，保持 m*(a-b)^2
+                    # 和 m 的符号不变。每个变量只需出现在 a、b 之一。
+                    ranges_b = [range(1 if a else e + 1) for a, e in zip(alpha, rest)]
                     for beta in product(*ranges_b):
                         mu = tuple(r - b for r, b in zip(rest, beta))
+                        # 电路因子 m 须逐变量非负（偶次或域非负），与核验器同口径
+                        if signed and any(mu[i] % 2 for i in signed):
+                            continue
                         a2 = _mono_of(tuple(2 * a + m for a, m in zip(alpha, mu)), variables)
                         b2 = _mono_of(tuple(2 * b + m for b, m in zip(beta, mu)), variables)
                         if a2 == b2:
@@ -653,7 +661,9 @@ def _find_counterexample(problem):
         candidates = [tuple(rng.choice(values) for _ in names) for _ in range(20000)]
     for combo in candidates:
         env = dict(zip(names, combo))
-        if all(s.fact.holds(env) for s in problem.given) and not problem.goal.fact.holds(env):
+        if problem.defined(env) \
+                and all(s.fact.holds(env) for s in problem.given) \
+                and not problem.goal.fact.holds(env):
             return {k: str(v) for k, v in env.items()}
     return None
 
@@ -672,6 +682,19 @@ def _initial_domains(problem):
                 set(fact.p) <= {var_terms[0][0], ''} and fact.op in ('>=', '>'):
             term = var_terms[0][0]
             domains[term] = domain_after_bound(domains[term], fact.op, -const)
+    # 原始定义域/显式非零前提中的单变量单项非零条件 v^k!=0 在非负域上
+    # 把域收紧为正域（x/x>0 在自然数域：x!=0 且 x>=0 故 x>=1）。
+    assumed_nonzero = [s.fact.p for s in problem.given if s.fact.op == '!=']
+    for statement in (*problem.given, problem.goal):
+        if statement is not None:
+            assumed_nonzero.extend(statement.nonzero)
+    for poly in assumed_nonzero:
+        var = nonzero_monomial_var(poly)
+        if var in domains:
+            if domains[var] == 'nnint':
+                domains[var] = 'posint'
+            elif domains[var] == 'nn':
+                domains[var] = 'pos'
     return domains
 
 
@@ -759,7 +782,7 @@ def _solve_eq(engine, poly, domains, givens, depth_case):
 def _try_residue_divide(engine, problem, poly, domains):
     modulus = problem.goal.fact.modulus
     for var in sorted(_vars_of(poly)):
-        if domains.get(var) not in ('int', 'nnint', 'pos', 'nn'):
+        if domains.get(var) not in ('int', 'nnint', 'posint'):
             continue
         cases = []
         feasible = True

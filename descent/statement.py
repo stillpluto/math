@@ -194,6 +194,10 @@ class Statement:
     right: Poly
     sign: str
     fact: Fact
+    # 原式（含嵌套/约分）中每个除法子式的分母非零条件多项式：
+    # 通分约分后 fact 只剩通分形式，原式定义域必须随命题保留，
+    # 否则 x/x>0 之类会在分母为零点被误证/误否（11.7）。
+    nonzero: tuple = ()
 
     def matches(self, text):
         # 允许网页和命令行使用不同的空格与上标，数字、变量、运算符必须逐个相同。
@@ -217,6 +221,16 @@ class Problem:
             text = text.replace(symbol, str(series))
         return text
 
+    def defined(self, env):
+        """env 是否落在全部前提与目标的原始定义域内（各分母非零）。"""
+        if self.goal is None:
+            return True
+        for statement in (*self.given, self.goal):
+            for poly in statement.nonzero:
+                if evaluate(poly, env) == 0:
+                    return False
+        return True
+
 
 _SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹'
 _TOKENS = re.compile(r'sum(?=\s*\()|[0-9]+(?:\.[0-9]+)?|>=|<=|!=|\S')
@@ -235,6 +249,15 @@ def same_source(source, text):
             and _TOKENS.findall(source) == _TOKENS.findall(_normalize(text)))
 
 
+def nonzero_monomial_var(poly):
+    """poly 是单变量单项式 c*v^k（c!=0, k>=1）时返回 v，否则 None。"""
+    if len(poly) == 1:
+        term = next(iter(poly))
+        if term and len(set(term)) == 1:
+            return term[0]
+    return None
+
+
 class _Parser:
     def __init__(self, text, problem):
         self.source = text
@@ -243,6 +266,7 @@ class _Parser:
         self.used = set()
         self.pos = 0
         self.inside_sum = False
+        self.nonzero = []
 
     @property
     def token(self):
@@ -273,6 +297,10 @@ class _Parser:
             if op == '/':
                 if not q[0]:
                     raise ValueError('分母不能为零')
+                # 原始定义域：除子式的分子（值非零）与分母（子式有定义）
+                # 都必须非零；约分/通分后仍保留，嵌套分式逐层登记。
+                self.nonzero.append(dict(q[0]))
+                self.nonzero.append(dict(q[1]))
                 if self.token and (self.token in ascii_letters or self.token in ('(', 'sum')):
                     raise ValueError('除法后请显式写乘号，例如 (1/2)*x')
                 p = (mul(p[0], q[1]), mul(p[1], q[0]))
@@ -323,8 +351,14 @@ class _Parser:
             raise ValueError('求和格式为 sum(k,1,n,k^2)，下限为 0 或 1，两个字母须不同')
         used, self.used = self.used, set()
         self.inside_sum = True
+        saved_nonzero, self.nonzero = self.nonzero, []
         body, body_den = self.expression()
+        inner_nonzero, self.nonzero = self.nonzero, saved_nonzero
         self.inside_sum = False
+        # 和式内层分式（如 1/(1/k) 约分后分母为 1）的定义域条件涉及
+        # 束变量 k，无法提升到命题层——不得静默丢弃，明确拒绝解析。
+        if any(term for poly in inner_nonzero for term in poly):
+            raise ValueError('有限和的被加项暂不支持嵌套分式，请展开或去掉分式')
         self.used = used | (self.used - {index}) | {upper}
         if body_den != ONE:
             raise ValueError('有限和的被加项暂不支持分式')
@@ -352,11 +386,15 @@ class _Parser:
             if f.op not in ('>=', '>'):
                 continue
             letters = set(''.join(f.p)) - {''}
-            # 单变量仿射事实 v + c >= 0 蕴含 v 非负当且仅当 c <= 0
-            # （c>0 时只给出 v >= -c，不能推出 v>=0）。
-            if len(letters) == 1 and f.p.get(next(iter(letters))) == 1 \
-                    and f.p.get('', Fraction(0)) <= 0:
-                nonneg.add(next(iter(letters)))
+            # 单变量仿射事实 a*v + c >= 0（a>0）蕴含 v 非负仅当 c<=0
+            # （c>0 时只给出 v >= -c/a，不能推出 v>=0）。
+            # 结构须严格：多项式只能含 v 与常数两类项——x^2+x>=0 不是
+            # 仿射事实，不得登记 x 非负（11.7：x=-2 时 1/x>=0 被误证）。
+            if len(letters) == 1:
+                letter = next(iter(letters))
+                if set(f.p) <= {letter, ''} and f.p.get(letter, Fraction(0)) > 0 \
+                        and f.p.get('', Fraction(0)) <= 0:
+                    nonneg.add(letter)
 
         def term_nonnegative(term):
             return (not term or all(term.count(c) % 2 == 0 for c in set(term))
@@ -379,6 +417,17 @@ class _Parser:
         bn, bd = self.expression()
         if self.token:
             raise ValueError(f'多出的“{self.token}”，请将每个条件分开输入')
+        def nonzero_tuple():
+            out, seen = [], set()
+            for poly in self.nonzero:
+                if not poly or all(not term for term in poly):
+                    continue
+                key = tuple(sorted(poly.items()))
+                if key not in seen:
+                    seen.add(key)
+                    out.append(dict(poly))
+            return tuple(out)
+
         if op == '|':
             if self.problem.domain == 'real':
                 raise ValueError('整除关系需要选择整数、正整数或非负整数')
@@ -389,7 +438,7 @@ class _Parser:
                     or set(''.join(bn)) & set(SUM_NAMES)):
                 raise ValueError('整除应写成“正整数 | 整系数多项式”')
             f = Fact(bn, '|', int(an['']))
-            return Statement(self.source, an, bn, op, f)
+            return Statement(self.source, an, bn, op, f, nonzero_tuple())
         # 通分：两侧同乘 bd、ad 后比较，分母在条件范围内非负时方向不变。
         left, right = mul(an, bd), mul(bn, ad)
         den = mul(ad, bd)
@@ -399,7 +448,7 @@ class _Parser:
             f = Fact(add(right, left, -1), op.replace('<', '>'))
         else:
             f = Fact(add(left, right, -1), op)
-        return Statement(self.source, left, right, op, f)
+        return Statement(self.source, left, right, op, f, nonzero_tuple())
 
 
 def _conditions(given):

@@ -6,7 +6,7 @@
 gcd 分支与缩放、奇偶/模推理、互素传播、勾股参数化、互素乘积开方、
 代入与平方常数约分。候选命题只由一条通用变换生成：若原方程右端是
 t^k 且 e|k，则原方程的解给出以 t^(k/e) 为右端底数的弱化方程
-(指数为 e)，先证弱化方程无解。下降度量取候选方程右端的底数变量。
+(指数为 e)，先证弱化方程无解。默认以右端底数递降，扩展模式对每种度量分别搜索整棵树。
 
 动作由当前事实的形状生成（不看原题身份）：同次幂对生成 gcd 分支，
 已知公因数生成缩放，全偶次幂生成奇偶分支，奇偶齐备时生成勾股
@@ -90,44 +90,41 @@ def _strict_path(state, start, end):
     return None
 
 
-def _closure(state, measure_mode='rhs'):
+def _measures(target, mode):
+    rhs = target.rhs.atom[0]
+    yield (rhs,)
+    if mode == 'all':
+        for name in sorted(target.names):
+            if name != rhs:
+                yield (name,)
+        yield tuple(sorted(target.names))
+
+
+def _closure(state, measure):
     for i, _fact in state.facts(Conflict):
         return ['FALSE', i]
-    if 'ORD' in state.rules:
-        rhs_var = state.goal.rhs.atom[0]
-        measures = [('var', rhs_var)]
-        if measure_mode == 'all':
-            for var in sorted(state.goal.names):
-                if var != rhs_var:
-                    measures.append(('var', var))
-            measures.append(('sum', tuple(sorted(state.goal.names))))
-        for i, eq in state.facts(Equation):
-            if eq == state.goal or not eq.matches(state.goal):
-                continue
-            witnesses = eq.witnesses(state.goal)
-            if witnesses is None:
-                continue
-            for kind, measure in measures:
-                if kind == 'var':
-                    path = _strict_path(state, str(witnesses[measure]), measure)
-                    if path:
-                        if measure == rhs_var:
-                            return ['MIN', i, path]
-                        return ['MIN', i, path, {'kind': 'var', 'var': measure}]
-                else:
-                    paths = {}
-                    any_strict = False
-                    feasible = True
-                    for var in measure:
-                        path = _strict_path(state, str(witnesses[var]), var)
-                        if not path:
-                            feasible = False
-                            break
-                        paths[var] = path
-                        any_strict = any_strict or any(edge[1] == '<' for edge in path)
-                    if feasible and any_strict:
-                        return ['MIN', i, paths,
-                                {'kind': 'sum', 'vars': list(measure)}]
+    if 'ORD' not in state.rules:
+        return None
+    for i, eq in state.facts(Equation):
+        if eq == state.goal or not eq.matches(state.goal):
+            continue
+        witnesses = eq.witnesses(state.goal)
+        if witnesses is None:
+            continue
+        paths = {}
+        for name in measure:
+            path = _strict_path(state, str(witnesses[name]), name)
+            if not path:
+                break
+            paths[name] = path
+        else:
+            if len(measure) == 1:
+                name, = measure
+                action = ['MIN', i, paths[name]]
+                if name != state.goal.rhs.atom[0]:
+                    action.append({'kind': 'var', 'var': name})
+                return action
+            return ['MIN', i, paths, {'kind': 'sum', 'vars': list(measure)}]
     return None
 
 
@@ -144,11 +141,10 @@ def _priority(state, action):
 
 
 class _Search:
-    def __init__(self, rules, max_states, deadline, measure_mode='rhs'):
+    def __init__(self, rules, max_states, deadline):
         self.rules = rules
         self.max_states = max_states
         self.deadline = deadline
-        self.measure_mode = measure_mode
         self.counts = Counter(visited=0, tried=0, backtracks=0, blocked=0,
                                 cache=0, cutoffs=0, budget=0)
         self.rule_hits = Counter()
@@ -164,9 +160,9 @@ class _Search:
             self.counts['budget'] += 1
             raise _Budget('时间预算用尽')
 
-    def visit(self, state, remaining):
+    def visit(self, state, remaining, measure):
         self._check_budget()
-        closing = _closure(state, self.measure_mode)
+        closing = _closure(state, measure)
         if closing:
             return {'facts': state.trace(), 'action': closing, 'branches': {}}
         if not remaining:
@@ -190,9 +186,12 @@ class _Search:
             proofs = {}
             for branch, child in children.items():
                 if isinstance(child, str):
+                    x, y = (t.atom[0] for t in state.at(action[1]).lhs)
+                    if (x in measure) != (y in measure):
+                        break
                     proofs[branch] = {'mirror': child}
                     continue
-                proof = self.visit(child, remaining - 1)
+                proof = self.visit(child, remaining - 1, measure)
                 if proof is None:
                     break
                 proofs[branch] = proof
@@ -220,25 +219,27 @@ def _search_parsed(original, source, *, max_depth=DEFAULT_DEPTH, max_states=200_
     result = {'status': 'unknown', 'candidates': [str(eq) for eq, _ in options],
               'attempts': [], 'certificate': None, 'depth': None,
               'stats': {}, 'blockers': Counter()}
-    engine = _Search(rules, max_states, started + time_limit, measure_mode)
+    engine = _Search(rules, max_states, started + time_limit)
     if 'MIN' not in rules:
         result['blockers']['缺少最小解规则，无法进行无穷递降'] += 1
         result['stats'] = {'elapsed_s': round(time.monotonic() - started, 3),
                            'peak_mb': round(_peak_mb(), 1), 'rule_hits': {}}
         return result
+    trials = [(eq, mapping, m) for eq, mapping in options
+              for m in _measures(eq, measure_mode)]
     exhausted = set()
     try:
         for limit in range(max_depth + 1):
-            for target, mapping in options:
-                if target in exhausted:
+            for target, mapping, measure in trials:
+                if (target, measure) in exhausted:
                     continue
                 engine.failed = {}
                 before = dict(engine.counts)
                 state = saturate(State(target, rules, original.names))
-                tree = engine.visit(state, limit)
+                tree = engine.visit(state, limit, measure)
                 used = {k: engine.counts[k] - before[k] for k in
                         ('visited', 'tried', 'backtracks', 'blocked', 'cache', 'cutoffs', 'budget')}
-                result['attempts'].append(dict(limit=limit, target=str(target), **used))
+                result['attempts'].append(dict(limit=limit, target=str(target), measure=list(measure), **used))
                 if tree:
                     certificate = {'goal': str(original), 'candidate': str(target),
                                    'map': mapping, 'rules': sorted(rules), 'tree': tree}
@@ -251,8 +252,8 @@ def _search_parsed(original, source, *, max_depth=DEFAULT_DEPTH, max_states=200_
                                        'visited_total': engine.counts['visited']}
                     return result
                 if engine.counts['cutoffs'] == before['cutoffs']:
-                    exhausted.add(target)
-            if len(exhausted) == len(options):
+                    exhausted.add((target, measure))
+            if len(exhausted) == len(trials):
                 result['exhausted'] = True
                 break
     except _Budget as error:

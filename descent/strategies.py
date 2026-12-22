@@ -494,7 +494,8 @@ def _round_exact(problem, x):
     for cand in candidates:
         env = dict(zip(names, cand))
         try:
-            if (all(s.fact.holds(env) for s in problem.given)
+            if (problem.defined(env)
+                    and all(s.fact.holds(env) for s in problem.given)
                     and not problem.goal.fact.holds(env)):
                 return {k: str(v) for k, v in env.items()}
         except (KeyError, ValueError, ZeroDivisionError):
@@ -577,7 +578,8 @@ def witness(problem, *, limit=4096):
     for values in islice(_samples(problem), budget):
         count += 1
         env = environment(problem, values)
-        if all(s.fact.holds(env) for s in problem.given) and not problem.goal.fact.holds(env):
+        if problem.defined(env) and all(s.fact.holds(env) for s in problem.given) \
+                and not problem.goal.fact.holds(env):
             return {k: str(v) for k, v in values.items()}, count
     remaining = limit - count
     if remaining > 0:

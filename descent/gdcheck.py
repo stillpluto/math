@@ -77,17 +77,21 @@ def _check_minimum(state, i, chain, measure=None):
     require(witnesses and state.goal.replace(witnesses).polynomial() == eq.polynomial(),
             '新解代回后与当前最小解的方程不同')
     if measure is None:
-        require(_check_chain(state, witnesses, state.goal.rhs.atom[0], chain),
-                '未证明下降量严格变小')
-    elif measure.get('kind') == 'var':
+        measure = {'kind': 'var', 'var': state.goal.rhs.atom[0]}
+    if measure.get('kind') == 'var':
         require(_check_chain(state, witnesses, measure['var'], chain),
                 '未证明下降量严格变小')
+        return frozenset([measure['var']])
     elif measure.get('kind') == 'sum':
+        names = measure['vars']
+        require(isinstance(names, list) and len(set(names)) == len(names),
+                '和度量变量格式错误或重复')
         require(set(chain) == set(measure['vars']), '和度量路径变量不完整')
         # 必须逐条核查每条分量链（any 短路会跳过后续链的检查）
         results = [_check_chain(state, witnesses, var, chain[var])
                    for var in measure['vars']]
         require(any(results), '和度量未证明严格变小')
+        return frozenset(names)
     else:
         require(False, '未知度量类型')
 
@@ -104,11 +108,11 @@ def _replay(state, node, path):
         require(not branches, f'{path} 结束节点不能带分支')
         if op == 'MIN':
             require(len(args) in (2, 3), '最小性证明缺少方程或不等链')
-            _check_minimum(state, *args)
+            return 0, _check_minimum(state, *args)
         else:
             require(len(args) == 1, '矛盾依据数量错误')
             state.at(args[0], Conflict)
-        return 0
+        return 0, None
     require(op in GENERIC_OPS, f'{path} 不在通用白名单内：{op}')
     try:
         children = apply(state, action)
@@ -118,14 +122,24 @@ def _replay(state, node, path):
     if op == 'PY':
         _check_pythagorean(state, args[0], children['next'])
     depths = []
+    measure = None
     for label, child in children.items():
         proof = branches[label]
         if isinstance(child, str):
             require(proof == {'mirror': child}, '对称分支指向不符')
         else:
-            depths.append(_replay(child, proof, f'{path}/{op}[{label}]'))
+            depth, used = _replay(child, proof, f'{path}/{op}[{label}]')
+            depths.append(depth)
+            # 矛盾叶不需要最小性。其余叶共享根处的同一最小解。
+            if used is not None:
+                require(measure is None or measure == used, '同一最小解的下降度量不一致')
+                measure = used
     require(depths, '分支没有实际证明')
-    return 1 + max(depths)
+    if measure and any(isinstance(c, str) for c in children.values()):
+        require(op == 'PARITY', '未知对称分支')
+        x, y = (t.atom[0] for t in state.at(args[0]).lhs)
+        require((x in measure) == (y in measure), '对称交换改变下降度量')
+    return 1 + max(depths), measure
 
 
 def verify(source, certificate, rules=GENERIC_RULES):
@@ -151,7 +165,8 @@ def verify(source, certificate, rules=GENERIC_RULES):
                 '原题到候选方程的映射错误')
         # 只假设候选方程有最小解；原题的解如何推出候选解由上面的映射核对。
         state = saturate(State(target, frozenset(declared), original.names))
-        return _replay(state, certificate['tree'], '根')
+        depth, _ = _replay(state, certificate['tree'], '根')
+        return depth
     except InvalidProof:
         raise
     except (ValueError, TypeError, IndexError, KeyError, AttributeError) as error:

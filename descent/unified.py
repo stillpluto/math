@@ -3,11 +3,12 @@
 组合方式：第五阶段证明引擎 → 加权 AM-GM / 缩放递降 / 通用递降 →
 自动辅助引理发现（枚举候选、反例淘汰、引擎证明、组合使用）。
 所有产物回到 proofcheck 的证书语言并独立复核；引理证明不许
-使用其他引理，禁止循环。全局时间预算统一，状态按
-(目标, 约束, 域) 规范签名去重，失败结果缓存到本次调用内。
+使用其他引理，禁止循环。仅缓存已证和已否证结果，按原始目标、
+约束、域与策略分开存放。调用者可独立修改返回的副本。
 """
 import random
 import time
+from copy import deepcopy
 from fractions import Fraction
 from itertools import combinations, product
 
@@ -237,7 +238,7 @@ def _sample_points(problem, domains, limit=200):
         combos = [tuple(rng.choice(values) for _ in names) for _ in range(4000)]
     for combo in combos:
         env = dict(zip(names, combo))
-        if all(s.fact.holds(env) for s in problem.given):
+        if problem.defined(env) and all(s.fact.holds(env) for s in problem.given):
             points.append(env)
             if len(points) >= limit:
                 break
@@ -470,7 +471,6 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     started = time.monotonic()
     deadline = started + time_budget
     stats = {'tactics': [], 'lemmas_proved': 0, 'lemma_candidates_tried': 0}
-    cache = {}
 
     def remaining():
         return max(0.0, deadline - time.monotonic())
@@ -504,13 +504,14 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     # 缓存严格按策略（level）隔离：禁止跨策略复用结果污染消融归因（补充第 7 项）
     cache_key = (goal, given, domain, level)
     if cache_key in _RESULT_CACHE:
-        cached = dict(_RESULT_CACHE[cache_key])
-        cached['stats'] = {**cached['stats'], 'cache_hit': True}
+        # 调用者可能修改证书或统计。首次返回与每次命中均不共享嵌套对象。
+        cached = deepcopy(_RESULT_CACHE[cache_key])
+        cached['stats']['cache_hit'] = True
         return cached
 
     def done(result):
         if result['status'] in ('proved', 'disproved'):
-            _RESULT_CACHE[cache_key] = result
+            _RESULT_CACHE[cache_key] = deepcopy(result)
         return result
 
     # A：第五阶段引擎（预留少量预算给后续战术）
