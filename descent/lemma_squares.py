@@ -12,12 +12,12 @@ from __future__ import annotations
 import time
 from collections import Counter
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, permutations, product
 from math import isqrt
 
 from .statement import mul_unchecked
 
-__all__ = ["discover", "transfer"]
+__all__ = ["discover", "transfer", "discover_factors", "transfer_factors"]
 
 
 def _sqrt_frac(value):
@@ -84,7 +84,8 @@ def _collect(poly, outer, inner, ratios, deadline, limit):
         return
     # 单项式是已排序的变量串，全偶次时相邻两字符相同。
     roots = sorted({m[::2] for m in outer if m[::2] == m[1::2]})
-    terms = set(inner)
+    # 交叉项既可能在目标负项/隐项中, 也可能是目标正项 (同号根), 都须考虑。
+    terms = set(inner) | set(poly)
     learned = None
     if ratios is not None:
         learned = {Fraction(r) for r in ratios if r}
@@ -114,14 +115,232 @@ def _collect(poly, outer, inner, ratios, deadline, limit):
         yield mul_unchecked(body, body), _node(body)
 
 
+def _pair_guesses(ca, cb, cross):
+    out = {Fraction(v) for v in _ratios(ca, cb, cross) if v}
+    out.update(Fraction(1) / v for v in _ratios(cb, ca, cross) if v)
+    return out
+
+
+def _score_body(poly, eligible, roots, coeffs):
+    expansion = {}
+    for i, ri in enumerate(roots):
+        for j, rj in enumerate(roots):
+            if j < i:
+                continue
+            mono = ''.join(sorted(ri + rj))
+            add = coeffs[i] * coeffs[j] * (1 if i == j else 2)
+            expansion[mono] = expansion.get(mono, Fraction(0)) + add
+    score = 0
+    for mono, coeff in expansion.items():
+        if not coeff:
+            continue
+        tc = poly.get(mono, Fraction(0))
+        if tc:
+            score += 3 if (tc > 0) == (coeff > 0) else -5
+        elif mono in eligible:
+            score -= 1
+        else:
+            score -= 4
+    for i in range(len(roots)):
+        for j in range(i + 1, len(roots)):
+            di = poly.get(''.join(sorted(roots[i] + roots[i])), Fraction(0))
+            dj = poly.get(''.join(sorted(roots[j] + roots[j])), Fraction(0))
+            cross = poly.get(''.join(sorted(roots[i] + roots[j])), Fraction(0))
+            score += _match_score(di, dj, cross, coeffs[j] / coeffs[i], 0)
+    return score
+
+
+def _multi_records(poly, roots, eligible, size, coeff_options, deadline):
+    """size 项平方记录: 所有两两乘积须在 eligible 中, 按匹配分排序。"""
+    records, seen = [], set()
+    for combo in combinations(roots, size):
+        if time.monotonic() >= deadline:
+            return records
+        pairs = [''.join(sorted(combo[i] + combo[j]))
+                 for i in range(size) for j in range(i + 1, size)]
+        if any(p not in eligible for p in pairs):
+            continue
+        for coeffs in coeff_options(combo):
+            if not coeffs or any(not c for c in coeffs):
+                continue
+            key = (combo, coeffs)
+            if key in seen:
+                continue
+            seen.add(key)
+            score = _score_body(poly, eligible, combo, coeffs)
+            records.append((-score, combo, coeffs))
+    return records
+
+
+def _yield_records(records, deadline, limit):
+    for _neg, roots, coeffs in sorted(records)[:limit]:
+        if time.monotonic() >= deadline:
+            return
+        body = dict(zip(roots, coeffs))
+        yield mul_unchecked(body, body), _node(body)
+
+
+def _outer_roots(outer):
+    return sorted({m[::2] for m in outer if m[::2] == m[1::2]})
+
+
+def _multi_worthwhile(poly, roots):
+    """多项平方至少须覆盖两项目标负交叉项; 只有一项负项时多项候选
+    与二项/权重组合无区别, 只会膨胀锥的 pivot 数。"""
+    products = {''.join(sorted(a + b)) for a, b in combinations(roots, 2)}
+    return sum(1 for t, c in poly.items() if c < 0 and t in products) >= 2
+
+
+def _multi_discover(poly, outer, inner, deadline, limit):
+    if limit <= 0:
+        return
+    roots = _outer_roots(outer)
+    if not _multi_worthwhile(poly, roots):
+        return
+    eligible = set(poly) | set(inner) | set(outer)
+    simple = {Fraction(1), Fraction(-1), Fraction(2), Fraction(-2),
+              Fraction(1, 2), Fraction(-1, 2)}
+
+    def options3(combo):
+        a, b, c = combo
+        def diag(t):
+            return poly.get(''.join(sorted(t + t)), Fraction(0))
+        def cross(x, y):
+            return poly.get(''.join(sorted(x + y)), Fraction(0))
+        rs = _pair_guesses(diag(a), diag(b), cross(a, b)) | simple
+        ss = _pair_guesses(diag(a), diag(c), cross(a, c)) | simple
+        return [(Fraction(1), r, s) for r in rs for s in ss]
+
+    yield from _yield_records(
+        _multi_records(poly, roots, eligible, 3, options3, deadline),
+        deadline, limit)
+    if time.monotonic() >= deadline:
+        return
+    yield from _yield_records(
+        _multi_records(poly, roots, eligible, 4,
+                       lambda _c: [(Fraction(1), *signs) for signs
+                                   in product((Fraction(1), Fraction(-1)), repeat=3)],
+                       deadline),
+        deadline, max(0, limit // 2))
+
+
+def _multi_transfer(poly, outer, inner, patterns, deadline, limit):
+    if limit <= 0 or not patterns:
+        return
+    roots = _outer_roots(outer)
+    if not _multi_worthwhile(poly, roots):
+        return
+    eligible = set(poly) | set(inner) | set(outer)
+    by_size = {}
+    for pat in patterns:
+        try:
+            vals = tuple(Fraction(v) for v in pat)
+        except Exception:
+            continue
+        if 3 <= len(vals) <= 6 and all(vals):
+            by_size.setdefault(len(vals), set()).add(vals)
+    for size in sorted(by_size):
+        pats = by_size[size]
+
+        def options(_combo, pats=pats):
+            for pat in pats:
+                yield from set(permutations(pat))
+
+        yield from _yield_records(
+            _multi_records(poly, roots, eligible, size, options, deadline),
+            deadline, limit)
+
+
+def _factor_pairs(poly, inner):
+    """eligible 单项式的全部有序因子对 (A,B), A<B, A*B 为该单项式。"""
+    eligible = sorted(set(poly) | set(inner))
+    variables = sorted({ch for t in eligible for ch in t})
+    pairs = []
+    for term in eligible:
+        exps = [term.count(v) for v in variables]
+        total = 1
+        for e in exps:
+            total *= e + 1
+        if total > 512:
+            continue
+        ranges = [range(e + 1) for e in exps]
+        for fac in product(*ranges):
+            a = ''.join(v * n for v, n in zip(variables, fac))
+            b = ''.join(v * (e - n) for v, n, e in zip(variables, fac, exps))
+            if a < b:
+                pairs.append((a, b, term))
+    return pairs
+
+
+def _collect_factors(poly, outer, inner, ratios, deadline, limit):
+    if limit <= 0 or time.monotonic() >= deadline:
+        return
+    support = set(poly) | set(outer) | set(inner)
+    learned = None
+    if ratios is not None:
+        learned = {Fraction(r) for r in ratios if Fraction(r)}
+        learned.update(Fraction(1) / r for r in list(learned))
+        if not learned:
+            return
+    simple = {Fraction(1), Fraction(-1), Fraction(2), Fraction(-2),
+              Fraction(1, 2), Fraction(-1, 2)}
+    records = []
+    for a, b, _term in _factor_pairs(poly, inner):
+        if time.monotonic() >= deadline:
+            return
+        da = ''.join(sorted(a + a))
+        db = ''.join(sorted(b + b))
+        ca = poly.get(da, Fraction(0))
+        cb = poly.get(db, Fraction(0))
+        cross = poly.get(''.join(sorted(a + b)), Fraction(0))
+        if cross == 0 and da not in poly and db not in poly:
+            continue
+        choices = learned if learned is not None else \
+            (_pair_guesses(ca, cb, cross) | simple)
+        for r in choices:
+            score = _match_score(ca, cb, cross, r, 0)
+            score += 2 if ca > 0 else (-3 if da not in support else -1)
+            score += 2 if cb > 0 else (-3 if db not in support else -1)
+            records.append((-score, a, b, r))
+    yield from _yield_records(
+        [(neg, (a, b), (Fraction(1), r)) for neg, a, b, r in records],
+        deadline, limit)
+
+
+def discover_factors(poly, outer, inner, *, deadline, limit=48):
+    """因子根二项平方: 根不必是可见对角项的平方根, 可为任一
+    目标/隐项单项式的因子; 隐藏对角只罚排序, 组合时由锥精确判定。"""
+    yield from _collect_factors(poly, outer, inner, None, deadline, limit)
+
+
+def transfer_factors(poly, outer, inner, ratios, *, deadline, limit=48):
+    """仅用已核验比例及倒数在因子根上生成二项平方。"""
+    yield from _collect_factors(poly, outer, inner, ratios or (), deadline, limit)
+
+
 def discover(poly, outer, inner, *, deadline, limit=128):
-    """冷发现有理数 ``r``: 交叉项 ``c`` 给 ``c/2`` (以候选首项系数 1
-    为尺度) 及以可见对角项为尺度的 ``c/(2*dA)``、``2*dB/c``;
-    对角比 ``dB/dA`` 与单对角项的完全平方根给出 ``|r|`` 的两个符号。
-    共享对角或隐藏对角/交叉项只影响匹配排序, 不作过滤。"""
-    yield from _collect(poly, outer, inner, None, deadline, limit)
+    """冷发现二项平方比例及三、四项平方系数; 见 _collect/_multi_discover。
+    小 limit 逐字保持旧行为 (二项优先占满), 大 limit 给多项平方留额。"""
+    if limit <= 0:
+        return
+    reserve = 32 if limit >= 64 else 0
+    count = 0
+    for item in _collect(poly, outer, inner, None, deadline, limit - reserve):
+        yield item
+        count += 1
+    if count < limit and time.monotonic() < deadline:
+        yield from _multi_discover(poly, outer, inner, deadline, limit - count)
 
 
-def transfer(poly, outer, inner, ratios, *, deadline, limit=128):
-    """仅迁移已核验的比例及倒数，目标的系数只用于排序。"""
-    yield from _collect(poly, outer, inner, ratios or (), deadline, limit)
+def transfer(poly, outer, inner, ratios, *, deadline, limit=128, patterns=()):
+    """仅迁移已核验的二项比例/多项系数规范型, 目标系数只用于排序。"""
+    if limit <= 0:
+        return
+    reserve = 32 if patterns and limit >= 64 else 0
+    count = 0
+    for item in _collect(poly, outer, inner, ratios or (), deadline, limit - reserve):
+        yield item
+        count += 1
+    if patterns and count < limit and time.monotonic() < deadline:
+        yield from _multi_transfer(poly, outer, inner, patterns, deadline,
+                                   limit - count)

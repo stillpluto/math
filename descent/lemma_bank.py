@@ -15,40 +15,119 @@ def ray(poly):
     return tuple(sorted((k, Fraction(v) / divisor) for k, v in poly.items()))
 
 
-def signature(node):
-    """保留证明的数值结构。变量、单项式和域将在新目标上重新匹配。"""
-    if node.get('multiplier') is not None:
+def _canon_coeffs(values):
+    """多项平方的系数规范型: 除以最大绝对值, 按 (绝对值, 系数) 排序,
+    全局变号取字典序较小者。置换、缩放、整体变号下不变。"""
+    vals = [Fraction(v) for v in values if Fraction(v)]
+    if len(vals) < 3:
+        return ()
+    top = max(abs(v) for v in vals)
+    norm = tuple(v / top for v in vals)
+    best = None
+    for orient in (norm, tuple(-v for v in norm)):
+        cand = tuple(sorted(orient, key=lambda v: (abs(v), v)))
+        if best is None or cand < best:
+            best = cand
+    return best
+
+
+def _square_key(body):
+    vals = [Fraction(v) for v in body.values() if Fraction(v)]
+    if len(vals) == 2:
+        a, b = vals
+        return 'sos', min(a / b, b / a)
+    if 3 <= len(vals) <= 6:
+        return f'sos{len(vals)}', _canon_coeffs(vals)
+    return None
+
+
+def _group_key(group):
+    try:
+        weights = tuple(sorted(Fraction(w) for w in group['weights']))
+    except Exception:
         return None
-    if node['rule'] == 'wamgm' and len(node['groups']) == 1 and not node['remainder_poly']:
-        weights = tuple(sorted(map(Fraction, node['groups'][0]['weights'])))
-        if 2 <= len(weights) <= 5:
-            return 'wamgm', weights
-    if node['rule'] == 'sos' and len(node['squares']) == 1:
-        body = decode_poly(node['squares'][0]['poly'])
-        if len(body) == 2:
-            a, b = body.values()
-            return 'sos', min(a / b, b / a)
+    if 2 <= len(weights) <= 8 and all(w > 0 for w in weights) and sum(weights) == 1:
+        return 'wamgm', weights
+    return None
+
+
+def signatures(node):
+    """单个引理证明拆成通用件签名: 每平方一项、每 AM-GM 组一项、
+    每电路项折为等价的二项 AM-GM 权重 (1/2,1/2) ((a-b)^2*m=2*该引理)。
+    仅无乘子节点; 调用方须先对整个节点独立重放。"""
+    if not isinstance(node, dict) or node.get('multiplier') is not None:
+        return ()
+    rule = node.get('rule')
+    keys = []
+    if rule == 'sos':
+        for square in node.get('squares') or []:
+            try:
+                key = _square_key(decode_poly(square['poly']))
+            except Exception:
+                key = None
+            if key is not None:
+                keys.append(key)
+    elif rule == 'wamgm':
+        for group in node.get('groups') or []:
+            key = _group_key(group)
+            if key is not None:
+                keys.append(key)
+    elif rule == 'circuit':
+        for circ in node.get('circuits') or []:
+            try:
+                if circ.get('a') is not None and circ.get('b') is not None \
+                        and Fraction(circ.get('amount', 0)) > 0:
+                    keys.append(('wamgm', (Fraction(1, 2), Fraction(1, 2))))
+            except Exception:
+                continue
+    return tuple(keys)
+
+
+def signature(node):
+    """保留证明的数值结构。变量、单项式和域将在新目标上重新匹配。
+    二项平方与单组 AM-GM 的旧签名逐字不变; 新增三至六项平方规范型。"""
+    if not isinstance(node, dict) or node.get('multiplier') is not None:
+        return None
+    rule = node.get('rule')
+    if rule == 'circuit':
+        keys = signatures(node)
+        return keys[0] if len(keys) == 1 else None
+    if rule == 'wamgm' and len(node.get('groups') or []) == 1 \
+            and not node.get('remainder_poly'):
+        return _group_key(node['groups'][0])
+    if rule == 'sos' and len(node.get('squares') or []) == 1:
+        return _square_key(decode_poly(node['squares'][0]['poly']))
     return None
 
 
 def _extract(problem, proof):
     domains = _initial_domains(problem)
     goal = ray(problem.goal.fact.p)
+    top = proof
     lemmas = []
-    while proof['rule'] == 'lemma':
-        if proof['lemma_op'] == '>=':
+    while isinstance(proof, dict) and proof.get('rule') == 'lemma':
+        if proof.get('lemma_op') == '>=':
             lemmas.append((decode_poly(proof['lemma_poly']), proof['lemma_proof']))
         proof = proof['child']
-    if proof['rule'] != 'lemma_combo':
-        return
-    for (poly, node), coeff in zip(lemmas, proof['ge_coeffs']):
-        if not Fraction(coeff) or not poly or ray(poly) == goal:
-            continue
-        key = signature(node)
-        if key is not None:
+    if isinstance(proof, dict) and proof.get('rule') == 'lemma_combo':
+        for (poly, node), coeff in zip(lemmas, proof['ge_coeffs']):
+            if not Fraction(coeff) or not poly or ray(poly) == goal:
+                continue
             # 不继承局部引理、等式前提和非负性以外的推理上下文。
             replay(node, poly, domains, [], '>=')
-            yield key
+            yield from signatures(node)
+        return
+    # 无引理包装的直接证明: 仅当至少两件独立生成元时提取各件签名
+    # (每件是真子结构, 不把整题证明本身当引理), 且整节点须能在
+    # 剥离等式前提后独立重放。
+    if isinstance(top, dict) and top.get('rule') in ('sos', 'wamgm', 'circuit'):
+        keys = signatures(top)
+        if len(keys) >= 2:
+            try:
+                replay(top, problem.goal.fact.p, domains, [], '>=')
+            except Exception:
+                return
+            yield from dict.fromkeys(keys)
 
 
 class LemmaBank:
