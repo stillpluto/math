@@ -42,13 +42,21 @@ def _square_key(body):
 
 
 def _group_key(group):
-    try:
-        weights = tuple(sorted(Fraction(w) for w in group['weights']))
-    except Exception:
+    weights = tuple(sorted(Fraction(w) for w in group['weights']))
+    if not (2 <= len(weights) <= 8 and all(w > 0 for w in weights)
+            and sum(weights) == 1):
         return None
-    if 2 <= len(weights) <= 8 and all(w > 0 for w in weights) and sum(weights) == 1:
-        return 'wamgm', weights
-    return None
+    # 真实贡献 amount*(sum(w_i*mono_i)-target): amount<=0 或各 mono 恒等于
+    # target 时贡献为零多项式, 不得当作结构签名。amount/monos 缺失时保留
+    # 仅以 weights 定签名的旧入口契约 (真实证书经核验器必含二者)。
+    amount = group.get('amount')
+    if amount is not None and Fraction(amount) <= 0:
+        return None
+    monos, target = group.get('monos'), group.get('target')
+    if monos is not None and target is not None and monos \
+            and all(m == target for m in monos):
+        return None
+    return 'wamgm', weights
 
 
 def signatures(node):
@@ -61,10 +69,11 @@ def signatures(node):
     keys = []
     if rule == 'sos':
         for square in node.get('squares') or []:
-            try:
-                key = _square_key(decode_poly(square['poly']))
-            except Exception:
-                key = None
+            # 权重为 0 (或负) 的平方对目标的贡献为零 (或非正), 不是有效生成元;
+            # weight*body^2 在 weight>0 且 body 非零时才为非零多项式。
+            if Fraction(square['weight']) <= 0:
+                continue
+            key = _square_key(decode_poly(square['poly']))
             if key is not None:
                 keys.append(key)
     elif rule == 'wamgm':
@@ -74,12 +83,11 @@ def signatures(node):
                 keys.append(key)
     elif rule == 'circuit':
         for circ in node.get('circuits') or []:
-            try:
-                if circ.get('a') is not None and circ.get('b') is not None \
-                        and Fraction(circ.get('amount', 0)) > 0:
-                    keys.append(('wamgm', (Fraction(1, 2), Fraction(1, 2))))
-            except Exception:
-                continue
+            # amount*(a-b)^2*m: a==b 时差为零、amount<=0 时无正贡献。
+            if circ.get('a') is not None and circ.get('b') is not None \
+                    and circ.get('a') != circ.get('b') \
+                    and Fraction(circ.get('amount', 0)) > 0:
+                keys.append(('wamgm', (Fraction(1, 2), Fraction(1, 2))))
     return tuple(keys)
 
 
@@ -96,7 +104,10 @@ def signature(node):
             and not node.get('remainder_poly'):
         return _group_key(node['groups'][0])
     if rule == 'sos' and len(node.get('squares') or []) == 1:
-        return _square_key(decode_poly(node['squares'][0]['poly']))
+        square = node['squares'][0]
+        if Fraction(square['weight']) <= 0:
+            return None
+        return _square_key(decode_poly(square['poly']))
     return None
 
 
@@ -111,7 +122,7 @@ def _extract(problem, proof):
         proof = proof['child']
     if isinstance(proof, dict) and proof.get('rule') == 'lemma_combo':
         for (poly, node), coeff in zip(lemmas, proof['ge_coeffs']):
-            if not Fraction(coeff) or not poly or ray(poly) == goal:
+            if Fraction(coeff) <= 0 or not poly or ray(poly) == goal:
                 continue
             # 不继承局部引理、等式前提和非负性以外的推理上下文。
             replay(node, poly, domains, [], '>=')
@@ -121,13 +132,13 @@ def _extract(problem, proof):
     # (每件是真子结构, 不把整题证明本身当引理), 且整节点须能在
     # 剥离等式前提后独立重放。
     if isinstance(top, dict) and top.get('rule') in ('sos', 'wamgm', 'circuit'):
-        keys = signatures(top)
+        # 先按签名去重再计数: 零贡献项已由 signatures 排除, 正比例重复
+        # 分拆 (同规范型) 只算一个结构来源; 不足两件不同贡献不得提取,
+        # 否则整体命题本身会被当作跨题引理。重放失败直接抛出, 不吞异常。
+        keys = tuple(dict.fromkeys(signatures(top)))
         if len(keys) >= 2:
-            try:
-                replay(top, problem.goal.fact.p, domains, [], '>=')
-            except Exception:
-                return
-            yield from dict.fromkeys(keys)
+            replay(top, problem.goal.fact.p, domains, [], '>=')
+            yield from keys
 
 
 class LemmaBank:

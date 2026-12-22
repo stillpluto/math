@@ -161,6 +161,8 @@ def _multi_records(poly, roots, eligible, size, coeff_options, deadline):
         if any(p not in eligible for p in pairs):
             continue
         for coeffs in coeff_options(combo):
+            if time.monotonic() >= deadline:
+                return records
             if not coeffs or any(not c for c in coeffs):
                 continue
             key = (combo, coeffs)
@@ -185,8 +187,7 @@ def _outer_roots(outer):
 
 
 def _multi_worthwhile(poly, roots):
-    """多项平方至少须覆盖两项目标负交叉项; 只有一项负项时多项候选
-    与二项/权重组合无区别, 只会膨胀锥的 pivot 数。"""
+    """按可见负交叉项数量限制枚举。这是搜索启发式，可能漏掉有效分解。"""
     products = {''.join(sorted(a + b)) for a, b in combinations(roots, 2)}
     return sum(1 for t, c in poly.items() if c < 0 and t in products) >= 2
 
@@ -211,17 +212,20 @@ def _multi_discover(poly, outer, inner, deadline, limit):
         ss = _pair_guesses(diag(a), diag(c), cross(a, c)) | simple
         return [(Fraction(1), r, s) for r in rs for s in ss]
 
-    yield from _yield_records(
-        _multi_records(poly, roots, eligible, 3, options3, deadline),
-        deadline, limit)
-    if time.monotonic() >= deadline:
+    yielded = 0
+    for item in _yield_records(
+            _multi_records(poly, roots, eligible, 3, options3, deadline),
+            deadline, limit - limit // 2):
+        yield item
+        yielded += 1
+    if time.monotonic() >= deadline or yielded >= limit:
         return
     yield from _yield_records(
         _multi_records(poly, roots, eligible, 4,
                        lambda _c: [(Fraction(1), *signs) for signs
                                    in product((Fraction(1), Fraction(-1)), repeat=3)],
                        deadline),
-        deadline, max(0, limit // 2))
+        deadline, limit - yielded)
 
 
 def _multi_transfer(poly, outer, inner, patterns, deadline, limit):
@@ -233,22 +237,26 @@ def _multi_transfer(poly, outer, inner, patterns, deadline, limit):
     eligible = set(poly) | set(inner) | set(outer)
     by_size = {}
     for pat in patterns:
-        try:
-            vals = tuple(Fraction(v) for v in pat)
-        except Exception:
-            continue
+        vals = tuple(Fraction(v) for v in pat)
         if 3 <= len(vals) <= 6 and all(vals):
             by_size.setdefault(len(vals), set()).add(vals)
-    for size in sorted(by_size):
+    yielded = 0
+    sizes = sorted(by_size)
+    for idx, size in enumerate(sizes):
+        if yielded >= limit or time.monotonic() >= deadline:
+            return
         pats = by_size[size]
+        cap = -(-(limit - yielded) // (len(sizes) - idx))
 
         def options(_combo, pats=pats):
             for pat in pats:
                 yield from set(permutations(pat))
 
-        yield from _yield_records(
-            _multi_records(poly, roots, eligible, size, options, deadline),
-            deadline, limit)
+        for item in _yield_records(
+                _multi_records(poly, roots, eligible, size, options, deadline),
+                deadline, cap):
+            yield item
+            yielded += 1
 
 
 def _factor_pairs(poly, inner):

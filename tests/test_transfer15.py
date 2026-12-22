@@ -138,8 +138,7 @@ class MultiSquareTransferTests(unittest.TestCase):
 
     def test_empty_bank_transfer_fails(self):
         poly = add(_square({'uuu': 1, 'vvv': 1, 'www': -1}), mono('tttttt'))
-        problem = parse_problem(*_goal(poly)[0:1], '', 'real') \
-            if False else parse_problem(_goal(poly)[0], '', 'real')
+        problem = parse_problem(_goal(poly)[0], '', 'real')
         self.assertIsNone(search(problem, LemmaBank(), mode='transfer',
                                  deadline=time.monotonic() + DEADLINE))
 

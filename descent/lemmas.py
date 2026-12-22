@@ -18,7 +18,7 @@ def main():
     parser.add_argument('--seconds', default=5., type=float, help='搜索软预算')
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--bank', type=Path, default=Path(__file__).resolve().parents[1]
-                        / 'results/phase14-bank.json', help='已核验证书集合，默认使用旧题训练库')
+                        / 'results/phase15-bank.json', help='已核验证书集合，默认使用阶段 15 训练库')
     source.add_argument('--empty', action='store_true', help='从空库开始')
     parser.add_argument('--save-bank', type=Path, help='将学习后的库写到新文件，禁止覆盖')
     args = parser.parse_args()

@@ -173,20 +173,17 @@ def search(problem, bank, *, deadline, mode='hybrid'):
         if ((phase == 'transfer' and not sources) or (phase == 'discover' and mode == 'transfer')):
             continue
         warm = phase == 'transfer'
-        end = start + (deadline - start) / 3 if warm and mode == 'hybrid' else deadline
+        end = start + (deadline - start) / 2 if warm and mode == 'hybrid' else deadline
         stop = time.monotonic() + max(0, end - time.monotonic()) * 0.65
         proposals = _propose(poly, support, domains, sources if warm else None, stop, given_terms)
         for p, proof in proposals:
             key = ray(p)
             if not p or key in seen:
                 continue
-            try:
-                replay(proof, p, domains, [], '>=')
-                source = sources.get(signature(proof)) if warm else None
-            except Exception:
-                continue
-            if warm and source is None:
-                continue
+            if time.monotonic() >= end:
+                return None
+            replay(proof, p, domains, [], '>=')
+            source = sources[signature(proof)] if warm else None
             seen.add(key)
             candidates.append((p, proof, source))
         if candidates:
