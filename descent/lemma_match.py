@@ -14,7 +14,7 @@ from .lemma_bank import ray
 from .lemma_cone import _clean
 from .lemma_squares import _node, _sqrt_frac
 from .proofcheck import InvalidProof, replay
-from .statement import mul_unchecked
+from .statement import TooLarge, mul_unchecked
 
 __all__ = ["transfer"]
 
@@ -290,7 +290,10 @@ def transfer(poly, domains, givens, products, sources, *, deadline, limit=32):
         if bk in seen_body:
             return None
         seen_body.add(bk)
-        cand_poly = mul_unchecked(body, body)
+        try:
+            cand_poly = mul_unchecked(body, body)
+        except TooLarge:
+            return None
         if not cand_poly:
             return None
         rk = ray(cand_poly)

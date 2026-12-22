@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import phase17_benchmark as b17
-from descent.lemma_bank import LemmaBank
+from descent.lemma_bank import LemmaBank, signature
 from descent.unified import prove_unified
 
 ROOT = Path(__file__).resolve().parent
@@ -217,6 +217,19 @@ def audit(q, arm, row, old_bank, grown_bank=None):
         bank = old_bank
     _audit_origin_positions(row, arm, reduce_on, match_on)
     b17.audit(q, equiv, row, bank)
+    if row['status'] == 'unknown' and row.get('error') is not None:
+        raise ValueError('未决结果不能携带运行错误')
+    if row.get('match_positions'):
+        node = row['certificate']['proof']
+        keys = []
+        while node.get('rule') == 'lemma':
+            if node['lemma_op'] == '>=':
+                keys.append(signature(node['lemma_proof']))
+            node = node['child']
+        for index in row['match_positions']:
+            if not keys[index] or keys[index][0] not in ('sos3', 'sos4', 'sos5', 'sos6'):
+                raise ValueError('新匹配只允许三至六项平方来源')
+
 
 
 def run_one(q, arm, old_bank_path, grown_bank_path=None):

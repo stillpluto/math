@@ -235,9 +235,8 @@ class AuditTests(unittest.TestCase):
                   phase='discover', residual=(0,), match=(), reduce_pos=(),
                   status='proved', tactic='auxiliary'):
         proof = {
-            'rule': 'wamgm',
-            'groups': [{'weights': ['1/2', '1/2']}],
-            'remainder_poly': {},
+            'rule': 'sos',
+            'squares': [{'weight': '1', 'poly': {'a': '1', 'b': '2', 'c': '-1'}}],
             'multiplier': None,
         }
         node = dict(rule='lemma_combo', ge_coeffs=list(coeffs))
@@ -253,9 +252,8 @@ class AuditTests(unittest.TestCase):
 
     def test_match_reduce_positions_audited_against_certificate(self):
         proof = {
-            'rule': 'wamgm',
-            'groups': [{'weights': ['1/2', '1/2']}],
-            'remainder_poly': {},
+            'rule': 'sos',
+            'squares': [{'weight': '1', 'poly': {'a': '1', 'b': '2', 'c': '-1'}}],
             'multiplier': None,
         }
         key = phase14_benchmark.signature(proof)
@@ -288,6 +286,22 @@ class AuditTests(unittest.TestCase):
             for arm, bad in bad_cases:
                 with self.assertRaises(ValueError, msg=f'{arm}:{bad}'):
                     b18.audit(Q, arm, bad, bank, bank)
+
+    def test_unknown_must_not_hide_worker_error(self):
+        row = _run('unknown')
+        row['error'] = 'worker failed'
+        with self.assertRaisesRegex(ValueError, '运行错误'):
+            b18.audit(Q, 'old', row, b18.LemmaBank())
+
+    def test_match_cannot_claim_binomial(self):
+        row = self._cert_row(match=(1,))
+        proof = row['certificate']['proof']['lemma_proof']
+        del proof['squares'][0]['poly']['c']
+        key = phase14_benchmark.signature(proof)
+        bank = SimpleNamespace(lookup=lambda poly: {key: 0})
+        with patch.object(phase14_benchmark, 'verify', lambda **kw: None):
+            with self.assertRaisesRegex(ValueError, '三至六项'):
+                b18.audit(Q, 'match', row, bank)
 
     def test_clean_unknown_rows_pass(self):
         for arm in b18.ARMS:

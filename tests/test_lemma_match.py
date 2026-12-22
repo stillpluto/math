@@ -172,6 +172,14 @@ class MaskedHiddenRootTests(LemmaMatchMixin, unittest.TestCase):
                                        deadline=_deadline())), [])
 
 
+    def test_oversized_expansion_does_not_abort_other_matches(self):
+        big = _canon_coeffs([1, 2, 2 ** 600])
+        sources = {('sos3', big): 1, **self.sources}
+        results = list(transfer(self.target, self.domains, [self.given], [],
+                                sources, deadline=_deadline()))
+        self.assertIn(ray(self.desired), [ray(p) for p, _ in results])
+        self.assertNotIn(('sos3', big), [signature(n) for _, n in results])
+
     def test_int_tuple_pattern_key(self):
         # lookup 原生键的 pattern 元可为 int (与 Fraction 等值同哈希):
         # 规范化后仍须命中期望平方且签名可查回来源字典。
