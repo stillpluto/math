@@ -31,7 +31,7 @@
 python3 phase14_benchmark.py results/phase14-replay.json --replay
 python3 phase14_benchmark.py /tmp/phase14-rerun.json --bank results/phase14-bank.json --cases tests/phase14_holdout.json
 python3 phase14_benchmark.py /tmp/phase14-bank-rebuilt.json --train
-python3 -m descent.lemmas "u^8+v^8+w^8>=u^6*v^2+v^6*w^2+w^6*u^2" --domain real --seconds 2.4
+python3 -m descent.lemmas "u^8+v^8+w^8>=u^6*v^2+v^6*w^2+w^6*u^2" --domain real --seconds 2.4 --bank results/phase14-bank.json
 python3 -m descent.lemmas "u^8+v^8+w^8>=u^6*v^2+v^6*w^2+w^6*u^2" --domain real --seconds 2.4 --empty
 ```
 

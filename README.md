@@ -129,16 +129,25 @@ python3 -m descent verify 'x^2+y^2!=3*z^2' results/square-sum.json --domain posi
 
 ## 自主发现和跨题复用辅助引理
 
-统一搜索器的实验入口 `python3 -m descent.lemmas` 输出原题、状态、统计和独立证书，默认读取 [26 份训练证明](results/phase15-bank.json)。它寻找多项式平方与加权 AM-GM 引理，并与已知等式的倍式精确组合。网页和原有 `prove` 命令保持原行为。
-
-下面先从空库学习，再把两变量四次题得到的权重用于三变量八次题。保存路径必须尚不存在。
+在仓库根目录运行以下命令。第一题从展开式中找到平方项，第二题把相同的系数比例用于四次式。两次命令在不同进程运行，默认共用本机知识库。
 
 ```sh
-python3 -m descent.lemmas 'x^4+y^4>=x^3*y+x*y^3' --given 'x>=0,y>=0' --empty --save-bank /tmp/my-lemmas.json
-python3 -m descent.lemmas 'u^8+v^8+w^8>=u^6*v^2+v^6*w^2+w^6*u^2' --bank /tmp/my-lemmas.json
+python3 -m descent.lemmas '49*x^2+9*y^2+z^2>=42*x*y'
+python3 -m descent.lemmas '49*u^4+9*v^4+w^4>=42*u^2*v^2'
+python3 -m descent.lemmas --stats
 ```
 
-第二题不带前提。搜索器检查新单项式的非负性，重新构造三个引理。统计中的 `lemma_sources` 是来源证明在输入库中的下标，从 0 开始，`null` 表示现场发现。若组合未成功会回退到原 C 模式。搜索不会自动改写引理库。完整证书可用 `descent.proofcheck.verify` 单独重放。范围与对照结果见[阶段 14 报告](reports/phase14.md)和[阶段 15 报告](reports/phase15.md)。
+程序先读取[阶段 15 的 26 份训练证明](results/phase15-bank.json)，再核验本机新增的证明。新记录保存在 `~/.local/share/descent/lemmas.sqlite3`，包括题面、搜索结果、候选轨迹和可复用的证明来源。只有通过核验的证明能提供引理。网页和原有 `prove` 命令保持原行为。
+
+| 目的 | 给 `python3 -m descent.lemmas '命题'` 追加的参数 |
+| --- | --- |
+| 单独积累一个实验库 | `--local-db /tmp/experiment.sqlite3` |
+| 只用预置训练库，隔离本机历史 | `--frozen` |
+| 只用指定的训练库 | `--bank results/phase14-bank.json` |
+| 从空库发现引理 | `--empty` |
+| 从空库学习并导出到尚不存在的文件 | `--empty --save-bank /tmp/my-lemmas.json` |
+
+盲测使用固定输入库。查看[本机知识库与验收方法](reports/phase16.md)、[阶段 14 盲测](reports/phase14.md)和[阶段 15 盲测](reports/phase15.md)。
 
 ## 自动分类实验
 
