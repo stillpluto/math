@@ -1,0 +1,7 @@
+name = "lean_replay"
+version = "0.1.0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "79e94a093aff4a60fb1b1f92d9681e407124c2ca"

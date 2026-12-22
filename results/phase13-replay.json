@@ -1,0 +1,529 @@
+[
+  {
+    "query": {
+      "goal": "(a+1)*(b+2)=a*b+2*a+b+2",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "(a+1)*(b+2)=a*b+2*a+b+2",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "identity"
+      }
+    },
+    "elapsed_s": 0.001
+  },
+  {
+    "query": {
+      "goal": "(c-d)*(c^2+c*d+d^2)=c^3-d^3",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "(c-d)*(c^2+c*d+d^2)=c^3-d^3",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "identity"
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "(e+1)*(e+2)*(e+3)=e^3+6*e^2+11*e+6",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "(e+1)*(e+2)*(e+3)=e^3+6*e^2+11*e+6",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "identity"
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "f^2+g^2-2*f*g>=0",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "f^2+g^2-2*f*g>=0",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "g": "1",
+              "f": "-1"
+            },
+            "weight": "1"
+          }
+        ],
+        "multiplier": null
+      }
+    },
+    "elapsed_s": 0.001
+  },
+  {
+    "query": {
+      "goal": "h^2+i^2+j^2-h*i-i*j-h*j>=0",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "h^2+i^2+j^2-h*i-i*j-h*j>=0",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "j": "1",
+              "i": "-1/2",
+              "h": "-1/2"
+            },
+            "weight": "1"
+          },
+          {
+            "poly": {
+              "i": "1",
+              "h": "-1"
+            },
+            "weight": "3/4"
+          }
+        ],
+        "multiplier": null
+      }
+    },
+    "elapsed_s": 0.007
+  },
+  {
+    "query": {
+      "goal": "k^4-4*k+3>=0",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "k^4-4*k+3>=0",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "": "1",
+              "k": "-2/3",
+              "kk": "-1/3"
+            },
+            "weight": "3"
+          },
+          {
+            "poly": {
+              "k": "1",
+              "kk": "-1"
+            },
+            "weight": "2/3"
+          }
+        ],
+        "multiplier": null
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "2|m^2-m",
+      "given": "",
+      "domain": "integer"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "2|m^2-m",
+      "given": [],
+      "domain": "integer",
+      "proof": {
+        "rule": "residue_divide",
+        "modulus": 2,
+        "var": "m",
+        "residues": [
+          0,
+          1
+        ],
+        "cases": [
+          {
+            "residue": 0,
+            "new_var": "a",
+            "subst": {
+              "a": "2"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 1,
+            "new_var": "a",
+            "subst": {
+              "a": "2",
+              "": "1"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          }
+        ]
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "3|n^3-n",
+      "given": "",
+      "domain": "integer"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "3|n^3-n",
+      "given": [],
+      "domain": "integer",
+      "proof": {
+        "rule": "residue_divide",
+        "modulus": 3,
+        "var": "n",
+        "residues": [
+          0,
+          1,
+          2
+        ],
+        "cases": [
+          {
+            "residue": 0,
+            "new_var": "a",
+            "subst": {
+              "a": "3"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 1,
+            "new_var": "a",
+            "subst": {
+              "a": "3",
+              "": "1"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 2,
+            "new_var": "a",
+            "subst": {
+              "a": "3",
+              "": "2"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          }
+        ]
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "4|p^4-p^2",
+      "given": "",
+      "domain": "integer"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "4|p^4-p^2",
+      "given": [],
+      "domain": "integer",
+      "proof": {
+        "rule": "residue_divide",
+        "modulus": 4,
+        "var": "p",
+        "residues": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cases": [
+          {
+            "residue": 0,
+            "new_var": "a",
+            "subst": {
+              "a": "4"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 1,
+            "new_var": "a",
+            "subst": {
+              "a": "4",
+              "": "1"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 2,
+            "new_var": "a",
+            "subst": {
+              "a": "4",
+              "": "2"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          },
+          {
+            "residue": 3,
+            "new_var": "a",
+            "subst": {
+              "a": "4",
+              "": "3"
+            },
+            "child": {
+              "rule": "identity"
+            }
+          }
+        ]
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "q^2-r^2=(q-r)*7",
+      "given": "q+r=7",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "q^2-r^2=(q-r)*7",
+      "given": [
+        "q+r=7"
+      ],
+      "domain": "real",
+      "proof": {
+        "rule": "eliminate",
+        "var": "q",
+        "expr": {
+          "r": "-1",
+          "": "7"
+        },
+        "child": {
+          "rule": "identity"
+        }
+      }
+    },
+    "elapsed_s": 0.001
+  },
+  {
+    "query": {
+      "goal": "s^3+t^3=28*t^3",
+      "given": "s=3*t",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "s^3+t^3=28*t^3",
+      "given": [
+        "s=3*t"
+      ],
+      "domain": "real",
+      "proof": {
+        "rule": "eliminate",
+        "var": "s",
+        "expr": {
+          "t": "3"
+        },
+        "child": {
+          "rule": "identity"
+        }
+      }
+    },
+    "elapsed_s": 0.001
+  },
+  {
+    "query": {
+      "goal": "u^2+v^2+w^2+2*u*v+2*u*w+2*v*w=36",
+      "given": "u+v+w=6",
+      "domain": "real"
+    },
+    "status": "proved",
+    "certificate": {
+      "goal": "u^2+v^2+w^2+2*u*v+2*u*w+2*v*w=36",
+      "given": [
+        "u+v+w=6"
+      ],
+      "domain": "real",
+      "proof": {
+        "rule": "eliminate",
+        "var": "u",
+        "expr": {
+          "v": "-1",
+          "w": "-1",
+          "": "6"
+        },
+        "child": {
+          "rule": "identity"
+        }
+      }
+    },
+    "elapsed_s": 0.004
+  },
+  {
+    "query": {
+      "goal": "x^2=x^3",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "x^2=x^3",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "x": "-3"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "y^2-3*y>=0",
+      "given": "",
+      "domain": "integer"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "y^2-3*y>=0",
+      "given": [],
+      "domain": "integer",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "y": "1"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "3|z^2+1",
+      "given": "",
+      "domain": "natural"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "3|z^2+1",
+      "given": [],
+      "domain": "natural",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "z": "0"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "a^2=a+6",
+      "given": "",
+      "domain": "positive"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "a^2=a+6",
+      "given": [],
+      "domain": "positive",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "a": "1"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "(b+c)^2=b^2+c^2",
+      "given": "",
+      "domain": "real"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "(b+c)^2=b^2+c^2",
+      "given": [],
+      "domain": "real",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "b": "-3",
+          "c": "-3"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  },
+  {
+    "query": {
+      "goal": "d*e=5",
+      "given": "d+e=4",
+      "domain": "integer"
+    },
+    "status": "disproved",
+    "certificate": {
+      "goal": "d*e=5",
+      "given": [
+        "d+e=4"
+      ],
+      "domain": "integer",
+      "proof": {
+        "rule": "counterexample",
+        "values": {
+          "d": "-1",
+          "e": "5"
+        }
+      }
+    },
+    "elapsed_s": 0.0
+  }
+]
