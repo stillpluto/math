@@ -159,6 +159,18 @@ python3 -m descent.lemmas 'x^4+6*x^3*z+9*x^2*z^2+4*y^4+4*y^3*z-11*y^2*z^2-6*y*z^
 
 `--frozen` 只使用预置库。去掉它可将本次已核验的引理自动存入日常库。查看[阶段 17 的训练与两轮盲测](reports/phase17.md)，了解哪些题受益、哪些题在相同时间内未能证出。
 
+### 从空库发现引理并跨题复用
+
+`--reduce` 利用已知等式消去干扰项，再寻找辅助引理。`--match` 把库中多项平方的系数比例迁移到新题。两者都可单独启用，搜索仍先试 24 项再试全池。下面的例子在临时目录保存经过核验的源题，不读写日常库。
+
+```sh
+demo_dir=$(mktemp -d)
+python3 -m descent.lemmas 'u^2+4*v^2+w^2+4*u*v+x^2+2*x*y+y^2>=2*u*w+4*v*w' --residual --empty --save-bank "$demo_dir/bank.json" --seconds 2.4
+python3 -m descent.lemmas '6*a^2+6*c^2+4*a*b^2>=4*b^2*c' --given 'b^4=a^2+c^2' --match --reduce --residual --bank "$demo_dir/bank.json" --seconds 2.4
+```
+
+第二条命令的 `phase` 为 `transfer`，`lemma_sources` 为 `[0, 0]`，表示两条引理都来自刚才保存的源题。查看[阶段 18 的排序诊断和跨题实验](reports/phase18.md)。
+
 ## 自动分类实验
 
 在网页的“选择示例”里任选三元均值不等式或舒尔不等式。两题只给出三个非负条件。示例不传入排序、差变量或中间式。命令行可这样重放。
