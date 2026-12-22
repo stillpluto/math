@@ -469,11 +469,13 @@ def _try_bidir_kernel(problem, deadline, mode='D'):
 
 def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
                   lemma_bank=None, lemma_mode='hybrid', lemma_trace=None,
-                  lemma_residual=False, lemma_ranker=None, lemma_batch=None):
+                  lemma_residual=False, lemma_ranker=None, lemma_batch=None,
+                  lemma_reduce=False, lemma_match=False):
     """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
 
     lemma_trace 为普通 list 时透传给辅助引理搜索追加 candidate/combination/
     finished 事件; 为 None 时不记录, 无引理库的回退路径不写轨迹。
+    lemma_reduce 在等式消元后找新引理，lemma_match 优先匹配库中的多项平方。
     lemma_residual/lemma_ranker/lemma_batch 透传给辅助搜索（默认全关，
     保持原顺序与统计口径）；显式 lemma_batch 时 stats 另含 residual_used/
     ranked，且辅助搜索失败回退后仍保留实际值。
@@ -527,6 +529,7 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
         found = search(problem, lemma_bank, deadline=stop, mode=lemma_mode,
                        lemma_trace=lemma_trace, lemma_residual=lemma_residual,
                        lemma_ranker=lemma_ranker, lemma_batch=lemma_batch,
+                       lemma_reduce=lemma_reduce, lemma_match=lemma_match,
                        _stats_sink=sink)
         if found is not None:
             node, evidence = found

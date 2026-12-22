@@ -38,7 +38,7 @@ def _verify(target, polys, xs):
     return {k: v for k, v in total.items() if v} == target
 
 
-def solve_cone(target, generators, *, deadline, max_pivots=256):
+def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
     """求非负系数列表 ``x`` 使 ``sum(x_j*g_j)-target`` 恒为零。
 
     ``target`` 与每个生成元都是 ``dict[str, Fraction]``，
@@ -46,8 +46,21 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
     非负 ``Fraction`` 列表；失败统一返回 ``None``。
     超时（``deadline`` 为 ``time.monotonic()`` 绝对读数）
     或 pivot 数超过 ``max_pivots`` 时返回 ``None``。
+
+    可选 ``diag`` 为调用方传入的 dict 时，只记录诊断
+    （reason/pivots 等），不改变求解路径与返回值；不传则与旧调用兼容。
+    reason 取 success/missing_monomial/
+    phase1_optimum_positive_artificial/pivot_limit/deadline/other。
     """
+    if diag is not None:
+        diag.clear()
+
+    def _diag(reason, **extra):
+        if diag is not None:
+            diag.update({'reason': reason}, **extra)
+
     if time.monotonic() > deadline:
+        _diag('deadline', pivots=0, stage='initial')
         return None
 
     target_poly = _clean(target)
@@ -57,7 +70,9 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
     # 零目标由全零系数成立，不需要任何 pivot。
     if not target_poly:
         if time.monotonic() > deadline:
+            _diag('deadline', pivots=0, stage='zero_target')
             return None
+        _diag('success', pivots=0, zero_target=True)
         return [Fraction(0)] * count
 
     # 单项式顺序：先目标后各生成元，完全确定性。
@@ -82,6 +97,7 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
         rhs = target_poly.get(key, Fraction(0))
         if not entries:
             if rhs:
+                _diag('missing_monomial', pivots=0, monomial=key)
                 return None  # 该单项式无任何生成元能产生
             continue
         scale = 1
@@ -106,6 +122,7 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
 
     height = len(rows)
     if height == 0:
+        _diag('other', pivots=0, detail='no_rows')
         return None  # 目标非零但已无方程行（防御性）
 
     # 稀疏列：结构列按原生成元顺序，之后是每行一个人工变量。
@@ -138,6 +155,7 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
     pivots = 0
     while True:
         if time.monotonic() > deadline:
+            _diag('deadline', pivots=pivots, height=height, structural=structural)
             return None
 
         # 对偶向量 y^T = c_B^T B^{-1}（只有基本人工变量贡献）。
@@ -186,9 +204,13 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
                     best_var = basis[i]
                     leaving = i
         if leaving is None:
+            _diag('other', pivots=pivots, detail='phase1_no_leaving',
+                  height=height, structural=structural)
             return None  # Phase I 有下界，不应发生；按未知返回
 
         if pivots >= max_pivots:
+            _diag('pivot_limit', pivots=pivots, max_pivots=max_pivots,
+                  height=height, structural=structural)
             return None
         pivots += 1
 
@@ -215,6 +237,13 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
     # 对应冗余行，不影响结构变量给出可行解。
     if any(var >= structural and basic_values[row] > 0
            for row, var in enumerate(basis)):
+        if diag is not None:
+            positive = [basic_values[row] for row, var in enumerate(basis)
+                        if var >= structural and basic_values[row] > 0]
+            _diag('phase1_optimum_positive_artificial', pivots=pivots,
+                  height=height, structural=structural,
+                  artificial_positive_count=len(positive),
+                  artificial_sum=str(sum(positive, Fraction(0))))
         return None
 
     result = [Fraction(0)] * count
@@ -223,7 +252,13 @@ def solve_cone(target, generators, *, deadline, max_pivots=256):
             result[kept_gens[var]] = Fraction(basic_values[row])
 
     if time.monotonic() > deadline:
+        _diag('deadline', pivots=pivots, stage='before_verify',
+              height=height, structural=structural)
         return None
     if not _verify(target_poly, gens, result):
+        _diag('other', pivots=pivots, detail='verify_failed',
+              height=height, structural=structural)
         return None
+    _diag('success', pivots=pivots, height=height, structural=structural,
+          artificial_positive_count=0)
     return result

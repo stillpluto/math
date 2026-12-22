@@ -41,15 +41,20 @@ def main():
                         help='查看本地库统计并退出，不搜索、不写库')
     parser.add_argument('--residual', action='store_true',
                         help='残差发现优先（批次 24）')
+    parser.add_argument('--reduce', action='store_true',
+                        help='在等式消元后寻找新引理（批次 24）')
+    parser.add_argument('--match', action='store_true',
+                        help='优先匹配引理库中的多项平方（批次 24）')
     parser.add_argument('--neural', action='store_true',
                         help='神经排序（批次 24，模型 results/phase17-net.json）')
     args = parser.parse_args()
     if not math.isfinite(args.seconds) or args.seconds <= 0:
         parser.error('时间预算必须为有限正数')
+    batched = args.residual or args.neural or args.reduce or args.match
     if args.stats:
         if args.goal is not None or args.empty or args.bank is not None \
                 or args.frozen or args.save_bank is not None \
-                or args.residual or args.neural:
+                or batched:
             parser.error('--stats 不能与搜索参数组合')
         try:
             print(json.dumps(LocalLemmaBank(db_path=args.local_db).stats(),
@@ -91,8 +96,12 @@ def main():
         trace = []
         if local_mode:
             options['lemma_trace'] = trace
-        if args.residual or args.neural:
+        if batched:
             options['lemma_batch'] = 24
+            if args.reduce:
+                options['lemma_reduce'] = True
+            if args.match:
+                options['lemma_match'] = True
             if args.residual:
                 options['lemma_residual'] = True
             if args.neural:

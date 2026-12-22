@@ -6,6 +6,7 @@ finished 事件; 为 None 时不构造记录器、不记录, 搜索与证书不�
 不等于统一核验通过。
 """
 import time
+from collections import Counter
 from copy import deepcopy
 from fractions import Fraction
 from itertools import combinations
@@ -106,6 +107,7 @@ def _support(poly, equalities):
         seen = set()
         for _ in range(2):
             for i, eq in enumerate(equalities):
+                eq_degree = max(map(len, eq), default=0)
                 for term in sorted(support, key=lambda t: (len(t), t)):
                     for divisor in sorted(eq):
                         if not divisor or term == divisor:
@@ -116,9 +118,9 @@ def _support(poly, equalities):
                         if len(factor) + len(divisor) != len(term) or (i, factor) in seen:
                             continue
                         seen.add((i, factor))
-                        multiple = mul_unchecked(eq, mono(factor))
-                        if any(len(t) > degree for t in multiple):
+                        if len(factor) + eq_degree > degree:
                             continue
+                        multiple = mul_unchecked(eq, mono(factor))
                         products.append((multiple, dict(rule='eq_multiply', given_index=i,
                                                         factor=encode_poly(mono(factor)))))
                         support.update(multiple)
@@ -137,6 +139,43 @@ def _support(poly, equalities):
             if len(support) > 80:
                 break
     return support, products
+
+
+def _extra_products(poly, givens, products, limit=8):
+    """补回被 _support 截断而可同时消去多个目标项的等式倍式。"""
+    degree = max(map(len, set(poly).union(*givens)), default=0)
+    hits = Counter()
+    for i, eq in enumerate(givens):
+        eq_degree = max(map(len, eq), default=0)
+        for term, value in poly.items():
+            for divisor, coeff in eq.items():
+                if len(term) <= len(divisor):
+                    continue
+                factor = term
+                for variable in divisor:
+                    factor = factor.replace(variable, '', 1)
+                if (len(factor) + len(divisor) == len(term)
+                        and len(factor) + eq_degree <= degree):
+                    hits[i, factor, Fraction(value) / coeff] += 1
+    # 等式列可取正负系数，互为负数的两列也只需保留一份。
+    def eq_key(p):
+        if not p:
+            return ()
+        first = p[min(p)]
+        return tuple(sorted((k, Fraction(v) / first) for k, v in p.items()))
+
+    seen = {eq_key(g) for g in givens}
+    seen.update(eq_key(p) for p, _ in products)
+    for (i, factor, _), count in hits.most_common():
+        if count < 2 or limit <= 0:
+            break
+        multiple = mul_unchecked(givens[i], mono(factor))
+        key = eq_key(multiple)
+        if key not in seen:
+            seen.add(key)
+            yield multiple, dict(rule='eq_multiply', given_index=i,
+                                 factor=encode_poly(mono(factor)))
+            limit -= 1
 
 
 def _propose(poly, support, domains, sources, deadline, given_terms):
@@ -173,7 +212,7 @@ def _propose(poly, support, domains, sources, deadline, given_terms):
                                           limit=32)
 
 
-def _combine(poly, domains, givens, products, candidates, deadline):
+def _combine(poly, domains, givens, products, candidates, deadline, cone_diag=None):
     # 等式的系数可正可负。松弛项只允许由现有 coeff 或 sos 规则证明。
     eqs = givens + [p for p, _ in products]
     cols = [p for p, _, _ in candidates]
@@ -183,11 +222,19 @@ def _combine(poly, domains, givens, products, candidates, deadline):
     slack = [t for t in sorted(support) if _coeff_ok(mono(t), domains)
              or all(t.count(v) % 2 == 0 for v in set(t))]
     cols.extend(mono(t) for t in slack)
-    coeffs = solve_cone(poly, cols, deadline=deadline, max_pivots=1024)
+    if cone_diag is None:
+        coeffs = solve_cone(poly, cols, deadline=deadline, max_pivots=1024)
+    else:
+        coeffs = solve_cone(poly, cols, deadline=deadline, max_pivots=1024,
+                            diag=cone_diag)
     if coeffs is None:
         return None
     used = [(c, p, proof, src) for c, (p, proof, src) in zip(coeffs, candidates) if c]
+    if cone_diag is not None:
+        cone_diag['candidates_used'] = len(used)
     if not used:
+        if cone_diag is not None:
+            cone_diag.update(reason='no_candidate_used', solve_cone_reason='success')
         return None
     rest = iter(coeffs[len(candidates):])
     eq_coeffs = [next(rest) - next(rest) for _ in eqs]
@@ -214,9 +261,10 @@ def _combine(poly, domains, givens, products, candidates, deadline):
 
 def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
            lemma_residual=False, lemma_ranker=None, lemma_batch=None,
-           _stats_sink=None):
+           lemma_reduce=False, lemma_match=False, _stats_sink=None):
     """迁移优先。空库或未匹配时可以继续冷发现，绝不写回测试题。
 
+    lemma_match 优先实例化已核验的库签名，lemma_reduce 在等式消元后寻找新候选。
     lemma_residual 时仅发现阶段先接入残差候选（懒加载，逐条重放、按射线
     去重、整题射线排除，来源仍记冷发现）；lemma_ranker 只对同一候选池做
     稳定排序，lemma_batch 时每轮先试排序前 lemma_batch 项、失败再试全池。
@@ -252,6 +300,8 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
         _publish()
         return None
     support, products = _support(poly, givens)
+    if lemma_reduce and givens:
+        products.extend(_extra_products(poly, givens, products))
     if len(support) > 64:
         # 旧实现遇超限直接放弃; 改为保留目标/等式项并按次数截断隐项后继续,
         # 期限仍由调用方切片约束, 不影响回退预算。
@@ -296,23 +346,34 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                 rec.candidate(round_index, phase, p, proof, source)
             return True
 
-        if phase == 'discover' and lemma_residual:
-            import importlib as _importlib
-            _residual = _importlib.import_module('.lemma_residual', __package__)
-            for p, proof in _residual.discover(poly, domains, givens,
-                                                deadline=stop, limit=64):
-                if not _ingest(p, proof, 'residual', skip_invalid=True):
+        def _streams():
+            # 为原提议器保留时间。新方法只提供候选，不改变组合所用的原题和条件。
+            now = time.monotonic()
+            early = now + max(0, stop - now) * 0.45
+            if warm and lemma_match:
+                from . import lemma_match as matcher
+                # 避免增长库挤占整批，给原二项平方和 AM-GM 留出位置。
+                yield 'match', matcher.transfer(poly, domains, givens, products, sources,
+                                                deadline=early, limit=8)
+            if not warm and lemma_reduce and givens:
+                from . import lemma_reduce as reducer
+                yield 'reduce', reducer.discover(poly, domains, givens, products,
+                                                 deadline=early)
+            if not warm and lemma_residual:
+                from importlib import import_module
+                residual = import_module('.lemma_residual', __package__)
+                yield 'residual', residual.discover(poly, domains, givens,
+                                                   deadline=stop, limit=64)
+            yield phase, _propose(poly, support, domains, sources if warm else None,
+                                  stop, given_terms)
+
+        for origin, proposals in _streams():
+            for p, proof in proposals:
+                if not _ingest(p, proof, origin, skip_invalid=origin == 'residual'):
                     if rec:
                         rec.finished('timeout')
                     _publish()
                     return None
-        proposals = _propose(poly, support, domains, sources if warm else None, stop, given_terms)
-        for p, proof in proposals:
-            if not _ingest(p, proof, phase):
-                if rec:
-                    rec.finished('timeout')
-                _publish()
-                return None
         if candidates:
             # 视图排序/截断不重排入池历史：candidates 与编号保持入池序不变。
             if lemma_ranker is not None:
@@ -355,12 +416,17 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                         reused=sum(i is not None for i in refs), phase=phase)
                     if lemma_batch is not None:
                         origin_by_id = dict(zip(candidate_ids, candidate_origins))
-                        # 残差贡献位置: 在 >= 子引理序列 (贡献原顺序, 0 基) 中
-                        # 实际正贡献的残差候选下标, 与 residual_used 计数同源。
-                        residual_positions = [
-                            i for i, (cid, coeff) in enumerate(
-                                _contributions(node, view, view_ids))
-                            if Fraction(coeff) > 0 and origin_by_id.get(cid) == 'residual']
+                        contributions = _contributions(node, view, view_ids)
+
+                        def positions(origin):
+                            return [i for i, (cid, coeff) in enumerate(contributions)
+                                    if Fraction(coeff) > 0 and origin_by_id[cid] == origin]
+
+                        if lemma_match:
+                            evidence['match_positions'] = positions('match')
+                        if lemma_reduce:
+                            evidence['reduce_positions'] = positions('reduce')
+                        residual_positions = positions('residual')
                         evidence.update(residual_used=len(residual_positions),
                                         residual_positions=residual_positions,
                                         ranked=len(scores))
