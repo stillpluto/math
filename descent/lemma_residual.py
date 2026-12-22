@@ -290,6 +290,11 @@ def _schur_bodies(poly, roots, deadline):
         used.update(prods)
         if len(basis) >= 6:
             break
+    return _schur_rows(poly, basis, deadline)
+
+
+def _schur_rows(poly, basis, deadline):
+    """给定根基，按最大正对角逐行配方。碰撞时结果仅作单平方猜测。"""
     if len(basis) < 2:
         return []
     n = len(basis)

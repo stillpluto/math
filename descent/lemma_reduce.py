@@ -3,6 +3,10 @@
 先尝试消去与多个目标项系数成比例的等式倍式，再试大系数单项。
 每次都在剩余式上独立找平方和 AM-GM 候选。消去时的比例只是猜测，
 最终由组合器在原目标和等式列上重新求权重并由核验器检查。
+
+剩余式先廉价试局部精确配方：取全部正对角根（不设六根上限），按
+交叉项连通关系切分分量、稀疏分量优先，逐分量 Schur/LDL 逐行配方
+只出独立单平方；之后再用 lemma_residual 补其余候选。
 """
 from __future__ import annotations
 
@@ -11,9 +15,11 @@ from collections import Counter
 from fractions import Fraction
 
 from .lemma_cone import _clean
-from . import lemma_residual as _residual_mod
+from . import lemma_residual
+from .lemma_residual import _half, _prod, _schur_rows, _sos_node
 from .lemma_bank import ray, signature
 from .proofcheck import InvalidProof, replay
+from .statement import TooLarge, mul_unchecked
 
 __all__ = ["discover"]
 
@@ -115,6 +121,49 @@ def _residual_stream(poly, eqs, deadline):
             yield got
 
 
+def _local_bodies(residual, roots, deadline):
+    """全部正对角根的连通分量局部 Schur 配方（不限六根，稀疏优先）。
+
+    每步取当前对角最大主元，其精确行给出一个单平方体，再 Schur
+    更新消去该主元。交叉项把根连成块：不同块的平方互不干扰。
+    只生成独立单平方候选（w=1 的 sos 节点），由调用方统一重放过滤。
+    """
+    neighbours = {r: set() for r in roots}
+    for i, a in enumerate(roots):
+        for b in roots[i + 1:]:
+            if _prod(a, b) in residual:
+                neighbours[a].add(b)
+                neighbours[b].add(a)
+    components, seen = [], set()
+    for r in roots:
+        if r in seen:
+            continue
+        comp, stack = [], [r]
+        while stack:
+            x = stack.pop()
+            if x in seen:
+                continue
+            seen.add(x)
+            comp.append(x)
+            stack.extend(neighbours[x] - seen)
+        comp.sort(key=lambda r: (len(r), r))
+        components.append(comp)
+    for comp in sorted(components, key=lambda c: (len(c), c)):
+        if time.monotonic() >= deadline:
+            return
+        if not 2 <= len(comp) <= 12:
+            continue
+        # 同样大的对角项按根的逆字典序取主元，块内乘积可能碰撞。
+        for body in _schur_rows(residual, sorted(comp, reverse=True), deadline):
+            if len(body) > 6:  # 只提交可提取为库签名的平方。
+                continue
+            try:
+                expansion = mul_unchecked(body, body)
+            except TooLarge:
+                continue
+            yield expansion, _sos_node(body)
+
+
 def discover(poly, domains, givens, products, *, deadline, limit=48):
     """在等式直消后的剩余式上生成可独立重放的平方 / AM-GM 子引理。
 
@@ -134,33 +183,54 @@ def discover(poly, domains, givens, products, *, deadline, limit=48):
         return  # 无等式快速返回：残差直消无从着手
     eqs = _eqs(givens, products)
     domains = dict(domains or {})
-    stream = _residual_stream(poly, eqs, deadline)
+    start = time.monotonic()
+    residuals = list(_residual_stream(poly, eqs, deadline))
     seen = {ray(poly)}
     emitted = 0
-    pending = next(stream, None)
-    while pending is not None:
+
+    def _accept(cand, proof):
+        """统一过滤: 去重、独立重放、签名可提取、非整体。"""
+        key = ray(cand)
+        if not cand or key in seen:
+            return False
+        seen.add(key)
+        try:
+            replay(proof, cand, domains, [], ">=")
+        except InvalidProof:
+            return False
+        return signature(proof) is not None
+
+    # 先廉价试全部剩余式的局部配方 (通常毫秒级, 限时为总预算一半);
+    # 局部至多占配额三分之二, 为残差通道留位。
+    local_deadline = min(deadline, start + (deadline - start) / 2)
+    local_cap = max(1, limit * 2 // 3) if limit >= 6 else limit
+    for residual in residuals:
+        if emitted >= local_cap or time.monotonic() >= local_deadline:
+            break
+        roots = [root for term, c in residual.items()
+                 if c > 0 and (root := _half(term)) is not None]
+        if len(roots) <= 6:
+            continue
+        got = 0
+        for cand, proof in _local_bodies(residual, roots, local_deadline):
+            if got >= 8 or emitted >= local_cap or time.monotonic() >= local_deadline:
+                break
+            if _accept(cand, proof):
+                emitted += 1
+                got += 1
+                yield cand, proof
+    # 再在各剩余式上用残差通道补候选 (靠前者几何优先取剩余时间)。
+    for pos, residual in enumerate(residuals):
         if emitted >= limit or time.monotonic() >= deadline:
             return
-        # 预拉下一件以知道是否还有后来者：无后来者时本剩余式可用满剩余时间。
-        following = next(stream, None)
         now = time.monotonic()
-        slice_deadline = deadline if following is None else \
+        slice_deadline = deadline if pos == len(residuals) - 1 else \
             min(deadline, now + (deadline - now) / 2)
-        for cand, proof in _residual_mod.discover(
-                pending, domains, [], deadline=slice_deadline,
+        for cand, proof in lemma_residual.discover(
+                residual, domains, [], deadline=slice_deadline,
                 limit=min(_PER_RESIDUAL, limit - emitted)):
             if emitted >= limit or time.monotonic() >= deadline:
                 return
-            key = ray(cand)
-            if not cand or key in seen:
-                continue
-            seen.add(key)
-            try:
-                replay(proof, cand, domains, [], ">=")
-            except InvalidProof:
-                continue
-            if signature(proof) is None:
-                continue
-            emitted += 1
-            yield cand, proof
-        pending = following
+            if _accept(cand, proof):
+                emitted += 1
+                yield cand, proof

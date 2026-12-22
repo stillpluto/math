@@ -13,14 +13,16 @@
 每例均断言: 候选逐条无条件重放、签名可提取、非整体目标;
 组合后整证书 verify 通过且至少两件引理正贡献、签名可入 LemmaBank。
 """
+import json
 import time
 import unittest
 from fractions import Fraction
+from pathlib import Path
 
 from descent import lemma_reduce, lemma_residual
 from descent.lemma_bank import LemmaBank, ray, signature
 from descent.lemma_reduce import discover
-from descent.lemma_search import _combine, _support, search
+from descent.lemma_search import _combine, _extra_products, _support, search
 from descent.proofcheck import replay, verify
 from descent.proofengine import _initial_domains
 from descent.statement import mul_unchecked, parse_problem, show
@@ -180,6 +182,35 @@ class GainTests(unittest.TestCase):
         # 重复比例优先: 流首项应是某等式 >=2 项同比例直消的结果;
         # 本例无重复比例时流首项来自大系数单项直消, 仍非空流。
         self.assertTrue(residuals)
+
+
+class FollowupHTests(unittest.TestCase):
+    def test_h03_h09_local_recipes_combine(self):
+        # 阶段18后续 H 题回归: 全部正对角根连通分量局部配方恢复被
+        # 掩盖的平方; discover 候选 (限时内) 经 _combine 可组合且
+        # 整证书可 replay。不读期望结论, 只验组合与重放。
+        cases = json.loads(Path(__file__).with_name(
+            "phase18_followup.json").read_text())
+        for cid in ("H03", "H09"):
+            item = next(c for c in cases if c["id"] == cid)
+            problem = parse_problem(item["goal"], item["given"],
+                                    item["domain"])
+            poly = problem.goal.fact.p
+            domains = _initial_domains(problem)
+            givens = [s.fact.p for s in problem.given if s.fact.op == "="]
+            _s, products = _support(poly, givens)
+            products = products + list(_extra_products(poly, givens, products))
+            cands = list(discover(poly, domains, givens, products,
+                                  deadline=_deadline(2)))
+            self.assertTrue(cands, cid)
+            for p, proof in cands:
+                replay(proof, p, domains, [], ">=")
+                self.assertNotEqual(ray(p), ray(poly))
+            found = _combine(poly, domains, givens, products,
+                             [(p, pr, None) for p, pr in cands], _deadline(2))
+            self.assertIsNotNone(found, cid)
+            cert = _cert(problem, found[0])
+            verify(item["goal"], cert, item["given"], item["domain"])
 
 
 class SoundnessTests(unittest.TestCase):
