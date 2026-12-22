@@ -313,8 +313,13 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
     given_terms = set().union(*givens)
     start = time.monotonic()
     sources = bank.lookup(poly) if mode != 'discover' else {}
-    candidates, seen = [], {ray(poly)}
+    candidates = []
     candidate_ids, candidate_origins = [], []
+    ray_to_pos = {ray(poly): None}
+    # 刷新排序仅在 reduce/match + 分批 + 无排序器时启用（见发现阶段视图）。
+    refresh_enabled = (lemma_ranker is None and lemma_batch is not None
+                       and (lemma_reduce or lemma_match))
+    failed_first_ids = None
     round_index = 0
     for phase in ('transfer', 'discover'):
         if ((phase == 'transfer' and not sources) or (phase == 'discover' and mode == 'transfer')):
@@ -322,10 +327,18 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
         warm = phase == 'transfer'
         end = start + (deadline - start) / 2 if warm and mode == 'hybrid' else deadline
         stop = time.monotonic() + max(0, end - time.monotonic()) * 0.65
+        refresh = refresh_enabled and not warm
+        round_positions = {}
 
         def _ingest(p, proof, origin, skip_invalid=False):
             key = ray(p)
-            if not p or key in seen:
+            if not p:
+                return True
+            if key in ray_to_pos:
+                # 本轮重复生成已入池候选: 不新增条目, 只按本轮顺序记录其位置,
+                # 使发现阶段视图可复用原 ID 与原来源优先尝试。
+                if refresh and ray_to_pos[key] is not None:
+                    round_positions[ray_to_pos[key]] = None
                 return True
             if time.monotonic() >= end:
                 return False
@@ -337,11 +350,13 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                 if not skip_invalid:
                     raise
                 return True
-            seen.add(key)
+            ray_to_pos[key] = len(candidates)
             candidate_ids.append(len(candidates))
             candidate_origins.append(origin)
             source = sources[signature(proof)] if warm else None
             candidates.append((p, proof, source))
+            if refresh:
+                round_positions[ray_to_pos[key]] = None
             if rec:
                 rec.candidate(round_index, phase, p, proof, source)
             return True
@@ -387,6 +402,11 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                         scores[cid] = lemma_ranker(poly, p, proof)
                 order = sorted(range(len(candidates)),
                                key=lambda i: scores[candidate_ids[i]], reverse=True)
+            elif refresh:
+                # 发现阶段: 先按本轮生成顺序 (新候选与复用的迁移候选混排),
+                # 未被本轮生成的剩余候选按原入池顺序补后; 批次与全池同序。
+                order = list(round_positions) + [i for i in range(len(candidates))
+                                                  if i not in round_positions]
             else:
                 order = list(range(len(candidates)))
             full_view = [candidates[i] for i in order]
@@ -397,6 +417,12 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                 attempts = [(full_view[:lemma_batch], full_ids[:lemma_batch])]
                 if lemma_batch < len(full_view):
                     attempts.append((full_view, full_ids))
+                if (refresh and failed_first_ids is not None
+                        and set(full_ids[:lemma_batch]) == failed_first_ids
+                        and len(attempts) > 1):
+                    # 首批与上轮已失败批次集合完全相同: 不重复同一组合,
+                    # 只保留全池机会 (避免迁移池>=批宽时第二轮空转)。
+                    attempts = attempts[1:]
             for view, view_ids in attempts:
                 tried_ids.update(view_ids)
                 _publish()
@@ -432,6 +458,8 @@ def search(problem, bank, *, deadline, mode='hybrid', lemma_trace=None,
                                         ranked=len(scores))
                         _publish(len(residual_positions), residual_positions)
                     return node, evidence
+            if refresh_enabled and warm:
+                failed_first_ids = frozenset(full_ids[:lemma_batch])
         round_index += 1
     if rec:
         rec.finished('not_attempted' if round_index == 0 else
