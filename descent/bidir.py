@@ -74,7 +74,12 @@ def _extract_cert(state, givens, domains, target_index):
         steps.append({'rule': step['rule'], 'fact': step['fact'],
                       'premises': [remap.get(p, p) for p in step['premises']],
                       'aux': step['aux']})
-    return {'givens': givens, 'domains': domains, 'steps': steps,
+    # 域只保留证书实际用到的变量（未用声明不得进入子证书，补充第 5 项）
+    used_vars = set()
+    for fact in list(givens) + [step['fact'] for step in steps]:
+        used_vars.update(_vars_in_fact(fact))
+    used_domains = {v: domains[v] for v in sorted(used_vars) if v in domains}
+    return {'givens': givens, 'domains': used_domains, 'steps': steps,
             'target': remap[target_index]}
 
 
@@ -1306,7 +1311,7 @@ def prove_bidir(target, givens, domains, time_budget=25.0, mode='C'):
                 'derived_facts': solver.state.facts}
     cert = _extract_cert(solver.state, solver.givens, solver.state.domains, idx)
     try:
-        ntcheck.verify(cert)
+        ntcheck.verify(cert, expected_domains=dict(domains))
     except Exception as error:
         return {'status': 'unknown', 'certificate': None,
                 'stats': {**stats, 'reason': f'内部核验未通过：{error}'}}

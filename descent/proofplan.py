@@ -136,7 +136,8 @@ class _Planner:
         stats = result.get('stats', {})
         if result['status'] == 'proved':
             try:
-                ntcheck.verify(result['certificate'])
+                ntcheck.verify(result['certificate'],
+                               expected_domains=dict(domains))
             except Exception as exc:
                 out = {'status': 'error', 'certificate': None, 'derived': [],
                        'stats': stats, 'error': f'证书核验失败: {exc}'}
@@ -167,7 +168,8 @@ class _Planner:
             return None
         poly = _poly_of(eq_fact)
         eq_vars = sorted({ch for t in poly for ch in t})
-        if not eq_vars or not all(self.base_domains.get(v) in ('posint', 'pos')
+        # 良序最小元只对正整数成立；正实数域 (pos) 无最小元，不得建最小根
+        if not eq_vars or not all(self.base_domains.get(v) == 'posint'
                                   for v in eq_vars):
             return None
         # 最小性针对主方程 + 其余全部原始约束；约束声明写入事实，
@@ -509,6 +511,10 @@ class _Planner:
             subset = sorted(div_by_prime[prime] & set(eq_vars))
             if set(subset) != set(eq_vars):
                 continue
+            # 像变量取正整数域须原变量为正整数（链接等式 var=p*image
+            # 与 var>0 蕴含 image>=1）；其余域不得声明像变量正整数性
+            if not all(domains.get(v) == 'posint' for v in subset):
+                continue
             used = set(domains) | set(eq_vars)
             image_vars = []
             for _v in subset:
@@ -827,29 +833,52 @@ def _expected_branches(split_kind, aux, context, domains):
 
 
 def verify_tree(tree):
-    """复核证明树结构与覆盖；返回 (结构合法, 全部闭合, 错误列表)。
-    fully_proved 当且仅当结构合法且根状态为 proved、所有叶子闭合。"""
+    """独立复核证明树（第十一阶段补充第 2 项重构）。
+
+    原则：禁止仅凭 status 接受证明。根节点必须与原始命题
+    （givens/target/domains）逐字绑定；每个节点的上下文必须是
+    父上下文的前缀扩展，局部假设只能由分支包装节点引入；
+    父子目标（goal）必须一致（本原约化/递降内部节点除外并有
+    各自的绑定规则）；非递降子树的变量域必须与父节点一致；
+    所有声称 proved 的叶子必须有经 ntcheck 重放的证书，
+    introduce_vars/symmetry_reuse 必须有可核对的构造依据。
+    返回 (结构合法, 全部闭合, 错误列表)：结构合法指绑定与依据
+    无矛盾（部分树可结构合法但未闭合）；任一节点声称 proved
+    而依据缺失/不符即记错误，fully_proved 必为 False。"""
     errors = []
-    nodes = {n['id']: n for n in tree['nodes']}
-    givens = tree['givens']
-    domains0 = tree['domains']
-    root = nodes.get(tree['root'])
+    try:
+        nodes_list = tree['nodes']
+        givens = [_normalize_fact(f) for f in tree['givens']]
+        target_key = _key(_normalize_fact(tree['target']))
+        domains0 = dict(tree['domains'])
+    except Exception as exc:
+        return False, False, [f'证明树字段不完整: {exc}']
+    nodes = {}
+    for node in nodes_list:
+        if node.get('id') in nodes:
+            errors.append(f"节点 id 重复: {node.get('id')}")
+        nodes[node.get('id')] = node
+    root = nodes.get(tree.get('root'))
     if root is None:
-        return False, False, ['根节点缺失']
+        return False, False, errors + ['根节点缺失']
 
     def context_of(node):
         return [_normalize_fact(f) for f in node.get('context', [])]
+
+    def keys_of(facts):
+        return [_key(f) for f in facts]
 
     def check_leaf(node):
         cert = node.get('certificate')
         if cert is None:
             return False
         try:
-            idx = ntcheck.verify(cert)
+            idx = ntcheck.verify(
+                cert, expected_domains=dict(node.get('domains', {})))
         except Exception as exc:
             errors.append(f"节点 {node['id']} 叶子证书核验失败: {exc}")
             return False
-        if [_key(f) for f in cert['givens']] != [_key(f) for f in context_of(node)]:
+        if keys_of(cert['givens']) != keys_of(context_of(node)):
             errors.append(f"节点 {node['id']} 叶子 givens 与作用域不一致")
             return False
         facts = list(cert['givens']) + [s['fact'] for s in cert['steps']]
@@ -858,128 +887,298 @@ def verify_tree(tree):
             return False
         return True
 
-    def walk(node, parent_ctx):
-        # 返回该子树是否全部闭合（proved）
+    def gate(node, basis_ok, basis_desc):
+        """status=proved 必须有依据；返回是否闭合。"""
+        if node.get('status') == 'proved' and not basis_ok:
+            errors.append(f"节点 {node['id']} 声称 proved 但{basis_desc}")
+        return bool(basis_ok and node.get('status') == 'proved')
+
+    visiting = set()
+
+    def walk_children(node, parent_ctx, parent_goal_key, parent_domains,
+                      in_descent=False):
+        results = []
+        for cid in node.get('children', []):
+            child = nodes.get(cid)
+            if child is None:
+                errors.append(f"节点 {node['id']} 子节点 {cid} 缺失")
+                results.append(False)
+                continue
+            results.append(walk(child, parent_ctx, parent_goal_key,
+                                parent_domains, in_descent=in_descent))
+        return results
+
+    def walk(node, parent_ctx, parent_goal_key, parent_domains,
+             in_descent=False):
+        nid = node.get('id')
+        kind = node.get('kind')
+        if nid in visiting:
+            errors.append(f"节点 {nid} 存在循环引用")
+            return False
+        visiting.add(nid)
+        try:
+            return _walk_inner(node, parent_ctx, parent_goal_key,
+                               parent_domains, in_descent)
+        finally:
+            visiting.discard(nid)
+
+    def _walk_inner(node, parent_ctx, parent_goal_key, parent_domains,
+                    in_descent=False):
+        nid = node.get('id')
+        kind = node.get('kind')
         ctx = context_of(node)
         if not ctx:
             ctx = list(parent_ctx)
-        kind = node['kind']
+        domains = dict(node.get('domains', {}))
+        # 上下文前缀绑定：本节点上下文 = 父上下文 + 本地新增假设
+        if keys_of(ctx)[:len(parent_ctx)] != keys_of(parent_ctx):
+            errors.append(f"节点 {nid} 上下文不是父上下文的扩展")
+            return False
+        extra = ctx[len(parent_ctx):]
+        goal_key = _key(_normalize_fact(node.get('goal', {})))
+        # 父子目标绑定（本原约化、derive、introduce 与递降内部除外）
+        if kind not in ('primitive_reduction', 'derive', 'introduce_vars') \
+                and not in_descent and goal_key != parent_goal_key:
+            errors.append(f"节点 {nid} 目标与父节点目标不一致")
+            return False
+        # 变量域绑定（递降子树用期望扩展域，见 descent_close）
+        if not in_descent and kind != 'descent_close' \
+                and domains != parent_domains and parent_domains is not None:
+            errors.append(f"节点 {nid} 变量域与父节点不一致")
+            return False
         if kind == 'leaf':
             ok = check_leaf(node)
-            return ok and node['status'] == 'proved'
+            if node.get('certificate') is None and node.get('status') == 'proved':
+                errors.append(f"节点 {nid} 声称 proved 但无证书")
+                return False
+            return gate(node, ok, '证书不可重放')
         if kind == 'derive':
             ok = check_leaf(node)
-            return ok and node['status'] == 'proved'
+            if node.get('certificate') is None and node.get('status') == 'proved':
+                errors.append(f"节点 {nid} 声称 proved 但无证书")
+                return False
+            return gate(node, ok, '证书不可重放')
         if kind == 'introduce_vars':
-            return node['status'] == 'proved'
+            aux = node.get('aux', {})
+            vars_ = list(aux.get('vars', []))
+            image_vars = list(aux.get('image_vars', []))
+            ctx_vars = {v for f in parent_ctx for v in _vars_in_fact(f)}
+            basis = (len(vars_) == len(image_vars) and len(image_vars) >= 1
+                     and all(domains.get(iv) == 'posint' for iv in image_vars)
+                     and not (set(image_vars) & ctx_vars)
+                     and goal_key == _key({'kind': 'ge',
+                                           'poly': encode_poly(mono(image_vars[0]))})
+                     if image_vars else False)
+            if not basis:
+                errors.append(f"节点 {nid} 引入变量构造依据不成立")
+                return False
+            return gate(node, True, '依据不成立')
         if kind == 'primitive_reduction':
-            child_ok = [walk(nodes[c], ctx) for c in node['children']
-                        if c in nodes]
-            return node['status'] == 'proved' and all(child_ok) if child_ok else False
-        if kind == 'minimal_counterexample':
-            # discharge：主子树（非 primitive_reduction 的孩子）全部闭合
-            # 且根状态 proved；primitive 子树的叶子仍被复核（错误会记录），
-            # 但其成败不决定 discharge（本原约化是可选推进手段）。
-            main_results = []
-            for c in node['children']:
-                if c not in nodes:
-                    errors.append(f"节点 {node['id']} 子节点 {c} 缺失")
+            results = []
+            for cid in node.get('children', []):
+                child = nodes.get(cid)
+                if child is None:
+                    errors.append(f"节点 {nid} 子节点 {cid} 缺失")
+                    results.append(False)
                     continue
-                result = walk(nodes[c], ctx)
-                if nodes[c]['kind'] != 'primitive_reduction':
+                if child.get('kind') != 'derive':
+                    errors.append(f"节点 {cid} 不是本原约化派生节点")
+                    results.append(False)
+                    continue
+                results.append(walk(child, ctx, goal_key, domains))
+            basis = bool(results) and all(results)
+            return gate(node, basis, '无全部闭合的派生叶子')
+        if kind == 'minimal_counterexample':
+            aux = node.get('aux', {})
+            eq_matches = [f for f in parent_ctx if f.get('kind') == 'eq'
+                          and f.get('poly') == aux.get('poly')]
+            if not eq_matches:
+                errors.append(f"节点 {nid} 最小解方程与上下文不一致")
+                return False
+            eq_key = _key(eq_matches[0])
+            # 最小性约束绑定：子上下文中的 minimal_solution 声明须与
+            # "主方程之外的全部父上下文事实"一致（缺省 constraints=[]
+            # 为旧格式的全局最小语义，与仅有主方程时一致）
+            expected_constraints = []
+            skipped_eq = False
+            for fact in parent_ctx:
+                if not skipped_eq and _key(fact) == eq_key:
+                    skipped_eq = True
+                    continue
+                expected_constraints.append(_key(fact))
+            main_results = []
+            for cid in node.get('children', []):
+                child = nodes.get(cid)
+                if child is None:
+                    errors.append(f"节点 {nid} 子节点 {cid} 缺失")
+                    main_results.append(False)
+                    continue
+                child_ctx = context_of(child)
+                min_facts = [f for f in child_ctx
+                             if f.get('kind') == 'minimal_solution']
+                constraints = (min_facts[0].get('constraints')
+                               if min_facts else None)
+                actual = sorted(_key(_normalize_fact(c))
+                                for c in (constraints or []))
+                if not min_facts or sorted(expected_constraints) != actual:
+                    errors.append(
+                        f"节点 {cid} 最小解假设与父上下文约束不一致")
+                    main_results.append(False)
+                    continue
+                result = walk(child, ctx, goal_key, domains)
+                if child.get('kind') != 'primitive_reduction':
                     main_results.append(result)
-            return node['status'] == 'proved' and bool(main_results) and all(main_results)
+            basis = bool(main_results) and all(main_results)
+            return gate(node, basis, '最小反例子树未全部闭合（不得 discharge）')
         if kind == 'descent_close':
-            # 收集后代 derive 目标 + 上下文，复核闭合规则
+            aux = node.get('aux', {})
+            image_vars = list(aux.get('image_vars', []))
+            expected_domains = dict(parent_domains)
+            for iv in image_vars:
+                expected_domains[iv] = 'posint'
+            if domains != expected_domains:
+                errors.append(f"节点 {nid} 递降域不是父域加像变量正整数域")
+                return False
             premises = list(ctx)
-            stack = list(node['children'])
+            stack = list(node.get('children', []))
             seen = set()
+            derive_results = []
+            intro_ok = False
             while stack:
                 cid = stack.pop()
                 if cid in seen or cid not in nodes:
                     continue
                 seen.add(cid)
                 child = nodes[cid]
-                if child['kind'] == 'derive':
-                    if not check_leaf(child):
-                        return False
+                if child.get('kind') == 'derive':
+                    derive_results.append(
+                        walk(child, ctx, goal_key, domains, in_descent=True))
                     premises.append(_normalize_fact(child['goal']))
+                elif child.get('kind') == 'introduce_vars':
+                    intro_ok = walk(child, ctx, goal_key, domains,
+                                    in_descent=True)
+                else:
+                    errors.append(f"节点 {cid} 不是递降子节点")
+                    derive_results.append(False)
                 stack.extend(child.get('children', []))
+            derive_ok = False
             try:
-                derived = ntcheck.derive('contradiction_minimal_smaller', premises,
-                                         node['aux'], node.get('domains', domains0))
+                derived = ntcheck.derive('contradiction_minimal_smaller',
+                                         premises, aux, domains)
+                derive_ok = derived == {'kind': 'false'}
             except Exception as exc:
-                errors.append(f"节点 {node['id']} 递降复核异常: {exc}")
-                return False
-            if derived != {'kind': 'false'}:
-                errors.append(f"节点 {node['id']} 递降闭合未通过核验器")
-                return False
-            return node['status'] == 'proved'
+                errors.append(f"节点 {nid} 递降复核异常: {exc}")
+            if not derive_ok:
+                errors.append(f"节点 {nid} 递降闭合未通过核验器")
+            basis = derive_ok and intro_ok and bool(derive_results) \
+                and all(derive_results)
+            return gate(node, basis, '递降闭合依据不完整')
         if kind in ('split', 'descent_root'):
             split = node.get('split') or {}
-            expected, err = (None, None)
+            coverage_ok = True
             if kind == 'split':
-                expected, err = _expected_branches(split.get('kind'), split.get('aux', {}),
-                                                   ctx, node.get('domains', domains0))
+                expected, err = _expected_branches(
+                    split.get('kind'), split.get('aux', {}), ctx, domains)
                 if err:
-                    errors.append(f"节点 {node['id']} 分类覆盖错误: {err}")
+                    errors.append(f"节点 {nid} 分类覆盖错误: {err}")
                     return False
-                # 分支假设集合必须与期望一致
                 branch_facts = []
-                for c in node['children']:
-                    child = nodes.get(c)
+                for cid in node.get('children', []):
+                    child = nodes.get(cid)
                     if child is None:
-                        errors.append(f"节点 {node['id']} 分支 {c} 缺失")
+                        errors.append(f"节点 {nid} 分支 {cid} 缺失")
+                        coverage_ok = False
                         continue
-                    if child['kind'] == 'branch':
-                        branch_facts.append(_normalize_fact(child.get('assumption', {})))
-                    elif child['kind'] == 'symmetry_reuse':
-                        branch_facts.append(_normalize_fact(child.get('assumption', {})))
-                        perm = child.get('aux', {}).get('perm', {})
-                        if sorted(_key(_rename_fact(f, perm)) for f in ctx) != \
-                                sorted(_key(f) for f in ctx):
-                            errors.append(f"节点 {child['id']} 对称置换不保持父上下文")
-                        if _key(child['goal']) != _key(node['goal']):
-                            errors.append(f"节点 {child['id']} 对称目标不一致")
+                    if child.get('kind') in ('branch', 'symmetry_reuse'):
+                        branch_facts.append(
+                            _normalize_fact(child.get('assumption', {})))
+                        if child.get('kind') == 'symmetry_reuse':
+                            perm = child.get('aux', {}).get('perm', {})
+                            if sorted(_key(_rename_fact(f, perm))
+                                      for f in ctx) != sorted(keys_of(ctx)):
+                                errors.append(
+                                    f"节点 {cid} 对称置换不保持父上下文")
+                                coverage_ok = False
                     else:
-                        # goal 子节点直接挂载（无 branch 包装）时以其首个假设差为准
-                        extra = [f for f in context_of(child) if _key(f) not in
-                                 {_key(x) for x in ctx}]
-                        branch_facts.extend(extra[:1])
-                if sorted(_key(f) for f in branch_facts) != \
-                        sorted(_key(f) for f in expected):
-                    errors.append(f"节点 {node['id']} 分类分支与期望覆盖不一致")
+                        extra_child = [f for f in context_of(child)
+                                       if _key(f) not in set(keys_of(ctx))]
+                        branch_facts.extend(extra_child[:1])
+                if sorted(keys_of(branch_facts)) != sorted(keys_of(expected)):
+                    errors.append(f"节点 {nid} 分类分支与期望覆盖不一致")
                     return False
-            child_ok = []
-            for c in node['children']:
-                if c in nodes:
-                    child_ok.append(walk(nodes[c], ctx))
-            closed = node['status'] == 'proved' and all(child_ok)
-            return closed
+            results = walk_children(node, ctx, goal_key, domains)
+            basis = coverage_ok and bool(results) and all(results)
+            if kind == 'descent_root':
+                basis = basis and any(
+                    nodes[c].get('kind') == 'descent_close'
+                    for c in node.get('children', []) if c in nodes)
+            return gate(node, basis, '子分支未全部闭合')
         if kind == 'goal':
-            # 叶子已由 _solve_node 的 leaf 步骤处理；此处用其后代/状态判定
-            if node.get('certificate'):
+            if node.get('certificate') is not None:
                 ok = check_leaf(node)
-                return ok and node['status'] == 'proved'
-            if node['children']:
-                return all(walk(nodes[c], ctx) for c in node['children'] if c in nodes)
-            return node['status'] == 'proved'
+                return gate(node, ok, '证书不可重放')
+            if node.get('children'):
+                results = walk_children(node, ctx, goal_key, domains,
+                                        in_descent=in_descent)
+                return gate(node, bool(results) and all(results),
+                            '子证明未全部闭合')
+            if node.get('status') == 'proved':
+                errors.append(f"节点 {nid} 声称 proved 但无证书且无子证明")
+            return False
         if kind == 'branch':
-            if node['children']:
-                return all(walk(nodes[c], ctx) for c in node['children'] if c in nodes)
-            # 无后代的分支：其状态来自 _solve_node 叶子结果（certificate 在 goal 子节点）
-            return node['status'] == 'proved'
+            assumption = node.get('assumption')
+            if assumption is not None:
+                if len(extra) != 1 or _key(extra[0]) != \
+                        _key(_normalize_fact(assumption)):
+                    errors.append(f"节点 {nid} 分支假设与上下文新增事实不一致")
+                    return False
+            if not node.get('children'):
+                if node.get('status') == 'proved':
+                    errors.append(f"节点 {nid} 分支无子证明却声称 proved")
+                return False
+            results = walk_children(node, ctx, goal_key, domains,
+                                    in_descent=in_descent)
+            return gate(node, bool(results) and all(results),
+                        '分支子证明未全部闭合')
         if kind == 'symmetry_reuse':
-            return node['status'] == 'proved'
+            aux = node.get('aux', {})
+            perm = aux.get('perm') or {}
+            reused = nodes.get(aux.get('reuse_of'))
+            if reused is None or not perm:
+                errors.append(f"节点 {nid} 对称复用缺少被复用节点或置换")
+                return False
+            if _key(_rename_fact(reused.get('assumption', {}), perm)) != \
+                    _key(_normalize_fact(node.get('assumption', {}))):
+                errors.append(f"节点 {nid} 对称置换不映射分支假设")
+                return False
+            if sorted(_key(_rename_fact(f, perm)) for f in parent_ctx) != \
+                    sorted(keys_of(parent_ctx)):
+                errors.append(f"节点 {nid} 对称置换不保持父上下文")
+                return False
+            reused_closed = walk(reused, parent_ctx, parent_goal_key,
+                                 parent_domains, in_descent=in_descent)
+            return gate(node, reused_closed, '被复用分支未闭合')
         if kind == 'root':
-            return node['status'] == 'proved'
-        errors.append(f"节点 {node['id']} 未知种类 {kind}")
+            results = walk_children(node, ctx, goal_key, domains,
+                                    in_descent=in_descent)
+            return gate(node, bool(results) and all(results),
+                        '子证明未全部闭合')
+        errors.append(f"节点 {nid} 未知种类 {kind}")
         return False
 
-    fully = walk(root, list(givens))
+    # 根绑定：上下文 = 原始 givens，目标 = 原始 target，域 = 原始 domains
+    root_ctx = context_of(root)
+    if keys_of(root_ctx) != keys_of(givens):
+        errors.append('根节点上下文与原始命题 givens 不一致')
+    if _key(_normalize_fact(root.get('goal', {}))) != target_key:
+        errors.append('根节点目标与原始命题 target 不一致')
+    if dict(root.get('domains', {})) != domains0:
+        errors.append('根节点变量域与原始命题 domains 不一致')
+    fully = walk(root, givens, target_key, domains0)
     structure_ok = not errors
-    if root['status'] == 'proved' and not fully:
-        errors.append('根状态为 proved 但子树未全部闭合')
+    if root.get('status') == 'proved' and not fully:
+        if '根节点' not in ' '.join(errors):
+            errors.append('根状态为 proved 但子树未全部闭合')
         structure_ok = False
     return structure_ok, bool(fully and structure_ok), errors
 

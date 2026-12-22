@@ -103,10 +103,13 @@ CASES = [
       valuation_ge(2, {'x': 1}, 2)),
     C('nonzero_valuation', [valuation_eq(5, {'x': 1}, 2)], {'x': 'int'},
       {'kind': 'nonzero', 'poly': P({'x': 1})}),
+    # 第十一阶段审计失效的历史期望：int 域下 xy=z^2、gcd(x,y)=1
+    # 不推出 x 为完全平方（x=y=-1, z=1 满足前提但 x=-1 非平方），
+    # 偶次幂提取须因子非负前提，故期望改为 unknown。
     C('perfect_power_extract_square',
       [efactored([{'x': 1}, {'y': 1}], {'zz': 1}), coprime({'x': 1}, {'y': 1}),
        perfect_power({'zz': 1}, 2)],
-      {'x': 'int', 'y': 'int', 'z': 'int'}, perfect_power({'x': 1}, 2)),
+      {'x': 'int', 'y': 'int', 'z': 'int'}, perfect_power({'x': 1}, 2), 'unknown'),
     C('perfect_power_extract_cube_factors',
       [efactored([{'x': 1, 'y': 1}, {'xx': 1, 'xy': -1, 'yy': 1}], {'zzz': 1}),
        coprime({'x': 1, 'y': 1}, {'xx': 1, 'xy': -1, 'yy': 1}),

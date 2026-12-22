@@ -11,7 +11,7 @@ import time
 from fractions import Fraction
 from itertools import combinations, product
 
-from .proofcheck import encode_poly, verify
+from .proofcheck import domain_after_bound, encode_poly, verify
 from .statement import add, evaluate, mono, mul_unchecked, parse_problem, power, replace, scale
 
 
@@ -547,7 +547,7 @@ class _Engine:
                 substituted = replace(substituted, var, env[var])
             new_domains = {k: v for k, v in domains.items() if k not in variables}
             new_domains[perm[-1]] = domains[perm[-1]]
-            gap_kind = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'pos') else 'nn'
+            gap_kind = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'posint') else 'nn'
             for gap in gaps:
                 new_domains[gap] = gap_kind
             child = self._try_leaf(substituted, new_domains)
@@ -567,17 +567,17 @@ class _Engine:
         for var in sorted(present, key=priority):
             kind = domains.get(var)
             splits = []
-            if kind in ('int', 'nnint', 'pos', 'nn'):
+            if kind in ('int', 'nnint', 'posint'):
                 splits.append(('zero_int', [
                     ('zero', None, {}),
-                    ('shift_pos', 'nnint' if kind != 'nn' else 'nn', None),
-                    ('neg', 'nnint' if kind != 'nn' else 'nn', None)]))
+                    ('shift_pos', 'nnint', None),
+                    ('neg', 'nnint', None)]))
                 splits.append(('sign_int', [
-                    ('pos', 'nnint' if kind != 'nn' else 'nn', None),
-                    ('neg', 'nnint' if kind != 'nn' else 'nn', None)]))
+                    ('pos', 'nnint', None),
+                    ('neg', 'nnint', None)]))
                 splits.append(('mod_int', [
                     ('mod', 'int', 0), ('mod', 'int', 1)]))
-            elif kind == 'real':
+            elif kind in ('real', 'nn', 'pos'):
                 splits.append(('sign_real', [
                     ('pos', 'nn', None), ('neg_real', 'nn', None)]))
             for split_name, case_specs in splits:
@@ -659,24 +659,19 @@ def _find_counterexample(problem):
 
 
 def _initial_domains(problem):
-    initial = {'real': 'real', 'integer': 'int', 'natural': 'nn', 'positive': 'posint'}[problem.domain]
+    initial = {'real': 'real', 'integer': 'int', 'natural': 'nnint',
+               'positive': 'posint'}[problem.domain]
     domains = {name: initial for name in problem.names}
+    # 与核验器共用同一域交集语义（domain_after_bound）：
+    # 负下界不提升域，多条约束逐条取交集而非覆盖。
     for statement in problem.given:
         fact = statement.fact
         var_terms = [(t, c) for t, c in fact.p.items() if len(t) == 1]
         const = fact.p.get('', Fraction(0))
         if len(var_terms) == 1 and var_terms[0][1] == 1 and \
-                set(fact.p) <= {var_terms[0][0], ''}:
+                set(fact.p) <= {var_terms[0][0], ''} and fact.op in ('>=', '>'):
             term = var_terms[0][0]
-            threshold = -const
-            int_kind = initial in ('int', 'nnint', 'posint')
-            if fact.op == '>=':
-                if int_kind:
-                    domains[term] = 'posint' if threshold >= 1 else 'nnint'
-                else:
-                    domains[term] = 'pos' if threshold > 0 else 'nn'
-            elif fact.op == '>':
-                domains[term] = 'posint' if int_kind else 'pos'
+            domains[term] = domain_after_bound(domains[term], fact.op, -const)
     return domains
 
 

@@ -125,18 +125,72 @@ def _scale(poly, factor):
     return {k: v * factor for k, v in poly.items() if v * factor}
 
 
+_DOMAIN_LATTICE = {'real': (False, 0), 'nn': (False, 1), 'pos': (False, 2),
+                   'int': (True, 0), 'nnint': (True, 1), 'posint': (True, 2)}
+_DOMAIN_NAMES = {value: key for key, value in _DOMAIN_LATTICE.items()}
+
+
+def domain_after_bound(kind, op, threshold):
+    """单变量下界约束与当前域取交集（域交集语义，第十一阶段补充第 1 项）。
+
+    约束形如 x >= t 或 x > t（t 为 Fraction）。负下界（如 x >= -5）
+    不得把 int/real 提升为非负域；整数性只来自问题域本身。
+    返回交集后的域种类（只能在格上变强或保持，绝不凭空变强）。"""
+    import math
+    is_int, level = _DOMAIN_LATTICE[kind]
+    if op == '>=':
+        if is_int:
+            cand = 2 if math.ceil(threshold) >= 1 else 1 if math.ceil(threshold) == 0 else 0
+        else:
+            cand = 2 if threshold > 0 else 1 if threshold == 0 else 0
+    elif op == '>':
+        if is_int:
+            lo = math.floor(threshold) + 1
+            cand = 2 if lo >= 1 else 1 if lo == 0 else 0
+        else:
+            cand = 2 if threshold >= 0 else 0
+    else:
+        return kind
+    return _DOMAIN_NAMES[(is_int, max(level, cand))]
+
+
+def _is_prime_small(n):
+    n = int(n)
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+
+def _require_nt_givens_legal(givens, nt_allowed):
+    """NT 子证书的每个前提必须可由原题合法获得（补充第 5 项）：
+    允许集 = 原题等式/下界语句编码成的 NT 事实 + 目标方程（由调用方
+    的分支检查另行要求存在）。nt_allowed 为 None 时不做此项绑定
+    （仅内部重放调用）。"""
+    if nt_allowed is None:
+        return
+    import json as _json
+    for given in givens:
+        require(_json.dumps(given, sort_keys=True) in nt_allowed,
+                'NT 子证书前提不在原题合法前提集合内')
+
+
 def _check_case_coverage(split, var, domains, cases):
     kind = domains.get(var)
     if split == 'sign_int':
-        require(kind in ('int', 'nnint', 'pos', 'nn'), 'sign_int 要求整数变量')
+        require(kind in ('int', 'nnint', 'posint'), 'sign_int 要求整数变量')
         require([c['pattern'] for c in cases] == ['pos', 'neg'],
                 'sign_int 必须恰含 pos/neg 两支')
     elif split == 'zero_int':
-        require(kind in ('int', 'nnint', 'pos', 'nn'), 'zero_int 要求整数变量')
+        require(kind in ('int', 'nnint', 'posint'), 'zero_int 要求整数变量')
         require([c['pattern'] for c in cases] == ['zero', 'shift_pos', 'neg'],
                 'zero_int 必须恰含 zero/shift_pos/neg 三支')
     elif split == 'mod_int':
-        require(kind in ('int', 'nnint', 'pos', 'nn'), 'mod_int 要求整数变量')
+        require(kind in ('int', 'nnint', 'posint'), 'mod_int 要求整数变量')
         residues = [c.get('residue') for c in cases]
         modulus = cases[0].get('modulus') if cases else None
         require(modulus and residues == list(range(modulus)),
@@ -150,15 +204,16 @@ def _check_case_coverage(split, var, domains, cases):
         require(False, f'未知分类类型 {split}')
 
 
-def replay(node, poly, domains, givens, goal_op, lemmas=()):
+def replay(node, poly, domains, givens, goal_op, lemmas=(), nt_allowed=None):
     """goal_op: '>=' 表示证 poly>=0，'=' 表示证 poly==0，'|' 表示整除（poly 需被模数整除，模数在节点中）。"""
     rule = node.get('rule')
     if rule == 'nt_kernel_ge':
         require(goal_op == '>=', 'nt_kernel_ge 只用于非负目标')
         from . import ntcheck as _ntcheck
         kcert = node['kernel_cert']
-        target_idx = _ntcheck.verify(kcert)
+        target_idx = _ntcheck.verify(kcert, expected_domains=dict(domains))
         givens = kcert['givens']
+        _require_nt_givens_legal(givens, nt_allowed)
         target_fact = (givens[target_idx] if target_idx < len(givens)
                        else kcert['steps'][target_idx - len(givens)]['fact'])
         require(target_fact.get('kind') == 'ge'
@@ -169,8 +224,13 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         require(goal_op == '!=', 'nt_kernel 只用于非等号整数目标')
         from . import ntcheck as _ntcheck
         kcert = node['kernel_cert']
-        target_idx = _ntcheck.verify(kcert)
+        target_idx = _ntcheck.verify(kcert, expected_domains=dict(domains))
         givens = kcert['givens']
+        if nt_allowed is not None:
+            import json as _json2
+            _goal_eq = _json2.dumps(
+                {'kind': 'eq', 'poly': encode_poly(poly)}, sort_keys=True)
+            _require_nt_givens_legal(givens, nt_allowed | {_goal_eq})
         target_fact = (givens[target_idx] if target_idx < len(givens)
                        else kcert['steps'][target_idx - len(givens)]['fact'])
         require(target_fact.get('kind') == 'false', 'NT 证书目标必须是 false')
@@ -181,11 +241,11 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         lemma_poly = decode_poly(node['lemma_poly'])
         lemma_op = node['lemma_op']
         # 引理证明不许使用其他引理（lemmas=()），禁止循环论证
-        replay(node['lemma_proof'], lemma_poly, domains, givens, lemma_op, ())
+        replay(node['lemma_proof'], lemma_poly, domains, givens, lemma_op, (), nt_allowed)
         if lemma_op == '=':
-            replay(node['child'], poly, domains, givens + [lemma_poly], goal_op, lemmas)
+            replay(node['child'], poly, domains, givens + [lemma_poly], goal_op, lemmas, nt_allowed)
         else:
-            replay(node['child'], poly, domains, givens, goal_op, lemmas + (lemma_poly,))
+            replay(node['child'], poly, domains, givens, goal_op, lemmas + (lemma_poly,), nt_allowed)
         return
     if rule == 'lemma_combo':
         require(goal_op == '>=', 'lemma_combo 只用于非负目标')
@@ -201,7 +261,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
             total = add(total, lemma, coeff)
         require(total == poly, '引理组合与目标不等')
         replay(node['remainder_cert'], decode_poly(node['remainder_poly']),
-               domains, givens, '>=', lemmas)
+               domains, givens, '>=', lemmas, nt_allowed)
         return
     if rule == 'wamgm':
         require(goal_op == '>=', 'wamgm 只用于非负目标')
@@ -234,6 +294,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
     if rule == 'scaling_descent':
         require(goal_op == '!=', 'scaling_descent 只用于非等号整数目标')
         modulus, prime = node['modulus'], node['prime']
+        require(isinstance(modulus, int) and modulus >= 2
+                and _is_prime_small(prime), '缩放模数/素数参数不合法')
         require(decode_poly(node['equation']) == poly, '缩放方程与目标不等')
         degrees = {len(t) for t in poly}
         require(len(degrees) == 1 and degrees.pop() >= 1, '缩放要求齐次方程')
@@ -324,8 +386,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         factor = decode_poly(node['factor'])
         quotient = decode_poly(node['quotient'])
         require(mul_unchecked(factor, quotient) == poly, '乘积与目标不等')
-        replay(node['factor_cert'], factor, domains, givens, '>=', ())
-        replay(node['child'], quotient, domains, givens, '>=', lemmas)
+        replay(node['factor_cert'], factor, domains, givens, '>=', (), nt_allowed)
+        replay(node['child'], quotient, domains, givens, '>=', lemmas, nt_allowed)
         return
     if rule == 'eliminate':
         var = node['var']
@@ -340,7 +402,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         new_domains = {k: v for k, v in domains.items() if k != var}
         replay(node['child'], _substitute(poly, var, expr), new_domains,
                [_substitute(g, var, expr) for g in givens], goal_op,
-               tuple(_substitute(lemma, var, expr) for lemma in lemmas))
+               tuple(_substitute(lemma, var, expr) for lemma in lemmas), nt_allowed)
         return
     if rule == 'shift':
         var = node['var']
@@ -351,7 +413,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
         new_domains[new_var] = 'nnint'
         replay(node['child'], _substitute(poly, var, _shift(new_var, 1)),
                new_domains, [_substitute(g, var, _shift(new_var, 1)) for g in givens],
-               goal_op, tuple(_substitute(lemma, var, _shift(new_var, 1)) for lemma in lemmas))
+               goal_op, tuple(_substitute(lemma, var, _shift(new_var, 1)) for lemma in lemmas), nt_allowed)
         return
     if rule == 'case_split':
         var = node['var']
@@ -365,7 +427,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
             new_domains.update(case['domains'])
             replay(case['child'], _substitute(poly, var, subst), new_domains,
                    [_substitute(g, var, subst) for g in givens], goal_op,
-                   tuple(_substitute(lemma, var, subst) for lemma in lemmas))
+                   tuple(_substitute(lemma, var, subst) for lemma in lemmas), nt_allowed)
         return
     if rule == 'order_cases':
         variables = node['vars']
@@ -390,7 +452,7 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
                 if i == len(perm) - 1:
                     new_domains[var] = domains[var]
             for gap in gaps:
-                new_domains[gap] = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'pos') else 'nn'
+                new_domains[gap] = 'nnint' if domains[perm[-1]] in ('int', 'nnint', 'posint') else 'nn'
             substituted = poly
             substituted_givens = list(givens)
             substituted_lemmas = list(lemmas)
@@ -401,7 +463,8 @@ def replay(node, poly, domains, givens, goal_op, lemmas=()):
                 substituted_lemmas = [_substitute(lemma, var, env[var])
                                       for lemma in substituted_lemmas]
             replay(branch['child'], substituted, new_domains,
-                   substituted_givens, goal_op, tuple(substituted_lemmas))
+                   substituted_givens, goal_op, tuple(substituted_lemmas),
+                   nt_allowed)
         return
     if rule == 'residue_divide':
         require(goal_op == '|', 'residue_divide 只用于整除目标')
@@ -437,6 +500,16 @@ def verify(goal, certificate, given='', domain='real'):
         if node.get('rule') == 'counterexample':
             values = {k: Fraction(v) for k, v in node['values'].items()}
             require(set(values) == set(problem.names), '反例变量不完整')
+            # 反例必须落在问题声明的变量域内且满足整数性（补充第 4 项）
+            for name, value in values.items():
+                if problem.domain == 'integer':
+                    require(value.denominator == 1, '反例不满足整数域')
+                elif problem.domain == 'positive':
+                    require(value.denominator == 1 and value > 0,
+                            '反例不满足正整数域')
+                elif problem.domain == 'natural':
+                    require(value.denominator == 1 and value >= 0,
+                            '反例不满足自然数域')
             env = {x: values.get(x, Fraction(0)) for x in problem.names}
             for statement in problem.given:
                 require(statement.fact.holds(env), '反例不满足已知条件')
@@ -444,27 +517,33 @@ def verify(goal, certificate, given='', domain='real'):
             return 1
         domains = {}
         initial = {'real': 'real', 'integer': 'int',
-                   'natural': 'nn', 'positive': 'posint'}[problem.domain]
+                   'natural': 'nnint', 'positive': 'posint'}[problem.domain]
         for name in problem.names:
             domains[name] = initial
+        # 多条单变量下界约束逐条与当前域取交集（不得覆盖、不得凭空变强）
         for statement in problem.given:
             fact = statement.fact
             var_terms = [(t, c) for t, c in fact.p.items() if len(t) == 1]
             const = fact.p.get('', Fraction(0))
             if len(var_terms) == 1 and var_terms[0][1] == 1 and \
-                    set(fact.p) <= {var_terms[0][0], ''}:
+                    set(fact.p) <= {var_terms[0][0], ''} and fact.op in ('>=', '>'):
                 term = var_terms[0][0]
-                threshold = -const
-                int_kind = initial in ('int', 'nnint', 'posint')
-                if fact.op == '>=':
-                    if int_kind:
-                        domains[term] = 'posint' if threshold >= 1 else 'nnint'
-                    else:
-                        domains[term] = 'pos' if threshold > 0 else 'nn'
-                elif fact.op == '>':
-                    domains[term] = 'posint' if int_kind else 'pos'
+                domains[term] = domain_after_bound(domains[term], fact.op, -const)
         givens = [s.fact.p for s in problem.given if s.fact.op == '=']
-        replay(node, problem.goal.fact.p, domains, givens, problem.goal.fact.op)
+        import json as _json3
+        nt_allowed = set()
+        for _statement in problem.given:
+            if _statement.fact.op == '=':
+                _nt_fact = {'kind': 'eq',
+                            'poly': encode_poly(_statement.fact.p)}
+            elif _statement.fact.op in ('>=', '>'):
+                _nt_fact = {'kind': 'ge',
+                            'poly': encode_poly(_statement.fact.p)}
+            else:
+                continue
+            nt_allowed.add(_json3.dumps(_nt_fact, sort_keys=True))
+        replay(node, problem.goal.fact.p, domains, givens, problem.goal.fact.op,
+               nt_allowed=nt_allowed)
         return 1
     except InvalidProof:
         raise

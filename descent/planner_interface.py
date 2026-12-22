@@ -29,7 +29,7 @@ from .proofplan import _Planner, dump_tree, verify_tree
 from .proofcheck import encode_poly
 from .statement import mono
 
-INTERFACE_VERSION = 'planner-session/1.0'
+INTERFACE_VERSION = 'planner-session/1.1'
 
 
 def _canon(payload):
@@ -42,6 +42,9 @@ class PlannerSession:
                  max_nodes=140):
         self._secret = secrets.token_bytes(32)
         deadline = time.monotonic() + float(time_budget)
+        # 硬截止时间：快照恢复/回溯不得延长总预算（补充第 8 项）
+        self._hard_deadline = deadline
+        self._cumulative_steps = 0
         self._planner = _Planner(givens, target, domains, deadline,
                                  max_split_depth=max_split_depth,
                                  max_nodes=max_nodes, leaf_mode=leaf_mode,
@@ -75,7 +78,7 @@ class PlannerSession:
         from .proofplan import _poly_of
         poly = _poly_of(eq_fact)
         eq_vars = sorted({ch for t in poly for ch in t})
-        if not eq_vars or not all(planner.base_domains.get(v) in ('posint', 'pos')
+        if not eq_vars or not all(planner.base_domains.get(v) == 'posint'
                                   for v in eq_vars):
             return None
         return eq_fact, poly, eq_vars
@@ -139,6 +142,7 @@ class PlannerSession:
     def stats(self):
         out = dict(self._planner.stats())
         out.update({'interface': INTERFACE_VERSION, 'steps': self._steps,
+                    'cumulative_steps': self._cumulative_steps,
                     'open_frames': len(self._frames), 'done': self.done})
         return out
 
@@ -255,6 +259,7 @@ class PlannerSession:
         before_len = len(self._planner.nodes)
         self._execute(action)
         self._steps += 1
+        self._cumulative_steps += 1
         created = list(range(before_len, len(self._planner.nodes)))
         self._history.append({'action': action['id'], 'before': before,
                               'created': created})
@@ -550,14 +555,17 @@ class PlannerSession:
             planner._cache[(tuple(ctx_keys), goal_key,
                             tuple(tuple(pair) for pair in domain_items),
                             budget_key)] = copy.deepcopy(value)
+        # 累计资源消耗不可回退（补充第 8 项）：计数器与硬截止时间
+        # 在 restore/backtrack 后只增不减；可回滚的只是数学状态
+        # （节点、帧、缓存、路径步数）。started/total_budget 不变。
         counters = payload['counters']
-        planner.probe_spent_s = counters['probe_spent_s']
-        planner.formal_spent_s = counters['formal_spent_s']
-        planner.leaf_calls = counters['leaf_calls']
-        planner.leaf_timeouts = counters['leaf_timeouts']
-        planner.max_overrun_s = counters['max_overrun_s']
-        planner.deadline = time.monotonic() + float(payload['remaining_s'])
-        planner.started = planner.deadline - planner.total_budget
+        planner.probe_spent_s = max(planner.probe_spent_s, counters['probe_spent_s'])
+        planner.formal_spent_s = max(planner.formal_spent_s, counters['formal_spent_s'])
+        planner.leaf_calls = max(planner.leaf_calls, counters['leaf_calls'])
+        planner.leaf_timeouts = max(planner.leaf_timeouts, counters['leaf_timeouts'])
+        planner.max_overrun_s = max(planner.max_overrun_s, counters['max_overrun_s'])
+        planner.deadline = min(self._hard_deadline,
+                                time.monotonic() + float(payload['remaining_s']))
         self._frames = copy.deepcopy(payload['frames'])
         self._steps = payload['steps']
         self._preferences = list(payload['preferences'])

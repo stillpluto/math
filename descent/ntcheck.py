@@ -102,7 +102,7 @@ def _prime_power_factors(n):
 
 
 def _vp_int(n, prime):
-    if n == 0:
+    if n == 0 or prime < 2:
         return None
     n = abs(int(n))
     count = 0
@@ -247,6 +247,8 @@ def _canon_fact(fact):
 
 def _fact_vars(fact):
     vars_ = set()
+    for constraint in fact.get('constraints') or []:
+        vars_.update(_fact_vars(constraint))
     for key in ('poly', 'expr', 'a', 'b', 'bound', 'divisor', 'value'):
         value = fact.get(key)
         if isinstance(value, dict):
@@ -316,6 +318,12 @@ def derive(rule, premises, aux, domains):
         return _derive(rule, premises, aux, domains)
     except (InvalidProof, KeyError, TypeError, ValueError, ZeroDivisionError):
         return None
+
+
+def _require_modulus(fact):
+    modulus = int(fact['modulus'])
+    require(modulus > 0, '同余模数必须为正')
+    return modulus
 
 
 def _derive(rule, premises, aux, domains):
@@ -422,6 +430,7 @@ def _derive(rule, premises, aux, domains):
                 and premises[1]['kind'] == 'not_divides', '前提类型不符')
         bound = _const_value(decode_poly(premises[0]['bound']))
         prime = int(aux['prime'])
+        require(_is_prime(prime), 'gcd_dvd_reduce_prime 的参数须为素数')
         require(bound is not None and bound.denominator == 1 and int(bound) % prime == 0,
                 '界常数必须被该素数整除')
         require(decode_poly(premises[1]['divisor']) == {'': Fraction(prime)}
@@ -435,6 +444,7 @@ def _derive(rule, premises, aux, domains):
         require(premises[0]['kind'] == 'divides', '前提必须是整除')
         divisor = _const_value(decode_poly(premises[0]['divisor']))
         prime = int(aux['prime'])
+        require(_is_prime(prime), 'valuation_ge_of_dvd 的参数须为素数')
         require(divisor is not None and divisor.denominator == 1,
                 'valuation_ge_of_dvd 要求常数除数')
         require(_vp_int(int(divisor), prime) >= int(aux['bound']),
@@ -444,6 +454,7 @@ def _derive(rule, premises, aux, domains):
     if rule == 'dvd_of_pow_dvd':
         require(premises[0]['kind'] == 'divides', '前提必须是整除')
         k = int(aux['power'])
+        require(k >= 1, 'dvd_of_pow_dvd 的幂须为正')
         divisor = decode_poly(aux['divisor'])
         expr = decode_poly(aux['expr'])
         require(decode_poly(premises[0]['divisor']) == power(divisor, k)
@@ -461,7 +472,9 @@ def _derive(rule, premises, aux, domains):
     if rule == 'contradiction_coprime_dvd':
         require(len(premises) == 3 and premises[0]['kind'] == 'coprime', '前提类型不符')
         prime = decode_poly(premises[1]['divisor'])
-        require(_const_value(prime) is not None
+        _const = _const_value(prime)
+        require(_const is not None and _const.denominator == 1
+                and abs(int(_const)) >= 2
                 and all(p['kind'] == 'divides' and p['divisor'] == premises[1]['divisor']
                         for p in premises[1:])
                 and _pair_key(premises[1]['expr'], premises[2]['expr'])
@@ -472,6 +485,9 @@ def _derive(rule, premises, aux, domains):
                 and premises[0]['expr'] == premises[1]['expr']
                 and premises[0]['modulus'] == premises[1]['modulus']
                 and premises[0]['residue'] != premises[1]['residue'], '同余矛盾前提不符')
+        _m = _require_modulus(premises[0])
+        require(all(0 <= int(p['residue']) < _m for p in premises),
+                '同余残数须规范化（0<=r<modulus）')
         return {'kind': 'false'}
     if rule == 'contradiction_divides':
         require(len(premises) == 2
@@ -489,7 +505,9 @@ def _derive(rule, premises, aux, domains):
         return {'kind': 'false'}
     if rule == 'valuation_mod_of_eq':
         require(premises[0]['kind'] == 'valuation_eq', '前提必须是赋值等式')
+        require(_is_prime(int(premises[0]['prime'])), '前提素数不合法')
         modulus = int(aux['modulus'])
+        require(modulus >= 1, '赋值剩余类模数须为正')
         return {'kind': 'valuation_mod', 'prime': premises[0]['prime'],
                 'expr': premises[0]['expr'], 'modulus': modulus,
                 'residue': premises[0]['bound'] % modulus}
@@ -505,7 +523,8 @@ def _derive(rule, premises, aux, domains):
     if rule == 'congruent_reduce':
         require(premises[0]['kind'] == 'congruent', '前提必须是同余')
         modulus = int(aux['modulus'])
-        require(premises[0]['modulus'] % modulus == 0, '新模数必须整除原模数')
+        require(modulus >= 1 and int(premises[0]['modulus']) % modulus == 0,
+                '新模数必须为正且整除原模数')
         return {'kind': 'congruent', 'expr': premises[0]['expr'],
                 'modulus': modulus, 'residue': premises[0]['residue'] % modulus}
     if rule == 'divides_weaken':
@@ -518,6 +537,7 @@ def _derive(rule, premises, aux, domains):
     if rule == 'divides_of_congruent':
         require(premises[0]['kind'] == 'congruent' and premises[0]['residue'] == 0,
                 '前提必须为同余到 0')
+        _require_modulus(premises[0])
         return {'kind': 'divides', 'divisor': encode_poly({'': Fraction(premises[0]['modulus'])}),
                 'expr': premises[0]['expr']}
     if rule == 'congruent_add':
@@ -525,7 +545,7 @@ def _derive(rule, premises, aux, domains):
                 '前提必须是同余')
         require(premises[0]['modulus'] == premises[1]['modulus'], '模数必须相同')
         expr = add(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
-        modulus = premises[0]['modulus']
+        modulus = _require_modulus(premises[0])
         residue = (premises[0]['residue'] + premises[1]['residue']) % modulus
         return {'kind': 'congruent', 'expr': encode_poly(expr), 'modulus': modulus,
                 'residue': residue}
@@ -542,14 +562,17 @@ def _derive(rule, premises, aux, domains):
                 'expr': premises[1]['expr']}
     if rule == 'valuation_product':
         require(len(premises) == 2 and all(p['kind'] == 'valuation_eq' for p in premises)
-                and premises[0]['prime'] == premises[1]['prime'], '前提必须是同素数赋值')
+                and premises[0]['prime'] == premises[1]['prime']
+                and _is_prime(int(premises[0]['prime'])), '前提必须是同素数赋值')
         expr = mul_unchecked(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
         return {'kind': 'valuation_eq', 'prime': premises[0]['prime'],
                 'expr': encode_poly(expr),
                 'bound': premises[0]['bound'] + premises[1]['bound']}
     if rule == 'valuation_pow':
         require(premises[0]['kind'] == 'valuation_eq', '前提必须是赋值等式')
+        require(_is_prime(int(premises[0]['prime'])), '前提素数不合法')
         k = int(aux['power'])
+        require(k >= 1, 'valuation_pow 的幂须为正')
         expr = power(decode_poly(premises[0]['expr']), k)
         return {'kind': 'valuation_eq', 'prime': premises[0]['prime'],
                 'expr': encode_poly(expr), 'bound': premises[0]['bound'] * k}
@@ -594,6 +617,13 @@ def _derive(rule, premises, aux, domains):
                         and _pair_key(p['a'], p['b'])
                         == _pair_key(factors[index], factors[j])
                         for p in premises), '缺因子互素前提')
+        _k = int(power_fact['power'])
+        require(_k >= 2, '完全幂指数至少 2')
+        if _k % 2 == 0:
+            require(any(p['kind'] == 'ge'
+                        and decode_poly(p['poly']) == decode_poly(factors[index])
+                        for p in premises),
+                    '偶次幂提取需要目标因子非负前提')
         return {'kind': 'perfect_power', 'expr': factors[index],
                 'power': power_fact['power']}
     if rule == 'extract_root':
@@ -611,6 +641,7 @@ def _derive(rule, premises, aux, domains):
                 'substitute_mod 要求单变量同余')
         name = next(iter(var))
         modulus, residue = cong['modulus'], cong['residue']
+        require(int(modulus) > 0, 'substitute_mod 模数须为正')
         new_var = aux['new_var']
         body = add({name: Fraction(1)},
                    add({new_var: Fraction(modulus)}, {'': Fraction(residue)}), -1)
@@ -622,11 +653,16 @@ def _derive(rule, premises, aux, domains):
         require(len(premises) == 3 and premises[0]['kind'] == 'gcd_dvd', '前提类型不符')
         bound = _const_value(decode_poly(premises[0]['bound']))
         g = int(aux['value'])
-        require(bound is not None and bound.denominator == 1 and g != 0
-                and int(bound) % g == 0, 'gcd 值必须整除界')
+        require(bound is not None and bound.denominator == 1 and g >= 1
+                and int(bound) == g, 'gcd 界必须恰为待证 gcd 值')
+        _div_exprs = set()
         for premise in premises[1:]:
             require(premise['kind'] == 'divides'
                     and decode_poly(premise['divisor']) == {'': Fraction(g)}, '缺整除前提')
+            _div_exprs.add(_canon_fact(premise['expr']))
+        _need = {_canon_fact(premises[0]['a']),
+                 _canon_fact(premises[0]['b'])}
+        require(_need <= _div_exprs, '缺 a、b 两式的整除前提')
         return {'kind': 'gcd_eq', 'a': premises[0]['a'], 'b': premises[0]['b'],
                 'value': encode_poly({'': Fraction(g)})}
     if rule == 'exactly_one_of_exists':
@@ -662,14 +698,14 @@ def _derive(rule, premises, aux, domains):
     if rule == 'congruent_mul':
         require(len(premises) == 2 and all(p['kind'] == 'congruent' for p in premises)
                 and premises[0]['modulus'] == premises[1]['modulus'], '前提必须是同模同余')
-        modulus = premises[0]['modulus']
+        modulus = _require_modulus(premises[0])
         expr = mul_unchecked(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
         return {'kind': 'congruent', 'expr': encode_poly(expr), 'modulus': modulus,
                 'residue': (premises[0]['residue'] * premises[1]['residue']) % modulus}
     if rule == 'congruent_sub':
         require(len(premises) == 2 and all(p['kind'] == 'congruent' for p in premises)
                 and premises[0]['modulus'] == premises[1]['modulus'], '前提必须是同模同余')
-        modulus = premises[0]['modulus']
+        modulus = _require_modulus(premises[0])
         expr = add(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']), -1)
         return {'kind': 'congruent', 'expr': encode_poly(expr), 'modulus': modulus,
                 'residue': (premises[0]['residue'] - premises[1]['residue']) % modulus}
@@ -712,12 +748,14 @@ def _derive(rule, premises, aux, domains):
         nd = next((p for p in premises if p['kind'] == 'not_divides'), None)
         require(ge is not None and nd is not None and len(premises) == 2, '缺前提')
         prime = int(ge['prime'])
+        require(int(ge['bound']) >= 0, '赋值下界须为非负')
         require(_const_int(decode_poly(nd['divisor'])) == prime ** (int(ge['bound']) + 1)
                 and nd['expr'] == ge['expr'] and _is_prime(prime), '界与不整除前提不匹配')
         return {'kind': 'valuation_eq', 'prime': prime, 'expr': ge['expr'],
                 'bound': int(ge['bound'])}
     if rule == 'valuation_ge_pow':
         require(len(premises) == 1 and premises[0]['kind'] == 'valuation_ge', '前提必须是赋值下界')
+        require(_is_prime(int(premises[0]['prime'])), '前提素数不合法')
         k = int(aux['power'])
         require(k >= 2, '幂至少为 2')
         return {'kind': 'valuation_ge', 'prime': premises[0]['prime'],
@@ -725,13 +763,15 @@ def _derive(rule, premises, aux, domains):
                 'bound': int(premises[0]['bound']) * k}
     if rule == 'valuation_ge_product':
         require(len(premises) == 2 and all(p['kind'] == 'valuation_ge' for p in premises)
-                and premises[0]['prime'] == premises[1]['prime'], '前提必须是同素数赋值下界')
+                and premises[0]['prime'] == premises[1]['prime']
+                and _is_prime(int(premises[0]['prime'])), '前提必须是同素数赋值下界')
         expr = mul_unchecked(decode_poly(premises[0]['expr']), decode_poly(premises[1]['expr']))
         return {'kind': 'valuation_ge', 'prime': premises[0]['prime'],
                 'expr': encode_poly(expr),
                 'bound': int(premises[0]['bound']) + int(premises[1]['bound'])}
     if rule == 'valuation_neg':
         require(len(premises) == 1 and premises[0]['kind'] == 'valuation_eq', '前提必须是赋值等式')
+        require(_is_prime(int(premises[0]['prime'])), '前提素数不合法')
         neg = {t: -c for t, c in decode_poly(premises[0]['expr']).items()}
         return {'kind': 'valuation_eq', 'prime': premises[0]['prime'],
                 'expr': encode_poly(neg), 'bound': int(premises[0]['bound'])}
@@ -739,7 +779,7 @@ def _derive(rule, premises, aux, domains):
         ge = next((p for p in premises if p['kind'] == 'valuation_ge'), None)
         eqf = next((p for p in premises if p['kind'] == 'valuation_eq'), None)
         require(ge is not None and eqf is not None and len(premises) == 2
-                and ge['prime'] == eqf['prime']
+                and ge['prime'] == eqf['prime'] and _is_prime(int(ge['prime']))
                 and int(ge['bound']) > int(eqf['bound']), '下界须严格大于等式的赋值')
         claimed = decode_poly(aux['expr'])
         require(claimed == add(decode_poly(ge['expr']), decode_poly(eqf['expr'])),
@@ -755,7 +795,9 @@ def _derive(rule, premises, aux, domains):
             require(any(p['kind'] == 'nonzero'
                         and decode_poly(p['poly']) == decode_poly(mod_fact['expr'])
                         for p in premises), '赋值剩余类需要非零前提')
+        require(_is_prime(int(mods[0]['prime'])), '前提素数不合法')
         modulus = int(mods[0]['modulus'])
+        require(modulus > 0, '赋值剩余类模数须为正')
         expr = mul_unchecked(decode_poly(mods[0]['expr']), decode_poly(mods[1]['expr']))
         return {'kind': 'valuation_mod', 'prime': int(mods[0]['prime']),
                 'expr': encode_poly(expr), 'modulus': modulus,
@@ -828,8 +870,8 @@ def _derive(rule, premises, aux, domains):
         e = int(aux['exponent'])
         require(len({a, b, c}) == 3 and all(len(v) == 1 for v in (a, b, c))
                 and e >= 2, '变量参数不合法')
-        require(all(domains.get(v) in ('posint', 'pos') for v in (a, b, c)),
-                '变量须为正整数')
+        require(all(domains.get(v) == 'posint' for v in (a, b, c)),
+                '变量须为正整数（正实数域无最小元，良序不适用）')
         require(all(coeff.denominator == 1 for coeff in poly.values()), '须为整系数')
         require(poly and all(len(t) == e for t in poly), '须为 e 次齐次式')
         c_term = c * e
@@ -920,8 +962,8 @@ def _derive(rule, premises, aux, domains):
                 and len(set(image_vars)) == len(image_vars)
                 and not set(vars_) & set(image_vars)
                 and all(len(v) == 1 for v in vars_ + image_vars), '变量参数不合法')
-        require(all(domains.get(v) in ('posint', 'pos') for v in vars_ + image_vars),
-                '原变量与像变量须为正整数')
+        require(all(domains.get(v) == 'posint' for v in vars_ + image_vars),
+                '原变量与像变量须为正整数（正实数域无最小元，良序不适用）')
         mapping = dict(zip(vars_, image_vars))
         image_poly = {}
         for term, coeff in poly.items():
@@ -1069,10 +1111,14 @@ def _derive_mod_enum(rule, premises, aux, domains):
                 '模枚举要求整系数表达式')
         variables.update(ch for term in expr for ch in term)
     variables = sorted(variables)
-    require(all(domains.get(v) in ('int', 'nnint', 'pos', 'posint') for v in variables),
+    require(all(domains.get(v) in ('int', 'nnint', 'posint') for v in variables),
             '模枚举要求整数变量')
     enum_modulus = int(aux['enum_modulus'])
-    require(enum_modulus % claimed_modulus == 0, '枚举模数必须是声明模数的倍数')
+    require(claimed_modulus >= 1, '声明模数须为正')
+    if rule in ('mod_enum_not_divides', 'mod_enum_exists', 'mod_enum_not_both'):
+        require(_is_prime(claimed_modulus), '声明素数须为素数')
+    require(enum_modulus >= 2 and enum_modulus % claimed_modulus == 0,
+            '枚举模数必须是声明模数的倍数且至少为 2')
     require(enum_modulus ** len(variables) <= 300000, '模枚举规模过大')
     _descriptors = _make_filter_descriptors(filter_facts, enum_modulus)
     # 变量未被枚举覆盖的过滤条件无法安全判定，丢弃（弱化但仍成立）
@@ -1116,6 +1162,7 @@ def _derive_mod_enum(rule, premises, aux, domains):
                     prod *= residue ** term.count(var)
                 total += prod
             residues.add(total % claimed_modulus)
+        require(0 <= int(aux['residue']) < claimed_modulus, '残数须规范化')
         require(int(aux['residue']) not in residues, '该残数实际出现')
         return {'kind': 'not_congruent', 'expr': aux['expr'],
                 'modulus': claimed_modulus, 'residue': int(aux['residue'])}
@@ -1172,11 +1219,35 @@ def _eval_residue(term, env):
     return value
 
 
-def verify(cert):
-    """重放证书。cert = {givens, domains, steps, target}，返回目标下标。"""
+_INTRODUCING_RULES = ('extract_root', 'substitute_mod', 'extract_alloc_root',
+                       'quotient_substitute')
+_DOMAIN_KINDS = ('real', 'int', 'nn', 'nnint', 'pos', 'posint')
+
+
+def verify(cert, expected_domains=None):
+    """重放证书。cert = {givens, domains, steps, target}，返回目标下标。
+
+    前提与变量域必须合法可得（补充第 5 项）：cert['domains'] 中与外部
+    expected_domains 共享的变量须完全一致；givens 中出现的每个变量
+    必须有域声明；证书预声明的域不得包含未被 givens/引入步解释的
+    变量；引入变量只能由引入规则以 aux 声明的域引入且不与预声明冲突。"""
     try:
         facts = [dict(f) for f in cert['givens']]
         domains = dict(cert['domains'])
+        declared_domains = dict(domains)
+        givens_vars = set()
+        for fact in facts:
+            givens_vars.update(_fact_vars(fact))
+        for var in givens_vars:
+            require(var in domains, f'前提变量 {var} 缺少域声明')
+            require(domains[var] in _DOMAIN_KINDS, f'变量 {var} 域种类不合法')
+        if expected_domains is not None:
+            for var, kind in expected_domains.items():
+                if var in declared_domains:
+                    require(declared_domains[var] == kind,
+                            f'变量 {var} 域与外部上下文不一致')
+        seen_vars = set(givens_vars)
+        step_vars = set()
         for step in cert['steps']:
             premises = []
             for index in step['premises']:
@@ -1199,7 +1270,7 @@ def verify(cert):
                     require(branch['givens'][:-1] == cert['givens']
                             and branch['givens'][-1] == expected_given,
                             '分支上下文与主证明不一致')
-                    target_idx = verify(branch)
+                    target_idx = verify(branch, expected_domains=dict(domains))
                     branch_facts = branch['givens'] + [s['fact'] for s in branch['steps']]
                     require(branch_facts[target_idx].get('kind') == 'false',
                             '分支未推出矛盾')
@@ -1209,13 +1280,29 @@ def verify(cert):
                 continue
             derived = derive(step['rule'], premises, step.get('aux', {}), domains)
             require(derived is not None, f"规则 {step['rule']} 不适用")
+            step_vars.update(_fact_vars(step['fact']))
             require(derived == step['fact'], f"规则 {step['rule']} 结论与记录不符")
-            if step['rule'] in ('extract_root', 'substitute_mod',
-                               'extract_alloc_root', 'quotient_substitute'):
+            if step['rule'] in _INTRODUCING_RULES:
                 new_var = step.get('aux', {}).get('new_var')
-                if new_var:
-                    domains[new_var] = step.get('aux', {}).get('domain', 'int')
+                require(isinstance(new_var, str) and len(new_var) == 1,
+                        '引入变量名不合法')
+                require(new_var not in seen_vars, '引入变量与已有变量重名')
+                new_domain = step.get('aux', {}).get('domain', 'int')
+                require(new_domain in _DOMAIN_KINDS, '引入变量域种类不合法')
+                if new_var in declared_domains:
+                    require(declared_domains[new_var] == new_domain,
+                            '引入变量域与证书预声明不一致')
+                domains[new_var] = new_domain
+                seen_vars.add(new_var)
             facts.append(derived)
+        # 步骤结论中出现的变量只能来自 givens、引入步或外部上下文；
+        # 独立重放（无外部域）时以证书自身声明的变量域为限
+        if expected_domains is not None:
+            allowed_vars = seen_vars | set(expected_domains)
+        else:
+            allowed_vars = seen_vars | set(declared_domains)
+        require(step_vars <= allowed_vars,
+                '证书步骤出现未获合法域来源的变量')
         target = cert['target']
         require(isinstance(target, int) and 0 <= target < len(facts), '目标下标越界')
         return target

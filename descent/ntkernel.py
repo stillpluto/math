@@ -15,7 +15,7 @@ from .proofengine import (_coeff_ok, _monomials, _mono_of, _rref_solve,
                           _solve_unique, _vars_of)
 from .statement import add, mono, mul_unchecked, power, scale
 
-_INT_KINDS = ('int', 'nnint', 'pos', 'posint')
+_INT_KINDS = ('int', 'nnint', 'posint')
 
 
 def _canon(fact):
@@ -787,6 +787,21 @@ def _apply_perfect_powers(state):
                     premise_idx.append(match)
                 if premise_idx is None:
                     continue
+                # 偶次幂提取须因子非负前提（ge_of_domain 派生事实）
+                if int(power_fact['power']) % 2 == 0:
+                    ge_match = next((i for i, f in state.find('ge')
+                                     if f['poly'] == factored['factors'][index]), None)
+                    if ge_match is None:
+                        ge_fact = {'kind': 'ge',
+                                   'poly': factored['factors'][index]}
+                        if state.add('ge_of_domain', [],
+                                     {'poly': factored['factors'][index]}, ge_fact):
+                            ge_match = next(
+                                (i for i, f in state.find('ge')
+                                 if f['poly'] == factored['factors'][index]), None)
+                    if ge_match is None:
+                        continue
+                    premise_idx.append(ge_match)
                 if state.add('perfect_power_extract', premise_idx,
                              {'factor_index': index}, claimed):
                     added += 1
@@ -2023,7 +2038,7 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
     cert = {'givens': givens, 'domains': domains, 'steps': steps,
             'target': remap[target_index]}
     try:
-        ntcheck.verify(cert)
+        ntcheck.verify(cert, expected_domains=dict(domains))
     except Exception as error:
         return {'status': 'unknown', 'certificate': None,
                 'stats': {**stats, 'reason': f'内部核验未通过：{error}'},

@@ -417,9 +417,8 @@ def _try_nt_kernel(problem, deadline, mode):
     if problem.domain not in ('integer', 'positive', 'natural'):
         return None
     from .ntkernel import prove_fact
-    domains = {}
-    for var, kind in _initial_domains(problem).items():
-        domains[var] = 'nnint' if kind == 'nn' else kind
+    # 域与核验器 _initial_domains 逐字一致，不得把实数非负域强转为整数域
+    domains = dict(_initial_domains(problem))
     givens = [{'kind': 'eq', 'poly': encode_poly(problem.goal.fact.p)}]
     for statement in problem.given:
         if statement.fact.op in ('>=', '>'):
@@ -443,9 +442,7 @@ _RESULT_CACHE = {}
 def _try_bidir_kernel(problem, deadline, mode='D'):
     """双向搜索尝试：!= 目标推理 false，>= 目标推理对应 ge 事实。"""
     from .bidir import prove_bidir
-    domains = {}
-    for var, kind in _initial_domains(problem).items():
-        domains[var] = 'nnint' if kind == 'nn' else kind
+    domains = dict(_initial_domains(problem))
     givens = []
     for statement in problem.given:
         if statement.fact.op == '=':
@@ -504,7 +501,8 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C'):
     if problem.sums:
         return {'status': 'unknown', 'certificate': None,
                 'stats': {**stats, 'reason': '不支持求和命题'}}
-    cache_key = (goal, given, domain)
+    # 缓存严格按策略（level）隔离：禁止跨策略复用结果污染消融归因（补充第 7 项）
+    cache_key = (goal, given, domain, level)
     if cache_key in _RESULT_CACHE:
         cached = dict(_RESULT_CACHE[cache_key])
         cached['stats'] = {**cached['stats'], 'cache_hit': True}
