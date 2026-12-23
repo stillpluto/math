@@ -1,0 +1,13 @@
+{
+  "id": 3,
+  "name": "模 4 余 3 型二平方和无解定理",
+  "original_statement": "对任意整数 n，若 n≡3 (mod 4)，则不存在整数 x、y 使得 x²+y²=n。",
+  "domain": "integer",
+  "given": [
+    "4|n-3"
+  ],
+  "goal": "x^2+y^2!=n",
+  "formal_complete_expression": true,
+  "note": "",
+  "mode": "default"
+}

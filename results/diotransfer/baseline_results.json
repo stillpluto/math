@@ -1,0 +1,137 @@
+{
+  "base_commit": "518dd25fbae136ed2275a6e279402f419450ef89",
+  "results": [
+    {
+      "id": "DT01",
+      "category": "A_mod",
+      "domain": "integer",
+      "status": "unknown",
+      "elapsed_s": 2.811,
+      "has_certificate": false,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "nodes": 4,
+      "error": null
+    },
+    {
+      "id": "DT02",
+      "category": "A_mod",
+      "domain": "integer",
+      "status": "disproved",
+      "elapsed_s": 3.105,
+      "has_certificate": true,
+      "reason": "disproved",
+      "nodes": 5,
+      "error": null
+    },
+    {
+      "id": "DT03",
+      "category": "A_mod",
+      "domain": "integer",
+      "status": "unknown",
+      "elapsed_s": 2.88,
+      "has_certificate": false,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "nodes": 4,
+      "error": null
+    },
+    {
+      "id": "DT04",
+      "category": "A_mod",
+      "domain": "integer",
+      "status": "unknown",
+      "elapsed_s": 2.58,
+      "has_certificate": false,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "nodes": 4,
+      "error": null
+    },
+    {
+      "id": "DT05",
+      "category": "B_nested",
+      "domain": "integer",
+      "status": "proved",
+      "elapsed_s": 0.011,
+      "has_certificate": true,
+      "reason": "proved",
+      "nodes": 10,
+      "error": null
+    },
+    {
+      "id": "DT06",
+      "category": "B_nested",
+      "domain": "natural",
+      "status": "proved",
+      "elapsed_s": 0.001,
+      "has_certificate": true,
+      "reason": "proved",
+      "nodes": 10,
+      "error": null
+    },
+    {
+      "id": "DT07",
+      "category": "B_nested",
+      "domain": "integer",
+      "status": "disproved",
+      "elapsed_s": 0.004,
+      "has_certificate": true,
+      "reason": "disproved",
+      "nodes": 14,
+      "error": null
+    },
+    {
+      "id": "DT08",
+      "category": "B_nested",
+      "domain": "integer",
+      "status": "disproved",
+      "elapsed_s": 0.004,
+      "has_certificate": true,
+      "reason": "disproved",
+      "nodes": 14,
+      "error": null
+    },
+    {
+      "id": "DT09",
+      "category": "C_witness_highparam",
+      "domain": "integer",
+      "status": "proved",
+      "elapsed_s": 0.001,
+      "has_certificate": true,
+      "reason": "proved",
+      "nodes": 3,
+      "error": null
+    },
+    {
+      "id": "DT10",
+      "category": "C_witness_highparam",
+      "domain": "integer",
+      "status": "proved",
+      "elapsed_s": 0.0,
+      "has_certificate": true,
+      "reason": "proved",
+      "nodes": 3,
+      "error": null
+    },
+    {
+      "id": "DT11",
+      "category": "C_witness_highparam",
+      "domain": "integer",
+      "status": "unknown",
+      "elapsed_s": 0.006,
+      "has_certificate": false,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "nodes": 33,
+      "error": null
+    },
+    {
+      "id": "DT12",
+      "category": "C_witness_highparam",
+      "domain": "integer",
+      "status": "unknown",
+      "elapsed_s": 0.006,
+      "has_certificate": false,
+      "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+      "nodes": 40,
+      "error": null
+    }
+  ]
+}

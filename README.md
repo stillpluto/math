@@ -176,6 +176,32 @@ qcheck.verify('s*s>=t*t', result['certificate'], given='s>=t\nt>=0',
   在总截止与 2 秒子截止的较小者内尝试由多条前提联立推出矛盾构造反例；
   候选须经原题重放并按证书实际使用的条件归因，显式小预算时不运行。
   见[第二版集成报告](reports/direction-integration-v2.md)。
+- **多项式见证（`descent/qwitness_poly.py`）**：discovery 时在旧见证池与
+  qbranch 局部见证之后追加参数系数线性式（精确整除）与判别式为平方的
+  二次式的根候选，共用同一候选计费循环与 `_local_keys` 归因；仅在仍有
+  可达额度且共享时间未耗尽时生成，子截止取共享剩余与总截止之小，
+  迟到结果整批丢弃。见[diowitness 报告](reports/diowitness.md)。
+- **合取子目标复用（and_reuse）**：仅 `discovery` 与 `discovery_compose`
+  同开时，常规合取两侧独立搜索失败后，把首次成功的子证明作 cut 前提
+  再搜另一侧（纯原子/合取形状且共享自由变量、无常量假侧，全局至多
+  4 次）；见证试探期内不启动，拼装后先自检、复查截止。见
+  [diosplit 报告](reports/diosplit.md)。
+- **模冲突不等式桥接**：叶目标为 `Atom(p,'!=')` 且整数类域时，用既有
+  `order_cover` 三分（`p=0 ∨ p>0 ∨ -p>0`）桥接：等式支经
+  `ntresidue`/`residue_clash` 得矛盾，严格支由单前提组合证据推出
+  `!=`；仅 discovery 启用，不新增核验规则。见[diounify 报告](reports/diounify.md)。
+
+行动配额（单题全局，不重开）：原子行动至多 16 次、分类行动至多 4 次、
+分类回调至多 24 次、合取复用至多 4 次。其中原子组合、分类与多项式
+见证生成的子时限另受共享发现时间帽（总时间跨度的 35%）约束；
+合取复用与模桥接不走该时间帽，分别受总截止与各自上限约束
+（复用行动至多 4 次；模桥接走 `_residue_analyze` 的总截止与赋值
+枚举上限并按 gamma 缓存）。见证候选与存在量词候选仍共用既有
+witness/exists 预算。注意口径区别：
+`stats.discovery.status` 只跟踪行动集合（原子、分类、合取复用等行动
+节点与局部见证节点同终局证书的对象身份交集）；模冲突桥接不是行动
+记录，其使用按证书中实际出现的规则节点 (`residue_clash`/`order_cover`)
+统计，不依赖 `triggered` 字段——status 未触发不代表证书未用模推理。
 
 缓存与计数口径：原子缓存只有一个。基础搜索成功或完整失败是确定结论、
 可直接复用；基础失败后才试发现层，发现层因子树预算中断时记为待补试
@@ -194,6 +220,63 @@ qcheck.verify('s*s>=t*t', result['certificate'], given='s>=t\nt>=0',
 不是一般上界；估计高估捷径证明时只失去一次剪枝机会，不影响正确性。
 公开验收 I/K/N 102 条在新调度下逐题差异 0（38 证、16 否、48 未决；
 见 [统一交付报告](reports/discoverycheck.md)），但不得称调度无损。
+（上为旧树调度记录；统一树按 `results/dioval/acceptance/run.py`
+复跑为 39 证、16 否、47 未决，逐题差异仅 si-12 由 UNKNOWN 转 PROVED
+且新证经逐题重放通过，见 `results/dioval/acceptance/summary.json`。
+旧树准备阶段的验证命令与记录——如 projcost/dioval 的
+`PREPARATION.md` 与上行旧基线——仅作溯源，不在统一树执行；
+统一树命令以 acceptance/run.py 本副本为准，其两项冻结散列已按
+集成 #41 实测更新，旧冻结文件未动。）
+
+固定十题脚本为 `benchmarks/diophantine_benchmark.py`（配
+`tests/test_diophantine_benchmark.py`）：默认读本树
+`benchmarks/diophantine.json`，`--out` 须为不存在或空目录（拒绝覆盖），
+`--discover` 使 prove 与独立 verify 同带该旗标，`--timeout` 为每题
+外部超时秒数（默认 90），`--only` 可选地限定题号子集（结果如实记录）；
+基线副本见 `results/dioval/diophantine_benchmark_baseline_b174665c.py`
+与 `results/dioval/CHANGELOG_measurer.md`。公开验收命令：
+
+```sh
+TMP=$(mktemp -d)
+PYTHONHASHSEED=0 python3 -B results/dioval/acceptance/run.py --out "$TMP/acceptance-summary.json"
+```
+
+最终整合结论（冻结树 `qsearch.py=2febd466…`、`qwitness_poly.py=f8bd2d5d…`，
+证据见 [dioval 报告](reports/dioval.md) 与 [diotransfer 报告](reports/diotransfer.md)）：
+
+- 固定十题：默认 **4/10 不变**；`--discover` **3→4**，唯一变化是第 3 题
+  由 UNKNOWN 转 PROVED（本次显式 discovery 模桥接恢复）；第 2/5/6 题仍
+  未决，第 5 题仅单步且未计入完全成功。
+- 12 题迁移集（diotransfer，基线 main@518dd25）：7→10，新增 3 题均为
+  本次显式 discovery 模桥接。归因已在原报告内直修：新增证书
+  `discovery.status=not_triggered` 只说明行动集合未进入终局证书，
+  不能归因为“基础路径”——模桥接不在行动记录内，正是在
+  `discovery=True` 下触发；状态变化 `changed` 应为 3（新增 3 题），非 0。
+- 受控公开开发对照（controlled，非盲测）：主干 0/10 → 集成版 8/10。
+- I/K/N 102：39 证、16 否、47 未决（55 条非未决新进程重放全过），
+  逐题差异仅新增 si-12（UNKNOWN→PROVED）；si-12 的一次性单独诊断
+  （主干 UNKNOWN、本树 PROVED，见证 `a²+ab+b²`）见
+  `results/dioval/si12/diagnosis.json` 与 `cert.json`，不改首跑分数。
+- 复现一律写新临时路径（`--out` 拒绝覆盖既有文件；已落盘的
+  `summary.json` 等是只读历史，不作 `--out` 目标）：
+
+```sh
+TMP=$(mktemp -d)
+PYTHONHASHSEED=0 python3 -B results/dioval/acceptance/run.py --out "$TMP/acceptance-summary.json"
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q01" --only 1
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q02" --only 2
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q03" --only 3
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q04" --only 4
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q05" --only 5
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q06" --only 6
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q07" --only 7
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q08" --only 8
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q09" --only 9
+python3 -B benchmarks/diophantine_benchmark.py --out "$(mktemp -d)/q10" --only 10
+```
+
+上行十题命令默认不带 `--discover`；discover 口径逐行加 `--discover`，
+其余不变。
 
 关闭 `--discover` 只关闭发现模式，不等于回到旧基线逐项相同。
 `qrep` 由另一个独立显式开关（`--experimental-qrep`）开启，两者默认关闭且互斥。

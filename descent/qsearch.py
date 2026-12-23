@@ -60,10 +60,11 @@ class _SubtreeBudget(Exception):
 _DEFAULT_EXIST_CANDIDATES = 48
 _DEFAULT_QUANTIFIER_NODES = 256
 # discovery（默认关）单题全局行动配额：原子组合与分类行动总数有界，
-# 行动摘要自然至多 16+4 条，无需另设记录上限；时间另按剩余总截止的
+# 行动摘要自然至多 16+4+4 条，无需另设记录上限；时间另按剩余总截止的
 # 比例切片，不重开总截止。
 _DISC_MAX_ATOM_ACTIONS = 16
 _DISC_MAX_BRANCH_ACTIONS = 4
+_DISC_MAX_AND_REUSE_ACTIONS = 4
 _DISC_MAX_CALLBACKS = 24
 # discovery_omit 单一研究消融（默认 None=全开）：仅允许关闭以下已实现
 # 动作之一，错值/类型/门控不符在 prove 入口明确拒绝。
@@ -233,6 +234,8 @@ class _Prover:
         self._disc_branch_actions = 0
         self._disc_callbacks = 0
         self._disc_local_added = 0
+        self._disc_and_reuse_actions = 0
+        self._joint_trial_depth = 0
         # 本节点新增局部见证成功生成的 exists_intro 节点强引用（有界）：
         # 终局按对象身份与成功证书交集计数，放弃分支的节点不在证书内。
         self._disc_local_nodes = []
@@ -592,6 +595,7 @@ class _Prover:
                 'branch_actions': self._disc_branch_actions,
                 'branch_callbacks': self._disc_callbacks,
                 'local_witnesses_added': self._disc_local_added,
+                'and_reuse_actions': getattr(self, '_disc_and_reuse_actions', 0),
                 'local_used_in_final': local_used,
                 'gated': self._disc_gated, 'errors': self._disc_errors,
                 'time': round(self._disc_time, 6),
@@ -1210,15 +1214,20 @@ class _Prover:
                 inst = body
                 for var, w in zip(chain, tup):
                     inst = subst(inst, var, w)
-                for p in self.search(gamma, params, inst, depth + 1, path):
-                    node = p
-                    for var, w, dproof in zip(reversed(chain), reversed(tup),
-                                              reversed(dproofs)):
-                        node = {'rule': 'exists_intro', 'witness': poly_to_json(w),
-                                'proof': node}
-                        if dproof is not None:
-                            node['domain_proof'] = dproof
-                    return node, used
+                self._joint_trial_depth = getattr(
+                    self, '_joint_trial_depth', 0) + 1
+                try:
+                    for p in self.search(gamma, params, inst, depth + 1, path):
+                        node = p
+                        for var, w, dproof in zip(reversed(chain), reversed(tup),
+                                                  reversed(dproofs)):
+                            node = {'rule': 'exists_intro', 'witness': poly_to_json(w),
+                                    'proof': node}
+                            if dproof is not None:
+                                node['domain_proof'] = dproof
+                        return node, used
+                finally:
+                    self._joint_trial_depth -= 1
         return None, used
 
     @staticmethod
@@ -2037,12 +2046,170 @@ class _Prover:
             self.deadline = saved_deadline
             self._disc_time += time.monotonic() - now
 
+    @staticmethod
+    def _pure_atom_conj(f):
+        """纯原子/合取形状：Atom 或嵌套 And 的原子叶（无量词/谓词/析取）。
+
+        复用新支只在此形状上启动：目标侧为纯原子时增广搜索至多付
+        原子层行动，不会为帮助侧启动 Exists 见证枚举烧尽全局候选，
+        避免左侧恒假/无关时新支堵死外层其他分支（如 Or 右支）。
+        """
+        if isinstance(f, Atom):
+            return True
+        if isinstance(f, And):
+            return _Prover._pure_atom_conj(f.left) \
+                and _Prover._pure_atom_conj(f.right)
+        return False
+
+    @staticmethod
+    def _atom_conj_const(f, value):
+        """纯原子合取的常量真/假判定（任一合取叶常量假即整体假）。"""
+        if isinstance(f, Atom):
+            return qcheck._holds_const(f.p, f.op, f.modulus) is value
+        if isinstance(f, And):
+            if value:
+                return _Prover._atom_conj_const(f.left, value) \
+                    and _Prover._atom_conj_const(f.right, value)
+            return _Prover._atom_conj_const(f.left, value) \
+                or _Prover._atom_conj_const(f.right, value)
+        return False
+
+    def _and_reuse_direction_ok(self, gamma, params, help_f, other_f):
+        """复用方向的对称便宜门控（不依赖证明本身，不启动新搜索）。
+
+        两侧须为纯原子/合取形状、共享自由变量、无常量假一侧且帮助
+        侧非常量真；帮助公式不在 gamma 中（原搜索已能直接用）且其
+        自由变量在当前作用域内（cut 核验要求）。左右两个方向共用
+        本函数，只交换 help_f/other_f。
+        """
+        if help_f in gamma:
+            return False
+        if not self._pure_atom_conj(help_f) \
+                or not self._pure_atom_conj(other_f):
+            return False
+        if not set(free_vars(help_f)) <= set(params):
+            return False
+        if self._atom_conj_const(help_f, True) \
+                or self._atom_conj_const(help_f, False) \
+                or self._atom_conj_const(other_f, False):
+            return False
+        return bool(set(free_vars(help_f)) & set(free_vars(other_f)))
+
+    def _and_reuse_helpable(self, gamma, params, help_f, help_proof, other_f):
+        """复用先证子目标作 cut 前提的适用性（子目标左右两侧对称）。
+
+        在对称方向门控之上再查实际证明：非空且非假设型平凡证明。
+        任一不合即放弃本方向，绝不为无用方向做量词枚举。
+        """
+        if help_proof is None:
+            return False
+        if isinstance(help_proof, dict) and help_proof.get('rule') == 'assumption':
+            return False
+        return self._and_reuse_direction_ok(gamma, params, help_f, other_f)
+
+    def _and_reuse_finish(self, gamma, params, goal, depth, path, token,
+                          help_f, help_proof, other_f, direction, make_then):
+        """增广搜索另一侧并拼装 cut+and_intro（左右方向共用一段）。
+
+        针对每个候选子证明拼 then 节点后，先以 _Verifier(qrep=False)
+        在原 gamma/params/goal 自检；自检失败只丢该候选继续。自检
+        成功后复查总截止：已过期则丢弃该迟到候选并上抛 _Timeout
+        （不入证、不记使用）。成功才记 and_reuse 行动记录并 yield。
+        预算/超时/子树异常原样上抛，无产出时正常结束不吞其他分支。
+        """
+        for other_proof in self.search(gamma + (help_f,), params, other_f,
+                                       depth + 1, path | {token}):
+            node = {'rule': 'cut', 'formula': formula_to_json(help_f),
+                    'proof': help_proof, 'then': make_then(other_proof)}
+            try:
+                qcheck._Verifier(self.domain, self.descent_rules,
+                                 qrep=False).verify_node(node, gamma, params, goal)
+            except ValueError:
+                continue
+            if isinstance(self.deadline, (int, float)) \
+                    and not isinstance(self.deadline, bool) \
+                    and time.monotonic() > self.deadline:
+                raise _Timeout()
+            self._disc_append(
+                {'kind': 'and_reuse', 'direction': direction,
+                 'formula': formula_to_json(help_f)}, node)
+            yield node
+            return
+
+    def _and_reuse(self, gamma, params, goal, depth, path, first_left):
+        """合取失败后的有界中间结论复用（仅 discovery+compose）。
+
+        常规 And 两侧独立搜索已失败时，复用首次成功的子证明作 cut
+        前提再搜另一侧：左先证供右用（first_left 由常规循环捕获，不重
+        搜整树）；左从未成功时才反向搜右一次取首次证明供左用。构造
+        cut+and_intro 后先以 _Verifier(qrep=False) 在原 gamma/params/
+        goal 自检，失败只放弃本方向。预算/超时/子树异常原样上抛，
+        本方法无产出时调用方 search 继续其余分支（不吞其他路线）。
+        见证试探期（挂起/分类深度/联合见证实例搜索）不进入，避免在
+        逐候选实例上改变原有预算口径；总行动配额见
+        _DISC_MAX_AND_REUSE_ACTIONS，path 令牌防同公式循环。两侧形状
+        只限纯原子/合取，反向搜索右侧前先做共用的对称方向门控
+        （_and_reuse_direction_ok），不合直接返回，不启动量词见证
+        枚举；拼装自检与截止复查见 _and_reuse_finish。
+        """
+        if not self.discovery or not self.discovery_compose:
+            return
+        if self._disc_suspend or self._disc_branch_depth \
+                or getattr(self, '_joint_trial_depth', 0):
+            return
+        token = ('andreuse', goal)
+        if token in path:
+            return
+        if getattr(self, '_disc_and_reuse_actions', 0) \
+                >= _DISC_MAX_AND_REUSE_ACTIONS:
+            return
+        # 左先证 -> 右：复用常规循环捕获的首次左证明，不重搜左侧。
+        if first_left is not None:
+            if not self._and_reuse_helpable(
+                    gamma, params, goal.left, first_left, goal.right):
+                return
+            self._disc_and_reuse_actions += 1
+            yield from self._and_reuse_finish(
+                gamma, params, goal, depth, path, token,
+                goal.left, first_left, goal.right, 'left_to_right',
+                lambda rp: {'rule': 'and_intro',
+                            'left': {'rule': 'assumption',
+                                     'index': len(gamma)},
+                            'right': rp})
+            return
+        # 右先证 -> 左：常规循环中左侧从未成功、右侧尚未被搜过，此时
+        # 只搜右侧一次取首次证明；不成功即返回，不改其他分支。
+        # 先以共用对称门控（不依赖证明）筛本方向，不合时在搜右侧之
+        # 前直接返回，避免恒假左侧触发右侧量词枚举耗尽候选。
+        if not self._and_reuse_direction_ok(
+                gamma, params, goal.right, goal.left):
+            return
+        self._disc_and_reuse_actions += 1
+        first_right = None
+        for cand in self.search(gamma, params, goal.right, depth + 1, path):
+            first_right = cand
+            break
+        if first_right is None or not self._and_reuse_helpable(
+                gamma, params, goal.right, first_right, goal.left):
+            return
+        yield from self._and_reuse_finish(
+            gamma, params, goal, depth, path, token,
+            goal.right, first_right, goal.left, 'right_to_left',
+            lambda lp: {'rule': 'and_intro', 'left': lp,
+                        'right': {'rule': 'assumption',
+                                  'index': len(gamma)}})
+
     def _intros(self, gamma, params, goal, depth, path):
         if isinstance(goal, And):
+            _first_left = None
             for lp in self.search(gamma, params, goal.left, depth + 1, path):
+                if _first_left is None:
+                    _first_left = lp
                 for rp in self.search(gamma, params, goal.right, depth + 1, path):
                     yield {'rule': 'and_intro', 'left': lp, 'right': rp}
                     return
+            yield from self._and_reuse(gamma, params, goal, depth, path,
+                                       _first_left)
         elif isinstance(goal, Or):
             # 现成假设/显然恒真分支先行（零候选即可命中时不应先走复杂
             # 分支烧尽预算），其次含 Exists/Predicate 的分支；其余分支
@@ -2074,6 +2241,50 @@ class _Prover:
         elif isinstance(goal, Not):
             for p in self.search(gamma + (goal.sub,), params, FalseF(), depth + 1, path):
                 yield {'rule': 'not_intro', 'proof': p}
+                return
+        elif isinstance(goal, Atom) and goal.op == '!=' and goal.modulus == 0 and goal.p:
+            # != 原子无 not_intro 形状：用既有 order_cover 三分
+            # (p=0 ∨ p>0 ∨ -p>0) 桥接。等式支在 gamma+(p=0) 中经
+            # _residue_analyze (ntresidue, 同 gamma 缓存/总截止/赋值
+            # 上限) 得 residue_clash 后 false_elim；两严格支由单前提
+            # atom 组合 (op_ev='>') 推出 !=。组合树须先经核验器自检
+            # 才产出；实数域/无冲突/作用域外变量均不产出，不新增规则。
+            # 本轮仅显式 discovery 启用：默认 (discovery=False) 行为
+            # 不变；分类回调的临时局部截止内不进入（同 _discovery_atom
+            # 的 _disc_branch_depth 门控，避免截断结果污染同 gamma 缓存）。
+            if not self.discovery or self._disc_branch_depth:
+                return
+            if self.domain not in ('integer', 'natural', 'positive'):
+                return
+            if not set(poly_vars(goal.p)) <= set(params):
+                return
+            eq = atom(goal.p, '=')
+            clash, _promos = self._residue_analyze(gamma + (eq,))
+            if clash is None:
+                return
+            pos = atom(goal.p, '>')
+            neg = atom(scale(goal.p, -1), '>')
+            right_or = Or(pos, neg)
+            gi = len(gamma)
+
+            def _strict():
+                return {'rule': 'atom', 'evidence': {
+                    'method': 'combination',
+                    'terms': [{'ref': gi + 1, 'coeff': '1'}],
+                    'squares': [], 'offset': '0'}}
+
+            tree = {'rule': 'or_elim', 'formula': formula_to_json(Or(eq, right_or)),
+                    'premise': {'rule': 'order_cover'},
+                    'left': {'rule': 'false_elim', 'proof': clash},
+                    'right': {'rule': 'or_elim', 'formula': formula_to_json(right_or),
+                              'premise': {'rule': 'assumption', 'index': gi},
+                              'left': _strict(), 'right': _strict()}}
+            if _false_ok(tree, gamma, params, self.domain,
+                         self.descent_rules, goal=goal):
+                # 自检耗时后复查总截止：迟到则不产出候选（同 _tick 口径）。
+                if time.monotonic() > self.deadline:
+                    raise _Timeout()
+                yield tree
                 return
         elif isinstance(goal, ForAll):
             e = self.fresh(gamma, params, goal, extra=(goal.var,))
@@ -2147,6 +2358,39 @@ class _Prover:
                                 self._disc_local_added += 1
                         finally:
                             self._disc_time += time.monotonic() - _lw_now
+                    # qwitness_poly 多项式见证：紧随旧池与 qbranch 局部
+                    # 见证之后入池（优先级不变），共用 _local_keys 归因
+                    # 与同一计费循环；仅当仍有可达额度且共享时间未耗尽
+                    # 时生成，子截止取共享剩余与总截止之小，耗时计入
+                    # _disc_time，迟到结果整批丢弃、不计 local_added。
+                    _takeable_now = min(self.exists_budget - local,
+                                        self.witness_budget - self.candidates)
+                    _pw_now = time.monotonic()
+                    _pw_shared = self._disc_time_cap - self._disc_time
+                    _pw_remaining = (inf if self.deadline is None
+                                     else self.deadline - _pw_now)
+                    if _takeable_now > len(_pool) and _pw_shared > 0 \
+                            and _pw_remaining > 0:
+                        _pw_slice = _pw_now + min(_pw_shared, _pw_remaining)
+                        from .qwitness_poly import poly_witnesses as _poly_wit
+                        try:
+                            _poly = _poly_wit(
+                                goal.body, goal.var, params, gamma,
+                                self.domain, deadline=_pw_slice)
+                        finally:
+                            self._disc_time += time.monotonic() - _pw_now
+                        if time.monotonic() <= _pw_slice:
+                            _seen_pw = {tuple(sorted(w.items()))
+                                        for w in _pool}
+                            for _pw in _poly:
+                                _pk = tuple(sorted(_pw.items()))
+                                if _pk in _seen_pw \
+                                        or not self._term_usable(_pw, params):
+                                    continue
+                                _seen_pw.add(_pk)
+                                _local_keys.add(_pk)
+                                _pool.append(_pw)
+                                self._disc_local_added += 1
                 else:
                     _pool = self.witness_candidates(
                         goal.body, goal.var, params, gamma)
@@ -2169,9 +2413,10 @@ class _Prover:
                     local += 1
                     self.candidates += 1
                     _tried.append(dict(w))
+                    _wkey = tuple(sorted(w.items()))
                     _node = self._try_witness(
                         gamma, params, goal, w, depth, path,
-                        local_new=tuple(sorted(w.items())) in _local_keys)
+                        local_new=_wkey in _local_keys)
                     if _node is not None:
                         yield _node
                         return
@@ -2855,7 +3100,12 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     见证遍历内部抑制原子组合调用。与 qrep=True 同时显式启用时明确
     拒绝（拒绝即 unknown，不自动启用任何预设方向）。
     discovery_compose=False 为局部消融：保留相同局部见证、基础组合
-    与直接证据，禁止联合中间事实与分类。stats['discovery'] 按行动
+    与直接证据，禁止联合中间事实与分类。discovery_compose=True 时，
+    常规合取两侧独立搜索失败后另有有界复用（至多 4 次，仅纯原子/
+    合取子目标且共享自由变量、无常量假侧）：复用首次成功的子证明
+    作 cut 前提搜另一侧，拼成 cut+and_intro 并自检；见证试探期内
+    不启动，失败不吞其他分支，预算/超时原样上抛。
+    stats['discovery'] 按行动
     节点与成功证书的对象身份交集区分未触发/失败/实际终局使用，
     并分计证明依赖与探索未用。
 
@@ -2921,7 +3171,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                            'triggered': False, 'status': 'disabled',
                            'atom_actions': 0, 'branch_actions': 0,
                            'branch_callbacks': 0,
-                           'local_witnesses_added': 0,
+                           'local_witnesses_added': 0, 'and_reuse_actions': 0,
                            'local_used_in_final': 0,
                            'gated': 0, 'errors': 0, 'time': 0.0,
                            'final_used': [], 'explored_unused': [],

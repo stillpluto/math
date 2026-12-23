@@ -1,0 +1,43 @@
+{
+  "goal": "forall g. exists h. (2+g+g^2+g^3+3*g^4+g^5)*h=(2+g+g^2+g^3+3*g^4+g^5)*(1+2*(2+g+g^2+g^3+3*g^4+g^5)+(2+g+g^2+g^3+3*g^4+g^5)^2) and h*h=(1+2*(2+g+g^2+g^3+3*g^4+g^5)+(2+g+g^2+g^3+3*g^4+g^5)^2)^2",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "9",
+          "a": "6",
+          "aa": "7",
+          "aaa": "8",
+          "aaaa": "21",
+          "aaaaa": "14",
+          "aaaaaa": "9",
+          "aaaaaaa": "8",
+          "aaaaaaaa": "11",
+          "aaaaaaaaa": "6",
+          "aaaaaaaaaa": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "goal": "y^2!=x^3+7",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "b",
+        "proof": {
+          "rule": "residue_obstruction",
+          "kind": "shift",
+          "source": 0,
+          "assumed_goal": true,
+          "basis": "residue_obstruction: source premise 0 gives (b^2) = (a^3 + 7); adding the constant shift 1 and expanding exactly gives (a^3 + 7)+(1) = (a^2 - 2*a + 4)*(a + 2) and (b^2)+(1) = (1)^2+(b)^2, hence (a^2 - 2*a + 4)*(a + 2) = (1)^2+(b)^2; a^2 - 2*a + 4 > 0 by positive-evidence method sos; a^2 - 2*a + 4 = 3 (mod 4) by mod4-evidence method enum; gcd((1),(b)) = 1 by coprime-evidence method unit_const; a positive integer congruent to 3 (mod 4) has a prime divisor p congruent to 3 (mod 4); p divides a^2 - 2*a + 4 and hence (1)^2+(b)^2, p cannot divide both bases by coprimality, so -1 would be a quadratic residue mod p, impossible for p = 3 (mod 4) by Fermat little theorem; contradiction (the equality of the != goal is assumed)",
+          "factor_a": {
+            "": "4",
+            "a": "-2",
+            "aa": "1"
+          },
+          "square_u": {
+            "": "1"
+          },
+          "square_v": {
+            "b": "1"
+          },
+          "positive": {
+            "method": "sos",
+            "terms": [
+              {
+                "poly": {
+                  "": "-1",
+                  "a": "1"
+                },
+                "coeff": "1"
+              }
+            ],
+            "const": "3"
+          },
+          "coprime": {
+            "method": "unit_const",
+            "which": "u"
+          },
+          "mod4": {
+            "method": "enum",
+            "modulus": "4",
+            "residue": "3",
+            "vars": [
+              "a",
+              "b"
+            ]
+          },
+          "factor_b": {
+            "": "2",
+            "a": "1"
+          },
+          "left": {
+            "bb": "1"
+          },
+          "right": {
+            "": "7",
+            "aaa": "1"
+          },
+          "shift": "1",
+          "product_side": "right"
+        }
+      }
+    }
+  }
+}

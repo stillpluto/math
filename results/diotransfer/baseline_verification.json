@@ -1,0 +1,71 @@
+{
+  "results": [
+    {
+      "id": "DT01",
+      "verified": null,
+      "detail": "no certificate (unknown)"
+    },
+    {
+      "id": "DT02",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT03",
+      "verified": null,
+      "detail": "no certificate (unknown)"
+    },
+    {
+      "id": "DT04",
+      "verified": null,
+      "detail": "no certificate (unknown)"
+    },
+    {
+      "id": "DT05",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT06",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT07",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT08",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT09",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT10",
+      "verified": true,
+      "bound": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT11",
+      "verified": null,
+      "detail": "no certificate (unknown)"
+    },
+    {
+      "id": "DT12",
+      "verified": null,
+      "detail": "no certificate (unknown)"
+    }
+  ]
+}

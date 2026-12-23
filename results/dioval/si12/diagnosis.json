@@ -1,0 +1,42 @@
+{
+  "case_id": "si-12",
+  "goal": "forall a, b: exists k: a^3 - b^3 = (a - b)*k",
+  "given": "",
+  "domain": "natural",
+  "note": "separate single diagnosis; does not alter acceptance first-run summary",
+  "this_tree": {
+    "status": "proved",
+    "verify_qrep_false": true,
+    "elapsed_s": 0.01,
+    "rules": [
+      "atom",
+      "exists_intro",
+      "forall_intro"
+    ],
+    "rule_counts": {
+      "atom": 1,
+      "exists_intro": 1,
+      "forall_intro": 2
+    },
+    "discovery_status": "used_in_final",
+    "discovery_triggered": true,
+    "and_reuse_actions": 0,
+    "local_used_in_final": 1,
+    "exists_intro_witnesses": [
+      {
+        "aa": "1",
+        "ac": "1",
+        "cc": "1"
+      }
+    ],
+    "rule_source": "qwitness_poly local witness (discovery pool, local_used_in_final=1); atom step is polynomial identity a^3-b^3-(a-b)*(a^2+ab+b^2)=0 replayed by qcheck"
+  },
+  "main_518dd25": {
+    "status": "unknown",
+    "cert": false,
+    "discovery_status": "failed",
+    "triggered": true
+  },
+  "sha256_qsearch_this": "2febd46675591903642a65a91afb9e472effb95b0a3cad2c992e13aafd06a151",
+  "sha256_qwitness_poly_this": "f8bd2d5d4580cab577915a36e85cf5af5e1ce339e1ce5c5d4c3d8de8f561f561"
+}

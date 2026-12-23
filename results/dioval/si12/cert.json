@@ -1,0 +1,30 @@
+{
+  "goal": "forall a, b: exists k: a^3 - b^3 = (a - b)*k",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "c",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "a",
+        "proof": {
+          "rule": "exists_intro",
+          "witness": {
+            "aa": "1",
+            "ac": "1",
+            "cc": "1"
+          },
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

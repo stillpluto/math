@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "qcheck_file": "/Users/pluto/math-diounify/descent/qcheck.py",
+    "qcheck_sha256": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8"
+  },
+  "results": [
+    {
+      "id": "DT01",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT02",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT03",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT04",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT05",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT06",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT07",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT08",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT09",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT10",
+      "verified": true,
+      "bound": true,
+      "domain_matches_key": true,
+      "detail": "qcheck.verify returned True"
+    },
+    {
+      "id": "DT11",
+      "verified": null,
+      "bound": null,
+      "domain_matches_key": true,
+      "detail": "no certificate (unknown)"
+    },
+    {
+      "id": "DT12",
+      "verified": null,
+      "bound": null,
+      "domain_matches_key": true,
+      "detail": "no certificate (unknown)"
+    }
+  ]
+}

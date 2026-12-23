@@ -1,0 +1,43 @@
+{
+  "goal": "forall k. exists l. (k+2*k^2+k^4+k^5)*l=(k+2*k^2+k^4+k^5)*(2+3*(k+2*k^2+k^4+k^5)+2*(k+2*k^2+k^4+k^5)^2) and l*l=(2+3*(k+2*k^2+k^4+k^5)+2*(k+2*k^2+k^4+k^5)^2)^2",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "2",
+          "a": "3",
+          "aa": "8",
+          "aaa": "8",
+          "aaaa": "11",
+          "aaaaa": "7",
+          "aaaaaa": "12",
+          "aaaaaaa": "8",
+          "aaaaaaaa": "2",
+          "aaaaaaaaa": "4",
+          "aaaaaaaaaa": "2"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

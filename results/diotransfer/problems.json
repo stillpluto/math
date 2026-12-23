@@ -1,0 +1,17 @@
+{
+  "format": "diotransfer-problems-v1",
+  "problems": [
+    {"id": "DT01", "category": "A_mod", "domain": "integer", "given": "", "goal": "forall a. forall x. forall y. x^2+y^2 != 4*a+3"},
+    {"id": "DT02", "category": "A_mod", "domain": "integer", "given": "", "goal": "forall a. forall x. forall y. forall z. x^2+y^2+z^2 != 4*a+3"},
+    {"id": "DT03", "category": "A_mod", "domain": "integer", "given": "", "goal": "forall a. forall x. forall y. x^2+y^2 != 8*a+6"},
+    {"id": "DT04", "category": "A_mod", "domain": "integer", "given": "", "goal": "forall a. forall x. forall y. x^3+y^3 != 9*a+5"},
+    {"id": "DT05", "category": "B_nested", "domain": "integer", "given": "", "goal": "forall n. exists x. exists y. (x+y=2*n ∧ y-x=2 ∧ (x<y -> x=n-1))"},
+    {"id": "DT06", "category": "B_nested", "domain": "natural", "given": "", "goal": "forall n. exists x. exists y. (x*y=n ∧ x+y=n+1 ∧ (x=1 -> y=n))"},
+    {"id": "DT07", "category": "B_nested", "domain": "integer", "given": "", "goal": "forall n. exists x. exists y. (x+y=2*n+1 ∧ y=x ∧ (y>=0 -> x>=0))"},
+    {"id": "DT08", "category": "B_nested", "domain": "integer", "given": "", "goal": "forall n. exists x. exists y. (x+y=n ∧ x*y=n ∧ x<=y ∧ (x>=0 -> y>=0))"},
+    {"id": "DT09", "category": "C_witness_highparam", "domain": "integer", "given": "", "goal": "forall n. exists x. x^2=n^4+2*n^2+1"},
+    {"id": "DT10", "category": "C_witness_highparam", "domain": "integer", "given": "", "goal": "forall n. exists x. 2*x=2*n^3+4*n^2-2"},
+    {"id": "DT11", "category": "C_witness_highparam", "domain": "integer", "given": "", "goal": "forall n. exists x. x^2=n^4+2*n^2+2"},
+    {"id": "DT12", "category": "C_witness_highparam", "domain": "integer", "given": "", "goal": "forall n. exists x. x^2=4*n^6+3"}
+  ]
+}

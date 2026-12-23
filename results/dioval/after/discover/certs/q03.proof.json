@@ -1,0 +1,132 @@
+{
+  "goal": "x^2+y^2!=n",
+  "given": "4|n-3",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "b",
+        "proof": {
+          "rule": "or_elim",
+          "formula": {
+            "kind": "or",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "aa": "1",
+                "bb": "1",
+                "n": "-1"
+              },
+              "op": "=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "or",
+              "left": {
+                "kind": "atom",
+                "poly": {
+                  "aa": "1",
+                  "bb": "1",
+                  "n": "-1"
+                },
+                "op": ">",
+                "modulus": 0
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "aa": "-1",
+                  "bb": "-1",
+                  "n": "1"
+                },
+                "op": ">",
+                "modulus": 0
+              }
+            }
+          },
+          "premise": {
+            "rule": "order_cover"
+          },
+          "left": {
+            "rule": "false_elim",
+            "proof": {
+              "rule": "residue_clash",
+              "enum_modulus": 4,
+              "vars": [
+                "a",
+                "b",
+                "n"
+              ],
+              "premises": [
+                0,
+                1
+              ]
+            }
+          },
+          "right": {
+            "rule": "or_elim",
+            "formula": {
+              "kind": "or",
+              "left": {
+                "kind": "atom",
+                "poly": {
+                  "aa": "1",
+                  "bb": "1",
+                  "n": "-1"
+                },
+                "op": ">",
+                "modulus": 0
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "aa": "-1",
+                  "bb": "-1",
+                  "n": "1"
+                },
+                "op": ">",
+                "modulus": 0
+              }
+            },
+            "premise": {
+              "rule": "assumption",
+              "index": 1
+            },
+            "left": {
+              "rule": "atom",
+              "evidence": {
+                "method": "combination",
+                "terms": [
+                  {
+                    "ref": 2,
+                    "coeff": "1"
+                  }
+                ],
+                "squares": [],
+                "offset": "0"
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "combination",
+                "terms": [
+                  {
+                    "ref": 2,
+                    "coeff": "1"
+                  }
+                ],
+                "squares": [],
+                "offset": "0"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

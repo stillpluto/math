@@ -1,0 +1,43 @@
+{
+  "goal": "forall y. exists z. (2+3*y+3*y^2+2*y^3+2*y^4+y^5)*z=(2+3*y+3*y^2+2*y^3+2*y^4+y^5)*(3+(2+3*y+3*y^2+2*y^3+2*y^4+y^5)^2) and z*z=(3+(2+3*y+3*y^2+2*y^3+2*y^4+y^5)^2)^2",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "7",
+          "a": "12",
+          "aa": "21",
+          "aaa": "26",
+          "aaaa": "29",
+          "aaaaa": "28",
+          "aaaaaa": "22",
+          "aaaaaaa": "14",
+          "aaaaaaaa": "8",
+          "aaaaaaaaa": "4",
+          "aaaaaaaaaa": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

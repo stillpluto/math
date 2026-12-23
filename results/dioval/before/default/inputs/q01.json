@@ -1,0 +1,13 @@
+{
+  "id": 1,
+  "name": "裴蜀定理（二元一次丢番图方程可解性定理）",
+  "original_statement": "对任意整数 a、b、c，其中 a、b 不全为零，存在整数 x、y 使得 ax+by=c，当且仅当 gcd(a,b) 整除 c。",
+  "domain": "integer",
+  "given": [
+    "a!=0 ∨ b!=0"
+  ],
+  "goal": "((exists x: exists y: a*x+b*y=c) => gcd(a,b)|c) ∧ (gcd(a,b)|c => exists x: exists y: a*x+b*y=c)",
+  "formal_complete_expression": true,
+  "note": "",
+  "mode": "default"
+}

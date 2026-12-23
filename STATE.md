@@ -1,9 +1,10 @@
 # 研究状态（默认搜索与表示法实验分离）
 
-本轮统一交付基线为 `main@b3f6d42522c5a1ea47a26be982ff0892b20707b5`
-（discoverycheck 树，含 projcost 的 `qsearch.py` 调度变更）；
-下文「里程碑测量」各批与历史快照的基线
-`main@8e7ebda59e489cab8f50604bdd6e88010f3e5e87` 为更早时期，
+本轮统一交付基线为 `main@518dd25fbae136ed2275a6e279402f419450ef89`
+（最终整合冻结于此基线之上：`qsearch.py=2febd466…a151`、
+`qwitness_poly.py=f8bd2d5d…f561`）；
+`main@b3f6d42522c5a1ea47a26be982ff0892b20707b5`（含 projcost 调度变更）
+与下文「里程碑测量」各批、`main@8e7ebda5…` 均为更早时期的历史基线，
 两时期的数字不合并、不相加。
 当前代码以本树冻结文件为准：可信内核 `nt-kernel/quantified-1.8.1`
 （[descent/frozen.py](descent/frozen.py)），接口版本与冻结散列见该文件。
@@ -53,6 +54,25 @@
   见 [direction-scheduling.md](reports/direction-scheduling.md)、
   [direction-integration-v2.md](reports/direction-integration-v2.md)
   与 [projcost.md](reports/projcost.md)。
+- 最终整合（统一树冻结散列 `qsearch.py=2febd466…a151`、
+  `qwitness_poly.py=f8bd2d5d…f561`，算法未再改动）：固定十题默认
+  **4/10 不变**，`--discover` **3→4**，唯一变化第 3 题 UNKNOWN→PROVED
+  （显式 discovery 模桥接恢复），第 2/5/6 题仍未决且第 5 题仅单步、
+  未计完全成功（见 [dioval.md](reports/dioval.md)）；12 题迁移集
+  7→10、新增 3 题均为该模桥接，diotransfer 原报告中“按
+  `not_triggered` 归因为基础路径”与“changed 为 0”的措辞在此更正：
+  status 只跟踪行动集合，模桥接非行动记录，changed 应为 3
+  （见 [diotransfer.md](reports/diotransfer.md) 集成复跑节与本页口径）；
+  受控公开开发对照（非盲测）主干 0→集成版 8。I/K/N 102 本轮复跑
+  39 证、16 否、47 未决（55 条新进程重放全过），逐题差异仅新增 si-12；
+  si-12 一次性单独诊断（主干 UNKNOWN、本树 PROVED 且逐步核验通过）
+  见 `results/dioval/si12/`，不改首跑分数。复现命令一律写
+  `mktemp` 新路径，历史落盘只读，见 [README](README.md)。
+- 第 2/5/6 题分解诊断（仅诊断、非完整证明，见
+  [diogaps.md](reports/diogaps.md)）：完整题与自然顶层合取子目标
+  各测 10 秒，第 2 题两方向均未决；第 5 题仅单步，正性与方程不变
+  两支已新进程重放通过，但严格下降支 `3xy-z<z` 未证；第 6 题
+  sub2/sub3 两支超时、sub1 快速穷尽。
 - L、P 两组保持未测。预设表示法与用户挑战明确隔离。收尾真实复验
   （[directions-milestone-check.md](reports/directions-milestone-check.md)）中，
   第十题原串在默认入口与 `--discover` 下均为 `UNKNOWN`
@@ -233,10 +253,14 @@
   采纳标准、新增机制数 0；固定臂与 local 非单因素（products 参数
   不同）、11 题原链非仿射，不能推断构造整体无效。首跑冻结后执行方
   的额外复跑不可审计、不计分，仅采信首跑（[trialjudge.md](reports/trialjudge.md) §8）。
-- 下一轮可根据上列已记录缺口取舍：估计误差与深层嵌套记账、构造
-  的适用范围隔离仍是缺口；自动提炼方向在独立新结构上对比「直接
-  见证生成」与「引理提炼」两条路线，衡量复用独有增益，而不是扩大
-  未经同额对照的机制并集。
+- 下一轮建议：先利用上列已测缺口取舍（估计误差与深层嵌套记账、构造
+  的适用范围隔离仍是缺口）。第 9 题已在本轮十题测量中实测未决
+  （默认与 discover 均 UNKNOWN，见当前状态摘要的最终整合条），
+  不再当未测题；自动提炼方向在独立新结构上对比「直接见证生成」
+  与「引理提炼」两条路线，衡量复用独有增益，而不是扩大未经同额
+  对照的机制并集，并推广有序乘积/严格不等式处理与一般
+  因式分解子目标（[diogaps.md](reports/diogaps.md)：第 5 题单步
+  严格下降支未证、第 6 题两支超时），并继续以同额对照衡量独有增益。
 
 ## 证据与复现
 
@@ -250,14 +274,15 @@ python3 -B -m unittest tests.test_discovery_cli tests.test_qproject tests.test_d
 git diff --check
 ```
 
-里程碑公开验收复验（本树 projcost 调度版）可直接复制执行，
-输出显式写到临时新目录，不覆盖既有记录（口径见
-[directions-milestone-check.md](reports/directions-milestone-check.md)
-与 [discoverycheck.md](reports/discoverycheck.md)）：
+里程碑公开验收复验（统一树冻结版）可直接复制执行，
+输出显式写到 `mktemp` 新路径，不覆盖既有记录
+`results/dioval/acceptance/summary.json`（只读历史；旧 projcost
+调度版记录见 [directions-milestone-check.md](reports/directions-milestone-check.md)
+与 [discoverycheck.md](reports/discoverycheck.md)，仅作溯源）：
 
 ```bash
 TMP=$(mktemp -d)
-PYTHONHASHSEED=0 python3 -B results/projcost/acceptance/run.py --out "$TMP/milestone-check-summary.json"
+PYTHONHASHSEED=0 python3 -B results/dioval/acceptance/run.py --out "$TMP/acceptance-summary.json"
 ```
 
 旧版复现另行标注：在 `b3f6d425…` 干净归档树中运行其
@@ -265,6 +290,7 @@ PYTHONHASHSEED=0 python3 -B results/projcost/acceptance/run.py --out "$TMP/miles
 `qsearch.py`），不在本树运行，输出同样写新临时路径：
 
 ```bash
+TMP=$(mktemp -d)
 OLD=$(mktemp -d)
 git archive b3f6d42522c5a1ea47a26be982ff0892b20707b5 | tar -x -C "$OLD"
 PYTHONHASHSEED=0 python3 -B "$OLD/results/directions/milestone-check/run.py" --out "$TMP/milestone-check-old-summary.json"

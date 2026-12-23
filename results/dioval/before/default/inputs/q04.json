@@ -1,0 +1,11 @@
+{
+  "id": 4,
+  "name": "费马大定理 n=4 情形",
+  "original_statement": "不存在正整数 x、y、z 使得 x⁴+y⁴=z⁴。",
+  "domain": "positive",
+  "given": [],
+  "goal": "x^4+y^4!=z^4",
+  "formal_complete_expression": true,
+  "note": "",
+  "mode": "default"
+}

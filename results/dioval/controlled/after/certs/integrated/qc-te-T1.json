@@ -1,0 +1,41 @@
+{
+  "goal": "forall c. exists d. (2*c+c^2+c^5)*d=(2*c+c^2+c^5)*(1+(2*c+c^2+c^5)+(2*c+c^2+c^5)^2) and d*d=(1+(2*c+c^2+c^5)+(2*c+c^2+c^5)^2)^2",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "1",
+          "a": "2",
+          "aa": "5",
+          "aaa": "4",
+          "aaaa": "1",
+          "aaaaa": "1",
+          "aaaaaa": "4",
+          "aaaaaaa": "2",
+          "aaaaaaaaaa": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

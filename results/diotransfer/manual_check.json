@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "n": 12,
+  "checks": {
+    "DT01": "residue-exhaustive mod 4 over ['a', 'x', 'y']: never 0",
+    "DT02": "ground counterexample evaluates the goal to False",
+    "DT03": "residue-exhaustive mod 8 over ['a', 'x', 'y']: never 0",
+    "DT04": "residue-exhaustive mod 9 over ['a', 'x', 'y']: never 0",
+    "DT05": "witnesses {'x': 'n-1', 'y': 'n+1'} verified in formula for n in sample",
+    "DT06": "witnesses {'x': '1', 'y': 'n'} verified in formula for n in sample",
+    "DT07": "outer {'n': 0}: no witness in [-30,30] brute box (analytic basis in key)",
+    "DT08": "outer {'n': 1}: no witness in [-30,30] brute box (analytic basis in key)",
+    "DT09": "witnesses {'x': 'n**2+1'} verified in formula for n in sample",
+    "DT10": "witnesses {'x': 'n**3+2*n**2-1'} verified in formula for n in sample",
+    "DT11": "outer {'n': 0}: no witness in [-30,30] brute box (analytic basis in key)",
+    "DT12": "outer {'n': 0}: no witness in [-30,30] brute box (analytic basis in key); residue-exhaustive mod 4 confirms no solution"
+  }
+}
