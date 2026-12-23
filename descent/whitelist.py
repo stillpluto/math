@@ -29,6 +29,7 @@ RULES = {
     'kernel_descent': ('E2', '分支中正整数方程的通用递降子证书'),
     'residue_obstruction': ('E2', '互素二次型的模四或模八非剩余因子障碍'),
     'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
+    'recursive_witness': ('E2', '自然数良序归纳（stride 步长归纳/radix 强归纳，含 n=l 自环步）+仿射矩阵传播的精确等式线性组合与非负组合（平移非负余量、旧不等式含上界原子）；仅自然/正域，基例精确代入，步步形式证明，见 descent/qrecurrence.py'),
     'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
     **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
         'assumption', 'false_elim', 'and_intro', 'and_elim_left', 'and_elim_right',

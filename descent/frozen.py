@@ -1,5 +1,14 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+解冻（通用递归见证）：qcheck 新增 recursive_witness 规则，核验实现在
+新模块 qrecurrence.py（纳入 KERNEL_FILES）；whitelist 同步登记 E2。
+解冻理由与复测见 reports/recursive-witnesses.md；
+依据见 qrecurrence.py 模块 docstring 与 tests/test_qrecurrence.py。
+核验器与搜索端完全独立：基例精确代入，步步用不依赖样本的仿射矩阵
+恒等式/非负组合重放，不比对任何固定递推答案。单纯形与 qlinear.solve
+只作候选提议：LP 最优时从基变量抽点并用原始行列直接验证，等式系数
+按原多项式独立复算比对后才接受（qlinear.py 纳入 KERNEL_FILES）。
+
 解冻（通用整数构造）：qcheck 新增 divides_elim（整除定义提取商）与
 euclid_facts（带余除法+第二分量良序归纳引入任意整数对行约化事实的
 续延规则）两条 E2 规则，核验实现在新模块 qeuclid.py（纳入
@@ -48,7 +57,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/poly-euclid-1.0'
+KERNEL_VERSION = 'nt-kernel/recursive-witness-1.1'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
@@ -76,6 +85,8 @@ KERNEL_FILES = [
     'descent/qformula.py',
     'descent/qcheck.py',
     'descent/qeuclid.py',
+    'descent/qlinear.py',
+    'descent/qrecurrence.py',
     'descent/qroots.py',
     'descent/qresidue.py',
     'descent/qorder.py',
@@ -107,14 +118,16 @@ KERNEL_HASHES = {
     'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
     'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
     'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
-    'descent/whitelist.py': '7a8d08e34552a3a9a80dddbdbfa725937b06ffe3e9784c6daa3ea6e2d044104e',
+    'descent/whitelist.py': 'b69f2370de6a92e2fde52d9fdafdd33b196e08290eef17aeabcbc720b252507b',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': '1cf1eec1249f5b2bd66665fafb39efcc8a2472823eb34115ffa89508780bdfa6',
+    'descent/qcheck.py': 'ee338b64a6047239af7b6b9e7887958de2051aa08e9defd3266ea64c1cb96425',
     'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
+    'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
+    'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',
     'descent/qroots.py': '9b94d6c839a1bb6691aeb5f076679dcdbbcfb7d1eba711465190783a3901b43a',
     'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',

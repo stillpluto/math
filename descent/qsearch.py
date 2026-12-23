@@ -13,7 +13,7 @@ from string import ascii_letters
 
 from .qjoint import joint_witnesses
 from .qlinear import solve as _solve
-from .statement import DOMAINS, ONE, add, mono, mul, power, scale
+from .statement import DOMAINS, ONE, TooLarge, add, mono, mul, power, scale
 from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
                        Predicate, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
                        parse_formula, parse_given, poly_to_json, poly_vars, prepare, subst)
@@ -1685,13 +1685,29 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
 
 def prove(goal, given='', domain='integer', time_budget=10.0, *,
           node_budget=2048, witness_budget=96, exists_budget=None,
-          quantifier_budget=None, descent_rules=None):
+          quantifier_budget=None, descent_rules=None,
+          recurrence=True, recurrence_budget=None):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
-    node/witness 预算不会放大它们。熔断只剪枝该节点/子树并回溯。"""
+    node/witness 预算不会放大它们。熔断只剪枝该节点/子树并回溯。
+
+    recurrence 为原搜索返回 unknown 后且总时间有余时的补救式递归
+    见证搜索（默认开启，可调用时关闭消融）：其时间片不超过剩余
+    时间与 recurrence_budget（默认上限 3 秒）中的较小者，不放大
+    原全局/单节点预算；调用者任一预算显式小于默认值时不启动递归
+    补救（reason='explicit_budget_small'），候选计数独立记在
+    stats['recurrence']。
+    递归搜索失败只是 UNKNOWN 侧信息，不构成反例；候选证书仍须经
+    qcheck.verify 最终核对才可返回 proved。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
+             'recurrence': {'attempted': False, 'reason': 'not_started',
+                            'mode': None, 'k': None, 'transforms': 0,
+                            'base_attempts': 0, 'fit_attempts': 0,
+                            'relation_attempts': 0,
+                            'relation_status': 'not_run',
+                            'time': 0.0},
              'exists_nodes': 0,
              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
                                if exists_budget is None else exists_budget),
@@ -1721,6 +1737,17 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         if quantifier_budget is not None and (type(quantifier_budget) is not int
                                               or quantifier_budget < 1):
             raise ValueError('quantifier_budget 必须是正整数或 None')
+        if type(recurrence) is not bool:
+            raise ValueError('recurrence 应为 bool')
+        if recurrence_budget is not None:
+            if type(recurrence_budget) is bool:
+                raise ValueError('recurrence_budget 应为正数或 None')
+            try:
+                _rb = float(recurrence_budget)
+            except (TypeError, ValueError):
+                raise ValueError('recurrence_budget 应为正数或 None') from None
+            if not isfinite(_rb) or _rb <= 0:
+                raise ValueError('recurrence_budget 应为正数或 None')
         encoded, premises, _ = compile_context(goal, given)
         goal_f = parse_formula(encoded)
         given_fs = parse_given(premises)
@@ -1768,6 +1795,61 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             stats['reason'] = '内部核验未通过，放弃该证书'
         except ValueError as e:
             stats['reason'] = f'内部核验未通过，放弃该证书：{e}'
+    # 原搜索未给出经核验的证明时，在剩余总时间内做独立限额的递归
+    # 见证补救搜索；不适用情形快速跳过，搜索失败不构成反例。
+    rec = stats['recurrence']
+    if not recurrence:
+        rec['reason'] = 'disabled'
+    elif time.monotonic() >= deadline:
+        rec['reason'] = 'no_time_remaining'
+    elif domain not in ('natural', 'positive'):
+        rec['reason'] = 'inapplicable:domain'
+    elif gamma or params:
+        # gamma/params 非空时契约不适用：不得丢弃前提另行搜索，
+        # 明确记录后快速回退，不把无解当反例。
+        rec['reason'] = 'inapplicable:params_present'
+    elif (node_budget < 2048 or witness_budget < 96
+          or (exists_budget is not None
+              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
+          or (quantifier_budget is not None
+              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
+        # 调用者显式设了小于默认的预算：保留其语义，不以附加递归
+        # 搜索越过该上限（时间预算另由子截止控制）。
+        rec['reason'] = 'explicit_budget_small'
+    else:
+        from . import qrecsearch
+        _cap = 3.0 if recurrence_budget is None else float(recurrence_budget)
+        _now = time.monotonic()
+        _sub_deadline = min(deadline, _now + _cap)
+        _rec_stats = {}
+        _rec_start = time.monotonic()
+        try:
+            _node = qrecsearch.search(wrapped, domain, deadline=_sub_deadline,
+                                      stats=_rec_stats)
+        except TooLarge as _err:
+            # 真实超界保守回退：记 reason 后按 UNKNOWN 路径继续，
+            # 不把超界冒充证明/反例；普通逻辑错误不捕获、照常冒出。
+            rec.update(_rec_stats)
+            rec['attempted'] = True
+            rec['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
+            _node = None
+        else:
+            rec.update(_rec_stats)
+        rec['time'] = time.monotonic() - _rec_start
+        if _node is not None:
+            _cert = {'goal': goal, 'given': given, 'domain': domain,
+                     'proof': {'kind': 'proved', 'tree': _node}}
+            try:
+                if qcheck.verify(goal, _cert, given=given, domain=domain,
+                                 descent_rules=descent_rules) is True:
+                    _sync()
+                    stats.update({'time': time.monotonic() - start,
+                                  'reason': 'proved'})
+                    return {'status': 'proved', 'certificate': _cert,
+                            'stats': stats}
+                rec['reason'] = 'verify_failed:内部核验未通过'
+            except ValueError as _err:
+                rec['reason'] = f'verify_failed:{_err}'
     # 失败见证不是反例：只接受经核验的具体赋值
     if not stats['reason'] and time.monotonic() < deadline:
         ccert = _counterexample(goal, given, domain, goal_f, given_fs, deadline)

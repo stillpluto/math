@@ -1,0 +1,1202 @@
+{
+  "schema": "recursive-witnesses-results/1",
+  "base_head": "a4f6d503adcd9e513719f1e2a28848e1de69ca9b",
+  "frozen_inputs_sha256": "2d24c2d3a369fad7c692fcecaa1ad7aeb435e15cce91d3b448b0ae86ff6a4eb6",
+  "budget": {
+    "time_budget_s": 10.0,
+    "node_budget": 2048,
+    "witness_budget": 96,
+    "exists_budget": "library default",
+    "quantifier_budget": "library default"
+  },
+  "problems": [],
+  "frozen": {
+    "kernel_version": "nt-kernel/recursive-witness-1.1",
+    "verify_frozen_mismatches": [],
+    "kernel_hashes": {
+      "descent/qrecurrence.py": "a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3",
+      "descent/qcheck.py": "ee338b64a6047239af7b6b9e7887958de2051aa08e9defd3266ea64c1cb96425",
+      "descent/whitelist.py": "b69f2370de6a92e2fde52d9fdafdd33b196e08290eef17aeabcbc720b252507b",
+      "descent/qlinear.py": "eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c"
+    }
+  },
+  "tests": {
+    "ran": 72,
+    "result": "OK",
+    "exit_code": 0,
+    "scope": "tests.test_qrecsearch tests.test_qrecurrence",
+    "previous_full_directed_ran": 183
+  },
+  "evaluate_certificate_entry": "descent.qrecsearch.evaluate_certificate(cert, n_value, max_steps=10000)",
+  "cases": [
+    {
+      "case_id": "main-01",
+      "expected": "true",
+      "domain": "integer",
+      "goal": "((exists x: exists y: a*x+b*y=c) => gcd(a,b)|c) ∧ (gcd(a,b)|c => exists x: exists y: a*x+b*y=c)",
+      "given": [
+        "a!=0 ∨ b!=0"
+      ],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 6,
+          "nodes": 71,
+          "time_s": 5.662646334036253,
+          "elapsed_s": 5.732
+        },
+        "cli": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 5.712
+        }
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 6,
+          "nodes": 71,
+          "time_s": 5.7303904999862425,
+          "elapsed_s": 5.796
+        },
+        "cli": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 5.806
+        }
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 6,
+          "nodes": 71,
+          "time_s": 5.619704417011235,
+          "elapsed_s": 5.678
+        },
+        "cli": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 5.715
+        },
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 6,
+        "nodes": 71,
+        "time_s": 5.7066201670095325,
+        "elapsed_s": 5.709052208985668,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "main-09",
+      "expected": "true",
+      "domain": "positive",
+      "goal": "exists x: exists y: x^2-D*y^2=1",
+      "given": [
+        "forall t: D!=t^2"
+      ],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 1371,
+          "time_s": 2.4393000000272878,
+          "elapsed_s": 2.504
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 2.475
+        }
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 1371,
+          "time_s": 2.3900701659731567,
+          "elapsed_s": 2.456
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 2.561
+        }
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 1371,
+          "time_s": 2.386198416003026,
+          "elapsed_s": 2.44
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 2.445
+        },
+        "recurrence": {
+          "attempted": false,
+          "reason": "inapplicable:params_present",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 1371,
+        "time_s": 2.3617811250151135,
+        "elapsed_s": 2.3621049170033075,
+        "recurrence_reason": "disabled"
+      }
+    },
+    {
+      "case_id": "main-10",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 0.027262666961178184,
+          "elapsed_s": 0.091
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 0.102
+        }
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 3.0319645410054363,
+          "elapsed_s": 3.096
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 3.114
+        }
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 0.7178900410071947,
+          "elapsed_s": 0.813
+        },
+        "cli": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": null,
+          "nodes": null,
+          "time_s": null,
+          "elapsed_s": 0.773
+        },
+        "recurrence": {
+          "attempted": true,
+          "reason": "resource_limit",
+          "mode": null,
+          "k": null,
+          "transforms": 277,
+          "base_attempts": 80000,
+          "fit_attempts": 877,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.6904052079771645
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 10,
+        "time_s": 0.005445999966468662,
+        "elapsed_s": 0.005451999953947961,
+        "recurrence_reason": "disabled"
+      }
+    },
+    {
+      "case_id": "mig-div-1",
+      "expected": "true",
+      "domain": "integer",
+      "goal": "exists x: a+b=2*x",
+      "given": [
+        "2|a",
+        "2|b"
+      ],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 1,
+          "nodes": 9,
+          "time_s": 0.38741241599200293,
+          "elapsed_s": 0.45
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 1,
+          "nodes": 9,
+          "time_s": 0.3943554580328055,
+          "elapsed_s": 0.459
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 1,
+          "nodes": 9,
+          "time_s": 0.38871054199989885,
+          "elapsed_s": 0.44
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 1,
+        "nodes": 9,
+        "time_s": 0.36322504095733166,
+        "elapsed_s": 0.36354874999960884,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "mig-nonlin-3",
+      "expected": "true",
+      "domain": "integer",
+      "goal": "exists a: exists b: a+b=5 ∧ a*b=6",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 30,
+          "nodes": 8,
+          "time_s": 0.02514441596576944,
+          "elapsed_s": 0.089
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 30,
+          "nodes": 8,
+          "time_s": 0.024684041971340775,
+          "elapsed_s": 0.089
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 30,
+          "nodes": 8,
+          "time_s": 0.027324417023919523,
+          "elapsed_s": 0.087
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 30,
+        "nodes": 8,
+        "time_s": 0.0010726249893195927,
+        "elapsed_s": 0.0012207920080982149,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "rec-a",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: exists y: 5*x+7*y=35*n+12",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 3,
+          "time_s": 0.0223961669835262,
+          "elapsed_s": 0.084
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 3,
+          "time_s": 0.022868083033245057,
+          "elapsed_s": 0.087
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 3,
+          "time_s": 0.022850625042337924,
+          "elapsed_s": 0.073
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 2,
+        "nodes": 3,
+        "time_s": 0.000794166000559926,
+        "elapsed_s": 0.0009455830440856516,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "rec-b",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: exists y: y^2-x^2=2*n+1 ∧ y=x+1",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 5,
+          "time_s": 0.021971541980747133,
+          "elapsed_s": 0.085
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 5,
+          "time_s": 0.022795124968979508,
+          "elapsed_s": 0.088
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 2,
+          "nodes": 5,
+          "time_s": 0.02314104203833267,
+          "elapsed_s": 0.081
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 2,
+        "nodes": 5,
+        "time_s": 0.0008177499985322356,
+        "elapsed_s": 0.0010212920024059713,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "rec-c",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists q: exists r: n=5*q+r ∧ r<5",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 11,
+          "time_s": 0.026443000009749085,
+          "elapsed_s": 0.089
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 96,
+          "nodes": 11,
+          "time_s": 0.038691415975335985,
+          "elapsed_s": 0.102
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 96,
+          "nodes": 11,
+          "time_s": 0.03382737498031929,
+          "elapsed_s": 0.083
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "found",
+          "mode": "stride",
+          "k": 5,
+          "transforms": 32,
+          "base_attempts": 132,
+          "fit_attempts": 5,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.007102207979187369
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 11,
+        "time_s": 0.004148708016145974,
+        "elapsed_s": 0.004154166032094508,
+        "recurrence_reason": "disabled"
+      },
+      "recursive_witness": {
+        "mode": "stride",
+        "k": 5,
+        "base": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "steps": [
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        ],
+        "certificate": "certs/rec-c-api.proof.json",
+        "certificate_sha256": "54c2ea80d92885610c6dcbc727d0f37a28f553363ae17b3ba3c7893c057535b5",
+        "evaluate_check_ns": [
+          0,
+          1,
+          4,
+          5,
+          17,
+          23,
+          42,
+          100
+        ],
+        "evaluate_original_goals_hold": true
+      }
+    },
+    {
+      "case_id": "rec-d",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: exists y: exists z: x+y=2*n+2 ∧ y+z=2*n+3 ∧ x+z=2*n+1",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 3,
+          "nodes": 7,
+          "time_s": 0.022852999973110855,
+          "elapsed_s": 0.086
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 3,
+          "nodes": 7,
+          "time_s": 0.025569792021997273,
+          "elapsed_s": 0.09
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 3,
+          "nodes": 7,
+          "time_s": 0.025996541022323072,
+          "elapsed_s": 0.079
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 3,
+        "nodes": 7,
+        "time_s": 0.0013606250286102295,
+        "elapsed_s": 0.0016667500021867454,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "rec-e",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: exists y: x+y=3*n ∧ x*y=2*n^2",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 66,
+          "nodes": 10,
+          "time_s": 0.04044670797884464,
+          "elapsed_s": 0.103
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 66,
+          "nodes": 10,
+          "time_s": 0.026782749977428466,
+          "elapsed_s": 0.099
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 66,
+          "nodes": 10,
+          "time_s": 0.026761625020299107,
+          "elapsed_s": 0.077
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": false,
+          "reason": "not_started",
+          "mode": null,
+          "k": null,
+          "transforms": 0,
+          "base_attempts": 0,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.0
+        }
+      },
+      "recurrence_disabled": {
+        "status": "PROVED",
+        "verified": true,
+        "candidates": 66,
+        "nodes": 10,
+        "time_s": 0.004937458026688546,
+        "elapsed_s": 0.005131584010086954,
+        "recurrence_reason": "not_started"
+      }
+    },
+    {
+      "case_id": "rec-f",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: 2*x=n^2+n",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 13,
+          "nodes": 2,
+          "time_s": 0.02228904201183468,
+          "elapsed_s": 0.083
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 13,
+          "nodes": 2,
+          "time_s": 0.029683500004466623,
+          "elapsed_s": 0.094
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 13,
+          "nodes": 2,
+          "time_s": 0.024234957993030548,
+          "elapsed_s": 0.074
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "found",
+          "mode": "stride",
+          "k": 1,
+          "transforms": 1,
+          "base_attempts": 6,
+          "fit_attempts": 1,
+          "relation_attempts": 0,
+          "relation_status": "not_run",
+          "time_s": 0.002218457986600697
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 13,
+        "nodes": 2,
+        "time_s": 0.0009531669784337282,
+        "elapsed_s": 0.0009560420294292271,
+        "recurrence_reason": "disabled"
+      },
+      "recursive_witness": {
+        "mode": "stride",
+        "k": 1,
+        "base": [
+          [
+            0
+          ]
+        ],
+        "steps": [
+          [
+            [
+              1,
+              1,
+              1
+            ]
+          ]
+        ],
+        "certificate": "certs/rec-f-api.proof.json",
+        "certificate_sha256": "b948d36048b4f97193339c1ff78a38927565f2ed2ef19f778db1fe34f0eea9e8",
+        "evaluate_check_ns": [
+          0,
+          1,
+          2,
+          7,
+          13,
+          50,
+          99
+        ],
+        "evaluate_original_goals_hold": true
+      }
+    },
+    {
+      "case_id": "rec-g",
+      "expected": "true",
+      "domain": "natural",
+      "goal": "exists x: exists y: exists z: x^2+y^2=z^2 ∧ z=n^2+2*n+2",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 0.029484458034858108,
+          "elapsed_s": 0.093
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 1.0036362080136314,
+          "elapsed_s": 1.069
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 10,
+          "time_s": 0.2970746249775402,
+          "elapsed_s": 0.349
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "no_recurrence_found",
+          "mode": null,
+          "k": null,
+          "transforms": 10219,
+          "base_attempts": 39546,
+          "fit_attempts": 0,
+          "relation_attempts": 793,
+          "relation_status": "searched",
+          "time_s": 0.2677344169933349
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 10,
+        "time_s": 0.007682833005674183,
+        "elapsed_s": 0.007689124962780625,
+        "recurrence_reason": "disabled"
+      }
+    },
+    {
+      "case_id": "rec-h",
+      "expected": "true",
+      "domain": "positive",
+      "goal": "exists x: exists y: x^2-2*y^2=1 ∧ y>n",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.02571008400991559,
+          "elapsed_s": 0.088
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 1.9266937089851126,
+          "elapsed_s": 1.992
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "PROVED",
+          "verify": "passed",
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.11382683302508667,
+          "elapsed_s": 0.165
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "found",
+          "mode": "stride",
+          "k": 1,
+          "transforms": 2982,
+          "base_attempts": 10000,
+          "fit_attempts": 12,
+          "relation_attempts": 2909,
+          "relation_status": "found",
+          "time_s": 0.08751662500435486
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 9,
+        "time_s": 0.004149250045884401,
+        "elapsed_s": 0.004154416965320706,
+        "recurrence_reason": "disabled"
+      },
+      "recursive_witness": {
+        "mode": "stride",
+        "k": 1,
+        "base": [
+          [
+            3,
+            2
+          ]
+        ],
+        "steps": [
+          [
+            [
+              0,
+              0,
+              3,
+              4
+            ],
+            [
+              0,
+              0,
+              2,
+              3
+            ]
+          ]
+        ],
+        "certificate": "certs/rec-h-api.proof.json",
+        "certificate_sha256": "4f711773536e86483206bff5951461952f227b238fa288a77ad7fc248563b42f",
+        "evaluate_check_ns": [
+          1,
+          2,
+          5,
+          10,
+          20,
+          37,
+          60
+        ],
+        "evaluate_original_goals_hold": true
+      }
+    },
+    {
+      "case_id": "rec-i",
+      "expected": "false",
+      "domain": "natural",
+      "goal": "exists x: exists y: 2*x+2*y=2*n+1",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.025705959007609636,
+          "elapsed_s": 0.088
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.519416082999669,
+          "elapsed_s": 0.585
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.15099533298052847,
+          "elapsed_s": 0.201
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "no_recurrence_found",
+          "mode": null,
+          "k": null,
+          "transforms": 564,
+          "base_attempts": 15288,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "no_witness_only_relation",
+          "time_s": 0.12584024999523535
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 9,
+        "time_s": 0.003941333037801087,
+        "elapsed_s": 0.003946249955333769,
+        "recurrence_reason": "disabled"
+      }
+    },
+    {
+      "case_id": "rec-j",
+      "expected": "false",
+      "domain": "natural",
+      "goal": "exists x: exists y: y^2-x^2=2*n+2 ∧ y=x+1",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.026103332987986505,
+          "elapsed_s": 0.089
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 1.0414167920243926,
+          "elapsed_s": 1.106
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 9,
+          "time_s": 0.15877866599475965,
+          "elapsed_s": 0.209
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "no_recurrence_found",
+          "mode": null,
+          "k": null,
+          "transforms": 564,
+          "base_attempts": 15000,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "no_samples",
+          "time_s": 0.1325103749986738
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 9,
+        "time_s": 0.004963124985806644,
+        "elapsed_s": 0.004968458029907197,
+        "recurrence_reason": "disabled"
+      }
+    },
+    {
+      "case_id": "rec-k",
+      "expected": "false",
+      "domain": "positive",
+      "goal": "exists q: exists r: n=5*q+r ∧ r<5",
+      "given": [],
+      "baseline": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 8,
+          "time_s": 0.03248854196863249,
+          "elapsed_s": 0.096
+        },
+        "cli": null
+      },
+      "preview": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 8,
+          "time_s": 1.4477661669952795,
+          "elapsed_s": 1.512
+        },
+        "cli": null
+      },
+      "final": {
+        "api": {
+          "status": "UNKNOWN",
+          "verify": null,
+          "candidates": 96,
+          "nodes": 8,
+          "time_s": 0.09705783298704773,
+          "elapsed_s": 0.148
+        },
+        "cli": null,
+        "recurrence": {
+          "attempted": true,
+          "reason": "no_recurrence_found",
+          "mode": null,
+          "k": null,
+          "transforms": 564,
+          "base_attempts": 5288,
+          "fit_attempts": 0,
+          "relation_attempts": 0,
+          "relation_status": "no_samples",
+          "time_s": 0.06890095898415893
+        }
+      },
+      "recurrence_disabled": {
+        "status": "UNKNOWN",
+        "verified": null,
+        "candidates": 96,
+        "nodes": 8,
+        "time_s": 0.006774791982024908,
+        "elapsed_s": 0.006779333984013647,
+        "recurrence_reason": "disabled"
+      }
+    }
+  ]
+}

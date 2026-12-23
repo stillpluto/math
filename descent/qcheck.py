@@ -225,6 +225,11 @@ class _Verifier:
         from .qhalf import verify
         _req(verify(node, gamma, self.domain, goal, params) is True, '半和半差证据无效')
 
+    def _r_recursive_witness(self, node, gamma, params, goal, depth):
+        from .qrecurrence import verify
+        _req(verify(node, gamma, params, goal, self.domain) is True,
+             '通用递归见证归纳无效')
+
     def _r_kernel_descent(self, node, gamma, params, goal, depth):
         # kernel_route.verify 从节点 eigen 重建分支，独立重放 gdcheck 子证书，
         # 并受调用方 descent_rules 约束 (禁用规则不得绕开)。
