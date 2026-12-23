@@ -1,0 +1,6 @@
+[off] smoke6-01 start
+[off] smoke6-01 -> PROVED (0.098s)
+[off] smoke6-02 start
+[off] smoke6-02 -> UNKNOWN (0.107s)
+[off] smoke6-03 start
+[off] smoke6-03 -> UNKNOWN (0.097s)

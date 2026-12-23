@@ -1,0 +1,6 @@
+[local] smoke6-01 start
+[local] smoke6-01 -> PROVED (0.100s)
+[local] smoke6-02 start
+[local] smoke6-02 -> PROVED (0.099s)
+[local] smoke6-03 start
+[local] smoke6-03 -> UNKNOWN (0.098s)

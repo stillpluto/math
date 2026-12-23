@@ -1,0 +1,61 @@
+{
+  "goal": "exists u. exists v. (u - 1)*(v - 1) = a*b & u + v = a + b + 2 & u > v & u >= 2",
+  "given": "a >= 2; b >= 1; a > b",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "1",
+        "a": "1"
+      },
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "1",
+          "b": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              }
+            },
+            "right": {
+              "rule": "assumption",
+              "index": 2
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [
+                {
+                  "ref": 0,
+                  "coeff": "1"
+                }
+              ],
+              "squares": [],
+              "offset": "1"
+            }
+          }
+        }
+      }
+    }
+  }
+}

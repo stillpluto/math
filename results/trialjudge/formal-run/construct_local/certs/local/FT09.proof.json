@@ -1,0 +1,116 @@
+{
+  "goal": "exists u. exists v. exists w. u + v + w = 2*a + 2*b + 2*c & u - v = a - c & u - w = b - c & u > v & u > w & w >= 1",
+  "given": "a >= 4; b >= 2; c >= 1; a > b; b > c",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "a": "1",
+        "b": "1"
+      },
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "b": "1",
+          "c": "1"
+        },
+        "proof": {
+          "rule": "exists_intro",
+          "witness": {
+            "a": "1",
+            "c": "1"
+          },
+          "proof": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "and_intro",
+                "left": {
+                  "rule": "and_intro",
+                  "left": {
+                    "rule": "and_intro",
+                    "left": {
+                      "rule": "atom",
+                      "evidence": {
+                        "method": "identity"
+                      }
+                    },
+                    "right": {
+                      "rule": "atom",
+                      "evidence": {
+                        "method": "identity"
+                      }
+                    }
+                  },
+                  "right": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "identity"
+                    }
+                  }
+                },
+                "right": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "combination",
+                    "terms": [
+                      {
+                        "ref": 3,
+                        "coeff": "1"
+                      },
+                      {
+                        "ref": 4,
+                        "coeff": "1"
+                      }
+                    ],
+                    "squares": [],
+                    "offset": "0"
+                  }
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "combination",
+                  "terms": [
+                    {
+                      "ref": 4,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "combination",
+                "terms": [
+                  {
+                    "ref": 2,
+                    "coeff": "2"
+                  },
+                  {
+                    "ref": 3,
+                    "coeff": "1"
+                  },
+                  {
+                    "ref": 4,
+                    "coeff": "1"
+                  }
+                ],
+                "squares": [],
+                "offset": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

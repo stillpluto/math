@@ -1,0 +1,389 @@
+{
+  "schema": "trialjudge-run-manifest/1",
+  "kind": "smoke6",
+  "preregistration_sha256": "e82c3daa62bfc3dc50b0b541592c2971aa943846d9b429a0b2c0014f08a9b4de",
+  "judge_measurer_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+  "input_file_sha256": "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+  "input": {
+    "file_sha256": "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+    "problems_sha256": "ede266e382b1f3e35639e38341b008b99959dc45f84c5cf742d9cbcbf9a8c08b",
+    "n": 3,
+    "n_valid": 3
+  },
+  "time_budget_s": 5.0,
+  "qrep": false,
+  "integer_budgets_passed": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+  },
+  "arms_planned": [
+    {
+      "arm": "main_default",
+      "tree": "/Users/pluto/math",
+      "mode": "default",
+      "component": "portfolio",
+      "measurer": "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py"
+    },
+    {
+      "arm": "main_discovery",
+      "tree": "/Users/pluto/math",
+      "mode": "on",
+      "component": "discovery",
+      "measurer": "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py"
+    },
+    {
+      "arm": "construct_off",
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+      "mode": "off",
+      "component": "constructive",
+      "measurer": "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py"
+    },
+    {
+      "arm": "construct_ablation",
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+      "mode": "ablation",
+      "component": "constructive",
+      "measurer": "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py"
+    },
+    {
+      "arm": "construct_local",
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+      "mode": "local",
+      "component": "constructive",
+      "measurer": "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py"
+    },
+    {
+      "arm": "eq_projection",
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/projection",
+      "mode": "eqproj",
+      "component": "constructive",
+      "measurer": "/Users/pluto/math-trialjudge/results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py"
+    }
+  ],
+  "projection_component_param": {
+    "constructive": true,
+    "constructive_joint": true,
+    "constructive_products": false,
+    "constructive_eqproj": true
+  },
+  "preflights": {
+    "/Users/pluto/math": {
+      "node_budget": 2048,
+      "witness_budget": 96,
+      "exists_arg_default": null,
+      "quantifier_arg_default": null,
+      "time_budget_default": 10.0,
+      "qrep_default": false,
+      "exists_effective": 48,
+      "quantifier_effective": 256,
+      "params": [
+        "descent_rules",
+        "discovery",
+        "discovery_compose",
+        "discovery_omit",
+        "domain",
+        "exists_budget",
+        "given",
+        "goal",
+        "invariants",
+        "node_budget",
+        "qrep",
+        "qrep_budget",
+        "quantifier_budget",
+        "recurrence",
+        "recurrence_budget",
+        "time_budget",
+        "witness_budget"
+      ],
+      "tree": "/Users/pluto/math",
+      "head": "b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_porcelain": ""
+    },
+    "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct": {
+      "node_budget": 2048,
+      "witness_budget": 96,
+      "exists_arg_default": null,
+      "quantifier_arg_default": null,
+      "time_budget_default": 10.0,
+      "qrep_default": false,
+      "exists_effective": 48,
+      "quantifier_effective": 256,
+      "params": [
+        "constructive",
+        "constructive_joint",
+        "constructive_products",
+        "descent_rules",
+        "domain",
+        "exists_budget",
+        "given",
+        "goal",
+        "invariants",
+        "node_budget",
+        "qrep",
+        "qrep_budget",
+        "quantifier_budget",
+        "recurrence",
+        "recurrence_budget",
+        "time_budget",
+        "witness_budget"
+      ],
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+      "head": null,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_porcelain": ""
+    },
+    "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/projection": {
+      "node_budget": 2048,
+      "witness_budget": 96,
+      "exists_arg_default": null,
+      "quantifier_arg_default": null,
+      "time_budget_default": 10.0,
+      "qrep_default": false,
+      "exists_effective": 48,
+      "quantifier_effective": 256,
+      "params": [
+        "constructive",
+        "constructive_eqproj",
+        "constructive_eqproj_max_tuples",
+        "constructive_joint",
+        "constructive_products",
+        "descent_rules",
+        "domain",
+        "exists_budget",
+        "given",
+        "goal",
+        "invariants",
+        "node_budget",
+        "qrep",
+        "qrep_budget",
+        "quantifier_budget",
+        "recurrence",
+        "recurrence_budget",
+        "time_budget",
+        "witness_budget"
+      ],
+      "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/projection",
+      "head": null,
+      "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status_porcelain": ""
+    }
+  },
+  "preflight_problems": [],
+  "started_note": "run_trial.py formal/smoke; 无键参数",
+  "freeze_file": "freeze.json",
+  "freeze_files": 16,
+  "replay_main": {
+    "n_certs": 10,
+    "n_verified": 10
+  },
+  "arm_entries": [
+    {
+      "arm": "main_default",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/Users/pluto/math",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/main_default",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "portfolio",
+        "--mode",
+        "default"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/main_default/summary.json",
+      "summary_sha256": "027eeb0b3873bd531ef6af3efd8d725e65da042e4137466364be0c58696ae8de",
+      "counts": {
+        "default": {
+          "PROVED": 1,
+          "UNKNOWN": 2
+        }
+      },
+      "problems": [],
+      "target_head": "b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+      "descent_combined_sha256": "ff8d371c1767df98d12e5b5b0b245ab2fc65b32e4bc548acedcb0ffbcf0c4223"
+    },
+    {
+      "arm": "main_discovery",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/Users/pluto/math",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/main_discovery",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "discovery",
+        "--mode",
+        "on"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/main_discovery/summary.json",
+      "summary_sha256": "16dff60e9807260dd5993fe1568615fca27821e1887c88b3d932673cc55e8e0c",
+      "counts": {
+        "on": {
+          "PROVED": 2,
+          "DISPROVED": 1
+        }
+      },
+      "problems": [],
+      "target_head": "b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+      "descent_combined_sha256": "ff8d371c1767df98d12e5b5b0b245ab2fc65b32e4bc548acedcb0ffbcf0c4223"
+    },
+    {
+      "arm": "construct_off",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_off",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "constructive",
+        "--mode",
+        "off"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_off/summary.json",
+      "summary_sha256": "f7ea245db5ea1fb69f2c12c957ef722f61593b7291ae77e98ee4199a4f70a86e",
+      "counts": {
+        "off": {
+          "PROVED": 1,
+          "UNKNOWN": 2
+        }
+      },
+      "problems": [],
+      "target_head": null,
+      "descent_combined_sha256": "ccf0947f025e85e2a56681f5f8a9cc76d16796feadce644023399a8b02861d19"
+    },
+    {
+      "arm": "construct_ablation",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_ablation",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "constructive",
+        "--mode",
+        "ablation"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_ablation/summary.json",
+      "summary_sha256": "881a63c0345c5be2df659cafa2bc70ebfd2dcb25b665a6783ac3dd3f54dfddc7",
+      "counts": {
+        "ablation": {
+          "PROVED": 1,
+          "UNKNOWN": 2
+        }
+      },
+      "problems": [],
+      "target_head": null,
+      "descent_combined_sha256": "ccf0947f025e85e2a56681f5f8a9cc76d16796feadce644023399a8b02861d19"
+    },
+    {
+      "arm": "construct_local",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/construct",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_local",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "constructive",
+        "--mode",
+        "local"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/construct_local/summary.json",
+      "summary_sha256": "4120630f050d71a66fb897b2775941a651be49535bf2aaed25d2da93eb7553a4",
+      "counts": {
+        "local": {
+          "PROVED": 2,
+          "UNKNOWN": 1
+        }
+      },
+      "problems": [],
+      "target_head": null,
+      "descent_combined_sha256": "ccf0947f025e85e2a56681f5f8a9cc76d16796feadce644023399a8b02861d19"
+    },
+    {
+      "arm": "eq_projection",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "/Users/pluto/math-trialjudge/results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py",
+        "--cases",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6_cases.json",
+        "--expect-input-sha256",
+        "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+        "--worktree",
+        "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/trialjudge-rebuild13b/trees/projection",
+        "--out",
+        "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/eq_projection",
+        "--time-budget",
+        "5.0",
+        "--component",
+        "constructive",
+        "--mode",
+        "eqproj"
+      ],
+      "exit_code": 0,
+      "summary_path": "/Users/pluto/math-trialjudge/results/trialjudge/smoke6-run/eq_projection/summary.json",
+      "summary_sha256": "e97b159b2c7df71cafe3f5873c89a93bf65375bf3d79f06895a8ba6878f7d02c",
+      "counts": {
+        "eqproj": {
+          "PROVED": 2,
+          "UNKNOWN": 1
+        }
+      },
+      "problems": [],
+      "target_head": null,
+      "descent_combined_sha256": "e0024fbee9381aa94b65c70f0b35c7382727591c92e8a9987c74dacad80ca917"
+    }
+  ],
+  "outcome": "COMPLETED_ARMS_AND_REPLAY"
+}

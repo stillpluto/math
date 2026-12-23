@@ -1,0 +1,36 @@
+[default] FT01 start
+[default] FT01 -> PROVED (0.064s)
+[default] FT02 start
+[default] FT02 -> DISPROVED (0.067s)
+[default] FT03 start
+[default] FT03 -> UNKNOWN (0.062s)
+[default] FT04 start
+[default] FT04 -> UNKNOWN (0.065s)
+[default] FT05 start
+[default] FT05 -> UNKNOWN (0.065s)
+[default] FT06 start
+[default] FT06 -> UNKNOWN (0.058s)
+[default] FT07 start
+[default] FT07 -> UNKNOWN (0.068s)
+[default] FT08 start
+[default] FT08 -> DISPROVED (0.065s)
+[default] FT09 start
+[default] FT09 -> PROVED (0.058s)
+[default] FT10 start
+[default] FT10 -> UNKNOWN (5.055s)
+[default] FT11 start
+[default] FT11 -> UNKNOWN (0.061s)
+[default] FT12 start
+[default] FT12 -> UNKNOWN (0.070s)
+[default] FT13 start
+[default] FT13 -> UNKNOWN (0.067s)
+[default] FT14 start
+[default] FT14 -> UNKNOWN (0.088s)
+[default] FT15 start
+[default] FT15 -> UNKNOWN (0.061s)
+[default] FT16 start
+[default] FT16 -> UNKNOWN (0.070s)
+[default] FT17 start
+[default] FT17 -> PROVED (0.056s)
+[default] FT18 start
+[default] FT18 -> UNKNOWN (0.062s)

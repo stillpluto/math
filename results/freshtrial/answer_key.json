@@ -1,0 +1,92 @@
+[
+  {
+    "id": "FT01",
+    "truth": true,
+    "rationale": "Feasible e.g. a=1,b=2. Witnesses u=3a, v=b-a give u+v=2a+b and u+2v=a+2b; v>=1 from b>=a+1 and u>v iff b<4a."
+  },
+  {
+    "id": "FT02",
+    "truth": false,
+    "rationale": "Counterexample a=2 satisfies a>=1. u*u=2 has no natural solution: u=0,1 gives at most 1 and u>=2 gives at least 4."
+  },
+  {
+    "id": "FT03",
+    "truth": true,
+    "rationale": "Feasible e.g. a=1,b=2. Witnesses u=(a+b)/2, v=(b-a)/2 give u^2-v^2=ab and 2(u^2+v^2)=a^2+b^2; v>0 from b>a, u>v from a>0, and u>1 since a+b>2."
+  },
+  {
+    "id": "FT04",
+    "truth": true,
+    "rationale": "Feasible e.g. a=2,b=1. Witnesses u=a+1, v=b+1 give (u-1)(v-1)=ab and u+v=a+b+2; u>v from a>b and u>=3."
+  },
+  {
+    "id": "FT05",
+    "truth": false,
+    "rationale": "Counterexample a=b=2, indeed any allowed parameters. Since u,v>=1 and u+v=ab, both u,v<ab, so u*v<(ab)^2=a^2*b^2, contrary to the strict inequality."
+  },
+  {
+    "id": "FT06",
+    "truth": true,
+    "rationale": "Feasible e.g. a=2. Witnesses u=a+1, v=a-1 give sum 2a, product a^2-1, and u^2+v^2=2a^2+2>=2a^2+1; also u>v."
+  },
+  {
+    "id": "FT07",
+    "truth": true,
+    "rationale": "Feasible e.g. a=2,b=1. Witnesses u=a^2, v=2ab, w=b^2 satisfy the three equalities by expansion of (a+b)^2; u>=w from a>=b>=1, and v>=4, u>=4."
+  },
+  {
+    "id": "FT08",
+    "truth": false,
+    "rationale": "Counterexample a=2 satisfies a>=1. Adding u+v=a and u-v=1 gives 2u=3, impossible for integer u."
+  },
+  {
+    "id": "FT09",
+    "truth": true,
+    "rationale": "Feasible e.g. a=5,b=3,c=1. Witnesses u=a+b, v=b+c, w=c+a give total 2a+2b+2c and the stated differences; u>v iff a>c, u>w iff b>c, and w>=1."
+  },
+  {
+    "id": "FT10",
+    "truth": true,
+    "rationale": "Feasible e.g. a=3,b=9. Witnesses u=a(a+1)/2, v=a(a-1)/2 are natural and satisfy the scaled equalities; u-v=a>0, v>=3 for a>=3, and u<=a^2<=b."
+  },
+  {
+    "id": "FT11",
+    "truth": false,
+    "rationale": "Counterexample a=1 satisfies a>=1. But u>0 and v>0 imply u*v>0, so u*v=-1 is impossible."
+  },
+  {
+    "id": "FT12",
+    "truth": true,
+    "rationale": "Feasible e.g. a=2,b=1. Witnesses u=a+b, v=a-b give u*v=a^2-b^2 and u+v=2a; v>=1 since integers a>b, and u>v since b>=1."
+  },
+  {
+    "id": "FT13",
+    "truth": true,
+    "rationale": "Feasible e.g. a=1,b=2. Witnesses u=b-a, v=a give u+v=b and u*v=ab-a^2; b^2-(u^2+v^2)=2a(b-a)>0, u>0, and v>=1."
+  },
+  {
+    "id": "FT14",
+    "truth": true,
+    "rationale": "Feasible e.g. a=3,b=1,c=1. Witnesses u=a+b+c, v=a-b+c give the stated sum and difference and product (a+c)^2-b^2; u>v from b>0, and v=(a-b)+c>=1 from a>=b, c>=1."
+  },
+  {
+    "id": "FT15",
+    "truth": false,
+    "rationale": "Counterexample a=1 satisfies a>=1. Then u^2+v^2=1 and u+v=2, but 2(u^2+v^2)-(u+v)^2=(u-v)^2>=0 would give -2>=0."
+  },
+  {
+    "id": "FT16",
+    "truth": true,
+    "rationale": "Feasible e.g. a=b=1. Witnesses u=a(b+1), v=ab give u-v=a and u+v=a(2b+1); u>v from a>=1 and v>=1."
+  },
+  {
+    "id": "FT17",
+    "truth": true,
+    "rationale": "Feasible e.g. a=b=1. Witnesses u=a, v=a+1, w=a+2 satisfy the consecutive equalities and sum 3a+3; u=a<=b, w>=3, and v>u."
+  },
+  {
+    "id": "FT18",
+    "truth": false,
+    "rationale": "Counterexample a=b=1 satisfies the given bounds. (u-v)^2=(u+v)^2-4uv=a^2-4(a^2+b^2)=-3a^2-4b^2<0, impossible over the reals."
+  }
+]

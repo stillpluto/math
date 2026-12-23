@@ -1,0 +1,277 @@
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -82,7 +82,8 @@
+     def __init__(self, domain, deadline, node_budget=2048, witness_budget=96,
+                  exists_budget=None, quantifier_budget=None, descent_rules=None,
+                  constructive=False, constructive_joint=True,
+-                 constructive_products=True):
++                 constructive_products=True, constructive_eqproj=False,
++                 constructive_eqproj_max_tuples=3):
+         self.domain = domain
+         self.deadline = deadline
+         self.descent_rules = descent_rules
+@@ -120,6 +121,8 @@
+         self.constructive = constructive
+         self.constructive_joint = constructive_joint
+         self.constructive_products = constructive_products
++        self.constructive_eqproj = constructive_eqproj
++        self.constructive_eqproj_max_tuples = constructive_eqproj_max_tuples
+         self.constructive_stats = {
+             'enabled': constructive if type(constructive) is bool else False,
+             'joint': constructive_joint
+@@ -143,7 +146,14 @@
+             'success_records_truncated': False,
+             'square_basic_labels': [], 'square_basic_count': 0,
+             'square_add_labels': [], 'square_add_considered': 0,
+-            'square_add_skipped_capacity': 0, 'fixed_tuples_reached': 0}
++            'square_add_skipped_capacity': 0, 'fixed_tuples_reached': 0,
++            'eqproj': constructive_eqproj
++            if type(constructive_eqproj) is bool else False,
++            'eqproj_max_tuples': constructive_eqproj_max_tuples
++            if type(constructive_eqproj_max_tuples) is int else 3,
++            'eqproj_attempts': 0, 'eqproj_tuples_generated': 0,
++            'eqproj_tuples_tried': 0, 'eqproj_reasons': {},
++            'eqproj_success_index': None}
+         self._constructive_cache = {}
+         # 消融固定整组见证的轻量收集帧（仅消融臂启用）：每条活动
+         # Exists 链一帧，prefix 随原候选循环逐步追加/回退；最内层
+@@ -896,7 +906,7 @@
+                 out.append(w)
+         return out
+ 
+-    def _qjoint_tuples(self, params, chain, body):
++    def _qjoint_tuples(self, params, chain, body, deadline=None):
+         """qjoint 纯恒等联合见证组的共享缓存入口：同 (params, chain, body)
+         在回溯中至多实际求解一次（空结果同样缓存）。纯仿射恒等情形下
+         线性稿的联合候选与 _joint_proof 共用此入口，不重复求解。"""
+@@ -904,8 +914,9 @@
+         if jkey in self._qjoint_cache:
+             return self._qjoint_cache[jkey]
+         try:
+-            tuples = joint_witnesses(params, chain, body, self.domain,
+-                                     deadline=self.deadline)
++            tuples = joint_witnesses(
++                params, chain, body, self.domain,
++                deadline=self.deadline if deadline is None else deadline)
+         except (ValueError, TypeError, RecursionError):
+             tuples = []
+         self._qjoint_cache[jkey] = tuples
+@@ -1093,8 +1104,125 @@
+             return None
+         return node, (partial if partial is not None else node)
+ 
++    def _eqproj_at_exists(self, gamma, params, goal, chain, body,
++                          local_remaining, depth=0, path=frozenset()):
++        """同限等式投影对照臂：替换 local 的联合合成提议。
++
++        入口与 local 完全同处（常规展开前、同一 budget_reserve）、同一
++        截止片（总截止 / 构造累计截止 / 0.75 秒生成片）与同一全局及
++        本节点候选上限；区别仅在提议来源：只对混合合取提取 ``=``
++        原子构成纯等式正文，送原 ``qjoint.joint_witnesses``（经
++        ``_qjoint_tuples`` 原缓存入口，不改生成器）；序原子不进入
++        生成器，也不给生成器或后续搜索任何中间提示。每个生成元组
++        按 ``len(chain)`` 份计入共享 candidates 并计一次尝试
++        （与 ``_joint_proof`` 的逐组计费一致），至多
++        ``constructive_eqproj_max_tuples`` 组；每组须对存在量逐个
++        通过 ``domain_proof_for``，再以完整原正文（等式与序义务
++        全部保留）代入后由原 ``search`` 证明，成功节点同
++        ``_joint_proof`` 逐层包装 ``exists_intro``，终局仍由
++        ``prove`` 以 ``qcheck.verify(qrep=False)`` 复核。生成为空、
++        域拒绝或完整正文无证明时只丢弃该组并回落原搜索。
++        """
++        s = self.constructive_stats
++
++        def _rej(reason):
++            self._record_constructive_reject(reason)
++            s['eqproj_reasons'][reason] = \
++                s['eqproj_reasons'].get(reason, 0) + 1
++
++        atoms = qconstruct.flatten_atoms(body)
++        if atoms is None:
++            _rej('unsupported_shape')
++            return None, 0
++        eq_atoms = [a for a in atoms if a.op == '=']
++        if not eq_atoms:
++            _rej('eqproj_no_eq_atom')
++            return None, 0
++        if not any(a.op in ('>=', '>')
++                    and any(v in ''.join(a.p) for v in chain)
++                    for a in atoms):
++            _rej('eqproj_not_mixed')
++            return None, 0
++        cost = len(chain)
++        if cost >= local_remaining or self.candidates + cost >= self.witness_budget:
++            _rej('budget_reserve')
++            return None, 0
++        hook_deadline = min(self.deadline, self._constructive_deadline)
++        if time.monotonic() > hook_deadline:
++            _rej('deadline')
++            return None, 0
++        eq_body = eq_atoms[0]
++        for a in eq_atoms[1:]:
++            eq_body = And(eq_body, a)
++        tuples = self._qjoint_tuples(
++            params, tuple(chain), eq_body,
++            deadline=min(hook_deadline, time.monotonic() + 0.75))
++        s['eqproj_tuples_generated'] += len(tuples)
++        if not tuples:
++            _rej('eqproj_no_tuple')
++            return None, 0
++        used = 0
++        for idx, tup in enumerate(
++                tuples[:self.constructive_eqproj_max_tuples]):
++            if used + cost >= local_remaining or \
++                    self.candidates + cost >= self.witness_budget:
++                _rej('budget_reserve')
++                break
++            if time.monotonic() > hook_deadline:
++                _rej('deadline')
++                break
++            self._tick_recorded()
++            used += cost
++            self.candidates += cost
++            s['eqproj_attempts'] += 1
++            s['eqproj_tuples_tried'] += 1
++            dproofs = []
++            domain_ok = True
++            for w in tup:
++                ok, dproof = self.domain_proof_for(gamma, params, w)
++                if not ok:
++                    domain_ok = False
++                    break
++                dproofs.append(dproof)
++            if not domain_ok:
++                s['eqproj_reasons']['eqproj_domain_reject'] = \
++                    s['eqproj_reasons'].get('eqproj_domain_reject', 0) + 1
++                self._merge_constructive(
++                    {'reason': 'eqproj_domain_reject'})
++                continue
++            inst = body
++            for var, w in zip(chain, tup):
++                inst = subst(inst, var, w)
++            found = None
++            for p in self.search(gamma, params, inst, depth + 1, path):
++                node = p
++                for var, w, dproof in zip(reversed(chain), reversed(tup),
++                                          reversed(dproofs)):
++                    node = {'rule': 'exists_intro',
++                            'witness': poly_to_json(w), 'proof': node}
++                    if dproof is not None:
++                        node['domain_proof'] = dproof
++                found = node
++                break
++            if found is None:
++                s['eqproj_reasons']['eqproj_full_fail'] = \
++                    s['eqproj_reasons'].get('eqproj_full_fail', 0) + 1
++                self._merge_constructive({'reason': 'eqproj_full_fail'})
++                continue
++            s['eqproj_success_index'] = idx
++            success_info = {
++                'witnesses': [poly_to_json(w) for w in tup],
++                'facts_used': [], 'strict_sources': [],
++                'evidence_kind': 'search_full_body',
++                'add_squares_used': 0, 'squares_used': 0,
++                'in_pool': None, 'mode': 'eqproj',
++                'source': 'equality_projection_qjoint'}
++            self._merge_constructive({}, success_info, node=found)
++            return found, used
++        return None, used
++
+     def _constructive_at_exists(self, gamma, params, goal, chain, body,
+-                                local_remaining):
++                                local_remaining, depth=0, path=frozenset()):
+         """联合臂：在常规见证展开前限额试探一次；返回 (proof, 已用候选数)。
+ 
+         只统计真实共享的 candidates/witness/exists 预算：试探消耗整组
+@@ -1104,6 +1232,10 @@
+         """
+         if not self.constructive or not self.constructive_joint:
+             return None, 0
++        if self.constructive_eqproj:
++            return self._eqproj_at_exists(
++                gamma, params, goal, chain, body, local_remaining,
++                depth=depth, path=path)
+         atoms = qconstruct.flatten_atoms(body)
+         if atoms is None:
+             self._record_constructive_reject('unsupported_shape')
+@@ -1863,7 +1995,7 @@
+                 if self.constructive and self.constructive_joint:
+                     cproof, cused = self._constructive_at_exists(
+                         gamma, params, goal, tuple(chain), _body,
+-                        self.exists_budget - local)
++                        self.exists_budget - local, depth=depth, path=path)
+                     local += cused
+                     if cproof is not None:
+                         yield cproof
+@@ -2485,7 +2617,8 @@
+           recurrence=True, recurrence_budget=None, invariants=True,
+           qrep=False, qrep_budget=None,
+           constructive=False, constructive_joint=True,
+-          constructive_products=True):
++          constructive_products=True, constructive_eqproj=False,
++          constructive_eqproj_max_tuples=3):
+     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
+     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
+     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
+@@ -2534,7 +2667,15 @@
+     qcheck.verify 对原题以 qrep=False 独立核验才可 proved。
+     stats['constructive'] 为有限 JSON 形状、尝试/拒绝、锥消耗、
+     消融路径计量，以及按证明节点对象身份与终局证书交集认定的
+-    真正用到的见证/事实（被丢弃的局部成功不计 used/final）。"""
++    真正用到的见证/事实（被丢弃的局部成功不计 used/final）。
++
++    constructive_eqproj 为同限等式投影对照臂（须与 constructive /
++    constructive_joint 同开，products 无意义）：在 local 同一钩子处
++    只把混合合取的等式原子送原 qjoint 生成器提议整组见证，序原子
++    不进入生成器；每组仍逐个满足域证明并对完整原正文由原搜索证明，
++    不使用合成锥、不改核验器。max_tuples 限 1..3（生成器本身上限
++    3），默认 3 与原 _joint_proof 的逐组尝试一致；置 1 可作单次
++    提议的严格同额分区。"""
+     start = time.monotonic()
+     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
+              'invariants': {'attempted': False, 'reason': 'not_started',
+@@ -2589,7 +2730,14 @@
+                  'square_basic_labels': [], 'square_basic_count': 0,
+                  'square_add_labels': [], 'square_add_considered': 0,
+                  'square_add_skipped_capacity': 0,
+-                 'fixed_tuples_reached': 0},
++                 'fixed_tuples_reached': 0,
++                 'eqproj': constructive_eqproj
++                 if type(constructive_eqproj) is bool else False,
++                 'eqproj_max_tuples': constructive_eqproj_max_tuples
++                 if type(constructive_eqproj_max_tuples) is int else 3,
++                 'eqproj_attempts': 0, 'eqproj_tuples_generated': 0,
++                 'eqproj_tuples_tried': 0, 'eqproj_reasons': {},
++                 'eqproj_success_index': None},
+              'exists_nodes': 0,
+              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
+                                if exists_budget is None else exists_budget),
+@@ -2631,6 +2779,16 @@
+             raise ValueError('constructive_joint 应为 bool')
+         if type(constructive_products) is not bool:
+             raise ValueError('constructive_products 应为 bool')
++        if type(constructive_eqproj) is not bool:
++            raise ValueError('constructive_eqproj 应为 bool')
++        if type(constructive_eqproj_max_tuples) is not int or \
++                not (1 <= constructive_eqproj_max_tuples <= 3):
++            raise ValueError(
++                'constructive_eqproj_max_tuples 应为 1..3 的整数')
++        if constructive_eqproj and not constructive:
++            raise ValueError('constructive_eqproj 须与 constructive 同开')
++        if constructive_eqproj and not constructive_joint:
++            raise ValueError('constructive_eqproj 须与 constructive_joint 同开')
+         if constructive and qrep:
+             raise ValueError('constructive 不与 qrep 混用')
+         if qrep_budget is not None:
+@@ -2671,7 +2829,10 @@
+                      exists_budget, quantifier_budget, descent_rules=descent_rules,
+                      constructive=constructive,
+                      constructive_joint=constructive_joint,
+-                     constructive_products=constructive_products)
++                     constructive_products=constructive_products,
++                     constructive_eqproj=constructive_eqproj,
++                     constructive_eqproj_max_tuples=
++                     constructive_eqproj_max_tuples)
+ 
+     def _sync():
+         stats.update({'nodes': prover.nodes, 'candidates': prover.candidates,

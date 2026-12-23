@@ -1,0 +1,6541 @@
+{
+ "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/constructfix-fixed",
+ "problems": "benchmarks/dir_sealed_n.json",
+ "problems_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+ "time_budget_s": 5.0,
+ "arms": [
+  "local",
+  "on"
+ ],
+ "variants": [
+  "rename",
+  "reorder",
+  "scale2"
+ ],
+ "summary": {
+  "rename/local": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "rename/on": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "reorder/local": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "reorder/on": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "scale2/local": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "scale2/on": {
+   "unknown": 26,
+   "proved": 4
+  }
+ },
+ "rows": [
+  {
+   "case_id": "sn-01",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0689,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.067,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0654,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0646,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0715,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0728,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0645,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0628,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0636,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0634,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.068,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0677,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.6458,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.6405,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4521,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4459,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 3,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 427,
+    "candidates": 96,
+    "elapsed_s": 3.1592,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 3,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 427,
+    "candidates": 96,
+    "elapsed_s": 3.1702,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.0897,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 140,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 45,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.0943,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 140,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 38
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.0905,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 138,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 45,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.0986,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 138,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 38
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.0893,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 140,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 45,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.0956,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 140,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 38
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2442,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2397,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2459,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2476,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 10,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2603,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 10,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2538,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0565,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0565,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0561,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0555,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 4,
+    "skipped_divisibility_atoms": 2,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 88,
+    "elapsed_s": 0.0571,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 4,
+    "skipped_divisibility_atoms": 2,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 88,
+    "elapsed_s": 0.0564,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0373,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 36
+    }
+   },
+   "certificate_sha256": "7cef20ec4924d837ba7f4fbcb2e14fccf2097e233a277d6f37e84619b44fffe3",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0373,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 88,
+     "rows": 48
+    }
+   },
+   "certificate_sha256": "7cef20ec4924d837ba7f4fbcb2e14fccf2097e233a277d6f37e84619b44fffe3",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.038,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 84,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 36
+    }
+   },
+   "certificate_sha256": "5f79a244121d999000c71975cf5c45ea95f3d062fb7503ae5f15934aa216b302",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.042,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 84,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 88,
+     "rows": 48
+    }
+   },
+   "certificate_sha256": "5f79a244121d999000c71975cf5c45ea95f3d062fb7503ae5f15934aa216b302",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0344,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 36
+    }
+   },
+   "certificate_sha256": "367559fff638e6bde8c8052d2274caf53409ee2ecf019aa358dc3b1fa445f0da",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0384,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 88,
+     "rows": 48
+    }
+   },
+   "certificate_sha256": "367559fff638e6bde8c8052d2274caf53409ee2ecf019aa358dc3b1fa445f0da",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0699,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 112,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 29,
+     "rows": 13
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0708,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 112,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 32,
+     "rows": 16
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0702,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 112,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 29,
+     "rows": 13
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0703,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 112,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 32,
+     "rows": 16
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 223,
+    "candidates": 96,
+    "elapsed_s": 0.0685,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 100,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 29,
+     "rows": 13
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 223,
+    "candidates": 96,
+    "elapsed_s": 0.0694,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 100,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 32,
+     "rows": 16
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1508,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 32
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1574,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 44
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1496,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 119,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 32
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1584,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 119,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 44
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1623,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 32
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1679,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 44
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "d",
+     "b": "e",
+     "c": "f",
+     "x": "g",
+     "y": "h"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1128,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "d",
+     "b": "e",
+     "c": "f",
+     "x": "g",
+     "y": "h"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1102,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1104,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1106,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1411,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1401,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0283,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 50,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "a491f5dcea67b1aea53b633abd3b8a2927f7e192557a2e979f7010e98944d439",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0301,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 50,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "a491f5dcea67b1aea53b633abd3b8a2927f7e192557a2e979f7010e98944d439",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0413,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 47,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "3410f0951b45c6b7a0f4d414aef4a033d5729cd2276d5f1dd52f9fcd39bab7a4",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0311,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 47,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "3410f0951b45c6b7a0f4d414aef4a033d5729cd2276d5f1dd52f9fcd39bab7a4",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0289,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 50,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "cd25f321b856fce866e0183597dc7a3ecfd81f33f111c06024e2ec87db20d23c",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.031,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 50,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "cd25f321b856fce866e0183597dc7a3ecfd81f33f111c06024e2ec87db20d23c",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 27,
+    "candidates": 96,
+    "elapsed_s": 0.1309,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 118,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 42,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 27,
+    "candidates": 96,
+    "elapsed_s": 0.1342,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 118,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 31,
+    "candidates": 96,
+    "elapsed_s": 0.1298,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 114,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 42,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 31,
+    "candidates": 96,
+    "elapsed_s": 0.1401,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 114,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 29,
+    "candidates": 96,
+    "elapsed_s": 0.1366,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 5,
+     "pivots": 155,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 42,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 29,
+    "candidates": 96,
+    "elapsed_s": 0.1385,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 5,
+     "pivots": 155,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2507,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2518,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2556,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.256,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 10,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2602,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 10,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2598,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0535,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 23,
+     "rows": 18
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0542,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 26,
+     "rows": 21
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0536,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 23,
+     "rows": 18
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0542,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 26,
+     "rows": 21
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0563,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 23,
+     "rows": 18
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0563,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 24,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 26,
+     "rows": 21
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.297,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.2968,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 63,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.2927,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 82,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.3983,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 82,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 63,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 229,
+    "candidates": 96,
+    "elapsed_s": 0.3011,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 229,
+    "candidates": 96,
+    "elapsed_s": 0.3008,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 63,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0269,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 53,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 24
+    }
+   },
+   "certificate_sha256": "36339afcd94577ed1928d2c4a382fde8e15edaf1225701e87c49bfc101a4fa62",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0292,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 53,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 33
+    }
+   },
+   "certificate_sha256": "36339afcd94577ed1928d2c4a382fde8e15edaf1225701e87c49bfc101a4fa62",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0271,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 47,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 24
+    }
+   },
+   "certificate_sha256": "145cfb9b8b09126f60ca045a8d4e1f3a4bcd95ac882e84bf3492c37166718f0c",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0283,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 47,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 33
+    }
+   },
+   "certificate_sha256": "145cfb9b8b09126f60ca045a8d4e1f3a4bcd95ac882e84bf3492c37166718f0c",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.027,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 53,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 24
+    }
+   },
+   "certificate_sha256": "130c294dc9d6a8431a279df1b618eb97da7c0f1f43de4cbde4defa4efcbe2a97",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0294,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 53,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 33
+    }
+   },
+   "certificate_sha256": "130c294dc9d6a8431a279df1b618eb97da7c0f1f43de4cbde4defa4efcbe2a97",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0405,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0373,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0375,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0376,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0374,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0386,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.0488,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 27,
+     "rows": 12
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.0523,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 30,
+     "rows": 15
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.0505,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 27,
+     "rows": 12
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.0513,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 30,
+     "rows": 15
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 227,
+    "candidates": 96,
+    "elapsed_s": 0.0509,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 27,
+     "rows": 12
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 227,
+    "candidates": 96,
+    "elapsed_s": 0.0533,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 30,
+     "rows": 15
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 410,
+    "candidates": 96,
+    "elapsed_s": 0.5504,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 173,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 410,
+    "candidates": 96,
+    "elapsed_s": 0.5786,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 173,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 408,
+    "candidates": 96,
+    "elapsed_s": 0.4043,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 2,
+     "pivots": 103,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 408,
+    "candidates": 96,
+    "elapsed_s": 0.4091,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 2,
+     "pivots": 103,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 413,
+    "candidates": 96,
+    "elapsed_s": 1.7926,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 114,
+     "rows": 63
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 413,
+    "candidates": 96,
+    "elapsed_s": 1.7696,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 114,
+     "rows": 63
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0305,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "7a4f8c27e89c25f99c83a54e3e56aaac8e9796ab3ad0ccb33c971faacff62136",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0321,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 84,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "7a4f8c27e89c25f99c83a54e3e56aaac8e9796ab3ad0ccb33c971faacff62136",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0291,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 59,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "a11a0b3ff470129a37b7f0254cc3528f38ed9d31667e31a6857147b6625f4bc3",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0322,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 59,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 84,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "a11a0b3ff470129a37b7f0254cc3528f38ed9d31667e31a6857147b6625f4bc3",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.03,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "b9f2a8a7d2c965885325f1365ab1376cf500c83a3993859c02286505601ec30f",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0327,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 66,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 84,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "b9f2a8a7d2c965885325f1365ab1376cf500c83a3993859c02286505601ec30f",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "d",
+     "b": "e",
+     "c": "f",
+     "x": "g",
+     "y": "h",
+     "z": "i"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.2207,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 47
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "d",
+     "b": "e",
+     "c": "f",
+     "x": "g",
+     "y": "h",
+     "z": "i"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.2328,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 96,
+     "rows": 67
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.2236,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 145,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 47
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.2445,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 145,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 96,
+     "rows": 67
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.3013,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 47
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 9,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.3075,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 96,
+     "rows": 67
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0781,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 52,
+     "rows": 28
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0852,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 40
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0793,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 124,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 52,
+     "rows": 28
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0869,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 124,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 40
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0889,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 52,
+     "rows": 28
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0931,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 40
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0884,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 202,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 56,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f",
+     "z": "g"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0974,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 202,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 68,
+     "rows": 41
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0893,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 203,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 56,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0974,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 203,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 68,
+     "rows": 41
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0936,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 202,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 56,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1026,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 202,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 68,
+     "rows": 41
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2502,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2498,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2494,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2511,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "拒绝：gcd/is_prime 只能作为单独的公式关系，不能嵌入多项式表达式",
+    "nodes": 0,
+    "candidates": 0,
+    "elapsed_s": 0.0002,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "拒绝：gcd/is_prime 只能作为单独的公式关系，不能嵌入多项式表达式",
+    "nodes": 0,
+    "candidates": 0,
+    "elapsed_s": 0.0002,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0683,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0655,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0675,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.068,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.0666,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.0659,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.0743,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 109,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 39,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.0787,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 109,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 48,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.074,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 109,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 39,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.0772,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 109,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 48,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 70,
+    "elapsed_s": 0.0771,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 96,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 39,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 70,
+    "elapsed_s": 0.0845,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 96,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 48,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d",
+     "z": "e"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2979,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "b",
+     "x": "c",
+     "y": "d",
+     "z": "e"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2984,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2997,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2926,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 2,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.3763,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 2,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.3013,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 359,
+    "candidates": 96,
+    "elapsed_s": 0.4925,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 359,
+    "candidates": 96,
+    "elapsed_s": 0.4997,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 358,
+    "candidates": 96,
+    "elapsed_s": 0.3854,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 358,
+    "candidates": 96,
+    "elapsed_s": 0.3798,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 362,
+    "candidates": 96,
+    "elapsed_s": 1.4562,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": false,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": false,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 1,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 362,
+    "candidates": 96,
+    "elapsed_s": 1.4018,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0556,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0538,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0541,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0534,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.053,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0529,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "rename",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2903,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "rename",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "bijective_single_letter_rename",
+    "complete": true,
+    "mapping": {
+     "a": "c",
+     "b": "d",
+     "x": "e",
+     "y": "f"
+    }
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2858,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "reorder",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2889,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "reorder",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "reorder_given",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2859,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "scale2",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 179,
+    "candidates": 96,
+    "elapsed_s": 0.2868,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "scale2",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 179,
+    "candidates": 96,
+    "elapsed_s": 0.319,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  }
+ ]
+}

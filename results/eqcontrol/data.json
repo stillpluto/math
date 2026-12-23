@@ -1,0 +1,6301 @@
+{
+ "protocol": {
+  "time_budget_s": 5.0,
+  "qrep": false,
+  "arms": [
+   "default",
+   "off",
+   "local",
+   "eqproj",
+   "eqproj1"
+  ],
+  "arm_order": [
+   "default",
+   "off",
+   "local",
+   "eqproj",
+   "eqproj1"
+  ],
+  "serial": true,
+  "cases": 30
+ },
+ "inputs": {
+  "sealed_file": "/Users/pluto/math-eqcontrol/benchmarks/dir_sealed_n.json",
+  "sealed_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+  "baseline": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "construct_patch_sha256": "2f2fd5922ec3bc5fd97d201667a68be86d9887fd320073a3e14b4454b0d8ff27",
+  "eqcontrol_patch_sha256": "ba996f38018a2b1f542dfc2c2eeae60452b6146083daa4ca92ef43eac3cd8094"
+ },
+ "tree_hashes": {
+  "baseline": {
+   "descent/qcheck.py": "195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9",
+   "descent/whitelist.py": "c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f",
+   "descent/frozen.py": "e71ff76739ce218a726070bca29bebcc3723ff9fefdb708ca6ed25edbea6eed8",
+   "descent/qjoint.py": "bdf162c04ff0145a80de077151e6b743ae46d5a9abbd5803b799ccb0a18c2e5b",
+   "descent/qsearch.py": "354986e2eaf5874c9b90e3b23f81c24a08aa357fa27e9b9682adf62c7d8ab779"
+  },
+  "construct": {
+   "descent/qcheck.py": "195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9",
+   "descent/whitelist.py": "c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f",
+   "descent/frozen.py": "e71ff76739ce218a726070bca29bebcc3723ff9fefdb708ca6ed25edbea6eed8",
+   "descent/qjoint.py": "bdf162c04ff0145a80de077151e6b743ae46d5a9abbd5803b799ccb0a18c2e5b",
+   "descent/qsearch.py": "8feae0e11528d91b113a217d495a5a4af64c7dd61f60ac82436ce4b7a6864dcb"
+  },
+  "eq": {
+   "descent/qcheck.py": "195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9",
+   "descent/whitelist.py": "c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f",
+   "descent/frozen.py": "e71ff76739ce218a726070bca29bebcc3723ff9fefdb708ca6ed25edbea6eed8",
+   "descent/qjoint.py": "bdf162c04ff0145a80de077151e6b743ae46d5a9abbd5803b799ccb0a18c2e5b",
+   "descent/qsearch.py": "d54061aa1d878105cdbeaca0c8a218824ce3cc5d7e9bff1d50ecb5fabaae676d"
+  }
+ },
+ "summary": {
+  "default": {
+   "proved": [],
+   "proved_replay_ok": 0,
+   "disproved": [],
+   "unknown": 30,
+   "error": 0,
+   "max_elapsed_s": 0.444944,
+   "total_elapsed_s": 4.357356
+  },
+  "off": {
+   "proved": [],
+   "proved_replay_ok": 0,
+   "disproved": [],
+   "unknown": 30,
+   "error": 0,
+   "max_elapsed_s": 0.449447,
+   "total_elapsed_s": 4.367797
+  },
+  "local": {
+   "proved": [
+    "sn-07",
+    "sn-11",
+    "sn-16",
+    "sn-20"
+   ],
+   "proved_replay_ok": 4,
+   "disproved": [],
+   "unknown": 26,
+   "error": 0,
+   "max_elapsed_s": 0.448589,
+   "total_elapsed_s": 4.362279
+  },
+  "eqproj": {
+   "proved": [
+    "sn-07",
+    "sn-11"
+   ],
+   "proved_replay_ok": 2,
+   "disproved": [],
+   "unknown": 28,
+   "error": 0,
+   "max_elapsed_s": 0.958564,
+   "total_elapsed_s": 7.018334
+  },
+  "eqproj1": {
+   "proved": [],
+   "proved_replay_ok": 0,
+   "disproved": [],
+   "unknown": 30,
+   "error": 0,
+   "max_elapsed_s": 0.605805,
+   "total_elapsed_s": 5.934616
+  }
+ },
+ "records": [
+  {
+   "case_id": "sn-01",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063461,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-02",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.06146,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-03",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.444944,
+   "status": "unknown",
+   "stats": {
+    "nodes": 411,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-04",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.068828,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 82,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-05",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.239498,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 39,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-06",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.053955,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 84,
+    "exists_nodes": 7,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-07",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.060064,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 46,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-08",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059741,
+   "status": "unknown",
+   "stats": {
+    "nodes": 237,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-09",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.134156,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 76,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-10",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.1107,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-11",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.064252,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-12",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.121148,
+   "status": "unknown",
+   "stats": {
+    "nodes": 23,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 87,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-13",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.25276,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 39,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-14",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.05599,
+   "status": "unknown",
+   "stats": {
+    "nodes": 200,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-15",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.285506,
+   "status": "unknown",
+   "stats": {
+    "nodes": 225,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-16",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.060756,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 66,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-17",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.036367,
+   "status": "unknown",
+   "stats": {
+    "nodes": 79,
+    "candidates": 96,
+    "exists_nodes": 10,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-18",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.04132,
+   "status": "unknown",
+   "stats": {
+    "nodes": 221,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-19",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.384295,
+   "status": "unknown",
+   "stats": {
+    "nodes": 467,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-20",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059836,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-21",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.191163,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-22",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.06081,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-23",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059528,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 75,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-24",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.248919,
+   "status": "unknown",
+   "stats": {
+    "nodes": 241,
+    "candidates": 96,
+    "exists_nodes": 4,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-25",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.062905,
+   "status": "unknown",
+   "stats": {
+    "nodes": 171,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-26",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.062553,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 66,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-27",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.29656,
+   "status": "unknown",
+   "stats": {
+    "nodes": 84,
+    "candidates": 96,
+    "exists_nodes": 11,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-28",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.378001,
+   "status": "unknown",
+   "stats": {
+    "nodes": 381,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-29",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.056174,
+   "status": "unknown",
+   "stats": {
+    "nodes": 209,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-30",
+   "arm": "default",
+   "imported_from_tree": true,
+   "elapsed_s": 0.281706,
+   "status": "unknown",
+   "stats": {
+    "nodes": 177,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {}
+   },
+   "tree": "baseline",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-01",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.062984,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-02",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061614,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-03",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.449447,
+   "status": "unknown",
+   "stats": {
+    "nodes": 411,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-04",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.069384,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 82,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-05",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.240922,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 39,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-06",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.053969,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 84,
+    "exists_nodes": 7,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-07",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.06038,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 46,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-08",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.058884,
+   "status": "unknown",
+   "stats": {
+    "nodes": 237,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-09",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.135348,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 76,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-10",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.106682,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-11",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063545,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-12",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.120399,
+   "status": "unknown",
+   "stats": {
+    "nodes": 23,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 87,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-13",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.250207,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 39,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-14",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.05522,
+   "status": "unknown",
+   "stats": {
+    "nodes": 200,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-15",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.28306,
+   "status": "unknown",
+   "stats": {
+    "nodes": 225,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-16",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063839,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 66,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-17",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.035869,
+   "status": "unknown",
+   "stats": {
+    "nodes": 79,
+    "candidates": 96,
+    "exists_nodes": 10,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-18",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.041807,
+   "status": "unknown",
+   "stats": {
+    "nodes": 221,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-19",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.382206,
+   "status": "unknown",
+   "stats": {
+    "nodes": 467,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-20",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.060452,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-21",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.193158,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-22",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061621,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-23",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059994,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 75,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-24",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.25861,
+   "status": "unknown",
+   "stats": {
+    "nodes": 241,
+    "candidates": 96,
+    "exists_nodes": 4,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-25",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063144,
+   "status": "unknown",
+   "stats": {
+    "nodes": 171,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-26",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.064205,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 66,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-27",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.292984,
+   "status": "unknown",
+   "stats": {
+    "nodes": 84,
+    "candidates": 96,
+    "exists_nodes": 11,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-28",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.379087,
+   "status": "unknown",
+   "stats": {
+    "nodes": 381,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-29",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.054692,
+   "status": "unknown",
+   "stats": {
+    "nodes": 209,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-30",
+   "arm": "off",
+   "imported_from_tree": true,
+   "elapsed_s": 0.284084,
+   "status": "unknown",
+   "stats": {
+    "nodes": 177,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-01",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063373,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 58,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-02",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063083,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-03",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.448589,
+   "status": "unknown",
+   "stats": {
+    "nodes": 411,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-04",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.087101,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 90,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 6,
+     "pivots": 132,
+     "rejected": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-05",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.237184,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 45,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-06",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.05456,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 84,
+    "exists_nodes": 7,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-07",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.034524,
+   "status": "proved",
+   "stats": {
+    "nodes": 2,
+    "candidates": 3,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 1,
+     "cone_calls": 1,
+     "pivots": 45,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "combination",
+     "mode": "joint",
+     "modes": [
+      "joint"
+     ],
+     "sources": [
+      "joint_synthesis"
+     ]
+    }
+   },
+   "cert_sha256": "806e1c3891188b42d56b20b814cc88bcfbf1a08a566c23ad3a6bef29154a5982",
+   "tree": "construct",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-08",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.068269,
+   "status": "unknown",
+   "stats": {
+    "nodes": 221,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 8,
+     "pivots": 114,
+     "rejected": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-09",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.149817,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 83,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 4,
+     "pivots": 121,
+     "rejected": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-10",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.106961,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-11",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.026669,
+   "status": "proved",
+   "stats": {
+    "nodes": 2,
+    "candidates": 2,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 1,
+     "cone_calls": 1,
+     "pivots": 41,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "combination",
+     "mode": "joint",
+     "modes": [
+      "joint"
+     ],
+     "sources": [
+      "joint_synthesis"
+     ]
+    }
+   },
+   "cert_sha256": "51d5f5cd2e998ea8777a13799cd03b1fa0ee0e45be84954005d7f686f1e1f0fa",
+   "tree": "construct",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-12",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.130126,
+   "status": "unknown",
+   "stats": {
+    "nodes": 27,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 82,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 4,
+     "pivots": 113,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-13",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.249212,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 45,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-14",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.052592,
+   "status": "unknown",
+   "stats": {
+    "nodes": 197,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 4,
+     "pivots": 18,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-15",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.289231,
+   "status": "unknown",
+   "stats": {
+    "nodes": 225,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 4,
+     "pivots": 71,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-16",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.027039,
+   "status": "proved",
+   "stats": {
+    "nodes": 2,
+    "candidates": 2,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 1,
+     "cone_calls": 1,
+     "pivots": 55,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "combination",
+     "mode": "joint",
+     "modes": [
+      "joint"
+     ],
+     "sources": [
+      "joint_synthesis"
+     ]
+    }
+   },
+   "cert_sha256": "6486bc3633672f431d348482594afd245bd47f3ca43776375142c8c1e3f94602",
+   "tree": "construct",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-17",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.036909,
+   "status": "unknown",
+   "stats": {
+    "nodes": 79,
+    "candidates": 96,
+    "exists_nodes": 10,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 10,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-18",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.047813,
+   "status": "unknown",
+   "stats": {
+    "nodes": 219,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 7,
+     "cone_calls": 7,
+     "pivots": 76,
+     "rejected": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-19",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.398737,
+   "status": "unknown",
+   "stats": {
+    "nodes": 408,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 7,
+     "cone_calls": 2,
+     "pivots": 102,
+     "rejected": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-20",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.029279,
+   "status": "proved",
+   "stats": {
+    "nodes": 2,
+    "candidates": 3,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 1,
+     "cone_calls": 1,
+     "pivots": 71,
+     "rejected": 0,
+     "reasons": {},
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "combination",
+     "mode": "joint",
+     "modes": [
+      "joint"
+     ],
+     "sources": [
+      "joint_synthesis"
+     ]
+    }
+   },
+   "cert_sha256": "e467a951c82dfc25897e79e468339591070a984b1d41b2ac6a102aa17ab69cad",
+   "tree": "construct",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-21",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.214551,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 59,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 3,
+     "pivots": 136,
+     "rejected": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-22",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.077733,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 61,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 4,
+     "pivots": 121,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-23",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.088085,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 83,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 6,
+     "pivots": 207,
+     "rejected": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-24",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.250392,
+   "status": "unknown",
+   "stats": {
+    "nodes": 241,
+    "candidates": 96,
+    "exists_nodes": 4,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-25",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063473,
+   "status": "unknown",
+   "stats": {
+    "nodes": 171,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-26",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.074373,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 71,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 5,
+     "pivots": 116,
+     "rejected": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-27",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.291626,
+   "status": "unknown",
+   "stats": {
+    "nodes": 84,
+    "candidates": 96,
+    "exists_nodes": 11,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 11,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-28",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.370114,
+   "status": "unknown",
+   "stats": {
+    "nodes": 358,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-29",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.051662,
+   "status": "unknown",
+   "stats": {
+    "nodes": 203,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-30",
+   "arm": "local",
+   "imported_from_tree": true,
+   "elapsed_s": 0.279202,
+   "status": "unknown",
+   "stats": {
+    "nodes": 177,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": []
+    }
+   },
+   "tree": "construct",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-01",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.07225,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_full_fail": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 6,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 6,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-02",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061357,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-03",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.459517,
+   "status": "unknown",
+   "stats": {
+    "nodes": 411,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-04",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.076523,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 92,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_no_tuple": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 4,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_no_tuple": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-05",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.91457,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 44,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_full_fail": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-06",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.056459,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 84,
+    "exists_nodes": 7,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-07",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.027979,
+   "status": "proved",
+   "stats": {
+    "nodes": 22,
+    "candidates": 6,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 2,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 1,
+     "reasons": {
+      "eqproj_full_fail": 1
+     },
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "search_full_body",
+     "mode": "eqproj",
+     "modes": [
+      "eqproj"
+     ],
+     "sources": [
+      "equality_projection_qjoint"
+     ],
+     "eqproj": true,
+     "eqproj_attempts": 2,
+     "eqproj_tuples_generated": 3,
+     "eqproj_tuples_tried": 2,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 1
+     },
+     "eqproj_success_index": 1,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "cert_sha256": "3ac1c8b5125dd781f17c0966abace37e35a86372bd5d83f800c0a95628561b18",
+   "tree": "eq",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-08",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059766,
+   "status": "unknown",
+   "stats": {
+    "nodes": 248,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 9,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 9,
+     "reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 9,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 9,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-09",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.485251,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 80,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 9,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 9,
+     "reasons": {
+      "eqproj_full_fail": 5,
+      "eqproj_domain_reject": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 9,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 9,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 5,
+      "eqproj_domain_reject": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-10",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.110202,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_not_mixed": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_not_mixed": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-11",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.027255,
+   "status": "proved",
+   "stats": {
+    "nodes": 25,
+    "candidates": 6,
+    "exists_nodes": 1,
+    "reason": "proved",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 3,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 2,
+     "reasons": {
+      "eqproj_full_fail": 2
+     },
+     "local_successes": 1,
+     "proved": 1,
+     "intersected_successes": 1,
+     "final_verified": true,
+     "in_pool": null,
+     "evidence_kind": "search_full_body",
+     "mode": "eqproj",
+     "modes": [
+      "eqproj"
+     ],
+     "sources": [
+      "equality_projection_qjoint"
+     ],
+     "eqproj": true,
+     "eqproj_attempts": 3,
+     "eqproj_tuples_generated": 3,
+     "eqproj_tuples_tried": 3,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 2
+     },
+     "eqproj_success_index": 2,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "cert_sha256": "554ca13f30a39ac42e83ec874840efc8bd841e2fe69ea728d2fe95321beb957e",
+   "tree": "eq",
+   "replay_ok_baseline": true
+  },
+  {
+   "case_id": "sn-12",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.754547,
+   "status": "unknown",
+   "stats": {
+    "nodes": 67,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 78,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 7,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "eqproj_full_fail": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 7,
+     "eqproj_tuples_generated": 7,
+     "eqproj_tuples_tried": 7,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-13",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.958564,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 44,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_full_fail": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-14",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059033,
+   "status": "unknown",
+   "stats": {
+    "nodes": 200,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-15",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.574826,
+   "status": "unknown",
+   "stats": {
+    "nodes": 240,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 7,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "eqproj_domain_reject": 3,
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 7,
+     "eqproj_tuples_generated": 7,
+     "eqproj_tuples_tried": 7,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 3,
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-16",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.066932,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 65,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_full_fail": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 6,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 6,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-17",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.037778,
+   "status": "unknown",
+   "stats": {
+    "nodes": 79,
+    "candidates": 96,
+    "exists_nodes": 10,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 10,
+     "reasons": {
+      "unsupported_shape": 2,
+      "eqproj_not_mixed": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 2,
+      "eqproj_not_mixed": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-18",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.042912,
+   "status": "unknown",
+   "stats": {
+    "nodes": 236,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 9,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 9,
+     "reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 9,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 9,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-19",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.387547,
+   "status": "unknown",
+   "stats": {
+    "nodes": 467,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "eqproj_no_tuple": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-20",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061992,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 56,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_full_fail": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-21",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.19826,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 57,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_full_fail": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-22",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.069392,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 57,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_full_fail": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-23",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061073,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 78,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 9,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 9,
+     "reasons": {
+      "eqproj_full_fail": 4,
+      "eqproj_domain_reject": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 9,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 9,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4,
+      "eqproj_domain_reject": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-24",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.249929,
+   "status": "unknown",
+   "stats": {
+    "nodes": 241,
+    "candidates": 96,
+    "exists_nodes": 4,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-25",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063096,
+   "status": "unknown",
+   "stats": {
+    "nodes": 171,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-26",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.065854,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 65,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_full_fail": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 6,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 6,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-27",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.294289,
+   "status": "unknown",
+   "stats": {
+    "nodes": 84,
+    "candidates": 96,
+    "exists_nodes": 11,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 11,
+     "reasons": {
+      "unsupported_shape": 3,
+      "eqproj_not_mixed": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 3,
+      "eqproj_not_mixed": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-28",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.38099,
+   "status": "unknown",
+   "stats": {
+    "nodes": 381,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_no_tuple": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-29",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.05724,
+   "status": "unknown",
+   "stats": {
+    "nodes": 209,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-30",
+   "arm": "eqproj",
+   "imported_from_tree": true,
+   "elapsed_s": 0.282951,
+   "status": "unknown",
+   "stats": {
+    "nodes": 177,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 3
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-01",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063187,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 52,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-02",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.06185,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-03",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.454054,
+   "status": "unknown",
+   "stats": {
+    "nodes": 411,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-04",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.074726,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 2,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_domain_reject": 2,
+      "eqproj_no_tuple": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 2,
+     "eqproj_tuples_generated": 4,
+     "eqproj_tuples_tried": 2,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 2,
+      "eqproj_no_tuple": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-05",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.580992,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 40,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-06",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.054767,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 84,
+    "exists_nodes": 7,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-07",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.062035,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 48,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 3,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_no_tuple": 1
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 3,
+     "eqproj_tuples_generated": 5,
+     "eqproj_tuples_tried": 3,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_no_tuple": 1
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-08",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.059505,
+   "status": "unknown",
+   "stats": {
+    "nodes": 242,
+    "candidates": 96,
+    "exists_nodes": 8,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 8,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 8,
+     "reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 8,
+     "eqproj_tuples_generated": 10,
+     "eqproj_tuples_tried": 8,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 4,
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-09",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.341207,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 78,
+    "exists_nodes": 6,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 6,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_domain_reject": 3
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 6,
+     "eqproj_tuples_generated": 10,
+     "eqproj_tuples_tried": 6,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_domain_reject": 3
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-10",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.106739,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 87,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_not_mixed": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_not_mixed": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-11",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.064972,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 52,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-12",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.545421,
+   "status": "unknown",
+   "stats": {
+    "nodes": 54,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 82,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_full_fail": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 5,
+     "eqproj_tuples_generated": 7,
+     "eqproj_tuples_tried": 5,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-13",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.605805,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 40,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-14",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.057314,
+   "status": "unknown",
+   "stats": {
+    "nodes": 200,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-15",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.500295,
+   "status": "unknown",
+   "stats": {
+    "nodes": 240,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_domain_reject": 2,
+      "eqproj_full_fail": 3
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 5,
+     "eqproj_tuples_generated": 7,
+     "eqproj_tuples_tried": 5,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 2,
+      "eqproj_full_fail": 3
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-16",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.058475,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 64,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-17",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.03657,
+   "status": "unknown",
+   "stats": {
+    "nodes": 79,
+    "candidates": 96,
+    "exists_nodes": 10,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 10,
+     "reasons": {
+      "unsupported_shape": 2,
+      "eqproj_not_mixed": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 2,
+      "eqproj_not_mixed": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-18",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.042361,
+   "status": "unknown",
+   "stats": {
+    "nodes": 240,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 7,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "eqproj_domain_reject": 3,
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 7,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 7,
+     "eqproj_reasons": {
+      "eqproj_domain_reject": 3,
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-19",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.387607,
+   "status": "unknown",
+   "stats": {
+    "nodes": 467,
+    "candidates": 96,
+    "exists_nodes": 7,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 7,
+     "reasons": {
+      "eqproj_no_tuple": 7
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 7
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-20",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.060194,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 53,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_full_fail": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 5,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 5,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-21",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.190367,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 8,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-22",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061665,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 54,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_full_fail": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 5,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 5,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-23",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.058649,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 72,
+    "exists_nodes": 5,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 5,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_domain_reject": 2
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 5,
+     "eqproj_tuples_generated": 9,
+     "eqproj_tuples_tried": 5,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 3,
+      "eqproj_domain_reject": 2
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-24",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.254482,
+   "status": "unknown",
+   "stats": {
+    "nodes": 241,
+    "candidates": 96,
+    "exists_nodes": 4,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-25",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063613,
+   "status": "unknown",
+   "stats": {
+    "nodes": 171,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-26",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.061026,
+   "status": "unknown",
+   "stats": {
+    "nodes": 258,
+    "candidates": 64,
+    "exists_nodes": 4,
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 0,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 4,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 4,
+     "reasons": {
+      "eqproj_full_fail": 4
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 4,
+     "eqproj_tuples_generated": 6,
+     "eqproj_tuples_tried": 4,
+     "eqproj_reasons": {
+      "eqproj_full_fail": 4
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-27",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.293838,
+   "status": "unknown",
+   "stats": {
+    "nodes": 84,
+    "candidates": 96,
+    "exists_nodes": 11,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 11,
+     "reasons": {
+      "unsupported_shape": 3,
+      "eqproj_not_mixed": 8
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 3,
+      "eqproj_not_mixed": 8
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-28",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.381314,
+   "status": "unknown",
+   "stats": {
+    "nodes": 381,
+    "candidates": 96,
+    "exists_nodes": 5,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 1
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 5,
+     "reasons": {
+      "eqproj_no_tuple": 5
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 5
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-29",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.063819,
+   "status": "unknown",
+   "stats": {
+    "nodes": 209,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "eqproj_no_tuple": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  },
+  {
+   "case_id": "sn-30",
+   "arm": "eqproj1",
+   "imported_from_tree": true,
+   "elapsed_s": 0.287767,
+   "status": "unknown",
+   "stats": {
+    "nodes": 177,
+    "candidates": 96,
+    "exists_nodes": 6,
+    "reason": "witness_budget",
+    "reasons": {
+     "node_budget": 0,
+     "witness_budget": 1,
+     "exists_budget": 0,
+     "quick_reject": 0,
+     "degree_reject": 0,
+     "quantifier_budget": 0
+    },
+    "constructive": {
+     "attempts": 0,
+     "cone_calls": 0,
+     "pivots": 0,
+     "rejected": 6,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "local_successes": 0,
+     "proved": 0,
+     "intersected_successes": 0,
+     "final_verified": false,
+     "in_pool": null,
+     "evidence_kind": null,
+     "mode": null,
+     "modes": [],
+     "sources": [],
+     "eqproj": true,
+     "eqproj_attempts": 0,
+     "eqproj_tuples_generated": 0,
+     "eqproj_tuples_tried": 0,
+     "eqproj_reasons": {
+      "unsupported_shape": 6
+     },
+     "eqproj_success_index": null,
+     "eqproj_max_tuples": 1
+    }
+   },
+   "tree": "eq",
+   "replay_ok_baseline": null
+  }
+ ],
+ "tmp_root": "(deleted)"
+}

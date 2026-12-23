@@ -1,0 +1,1 @@
+{"input_file_sha256": "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc", "mode": "eqproj", "counts": {"eqproj": {"PROVED": 2, "UNKNOWN": 1}}, "problems": []}

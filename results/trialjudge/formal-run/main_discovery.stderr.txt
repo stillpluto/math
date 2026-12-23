@@ -1,0 +1,36 @@
+[on] FT01 start
+[on] FT01 -> PROVED (0.063s)
+[on] FT02 start
+[on] FT02 -> DISPROVED (0.067s)
+[on] FT03 start
+[on] FT03 -> UNKNOWN (0.084s)
+[on] FT04 start
+[on] FT04 -> PROVED (0.070s)
+[on] FT05 start
+[on] FT05 -> UNKNOWN (0.084s)
+[on] FT06 start
+[on] FT06 -> PROVED (0.065s)
+[on] FT07 start
+[on] FT07 -> UNKNOWN (0.303s)
+[on] FT08 start
+[on] FT08 -> DISPROVED (0.068s)
+[on] FT09 start
+[on] FT09 -> PROVED (0.063s)
+[on] FT10 start
+[on] FT10 -> UNKNOWN (5.053s)
+[on] FT11 start
+[on] FT11 -> UNKNOWN (0.067s)
+[on] FT12 start
+[on] FT12 -> UNKNOWN (0.114s)
+[on] FT13 start
+[on] FT13 -> UNKNOWN (0.114s)
+[on] FT14 start
+[on] FT14 -> UNKNOWN (0.112s)
+[on] FT15 start
+[on] FT15 -> DISPROVED (0.064s)
+[on] FT16 start
+[on] FT16 -> UNKNOWN (0.183s)
+[on] FT17 start
+[on] FT17 -> PROVED (0.059s)
+[on] FT18 start
+[on] FT18 -> UNKNOWN (0.078s)

@@ -1,0 +1,3904 @@
+{
+ "tree": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/constructfix-v1orig",
+ "problems": "benchmarks/dir_sealed_n.json",
+ "problems_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+ "time_budget_s": 5.0,
+ "arms": [
+  "off",
+  "ablation",
+  "local",
+  "on"
+ ],
+ "variants": [
+  "orig"
+ ],
+ "summary": {
+  "orig/off": {
+   "unknown": 30
+  },
+  "orig/ablation": {
+   "unknown": 30
+  },
+  "orig/local": {
+   "unknown": 26,
+   "proved": 4
+  },
+  "orig/on": {
+   "unknown": 26,
+   "proved": 4
+  }
+ },
+ "rows": [
+  {
+   "case_id": "sn-01",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 53,
+    "elapsed_s": 0.0671,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 51,
+    "elapsed_s": 0.0654,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.065,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-01",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 58,
+    "elapsed_s": 0.0725,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0643,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0651,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0637,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-02",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0627,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4518,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4545,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4597,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-03",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 411,
+    "candidates": 96,
+    "elapsed_s": 0.4518,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 82,
+    "elapsed_s": 0.0718,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 79,
+    "elapsed_s": 0.0831,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_missing_monomial": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 42,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.0952,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 132,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 45,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-04",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 90,
+    "elapsed_s": 0.098,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 6,
+     "pivots": 132,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 38
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 39,
+    "elapsed_s": 0.2417,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 37,
+    "elapsed_s": 0.2386,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "too_large:input": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 34,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2389,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-05",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2404,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0555,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0562,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0562,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-06",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 84,
+    "elapsed_s": 0.0559,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 7
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 46,
+    "elapsed_s": 0.0625,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 44,
+    "elapsed_s": 0.0765,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 38,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 40,
+     "columns": 52,
+     "rows": 34
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0326,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 45,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 36
+    }
+   },
+   "certificate_sha256": "806e1c3891188b42d56b20b814cc88bcfbf1a08a566c23ad3a6bef29154a5982",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-07",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0345,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 45,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 88,
+     "rows": 48
+    }
+   },
+   "certificate_sha256": "806e1c3891188b42d56b20b814cc88bcfbf1a08a566c23ad3a6bef29154a5982",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 237,
+    "candidates": 96,
+    "elapsed_s": 0.0613,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 249,
+    "candidates": 96,
+    "elapsed_s": 0.072,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 177,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 56,
+     "columns": 26,
+     "rows": 15
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0702,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 114,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 29,
+     "rows": 13
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-08",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0718,
+    "constructive": {
+     "attempts": 8,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 7
+     },
+     "cone_calls": 8,
+     "pivots": 114,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 32,
+     "rows": 16
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 76,
+    "elapsed_s": 0.1367,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 72,
+    "elapsed_s": 0.1357,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1509,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 32
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-09",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.1595,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "non_affine": 2,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 44
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1083,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1138,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.11,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-10",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 87,
+    "elapsed_s": 0.1227,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "no_order_atom": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 53,
+    "elapsed_s": 0.0662,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 51,
+    "elapsed_s": 0.0768,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 42,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 52,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0279,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 41,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "51d5f5cd2e998ea8777a13799cd03b1fa0ee0e45be84954005d7f686f1e1f0fa",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-11",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0297,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 41,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "51d5f5cd2e998ea8777a13799cd03b1fa0ee0e45be84954005d7f686f1e1f0fa",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 23,
+    "candidates": 96,
+    "elapsed_s": 0.1201,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 27,
+    "candidates": 96,
+    "elapsed_s": 0.1227,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "non_affine": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 4,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 27,
+    "candidates": 96,
+    "elapsed_s": 0.1304,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 113,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 42,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-12",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 27,
+    "candidates": 96,
+    "elapsed_s": 0.1341,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 113,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 39,
+    "elapsed_s": 0.2508,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 37,
+    "elapsed_s": 0.2538,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "too_large:input": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 34,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.25,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-13",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 45,
+    "elapsed_s": 0.2512,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:input": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 200,
+    "candidates": 96,
+    "elapsed_s": 0.056,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 212,
+    "candidates": 96,
+    "elapsed_s": 0.057,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 64,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0537,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 18,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 23,
+     "rows": 18
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-14",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 197,
+    "candidates": 96,
+    "elapsed_s": 0.0554,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_missing_monomial": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 4,
+     "pivots": 18,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 26,
+     "rows": 21
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.2849,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 237,
+    "candidates": 96,
+    "elapsed_s": 0.2899,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 54,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.296,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 54,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-15",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 225,
+    "candidates": 96,
+    "elapsed_s": 0.2941,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 71,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 63,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 66,
+    "elapsed_s": 0.0628,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 63,
+    "elapsed_s": 0.0688,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 28,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 60,
+     "columns": 36,
+     "rows": 25
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0269,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 55,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 51,
+     "rows": 24
+    }
+   },
+   "certificate_sha256": "6486bc3633672f431d348482594afd245bd47f3ca43776375142c8c1e3f94602",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-16",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 2,
+    "elapsed_s": 0.0284,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 55,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 60,
+     "rows": 33
+    }
+   },
+   "certificate_sha256": "6486bc3633672f431d348482594afd245bd47f3ca43776375142c8c1e3f94602",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0375,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0371,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1,
+      "no_order_atom": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0371,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-17",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 79,
+    "candidates": 96,
+    "elapsed_s": 0.0369,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 2,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0426,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 233,
+    "candidates": 96,
+    "elapsed_s": 0.0484,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_missing_monomial": 11,
+      "cone_phase1_optimum_positive_artificial": 1,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 12,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 52,
+     "columns": 24,
+     "rows": 14
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.0487,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 27,
+     "rows": 12
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-18",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 219,
+    "candidates": 96,
+    "elapsed_s": 0.05,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 6
+     },
+     "cone_calls": 7,
+     "pivots": 76,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 30,
+     "rows": 15
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 467,
+    "candidates": 96,
+    "elapsed_s": 0.3941,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "固定见证含有参数作用域外变量",
+    "nodes": 322,
+    "candidates": 63,
+    "elapsed_s": 0.3598,
+    "constructive": {
+     "attempts": 21,
+     "reasons": {
+      "non_affine": 21,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 58,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 408,
+    "candidates": 96,
+    "elapsed_s": 0.402,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 2,
+     "pivots": 102,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-19",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 408,
+    "candidates": 96,
+    "elapsed_s": 0.4076,
+    "constructive": {
+     "attempts": 7,
+     "reasons": {
+      "non_affine": 2,
+      "too_large:columns": 2,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 2,
+     "pivots": 102,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 95,
+     "rows": 59
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 53,
+    "elapsed_s": 0.0615,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 51,
+    "elapsed_s": 0.0743,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 38,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 47,
+     "columns": 48,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0303,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 71,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 72,
+     "rows": 30
+    }
+   },
+   "certificate_sha256": "e467a951c82dfc25897e79e468339591070a984b1d41b2ac6a102aa17ab69cad",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-20",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "proved",
+    "reason": "proved",
+    "nodes": 2,
+    "candidates": 3,
+    "elapsed_s": 0.0334,
+    "constructive": {
+     "attempts": 1,
+     "reasons": {},
+     "cone_calls": 1,
+     "pivots": 71,
+     "proved": 1,
+     "mode": "joint",
+     "evidence_kind": "combination",
+     "fixed_tuples_reached": 0,
+     "columns": 84,
+     "rows": 42
+    }
+   },
+   "certificate_sha256": "e467a951c82dfc25897e79e468339591070a984b1d41b2ac6a102aa17ab69cad",
+   "replay_same_tree": {
+    "verified": true
+   },
+   "replay_cross_tree": {
+    "verified": true
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 53,
+    "elapsed_s": 0.1916,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 51,
+    "elapsed_s": 0.2544,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "too_large:columns": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 116,
+     "rows": 50
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.2235,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 76,
+     "rows": 47
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-21",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 59,
+    "elapsed_s": 0.231,
+    "constructive": {
+     "attempts": 4,
+     "reasons": {
+      "too_large:columns": 1,
+      "cone_phase1_optimum_positive_artificial": 3
+     },
+     "cone_calls": 3,
+     "pivots": 136,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 96,
+     "rows": 67
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 54,
+    "elapsed_s": 0.0621,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 51,
+    "elapsed_s": 0.0623,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 47,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0774,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 52,
+     "rows": 28
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-22",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 61,
+    "elapsed_s": 0.0836,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 4,
+     "pivots": 121,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 64,
+     "rows": 40
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 75,
+    "elapsed_s": 0.061,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 72,
+    "elapsed_s": 0.0743,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 41,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 48,
+     "columns": 56,
+     "rows": 34
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0884,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 207,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 56,
+     "rows": 29
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-23",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 83,
+    "elapsed_s": 0.0977,
+    "constructive": {
+     "attempts": 6,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 5
+     },
+     "cone_calls": 6,
+     "pivots": 207,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 68,
+     "rows": 41
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2505,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.251,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2505,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-24",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 241,
+    "candidates": 96,
+    "elapsed_s": 0.2528,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 4
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0644,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0646,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.064,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-25",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 171,
+    "candidates": 96,
+    "elapsed_s": 0.0645,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 66,
+    "elapsed_s": 0.0636,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 63,
+    "elapsed_s": 0.0696,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "cone_phase1_optimum_positive_artificial": 1,
+      "cone_missing_monomial": 11,
+      "ablation_cap": 1
+     },
+     "cone_calls": 12,
+     "pivots": 28,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 60,
+     "columns": 36,
+     "rows": 25
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.0736,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 116,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 39,
+     "rows": 24
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-26",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "nodes": 258,
+    "candidates": 71,
+    "elapsed_s": 0.0772,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "fractional_witness": 1,
+      "cone_phase1_optimum_positive_artificial": 4
+     },
+     "cone_calls": 5,
+     "pivots": 116,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 48,
+     "rows": 33
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2951,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.3039,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1,
+      "no_order_atom": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2961,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-27",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 84,
+    "candidates": 96,
+    "elapsed_s": 0.2998,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 3,
+      "no_order_atom": 8
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 381,
+    "candidates": 96,
+    "elapsed_s": 0.3779,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "固定见证含有参数作用域外变量",
+    "nodes": 311,
+    "candidates": 74,
+    "elapsed_s": 0.3619,
+    "constructive": {
+     "attempts": 21,
+     "reasons": {
+      "non_affine": 21,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 71,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 358,
+    "candidates": 96,
+    "elapsed_s": 0.3795,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-28",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 358,
+    "candidates": 96,
+    "elapsed_s": 0.3717,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 209,
+    "candidates": 96,
+    "elapsed_s": 0.0564,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 221,
+    "candidates": 96,
+    "elapsed_s": 0.0568,
+    "constructive": {
+     "attempts": 12,
+     "reasons": {
+      "non_affine": 12,
+      "ablation_cap": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 66,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0529,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-29",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 203,
+    "candidates": 96,
+    "elapsed_s": 0.0528,
+    "constructive": {
+     "attempts": 5,
+     "reasons": {
+      "non_affine": 5
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "orig",
+   "arm": "off",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2868,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {},
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "orig",
+   "arm": "ablation",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2827,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 1
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "orig",
+   "arm": "local",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2828,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  },
+  {
+   "case_id": "sn-30",
+   "variant": "orig",
+   "arm": "on",
+   "transform_complete": true,
+   "transform_info": {
+    "transform": "orig",
+    "complete": true
+   },
+   "result": {
+    "status": "unknown",
+    "reason": "witness_budget",
+    "nodes": 177,
+    "candidates": 96,
+    "elapsed_s": 0.2948,
+    "constructive": {
+     "attempts": 0,
+     "reasons": {
+      "unsupported_shape": 6
+     },
+     "cone_calls": 0,
+     "pivots": 0,
+     "proved": 0,
+     "mode": null,
+     "evidence_kind": null,
+     "fixed_tuples_reached": 0,
+     "columns": 0,
+     "rows": 0
+    },
+    "certificate": null
+   }
+  }
+ ]
+}

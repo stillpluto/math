@@ -1,0 +1,32 @@
+{
+  "schema": "trialjudge-freeze/1",
+  "preregistration_sha256": "e82c3daa62bfc3dc50b0b541592c2971aa943846d9b429a0b2c0014f08a9b4de",
+  "input_file_sha256": "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+  "arms": [
+    "main_default",
+    "main_discovery",
+    "construct_off",
+    "construct_ablation",
+    "construct_local",
+    "eq_projection"
+  ],
+  "files": {
+    "main_default/certs/default/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "main_default/summary.json": "027eeb0b3873bd531ef6af3efd8d725e65da042e4137466364be0c58696ae8de",
+    "main_discovery/certs/on/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "main_discovery/certs/on/smoke6-02.proof.json": "28357d5e24b3b78e985a276427dad57b3d510cf5b706cb2a3136351470ef7ef6",
+    "main_discovery/certs/on/smoke6-03.proof.json": "70f7fe3c7652418d157f47d19b2939b49b7bfbc2aa31dbdf50b3bd18591b4626",
+    "main_discovery/summary.json": "16dff60e9807260dd5993fe1568615fca27821e1887c88b3d932673cc55e8e0c",
+    "construct_off/certs/off/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "construct_off/summary.json": "f7ea245db5ea1fb69f2c12c957ef722f61593b7291ae77e98ee4199a4f70a86e",
+    "construct_ablation/certs/ablation/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "construct_ablation/summary.json": "881a63c0345c5be2df659cafa2bc70ebfd2dcb25b665a6783ac3dd3f54dfddc7",
+    "construct_local/certs/local/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "construct_local/certs/local/smoke6-02.proof.json": "28357d5e24b3b78e985a276427dad57b3d510cf5b706cb2a3136351470ef7ef6",
+    "construct_local/summary.json": "4120630f050d71a66fb897b2775941a651be49535bf2aaed25d2da93eb7553a4",
+    "eq_projection/certs/eqproj/smoke6-01.proof.json": "fd4bf5cd7fcf892da80ed3f4c59ee070225156ed01576d630248c0996fe6cbda",
+    "eq_projection/certs/eqproj/smoke6-02.proof.json": "28357d5e24b3b78e985a276427dad57b3d510cf5b706cb2a3136351470ef7ef6",
+    "eq_projection/summary.json": "e97b159b2c7df71cafe3f5873c89a93bf65375bf3d79f06895a8ba6878f7d02c"
+  },
+  "note": "本文件写成之后才允许开键比较；散列复核见 compare.py"
+}

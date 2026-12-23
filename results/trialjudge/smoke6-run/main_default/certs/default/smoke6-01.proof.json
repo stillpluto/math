@@ -1,0 +1,18 @@
+{
+  "goal": "exists x: x=x",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {},
+      "proof": {
+        "rule": "atom",
+        "evidence": {
+          "method": "identity"
+        }
+      }
+    }
+  }
+}

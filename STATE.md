@@ -1,6 +1,10 @@
 # 研究状态（默认搜索与表示法实验分离）
 
-基线为 `main@8e7ebda59e489cab8f50604bdd6e88010f3e5e87`。
+本轮统一交付基线为 `main@b3f6d42522c5a1ea47a26be982ff0892b20707b5`
+（discoverycheck 树，含 projcost 的 `qsearch.py` 调度变更）；
+下文「里程碑测量」各批与历史快照的基线
+`main@8e7ebda59e489cab8f50604bdd6e88010f3e5e87` 为更早时期，
+两时期的数字不合并、不相加。
 当前代码以本树冻结文件为准：可信内核 `nt-kernel/quantified-1.8.1`
 （[descent/frozen.py](descent/frozen.py)），接口版本与冻结散列见该文件。
 核验采用 Python 精确算术；证明有效性与自主发现能力分别评估，
@@ -39,11 +43,16 @@
   取局部片、共享发现时间剩余与总截止三者之小；冲突反证单独按
   `min(总截止, 本次开始+2秒)`。协作截止在检查点复查，并非严格墙钟保证，
   在检查点检出的迟到候选丢弃且已付计数不退款；`qproject`
-  节点数按实际 `_tick` 差记账。已知退化：极窄节点/量词预算下
-  `qproject` 的每候选 1 节点仍可能丢失旧路径能证的题，显式小预算
-  时冲突路线不运行，不得称调度无损。
-  见 [direction-scheduling.md](reports/direction-scheduling.md)
-  与 [direction-integration-v2.md](reports/direction-integration-v2.md)。
+  节点数按实际 `_tick` 差记账。窄预算调度已更新（projcost）：无确认
+  赋值时跳过恒通过的检查不付费（`skipped_no_env`），直达成本估计
+  门控在剩余不足时跳过检查保留原搜索（`skipped_budget`），其余仍
+  真实付费、无退款、不提高上限；显式小预算时冲突路线不运行。
+  残余：估计低估废候选枚举（次阈值多耗 witness、状态仍未决）与
+  深层嵌套未计入估计——所测三层嵌套案例在阈值处可丢 1–2 tick，
+  这只是所测案例的观测，不是一般上界——不得称调度无损。
+  见 [direction-scheduling.md](reports/direction-scheduling.md)、
+  [direction-integration-v2.md](reports/direction-integration-v2.md)
+  与 [projcost.md](reports/projcost.md)。
 - L、P 两组保持未测。预设表示法与用户挑战明确隔离。收尾真实复验
   （[directions-milestone-check.md](reports/directions-milestone-check.md)）中，
   第十题原串在默认入口与 `--discover` 下均为 `UNKNOWN`
@@ -85,8 +94,9 @@
 - N 组（30 题，全新）：主干与普通统一入口均为 0；同一自动集成
   候选发现 2 个可重放反例、0 证。独立构造原型的 4 证不并计入
   自动入口，其中两处等式投影只是潜在替代、尚未证出替代解，
-  一个等价缩放结果不稳，
-  故未接入；两个固定池对照异常待隔离。见
+  一个等价缩放结果不稳（当时记录；该不稳与固定见证帧泄漏已由
+  constructfix 在隔离原型中修复，见 [constructfix.md](reports/constructfix.md)），
+  故未接入；两个固定池对照异常当时待隔离。见
   [directions-n-portfolio.md](reports/directions-n-portfolio.md)。
 - M 组（logic）：固定变体相对首版 +6 证，是一个目标驱动覆盖机制，
   不是 6 个发明；反馈与固定同预算比较少 3 证且无独有正例，
@@ -196,18 +206,37 @@
 
 ## 保留的负结果与未解决瓶颈
 
-- 调度挤占是真实退步：共享预算内层开销曾丢失旧路径能证的题；
-  极窄节点预算下 `qproject` 仍可退化（见当前状态摘要的计数口径）。
+- 调度挤占是真实退步：共享预算内层开销曾丢失旧路径能证的题。
+  projcost 两类无收益跳过已修复无 env 纯付费与直达最后一 tick
+  两类丢失，公开验收 I/K/N 102 条逐题差异 0；但估计低估次阈值
+  witness 消耗、深层嵌套未计入估计的残余仍在（见当前状态摘要的
+  计数口径与 [projcost.md](reports/projcost.md)）。
   修复后的复测须另行封存，不冒充原盲测。
 - M 组反馈无独有正例且同预算少于固定变体；O 组独立构造的缩维
-  增益只是同预算参数化命中，无新增证明能力；N 组构造原型有
-  不稳与对照异常，未接入。以上均不并入自动入口成绩。
+  增益只是同预算参数化命中，无新增证明能力。以上均不并入自动
+  入口成绩。N 组构造原型的缩放不稳与固定见证帧泄漏是历史问题，
+  已由 constructfix 在隔离原型修复（未接入）；固定池对照异常的
+  当前状态见下条隔离实验条目，不再列为当前瓶颈。
 - 无确认可行赋值时 `qproject` 不剪枝（以可靠性换覆盖）；
   `qconflict` 只覆盖有界参数规模内的多前提联立，一般情形的
   中间目标生成与引理组合仍是缺口。第十题原串收尾复验仍为
   `UNKNOWN`（见当前状态摘要）；第 9 题等其它历史题不据此断言结果。
-- 下一轮可根据上列已记录缺口取舍：优先处理极窄预算退化与
-  构造原型的稳定性隔离，而不是扩大未经同额对照的机制并集。
+- 构造/等式投影/自动提炼均为隔离实验、不接入自动入口：
+  constructfix 修复帧泄漏与缩放不稳，eqcontrol 给出 sn-16/20 相对
+  旧 qjoint 投影路线的有界增量分区（[constructfix.md](reports/constructfix.md)、
+  [eqcontrol.md](reports/eqcontrol.md)）；autocut 最终版（run2）在
+  手拟公开开发例上自动提炼路径证 8/10、相对原入口新增 7 题，但跨题
+  复用独有增益 0（复用成功的 4 题空库同样可证），且样本带构造痕迹、
+  不作盲测；归因已收窄——未设直接合成见证对照臂，独审手工填 E²
+  证书亦可核验，故引理一般化并非必要条件（[autocut.md](reports/autocut.md)）。
+- 18 题首跑（对照为旧 `main@b3f6d42`）中 `construct_local` 未通过
+  采纳标准、新增机制数 0；固定臂与 local 非单因素（products 参数
+  不同）、11 题原链非仿射，不能推断构造整体无效。首跑冻结后执行方
+  的额外复跑不可审计、不计分，仅采信首跑（[trialjudge.md](reports/trialjudge.md) §8）。
+- 下一轮可根据上列已记录缺口取舍：估计误差与深层嵌套记账、构造
+  的适用范围隔离仍是缺口；自动提炼方向在独立新结构上对比「直接
+  见证生成」与「引理提炼」两条路线，衡量复用独有增益，而不是扩大
+  未经同额对照的机制并集。
 
 ## 证据与复现
 
@@ -221,13 +250,24 @@ python3 -B -m unittest tests.test_discovery_cli tests.test_qproject tests.test_d
 git diff --check
 ```
 
-里程碑公开验收复验可直接复制执行，显式写到临时新目录，
-不覆盖既有记录（口径见
-[directions-milestone-check.md](reports/directions-milestone-check.md)）：
+里程碑公开验收复验（本树 projcost 调度版）可直接复制执行，
+输出显式写到临时新目录，不覆盖既有记录（口径见
+[directions-milestone-check.md](reports/directions-milestone-check.md)
+与 [discoverycheck.md](reports/discoverycheck.md)）：
 
 ```bash
 TMP=$(mktemp -d)
-PYTHONHASHSEED=0 python3 -B results/directions/milestone-check/run.py --out "$TMP/milestone-check-summary.json"
+PYTHONHASHSEED=0 python3 -B results/projcost/acceptance/run.py --out "$TMP/milestone-check-summary.json"
+```
+
+旧版复现另行标注：在 `b3f6d425…` 干净归档树中运行其
+`results/directions/milestone-check/run.py`（预期散列对应旧版
+`qsearch.py`），不在本树运行，输出同样写新临时路径：
+
+```bash
+OLD=$(mktemp -d)
+git archive b3f6d42522c5a1ea47a26be982ff0892b20707b5 | tar -x -C "$OLD"
+PYTHONHASHSEED=0 python3 -B "$OLD/results/directions/milestone-check/run.py" --out "$TMP/milestone-check-old-summary.json"
 ```
 
 方向实验各轮的冻结补丁、散列与重装命令集中在

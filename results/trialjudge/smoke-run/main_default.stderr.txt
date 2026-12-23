@@ -1,0 +1,2 @@
+[default] smoke-01 start
+[default] smoke-01 -> PROVED (0.058s)

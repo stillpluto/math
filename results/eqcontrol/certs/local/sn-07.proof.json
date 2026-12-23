@@ -1,0 +1,105 @@
+{
+ "goal": "exists x, y, z: x+y+z=a & x+2*y+3*z=b & x>=1 & y>=1 & z>=1 & x>=z",
+ "given": "a >= 4\nb >= a+3\nb <= 2*a",
+ "domain": "integer",
+ "proof": {
+  "kind": "proved",
+  "tree": {
+   "rule": "exists_intro",
+   "witness": {
+    "": "1",
+    "a": "2",
+    "b": "-1"
+   },
+   "proof": {
+    "rule": "exists_intro",
+    "witness": {
+     "": "-2",
+     "a": "-1",
+     "b": "1"
+    },
+    "proof": {
+     "rule": "exists_intro",
+     "witness": {
+      "": "1"
+     },
+     "proof": {
+      "rule": "and_intro",
+      "left": {
+       "rule": "and_intro",
+       "left": {
+        "rule": "and_intro",
+        "left": {
+         "rule": "and_intro",
+         "left": {
+          "rule": "and_intro",
+          "left": {
+           "rule": "atom",
+           "evidence": {
+            "method": "identity"
+           }
+          },
+          "right": {
+           "rule": "atom",
+           "evidence": {
+            "method": "identity"
+           }
+          }
+         },
+         "right": {
+          "rule": "atom",
+          "evidence": {
+           "method": "combination",
+           "terms": [
+            {
+             "ref": 2,
+             "coeff": "1"
+            }
+           ],
+           "squares": [],
+           "offset": "0"
+          }
+         }
+        },
+        "right": {
+         "rule": "atom",
+         "evidence": {
+          "method": "combination",
+          "terms": [
+           {
+            "ref": 1,
+            "coeff": "1"
+           }
+          ],
+          "squares": [],
+          "offset": "0"
+         }
+        }
+       },
+       "right": {
+        "rule": "atom",
+        "evidence": {
+         "method": "identity"
+        }
+       }
+      },
+      "right": {
+       "rule": "atom",
+       "evidence": {
+        "method": "combination",
+        "terms": [
+         {
+          "ref": 2,
+          "coeff": "1"
+         }
+        ],
+        "squares": [],
+        "offset": "0"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

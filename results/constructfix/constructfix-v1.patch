@@ -1,0 +1,257 @@
+diff --git a/descent/qconstruct.py b/descent/qconstruct.py
+index 6879ce5..2e7a3a1 100644
+--- a/descent/qconstruct.py
++++ b/descent/qconstruct.py
+@@ -33,7 +33,7 @@ from __future__ import annotations
+ 
+ import time
+ from fractions import Fraction
+-from math import isfinite
++from math import gcd, isfinite, lcm
+ from itertools import combinations_with_replacement
+ from string import ascii_letters
+ 
+@@ -81,6 +81,33 @@ def _clean(p):
+     return out
+ 
+ 
++def _primitive_poly(poly, canonical_sign=False):
++    """本原规范化: 返回 (norm, factor), 使 poly == factor * norm。
++
++    norm 为整数本原多项式(系数 gcd 为 1); factor 为正有理数, 除非
++    canonical_sign 且首项(单项式序)为负时为负(等式原子允许任意非零
++    倍式)。序原子(>=/>)只能正倍式, 调用方不得传 canonical_sign。
++    原子整体同乘正整数在规范化后完全相同, 故锥矩阵与原题同构;
++    证书系数最后按 factor 比回转(见 _run 末尾), 不改变核验语义。
++    """
++    p = _clean(poly)
++    if not p:
++        return {}, Fraction(1)
++    den = 1
++    for v in p.values():
++        den = lcm(den, v.denominator)
++    ints = {k: int(v * den) for k, v in p.items()}
++    common = 0
++    for v in ints.values():
++        common = gcd(common, abs(v))
++    factor = Fraction(common, den)
++    norm = {k: Fraction(v, common) for k, v in ints.items()}
++    if canonical_sign and norm[sorted(norm)[0]] < 0:
++        factor = -factor
++        norm = {k: -v for k, v in norm.items()}
++    return norm, factor
++
++
+ def _clean_fixed_witness(w):
+     """固定见证入参校验：dict、排序 ASCII 单项式键、有理系数。
+ 
+@@ -342,8 +369,11 @@ def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
+                 raise _Reject('out_of_scope')
+             if any(abs(c) > _MAX_COEFF_ABS for c in a.p.values()):
+                 raise _Reject('coeff_too_large')
++            # 本原规范化(见 _primitive_poly): 原子整体倍式不改变锥问题,
++            # 规范化后内部一律用 norm 原子; alpha 供证书系数回转。
++            _norm_p, _alpha = _primitive_poly(a.p, a.op == '=')
+             p0, aff = {}, [dict() for _ in exist_vars]
+-            for mn, c in a.p.items():
++            for mn, c in _norm_p.items():
+                 c = Fraction(c)
+                 degs = [mn.count(v) for v in exist_vars]
+                 tot = sum(degs)
+@@ -357,9 +387,13 @@ def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
+                     rest = ''.join(ch for ch in mn if ch not in eset)
+                     aff[k][rest] = aff[k].get(rest, Fraction(0)) + c
+                     rests.add(rest)
+-            conds.append({'atom': a, 'op': a.op,
+-                          'P0': {k: v for k, v in p0.items() if v},
+-                          'A': [{k: v for k, v in d.items() if v} for d in aff]})
++            conds.append({
++                'atom': Atom(tuple(sorted((k, Fraction(v))
++                                            for k, v in _norm_p.items())),
++                             a.op, a.modulus),
++                'alpha': _alpha, 'op': a.op,
++                'P0': {k: v for k, v in p0.items() if v},
++                'A': [{k: v for k, v in d.items() if v} for d in aff]})
+ 
+         # ---- 见证基底：参数支撑导出的单项式 ----
+         basis, seen_basis = [], set()
+@@ -392,9 +426,11 @@ def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
+             if not set(poly_vars(g.p)) <= set(params):
+                 continue
+             if g.op == '=':
+-                eq_refs.append((idx, _clean(g.p)))
++                _np, _beta = _primitive_poly(g.p, True)
++                eq_refs.append((idx, _np, _beta))
+             elif g.op in ('>=', '>'):
+-                ineq_refs.append((idx, _clean(g.p), g.op))
++                _np, _beta = _primitive_poly(g.p, False)
++                ineq_refs.append((idx, _np, g.op, _beta))
+         domain_specs = _domain_specs(domain, params)
+         # ---- 平方池选择：基本池恒定居首，附加候选按联合形状实际容量 ----
+         # 试建一律用联合形状（fixed_mode=None，含见证列与严格标记行）
+@@ -414,22 +450,27 @@ def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
+             specs_per_cond = []
+             for cond in conds:
+                 specs = []
+-                for idx, poly in eq_refs:
++                for idx, poly, beta in eq_refs:
+                     specs.append({'kind': 'eq', 'ref': idx, 'poly': poly,
++                                  'beta': beta,
+                                   'strict': False, 'label': f'eq:{idx}'})
+                 if cond['op'] in ('>=', '>'):
+-                    for idx, poly, op in ineq_refs:
++                    for idx, poly, op, beta in ineq_refs:
+                         specs.append({'kind': 'ineq', 'ref': idx, 'poly': poly,
++                                      'beta': beta,
+                                       'strict': op == '>',
+                                       'label': f'ineq:{idx}:{op}'})
+-                    specs.extend(dict(s) for s in domain_specs)
++                    specs.extend(dict(s, beta=Fraction(1))
++                                 for s in domain_specs)
+                     for label, base, is_add in square_bases:
+                         specs.append({
+                             'kind': 'add_square' if is_add else 'square',
++                            'beta': Fraction(1),
+                             'base': base, 'poly': power(base, 2),
+                             'strict': False,
+                             'label': label if is_add else f'square:{label}'})
+                     specs.append({'kind': 'offset', 'poly': {'': Fraction(1)},
++                                  'beta': Fraction(1),
+                                   'strict': True, 'label': 'offset'})
+                 specs_per_cond.append(specs)
+ 
+@@ -665,20 +706,25 @@ def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
+             decomp, terms, sqs, offset = {}, [], [], Fraction(0)
+             leaf_facts, leaf_strict = [], []
+             leaf_add_squares = leaf_squares = 0
++            # 系数回转: 内部 coeff 为规范化世界系数; 原子 cert 系数须按
++            # alpha/beta 回到原多项式世界(decomp 仍在规范化世界核对)。
++            _alpha = cond.get('alpha', Fraction(1))
+             for spec, coeff in zip(specs_per_cond[ci], ev[ci]):
+                 if not coeff:
+                     continue
+                 if spec['kind'] != 'eq' and coeff < 0:
+                     raise _Reject('decomposition_mismatch')
++                coeff_out = coeff * _alpha / spec.get('beta', Fraction(1))
+                 if spec['kind'] == 'offset':
+-                    offset += coeff
++                    offset += coeff_out
+                 elif spec['kind'] in ('eq', 'ineq'):
+-                    terms.append({'ref': spec['ref'], 'coeff': str(coeff)})
++                    terms.append({'ref': spec['ref'], 'coeff': str(coeff_out)})
+                 elif spec['kind'] in ('domain', 'domain1'):
+-                    terms.append({spec['kind']: spec['var'], 'coeff': str(coeff)})
++                    terms.append({spec['kind']: spec['var'],
++                                  'coeff': str(coeff_out)})
+                 else:
+                     sqs.append({'poly': poly_to_json(spec['base']),
+-                                'coeff': str(coeff)})
++                                'coeff': str(coeff_out)})
+                     leaf_squares += 1
+                     if spec['kind'] == 'add_square':
+                         leaf_add_squares += 1
+diff --git a/descent/qsearch.py b/descent/qsearch.py
+index fdda2a5..be0854b 100644
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -1220,7 +1220,9 @@ class _Prover:
+         for fr in self._abl_frames:
+             pref = fr['prefix']
+             if len(pref) == len(fr['chain']) and \
+-                    [v for v, _w in pref] == list(fr['chain']):
++                    [v for v, _w in pref] == list(fr['chain']) and \
++                    all(not set(''.join(k for k in _w)) - set(fr['params'])
++                        for _v, _w in pref):
+                 frame = fr
+                 break
+         if frame is None:
+@@ -1920,9 +1922,17 @@ class _Prover:
+                     self._ablation_path_try()
+                     _pushed = []
+                     if self.constructive and not self.constructive_joint:
+-                        _pushed = list(self._abl_frames)
+-                        for _fr in _pushed:
+-                            _fr['prefix'].append((goal.var, w))
++                        # 帧隔离: 只向当前候选循环上下文的帧追加, 且仅当该变量
++                        # 正是帧链的下一变量。嵌套链的后继帧在同
++                        # gamma/params 下逐层推进; exists_elim/cut 等旁路子
++                        # 上下文(gamma/params 已变, 变量可能同名)不得污染外层帧。
++                        for _fr in list(self._abl_frames):
++                            if _fr['gamma'] == gamma and \
++                                    _fr['params'] == params and \
++                                    len(_fr['prefix']) < len(_fr['chain']) and \
++                                    _fr['chain'][len(_fr['prefix'])] == goal.var:
++                                _fr['prefix'].append((goal.var, w))
++                                _pushed.append(_fr)
+                     try:
+                         if _pushed:
+                             cnode = self._constructive_fixed_try()
+diff --git a/tests/test_qconstruct.py b/tests/test_qconstruct.py
+index 017cdee..0096fc7 100644
+--- a/tests/test_qconstruct.py
++++ b/tests/test_qconstruct.py
+@@ -609,5 +609,64 @@ class TestConstructiveJoint(unittest.TestCase):
+                          cf5['square_add_skipped_capacity'])
+ 
+ 
++class TestFrameIsolationAndScaling(unittest.TestCase):
++    def test_primitive_poly_factor_and_sign(self):
++        # 本原规范化: factor * norm == orig, norm 系数 gcd 为 1;
++        # 等式原子可负倍式规范(首项为正), 序原子只正倍式。
++        from fractions import Fraction
++        orig = {'': Fraction(2), 'a': Fraction(4), 'ab': Fraction(-6)}
++        norm, factor = qconstruct._primitive_poly(orig, False)
++        self.assertEqual(
++            {k: factor * v for k, v in norm.items()}, orig)
++        self.assertEqual(norm, {'': Fraction(1), 'a': Fraction(2),
++                                'ab': Fraction(-3)})
++        self.assertGreater(factor, 0)
++        norm2, factor2 = qconstruct._primitive_poly(
++            {'a': Fraction(-2), '': Fraction(-4)}, True)
++        self.assertEqual(
++            {k: factor2 * v for k, v in norm2.items()},
++            {'a': Fraction(-2), '': Fraction(-4)})
++        self.assertGreater(norm2[sorted(norm2)[0]], 0)
++        self.assertEqual(qconstruct._primitive_poly({}), ({}, Fraction(1)))
++
++    def test_scaled_integer_joint_proves_and_verifies(self):
++        # 原子两边同乘正整数 (仅目标 / 仅前提 / 两者, x2 与 x3) 后
++        # 联合臂仍在整数域闭合, 且证书以改写原题重放通过; 旧实现
++        # 在 x2 时锥基本解为分数见证被拒后无重试 (单次锥求解)。
++        goal = ("exists u, v, w: u+v+w=p & u+2*v+3*w=q & u>=1 & v>=1 "
++                "& w>=1 & u>=w")
++        given = ['p >= 4', 'q >= p+3', 'q <= 2*p']
++        goal2 = ("exists u, v, w:2*(u+v+w)=2*(p) & 2*(u+2*v+3*w)=2*(q) "
++                 "& 2*(u)>=2*(1) & 2*(v)>=2*(1) & 2*(w)>=2*(1) "
++                 "& 2*(u)>=2*(w)")
++        given2 = ['2*(p)>=2*(4)', '2*(q)>=2*(p+3)', '2*(q)<=2*(2*p)']
++        goal3 = ("exists u, v, w:3*(u+v+w)=3*(p) & 3*(u+2*v+3*w)=3*(q) "
++                 "& 3*(u)>=3*(1) & 3*(v)>=3*(1) & 3*(w)>=3*(1) "
++                 "& 3*(u)>=3*(w)")
++        given3 = ['3*(p)>=3*(4)', '3*(q)>=3*(p+3)', '3*(q)<=3*(2*p)']
++        kw = dict(constructive=True, constructive_joint=True,
++                  constructive_products=False)
++        for g, gv in ((goal, given), (goal2, given2), (goal3, given3),
++                      (goal2, given), (goal, given2)):
++            gvs = '\n'.join(gv)
++            r = prove(g, gvs, domain='integer', time_budget=4.0, **kw)
++            self.assertEqual(r['status'], 'proved', (g, gv))
++            self.assertTrue(_verify_original(r, g, given=gvs,
++                                             domain='integer'))
++
++    def test_ablation_frames_isolated_from_elim_context(self):
++        # 整除前提的商存在式在搜索中经 exists_elim 引入新鲜参数后,
++        # 同名存在量候选不得写入外层消融帧: 旧实现会把含新鲜参数
++        # 的见证喂给外层固定合成并以作用域错误截短整题搜索。
++        # 此自拟例旧实现 reason 为该作用域错误, 修复后应正常耗尽。
++        goal = "exists x, y: x+y=a & x*y=b & x>=y & y>=1"
++        given = "a >= 10 & b >= 4 & 2 | b & b >= a-2 & b <= 2*a-8"
++        r = prove(goal, given, domain='integer', time_budget=5.0,
++                  constructive=True, constructive_joint=False)
++        self.assertEqual(r['status'], 'unknown')
++        self.assertNotIn('参数作用域外', r['stats']['reason'])
++        self.assertGreater(r['stats']['candidates'], 0)
++
++
+ if __name__ == '__main__':
+     unittest.main()

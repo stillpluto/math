@@ -1,0 +1,104 @@
+{
+  "schema": "trialjudge-amendment/13",
+  "status": "FROZEN_BEFORE_FORMAL_RUN",
+  "supersedes_parts_of": {
+    "preregistration": "results/trialjudge/preregistration.json",
+    "preregistration_sha256": "e82c3daa62bfc3dc50b0b541592c2971aa943846d9b429a0b2c0014f08a9b4de",
+    "note": "原预注册的臂序、预算、重放、采纳标准不变；本 amendment 只冻结补丁基底、投影参数与专用测量器、键 schema、题单/键散列与六臂烟测预检结果。运行器/比较器对应更新的散列见 entry_files。"
+  },
+  "entry_files": {
+    "run_trial.py_sha256": "b5851dea32fc9269fe7ea2392d5d8c0ba785d3920158de0556f0eaac0d04607d",
+    "compare.py_sha256": "0d971139c1cc0ad33c201642041dc619fb3c4851751595fdece8065a1ac6c8ca",
+    "rebuild_trees.sh_sha256": "527d4ce79bb171b5d696382c980a04a502053ac63799d174f20386026f49a22a",
+    "smoke6_cases.json_sha256": "954d42345c71c0963b23cb566b09e48699c77cb4b994e6cc7983eb9376d6b2cc",
+    "changes_vs_assignment4": [
+      "run_trial 新增 --smoke-all（六臂烟测，与正式同一预检/重放路径）",
+      "replay_main 证书解析修复：无证书记录不再兜底错配同臂其他题证书（首次烟测6曾因此多计6条SKIPPED，真实声称证书10/10重放通过；修复后重跑）",
+      "compare 键解析新增冻结 schema：列表 id/truth(布尔)/rationale"
+    ]
+  },
+  "tree_rebuild": {
+    "script": "results/trialjudge/rebuild_trees.sh（git archive bb901e2 + patch -p1，见脚本头注）",
+    "base_commit": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+    "patches": {
+      "construct-v1.patch": {"path_in_repo": "results/directions/repro/construct-v1.patch", "sha256": "2f2fd5922ec3bc5fd97d201667a68be86d9887fd320073a3e14b4454b0d8ff27"},
+      "constructfix-v1.patch": {"path": "/Users/pluto/math-constructfix/results/constructfix/constructfix-v1.patch", "sha256": "d603ddd58e445b9df169cef83cd2096e3508809fe60bce11f0d60571518b749b", "files": ["descent/qconstruct.py", "descent/qsearch.py", "tests/test_qconstruct.py"]},
+      "eqcontrol-v1.patch": {"path": "/Users/pluto/math-eqcontrol/results/eqcontrol/eqcontrol-v1.patch", "sha256": "ba996f38018a2b1f542dfc2c2eeae60452b6146083daa4ca92ef43eac3cd8094", "files": ["descent/qsearch.py"]}
+    },
+    "construct_tree": "bb901e2 + construct-v1 + constructfix-v1",
+    "projection_tree": "bb901e2 + construct-v1 + constructfix-v1 + eqcontrol-v1（#17: 与 construct 树同版构造基底，只差 eqproj 提议钩子；叠加次序经重建实测无 reject）",
+    "rebuilt_file_hashes": {
+      "construct/descent/qsearch.py": "f390fbef45d13a215cb0b0b60d5fe96a26c7cadefb0c535e2addfefa62e30ef9",
+      "projection/descent/qsearch.py": "1f3a24d1e807d36b47c7686f0991ab4d5410f3b002a11eb011e8d015225b8bc5",
+      "both/descent/qcheck.py": "195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9"
+    },
+    "descent_snapshot_combined_sha256_from_smoke6": {
+      "main_b3f6d42": "ff8d371c1767df98d12e5b5b0b245ab2fc65b32e4bc548acedcb0ffbcf0c4223",
+      "construct": "ccf0947f025e85e2a56681f5f8a9cc76d16796feadce644023399a8b02861d19",
+      "projection": "e0024fbee9381aa94b65c70f0b35c7382727591c92e8a9987c74dacad80ca917"
+    },
+    "effective_budgets_all_trees": {"time_budget_s": 5.0, "qrep": false, "node_budget": 2048, "witness_budget": 96, "exists_budget_effective": 48, "quantifier_budget_effective": 256, "note": "整数预算仍全部不传；smoke6 预检实测三棵树生效值一致（manifest.preflights）"}
+  },
+  "projection_arm_frozen": {
+    "mode": "eqproj",
+    "component": "constructive",
+    "component_param": {"constructive": true, "constructive_joint": true, "constructive_products": false, "constructive_eqproj": true},
+    "max_tuples": "每 Exists 上下文至多 3 组（目标树 prove() 默认 constructive_eqproj_max_tuples=3，不另传）",
+    "cost_口径_#17": [
+      "三组上限与 local 同全局上限：同一总截止、同一 node/witness/exists/quantifier 上限、同一 budget_reserve 钩子",
+      "空生成（0 组）不扣节点/候选；每尝试一组按 len(chain) 计候选并计一次尝试（与原 _joint_proof 同口径）",
+      "每组完整正文搜索不受 0.75 秒生成片限制（生成片只限 qjoint 生成）；故只称同上限，不称严格等成本（实际消耗可高于 local，须逐题报告 attempts/candidates/nodes）"
+    ],
+    "dedicated_measurer": {
+      "dir": "results/trialjudge/eqproj-measurer/benchmarks/",
+      "direction_benchmark.py_sha256": "e19623b91dbf93398123b685526f379b99b2d7dbb1b5d307289680b9f6fe8942",
+      "four_transfer.py_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+      "diff_file": "results/trialjudge/eqproj-measurer.diff",
+      "diff_sha256": "64d2c69ee4503cb235d9bebe28c677de12210f73b824c18b6036b4703c9518e7",
+      "diff_summary": "仅三处：docstring constructive 段新增 eqproj 说明；MODES 增 'eqproj'；_COMPONENT_PARAMS['constructive']['eqproj'] 映射上表四参数。其余与 b3f6d42 测量器逐字一致（four_transfer 无差异）。",
+      "invocation": "--projection-measurer /Users/pluto/math-trialjudge/results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py --projection-mode eqproj --projection-component constructive"
+    }
+  },
+  "key_schema_frozen": {
+    "format": "JSON 列表，每条 {id, truth, rationale}",
+    "truth_mapping": "truth=true -> PROVED；truth=false -> DISPROVED",
+    "rationale": "忽略，不进入搜索、不参与比较判定（compare.py 只读 id/truth）",
+    "compat": "compare.py 仍兼容 {id: PROVED|DISPROVED} 与 [{id, expected}] 旧式；正式开键只用冻结 schema"
+  },
+  "formal_inputs_frozen_by_hash_only": {
+    "cases_file_sha256": "fa1b9eac345f1c19be36b8343bb89d12aec63b8ec4714081398a2704a9b1b097",
+    "key_file_sha256": "d98e157ac79e8658f1e3d41b5461e013ecc3afe7c223501f921c024843074dfa",
+    "note": "本轮只记录 lead 给定的散列，未读取题面或键内容；正式运行以 --expect-input-sha256 fa1b… 复核，不符即中止。键在 freeze 后由 compare.py 按上schema读取。"
+  },
+  "smoke6_precheck": {
+    "cases": "results/trialjudge/smoke6_cases.json（自拟3条：恒真存在、混合等式+序、假命题 x=a&x>=a+1；非正式题单不计分）",
+    "command": "python3 -B results/trialjudge/run_trial.py --smoke-all --out results/trialjudge/smoke6-run --main-tree /Users/pluto/math --construct-tree <重建construct树> --projection-tree <重建projection树(同版叠加)> --projection-mode eqproj --projection-component constructive --projection-measurer /Users/pluto/math-trialjudge/results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py",
+    "rebuild_command": "sh results/trialjudge/rebuild_trees.sh <trees-out-root>",
+    "outcome": "COMPLETED_ARMS_AND_REPLAY，预检 problems=[]，每题每臂无 ERROR/TIMEOUT/VERIFY_FAILED",
+    "counts": {
+      "main_default": {"PROVED": 1, "UNKNOWN": 2},
+      "main_discovery": {"PROVED": 2, "DISPROVED": 1},
+      "construct_off": {"PROVED": 1, "UNKNOWN": 2},
+      "construct_ablation": {"PROVED": 1, "UNKNOWN": 2},
+      "construct_local": {"PROVED": 2, "UNKNOWN": 1},
+      "eq_projection": {"PROVED": 2, "UNKNOWN": 1}
+    },
+    "replay_main": {"n_certs": 10, "n_verified": 10, "note": "全部声称证书在 main b3f6d42 新进程 qcheck.verify(qrep=False) 通过，含 construct_local 与 eq_projection 的混合题证书"},
+    "evidence_paths": [
+      "results/trialjudge/smoke6-run/manifest.json",
+      "results/trialjudge/smoke6-run/freeze.json",
+      "results/trialjudge/smoke6-run/replay_main.json",
+      "results/trialjudge/smoke6-run/*/summary.json"
+    ],
+    "compare_synthetic_key_test": "另行以合成键（同 schema，临时目录）验证 compare.py：truth 映射与采纳判定函数正常（烟测数据上正确判定未通过采纳标准，未误报无损提升）；合成键未入仓。"
+  },
+  "formal_run_template": [
+    "sh results/trialjudge/rebuild_trees.sh <trees-out-root>",
+    "python3 -B results/trialjudge/run_trial.py --cases <新题单.json> --expect-input-sha256 fa1b9eac345f1c19be36b8343bb89d12aec63b8ec4714081398a2704a9b1b097 --out results/trialjudge/formal-run --main-tree /Users/pluto/math --construct-tree <trees-out-root>/construct --projection-tree <trees-out-root>/projection --projection-mode eqproj --projection-component constructive --projection-measurer /Users/pluto/math-trialjudge/results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py",
+    "# freeze 后开键比较: python3 -B results/trialjudge/compare.py --run-dir results/trialjudge/formal-run --key <key.json> --out results/trialjudge/formal-run/comparison-postkey.json"
+  ],
+  "still_pending_before_formal": [
+    "lead 另行指派正式运行（本轮仅预检）",
+    "正式运行前须确认三棵树预检 problems=[] 且 descent combined 散列与本 amendment 一致；不一致即中止并重新 amendment，不得静默继续"
+  ]
+}

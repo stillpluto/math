@@ -1,0 +1,151 @@
+{
+  "schema": "trialjudge-preregistration/1",
+  "status": "PREREGISTERED_BEFORE_FORMAL_RUN",
+  "assignment_seq": 4,
+  "topic": "trialjudge",
+  "basis_main_head": "b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+  "note_on_status": "本文件在正式运行、接触新题单与键之前冻结。构造修订补丁与等式投影补丁由其他执行者准备中，其树、补丁散列与投影 mode/component 必须在正式运行前以 amendment 形式补入并重新散列校验（见 amendments_pending）；正式运行入口缺少任一必填项即中止，不得现场 improvisation。",
+  "prohibitions_this_round": [
+    "本轮交付未读取任何新题、键或 L/P 资料；烟测仅用自拟 1 条（results/trialjudge/smoke_cases.json）",
+    "正式运行前不得打开键；键只能在全部臂落盘并冻结（freeze.json 散列复核通过）之后由 compare.py 读取",
+    "不使用预设 qrep（搜索与复核均 qrep=False）；不改冻结档案与核验规则；不做针对单题特例"
+  ],
+  "measurer": {
+    "file": "benchmarks/direction_benchmark.py @ main b3f6d42",
+    "sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "schema": "direction-benchmark/10",
+    "reuse": "逐臂以该测量器在目标树子进程中运行：每题全新搜索子进程（PYTHONHASHSEED=0、PYTHONPATH 仅目标树），声称解出时目标树内独立子进程 qcheck.verify(qrep=False) 重放；散列不符 INPUT_SHA_MISMATCH 或代码漂移 CODE_DRIFT 中止并退出 2。另由本入口在全部臂完成后、冻结之后，再在 main 树逐证书新进程重放（replay_main 段）。"
+  },
+  "budgets_public_n": {
+    "time_budget_s_per_case": 5.0,
+    "qrep": false,
+    "integer_budgets_passed_to_prove": {
+      "node_budget": null,
+      "witness_budget": null,
+      "exists_budget": null,
+      "quantifier_budget": null,
+      "note": "与公开 N 相同：全部不传（control 中不出现），由目标树 prove() 默认值生效；运行器把每棵树的实际生效值写入 preflight 并与下表核对，不一致即中止正式运行。"
+    },
+    "effective_defaults_main_b3f6d42": {
+      "node_budget": 2048,
+      "witness_budget": 96,
+      "exists_budget": 48,
+      "quantifier_budget": 256,
+      "source": "descent/qsearch.py prove() 签名默认值 node_budget=2048, witness_budget=96, exists_budget=None->_DEFAULT_EXIST_CANDIDATES=48, quantifier_budget=None->_DEFAULT_QUANTIFIER_NODES=256（time_budget 默认 10.0 被公共 5 秒覆盖）"
+    },
+    "measurer_limits": {
+      "process_grace_s": 15.0,
+      "solver_overhead_s": 2.0,
+      "verify_timeout_s": 30.0,
+      "overtime_rule": "墙钟超 time_budget+SOLVER_OVERHEAD_S 或 stats.time 超 time_budget+0.25s 记 TIMEOUT，证书不计解出；进程宽限只回收挂起，不作求解时间"
+    }
+  },
+  "cases": {
+    "n": 18,
+    "source": "正式运行前交付的独立新题 18 条（本轮未接触）；题单为 JSON 数组，每条 {id, goal, given, domain}",
+    "file_sha256_expect": "TO_BE_FROZEN_AT_HANDOVER: 正式运行必须以 --expect-input-sha256 传入冻结文件散列，与 preregistration 交付时记录的值一致才搜索",
+    "problems_sha256": "归一后（仅 goal/given/domain 与顺序）由测量器计算并记录",
+    "order_and_selection": "题单文件顺序；逐臂逐题串行；每题每臂首跑 1 次，无 best-of、无重试拼分；搜索子进程只接收 goal/given/domain+公共预算，不含 id/expected 等元数据（测量器 load_cases 归一丢弃其余字段）",
+    "invalid_cases": "归一失败/重复 id 记 INVALID_CASE 单列，不进搜索，不得静默删除"
+  },
+  "arms_ordered": [
+    {
+      "arm": "main_default",
+      "tree_ref": "main @ b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+      "mode": "default",
+      "component": "portfolio",
+      "component_param": "not_passed",
+      "note": "不传任何实验参数，与公开 N 的 default 臂同口径"
+    },
+    {
+      "arm": "main_discovery",
+      "tree_ref": "main @ b3f6d42522c5a1ea47a26be982ff0892b20707b5",
+      "mode": "on",
+      "component": "discovery",
+      "component_param": {"discovery": true, "discovery_compose": true},
+      "note": "main 上的 discovery 全开（与 N 的 previous 同参数、不同树）"
+    },
+    {
+      "arm": "construct_off",
+      "tree_ref": "bb901e2 + construct-v1 + 修订补丁（constructfix 交付，树与散列待 amendment 冻结）",
+      "mode": "off",
+      "component": "constructive",
+      "component_param": {"constructive": false}
+    },
+    {
+      "arm": "construct_ablation",
+      "tree_ref": "同 construct_off 树",
+      "mode": "ablation",
+      "component": "constructive",
+      "component_param": {"constructive": true, "constructive_joint": false, "constructive_products": true},
+      "note": "固定见证消融臂（joint=False）；证据上限同公开 N 报告：仅固定首个外层元组，不得读作旧池穷尽"
+    },
+    {
+      "arm": "construct_local",
+      "tree_ref": "同 construct_off 树",
+      "mode": "local",
+      "component": "constructive",
+      "component_param": {"constructive": true, "constructive_joint": true, "constructive_products": false},
+      "note": "待判臂：无附加平方的受控联合构造"
+    },
+    {
+      "arm": "eq_projection",
+      "tree_ref": "bb901e2 + construct-v1 + 等式投影对照补丁（projection 交付，树与散列待 amendment 冻结）",
+      "mode": "TO_BE_FROZEN_FROM_DELIVERED_PATCH",
+      "component": "TO_BE_FROZEN_FROM_DELIVERED_PATCH",
+      "component_param": "TO_BE_FROZEN_FROM_DELIVERED_PATCH",
+      "note": "只取混合合取中等式送原 qjoint 候选生成器、替换 local 提议，完整原义务与域必须证明；正式运行须显式给出 --projection-mode/--projection-component（及该补丁自带测量器路径时的 --projection-measurer），运行器预检拒绝未知映射，禁止自由透传"
+    }
+  ],
+  "execution": {
+    "entry": "results/trialjudge/run_trial.py（正式模式）",
+    "sequence": "按 arms_ordered 顺序逐臂、臂内按题单顺序逐题串行首跑；某臂出现 ERROR/TIMEOUT/VERIFY_FAILED/REJECTED/INVALID_CASE 只记录不重试、不中止其余臂（测量器退出码 2）；INPUT_SHA_MISMATCH/CODE_DRIFT 或 summary 缺失则整批中止并报告，除已落盘部分外不得继续",
+    "out_layout": "<out>/<arm>/summary.json 与 <out>/<arm>/certs/<mode>/<case>.proof.json（测量器原生布局，--out 须新建或空）",
+    "recorded_per_case": ["case_id", "status", "substatus", "elapsed_s/wall_s", "stats_time_s", "time_budget_s", "integer_budgets（不传=null）", "stats/异常 reason", "证书路径与 sha256（有则）", "problem（goal/given/domain）"],
+    "recorded_per_arm": ["argv 命令", "输入 file_sha256 与 problems_sha256", "目标树 HEAD 与 descent_snapshot（测量器记录，含补丁后全部 descent/*.py 散列）", "测量器与 four_transfer 散列", "preregistration 散列", "每棵树预检：HEAD、git status 散列、prove() 签名默认值与生效整数预算常量"]
+  },
+  "replay_main": {
+    "when": "全部 6 臂落盘后先写 freeze.json（各 summary.json 与全部证书的 sha256 清单），再重放；重放不修改任何臂输出",
+    "how": "对每张落盘证书（含目标树内 VERIFY_FAILED 的证书），在 main b3f6d42 树以全新子进程调用测量器 --verify-worker：descent.qcheck.verify(goal, cert, given, domain, qrep=False)，原题不变；claimed 由证书 kind 配对（prove/proved->proved, counterexample/disproved->disproved）；预检另核目标树 prove() 签名须接受该臂全部映射参数，缺失即中止",
+    "output": "<out>/replay_main.json：逐证书 {arm, case_id, cert_sha256, claimed, main_verify status/reason, imports 是否全在 main 树, elapsed_s}"
+  },
+  "key_gate": {
+    "rule": "键的读取只能发生在 freeze.json 存在且散列复核通过之后；run_trial.py 不接受任何键参数，正式运行在开键前完成并冻结",
+    "comparator": "results/trialjudge/compare.py：带 --key 时先复核 freeze 再读键；键模式只接受 {id: PROVED|DISPROVED} 映射或 [{id, expected}] 列表，格式不符即中止不猜测（键 schema 如与此不同，须在开键前以 amendment 冻结修正版比较器）"
+  },
+  "comparisons": {
+    "focus_arm": "construct_local",
+    "comparators": ["construct_off", "construct_ablation", "eq_projection", "main_discovery"],
+    "also_report": "main_default",
+    "per_comparator_metrics_pre_key": {
+      "unique_solved": "local 解出且对照未解出的 case_id 列表",
+      "lost": "对照解出且 local 未解出的 case_id 列表（丢解）",
+      "both_solved_same_status": [],
+      "both_solved_diff_status": [],
+      "neither_solved": []
+    },
+    "per_comparator_metrics_post_key": "unique_correct / lost_correct / local_misjudged / comparator_misjudged（以键真值为准；错判=解出状态与真值不一致）"
+  },
+  "adoption_criteria": {
+    "text": "宣称 construct_local 相对对照‘无损提升’须同时满足以下全部条件；任一不满足只能报告‘未通过采纳标准’及逐对照表，不得宣称无损提升",
+    "conditions": [
+      "zero_misjudgement: construct_local 零误判（每条 PROVED/DISPROVED 与键真值一致）",
+      "replay_all_pass: 全部落盘证书在 main 树重放全过（replay_main 每条 verified），且 local 无 VERIFY_FAILED",
+      "unique_vs_each: 相对每个对照（off、固定 ablation、等式投影、main discovery）unique_correct >= 1（有独有正确解出）",
+      "no_loss_vs_each: 相对每个对照 lost_correct == 0（无丢解）"
+    ],
+    "degeneration_note": "相对任一对照无独有或有退化都判未通过；跨题计数不合并机制，6 题级旧教训（同源多题单机制）须在正式报告中单列机制数，不得以题数冒充机制数"
+  },
+  "amendments_pending": [
+    "constructfix 修订补丁：冻结目标树路径、HEAD/工作区状态散列、descent_snapshot、补丁文件散列（正式运行前）",
+    "eqcontrol 等式投影补丁：冻结目标树路径、HEAD/工作区状态散列、descent_snapshot、补丁文件散列、投影臂 mode/component 与 prove_kwargs 映射、专用测量器路径与散列（如有）（正式运行前）",
+    "新题单 18 条：冻结文件 sha256 与 problems_sha256（交付时，开键前）",
+    "键 schema：如与 compare.py 接受模式不同，冻结修正说明（开键前）"
+  ],
+  "smoke_this_round": {
+    "cases": "results/trialjudge/smoke_cases.json（自拟 1 条 exists x: x=x，非正式题单，不得计分）",
+    "command": "python3 -B results/trialjudge/run_trial.py --smoke --out results/trialjudge/smoke-run --main-tree /Users/pluto/math",
+    "expected": "main_default 臂 1/1 PROVED，目标树内重放与 main 重放均 verified，freeze.json 生成"
+  }
+}

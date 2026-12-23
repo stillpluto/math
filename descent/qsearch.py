@@ -84,6 +84,28 @@ def _clash(gamma):
                     'terms': [{'ref': i, 'coeff': '1'}], 'squares': [], 'offset': '0'}}
 
 
+def _straight_est(f):
+    """实例直达证明的节点估计（启发式，非严格界）。
+
+    search 入口每层必 _tick 一次：And 累计两侧子树（本层 + 左 + 右），
+    Or 只计一侧（取小），Imp 只计右支，Not 计 FalseF 叶，Exists/ForAll
+    穿透正文，其余叶子（Atom/Predicate/FalseF）计 1。实际搜索的失败
+    候选回溯、联合合成等捷径可使真实消耗或多或少于此估计；仅用于
+    窄预算调度门控，不作证明或剪枝依据。
+    """
+    if isinstance(f, And):
+        return 1 + _straight_est(f.left) + _straight_est(f.right)
+    if isinstance(f, Or):
+        return 1 + min(_straight_est(f.left), _straight_est(f.right))
+    if isinstance(f, Imp):
+        return 1 + _straight_est(f.right)
+    if isinstance(f, Not):
+        return 2
+    if isinstance(f, (Exists, ForAll)):
+        return 1 + _straight_est(f.body)
+    return 1
+
+
 def _domain_ok_obvious(term, domain):
     if domain == 'natural':
         return all(v >= 0 for v in term.values()), True
@@ -224,8 +246,13 @@ class _Prover:
         # qproject 调度诊断（仅 discovery=True 时实际启动）：started 为
         # 通过形状门控并真实检查的已计费候选数，nodes 为其 _tick 次数
         # (每候选 1)，reasons 只计排除原因，不冒充发现行动或引理。
+        # skipped_no_env/skipped_budget 为未真实检查即保留原搜索的候选：
+        # 前者无已确认 env 时必要条件恒 pass；后者剩余预算不足以同时容纳
+        # 检查与估计的直达尝试成本（_straight_est）时为被门控的实例搜索
+        # 预留，均不启动也不计 started。预筛耗时计入 time。
         self._proj = {'started': 0, 'rejected': 0, 'passed': 0,
-                      'skipped_shape': 0, 'nodes': 0, 'time': 0.0,
+                      'skipped_shape': 0, 'skipped_no_env': 0,
+                      'skipped_budget': 0, 'nodes': 0, 'time': 0.0,
                       'reasons': {}}
         self._proj_env_cache = {}
 
@@ -1286,20 +1313,29 @@ class _Prover:
         原搜索。envs 只取已确认满足原域与全部 gamma 前提的赋值
         （_quick_envs 口径；params 为空时以 _truth 确认的空赋值；
         params>3 时 _proj_envs 的角点赋值同样逐个经 _truth 确认），
-        且必须覆盖 gamma 全部自由变量、无确认点时保留原搜索；
-        有限样本只作排除。nodes 按 _tick 前后实际差记账：量词
-        子树超限在已扣全局节点后抛出时，该节点同样计入。
+        且必须覆盖 gamma 全部自由变量；有限样本只作排除。nodes 按
+        _tick 前后实际差记账：_tick 已扣节点后因总截止等中断抛出
+        时，该节点同样计入。
+
+        窄预算调度（不改变收费）：先无 tick 地算 envs 并按实例语法树
+        估计直达尝试成本（_straight_est，启发式）。无确认 env 时地面
+        检查对一切候选恒 pass，付任何 node 纯属浪费，记
+        skipped_no_env 直接保留原搜索。全局剩余或任一活动量词帧剩余
+        不足以同时容纳本次检查（1 tick）与估计的直达成本时记
+        skipped_budget 保留原搜索：调度 tick 占掉直达尝试所需节点
+        只会让通过的候选在实例搜索中途 _Budget 中止或量词子树
+        _SubtreeBudget 剪枝（连后续候选一并丢失）；估计本身也涵盖
+        仅剩最后一 tick 的情形（need>=2）。其余情形仍真实 _tick
+        后检查，无退款、不提高任何预算上限。预筛耗时（envs 计算与
+        成本估计）计入 project.time。
         """
         from .qproject import collect_units, necessary_reject_units
         units = collect_units(inst, params)
         if not units:
             self._proj['skipped_shape'] += 1
             return False
-        self._proj['started'] += 1
         _t0 = time.monotonic()
-        _nodes_before = self.nodes
         try:
-            self._tick()
             if params:
                 envs = self._quick_envs(gamma, params)
                 if not envs and len(params) > 3:
@@ -1327,10 +1363,26 @@ class _Prover:
                 envs = tuple(
                     env for env in envs
                     if all(_in_domain(v) for v in env.values()))
-            reject, reason = necessary_reject_units(
-                gamma, params, units, self.domain, self.deadline, envs)
+            if not envs:
+                self._proj['skipped_no_env'] += 1
+                return False
+            _need = 1 + _straight_est(inst)
+            if self.node_budget - self.nodes < _need or any(
+                    self.quantifier_budget - c < _need
+                    for _, c in self._qt_frames):
+                self._proj['skipped_budget'] += 1
+                return False
+            self._proj['started'] += 1
+            _nodes_before = self.nodes
+            try:
+                self._tick()
+                reject, reason = necessary_reject_units(
+                    gamma, params, units, self.domain, self.deadline, envs)
+            finally:
+                self._proj['nodes'] += self.nodes - _nodes_before
         finally:
-            self._proj['nodes'] += self.nodes - _nodes_before
+            # 统一记账（只加一次）：含预筛中断（角点 envs 计算超时等）、
+            # 跳过返回与真实检查路径；内层 finally 只记 nodes 差。
             self._proj['time'] += time.monotonic() - _t0
         if reject:
             self._proj['rejected'] += 1
@@ -2876,6 +2928,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                            'final_direct': 0, 'final_compose': 0,
                            'project': {'started': 0, 'rejected': 0,
                                        'passed': 0, 'skipped_shape': 0,
+                                       'skipped_no_env': 0,
+                                       'skipped_budget': 0,
                                        'nodes': 0, 'time': 0.0, 'reasons': {}},
                            'records': []},
              'exists_nodes': 0,

@@ -1,0 +1,95 @@
+{
+ "goal": "exists x, y, z: x+y+z=a & x>=y & y>=z & z>=b & x<=2*z",
+ "given": "b >= 1\na >= 4*b",
+ "domain": "real",
+ "proof": {
+  "kind": "proved",
+  "tree": {
+   "rule": "exists_intro",
+   "witness": {
+    "a": "2/5",
+    "b": "2/5"
+   },
+   "proof": {
+    "rule": "exists_intro",
+    "witness": {
+     "a": "2/5",
+     "b": "-3/5"
+    },
+    "proof": {
+     "rule": "exists_intro",
+     "witness": {
+      "a": "1/5",
+      "b": "1/5"
+     },
+     "proof": {
+      "rule": "and_intro",
+      "left": {
+       "rule": "and_intro",
+       "left": {
+        "rule": "and_intro",
+        "left": {
+         "rule": "and_intro",
+         "left": {
+          "rule": "atom",
+          "evidence": {
+           "method": "identity"
+          }
+         },
+         "right": {
+          "rule": "atom",
+          "evidence": {
+           "method": "combination",
+           "terms": [
+            {
+             "ref": 0,
+             "coeff": "1"
+            }
+           ],
+           "squares": [],
+           "offset": "1"
+          }
+         }
+        },
+        "right": {
+         "rule": "atom",
+         "evidence": {
+          "method": "combination",
+          "terms": [
+           {
+            "ref": 1,
+            "coeff": "1/5"
+           }
+          ],
+          "squares": [],
+          "offset": "0"
+         }
+        }
+       },
+       "right": {
+        "rule": "atom",
+        "evidence": {
+         "method": "combination",
+         "terms": [
+          {
+           "ref": 1,
+           "coeff": "1/5"
+          }
+         ],
+         "squares": [],
+         "offset": "0"
+        }
+       }
+      },
+      "right": {
+       "rule": "atom",
+       "evidence": {
+        "method": "identity"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

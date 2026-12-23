@@ -1,0 +1,34 @@
+--- benchmarks/direction_benchmark.py	2026-12-23 23:34:38
++++ results/trialjudge/eqproj-measurer/benchmarks/direction_benchmark.py	2026-12-23 23:37:49
+@@ -27,7 +27,11 @@
+ ``--component discovery`` 同仅四模式（依次不传、``discovery=False``、
+ ``discovery=True, discovery_compose=False``、
+ ``discovery=True, discovery_compose=True``）；
+-``--component constructive`` 仅 ``default/off/ablation/local/on``：
++``--component constructive`` 仅 ``default/off/ablation/local/on/eqproj``，
++其中 eqproj（trialjudge 专用副本新增）传
++``constructive=True, constructive_joint=True,
++constructive_products=False, constructive_eqproj=True``（三组上限由目标树
++prove 默认值 ``constructive_eqproj_max_tuples=3`` 提供）：
+ ``default`` 不传、``off`` 传 ``constructive=False``、``ablation`` 传
+ ``constructive=True, constructive_joint=False,
+ constructive_products=True``、``local`` 传 ``constructive=True,
+@@ -115,7 +119,7 @@
+ TARGET_ENV = "DIRECTION_BENCHMARK_TARGET_ROOT"
+ MODES = ("default", "on", "off", "ablation", "local", "purefixed", "basis",
+          "no_project", "no_conflict", "no_logic", "no_conflict_joint",
+-         "no_conflict_squares")
++         "no_conflict_squares", "eqproj")
+ BAD_STATUSES = ("ERROR", "TIMEOUT", "VERIFY_FAILED", "REJECTED", "INVALID_CASE")
+ _INTEGER_BUDGET_KEYS = ("node_budget", "witness_budget", "exists_budget",
+                         "quantifier_budget")
+@@ -424,6 +428,9 @@
+                      "constructive_products": True},
+         "local": {"constructive": True, "constructive_joint": True,
+                   "constructive_products": False},
++        "eqproj": {"constructive": True, "constructive_joint": True,
++                   "constructive_products": False,
++                   "constructive_eqproj": True},
+     },
+     "conflict": {
+         "on": {"conflict": True, "conflict_joint": True,
