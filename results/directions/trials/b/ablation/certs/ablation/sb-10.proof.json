@@ -1,0 +1,142 @@
+{
+  "goal": "exists k. a - c = 3*k",
+  "given": "exists u. a - b = 3*u\nexists v. b - c = 3*v",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_elim",
+      "formula": {
+        "kind": "exists",
+        "var": "u",
+        "body": {
+          "kind": "atom",
+          "poly": {
+            "a": "1",
+            "b": "-1",
+            "u": "-3"
+          },
+          "op": "=",
+          "modulus": 0
+        }
+      },
+      "premise": {
+        "rule": "assumption",
+        "index": 0
+      },
+      "eigen": "d",
+      "body": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "v",
+          "body": {
+            "kind": "atom",
+            "poly": {
+              "b": "1",
+              "c": "-1",
+              "v": "-3"
+            },
+            "op": "=",
+            "modulus": 0
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 1
+        },
+        "eigen": "e",
+        "body": {
+          "rule": "cut",
+          "formula": {
+            "kind": "atom",
+            "poly": {
+              "a": "1",
+              "c": "-1"
+            },
+            "op": "|",
+            "modulus": 3
+          },
+          "proof": {
+            "rule": "residue_fact",
+            "poly": {
+              "a": "1",
+              "c": "-1"
+            },
+            "modulus": 3,
+            "residue": 0,
+            "enum_modulus": 3,
+            "vars": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "premises": [
+              0,
+              1
+            ]
+          },
+          "then": {
+            "rule": "cut",
+            "formula": {
+              "kind": "exists",
+              "var": "f",
+              "body": {
+                "kind": "atom",
+                "poly": {
+                  "a": "1",
+                  "c": "-1",
+                  "f": "-3"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            },
+            "proof": {
+              "rule": "divides_elim",
+              "ref": 4
+            },
+            "then": {
+              "rule": "exists_elim",
+              "formula": {
+                "kind": "exists",
+                "var": "f",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "a": "1",
+                    "c": "-1",
+                    "f": "-3"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              },
+              "premise": {
+                "rule": "assumption",
+                "index": 5
+              },
+              "eigen": "g",
+              "body": {
+                "rule": "exists_intro",
+                "witness": {
+                  "a": "1/3",
+                  "c": "-1/3"
+                },
+                "proof": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "identity"
+                  }
+                },
+                "integer_ref": 4
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "goal": "forall x: a*x^2 - b*x + 1 >= 0",
+  "given": "a >= 1\nb >= 1",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "1",
+      "b": "3",
+      "x": "1"
+    }
+  }
+}

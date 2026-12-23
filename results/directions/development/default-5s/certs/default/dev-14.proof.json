@@ -1,0 +1,62 @@
+{
+  "goal": "exists x: a=3*x",
+  "given": "3|a",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "cut",
+      "formula": {
+        "kind": "exists",
+        "var": "b",
+        "body": {
+          "kind": "atom",
+          "poly": {
+            "a": "1",
+            "b": "-3"
+          },
+          "op": "=",
+          "modulus": 0
+        }
+      },
+      "proof": {
+        "rule": "divides_elim",
+        "ref": 0
+      },
+      "then": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "b",
+          "body": {
+            "kind": "atom",
+            "poly": {
+              "a": "1",
+              "b": "-3"
+            },
+            "op": "=",
+            "modulus": 0
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 1
+        },
+        "eigen": "c",
+        "body": {
+          "rule": "exists_intro",
+          "witness": {
+            "a": "1/3"
+          },
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "integer_ref": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "goal": "a*b<=6",
+  "given": [
+    "a+b=5"
+  ],
+  "domain": "positive",
+  "proof": {
+    "rule": "eliminate",
+    "var": "a",
+    "expr": {
+      "b": "-1",
+      "": "5"
+    },
+    "child": {
+      "rule": "case_split",
+      "split": "zero_int",
+      "var": "b",
+      "cases": [
+        {
+          "pattern": "zero",
+          "new_var": null,
+          "subst": {},
+          "domains": {},
+          "child": {
+            "rule": "coeff",
+            "multiplier": null
+          }
+        },
+        {
+          "pattern": "shift_pos",
+          "new_var": "a",
+          "subst": {
+            "a": "1",
+            "": "1"
+          },
+          "domains": {
+            "a": "nnint"
+          },
+          "child": {
+            "rule": "case_split",
+            "split": "zero_int",
+            "var": "a",
+            "cases": [
+              {
+                "pattern": "zero",
+                "new_var": null,
+                "subst": {},
+                "domains": {},
+                "child": {
+                  "rule": "coeff",
+                  "multiplier": null
+                }
+              },
+              {
+                "pattern": "shift_pos",
+                "new_var": "b",
+                "subst": {
+                  "b": "1",
+                  "": "1"
+                },
+                "domains": {
+                  "b": "nnint"
+                },
+                "child": {
+                  "rule": "case_split",
+                  "split": "zero_int",
+                  "var": "b",
+                  "cases": [
+                    {
+                      "pattern": "zero",
+                      "new_var": null,
+                      "subst": {},
+                      "domains": {},
+                      "child": {
+                        "rule": "coeff",
+                        "multiplier": null
+                      }
+                    },
+                    {
+                      "pattern": "shift_pos",
+                      "new_var": "a",
+                      "subst": {
+                        "a": "1",
+                        "": "1"
+                      },
+                      "domains": {
+                        "a": "nnint"
+                      },
+                      "child": {
+                        "rule": "coeff",
+                        "multiplier": null
+                      }
+                    },
+                    {
+                      "pattern": "neg",
+                      "new_var": "a",
+                      "subst": {
+                        "a": "-1",
+                        "": "-1"
+                      },
+                      "domains": {
+                        "a": "nnint"
+                      },
+                      "child": {
+                        "rule": "coeff",
+                        "multiplier": null
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "pattern": "neg",
+                "new_var": "b",
+                "subst": {
+                  "b": "-1",
+                  "": "-1"
+                },
+                "domains": {
+                  "b": "nnint"
+                },
+                "child": {
+                  "rule": "coeff",
+                  "multiplier": null
+                }
+              }
+            ]
+          }
+        },
+        {
+          "pattern": "neg",
+          "new_var": "a",
+          "subst": {
+            "a": "-1",
+            "": "-1"
+          },
+          "domains": {
+            "a": "nnint"
+          },
+          "child": {
+            "rule": "coeff",
+            "multiplier": null
+          }
+        }
+      ]
+    }
+  }
+}

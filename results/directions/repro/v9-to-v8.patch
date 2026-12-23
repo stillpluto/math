@@ -1,0 +1,127 @@
+# from_sha256=3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7
+# to_sha256=3e0ff6c243b427ca1278640d7840ac4ccf6afba87432883dc05c47d9e929c5e0
+# target=benchmarks/direction_benchmark.py
+--- a/benchmarks/direction_benchmark.py
++++ b/benchmarks/direction_benchmark.py
+@@ -45,12 +45,2 @@
+-logic_feedback=True``；``--component vanish`` 仅
+-``default/off/ablation/local/basis/on``：``default`` 不传、``off`` 传
+-``vanish=False``、``ablation`` 传 ``vanish=True,
+-vanish_constraints=False, vanish_prune=False``、``local`` 传
+-``vanish=True, vanish_constraints=False, vanish_prune=True``、
+-``basis`` 传 ``vanish=True, vanish_constraints=True, vanish_prune=False``、
+-``on`` 传 ``vanish=True, vanish_constraints=True, vanish_prune=True``；
+-``--component portfolio`` 仅 ``default/off/ablation/on`` 及五个负消融
+-``no_project/no_conflict/no_logic/no_conflict_joint/no_conflict_squares``
+-（与 ``on`` 相同参数外加 ``discovery_omit`` 为去掉 ``no_`` 前缀的
+-精确字符串，与原 discovery 共享 ``stats.discovery`` 记录）
+-（``local`` 仅 choice/synthesis/agenda/constructive/conflict/logic/vanish 支持、
++logic_feedback=True``
++（``local`` 仅 choice/synthesis/agenda/constructive/conflict/logic 支持、
+@@ -108 +98 @@
+-SCHEMA = "direction-benchmark/10"
++SCHEMA = "direction-benchmark/9"
+@@ -116,3 +106 @@
+-MODES = ("default", "on", "off", "ablation", "local", "purefixed", "basis",
+-         "no_project", "no_conflict", "no_logic", "no_conflict_joint",
+-         "no_conflict_squares")
++MODES = ("default", "on", "off", "ablation", "local", "purefixed")
+@@ -318 +306 @@
+-                    "conflict", "logic", "vanish")
++                    "conflict", "logic")
+@@ -359 +347 @@
+-              "logic", "vanish", "portfolio")
++              "logic")
+@@ -361 +349 @@
+-                     "conflict", "logic", "vanish")
++                     "conflict", "logic")
+@@ -363,3 +350,0 @@
+-_BASIS_COMPONENTS = ("vanish",)
+-_OMIT_MODES = ("no_project", "no_conflict", "no_logic", "no_conflict_joint",
+-              "no_conflict_squares")
+@@ -446,26 +430,0 @@
+-    },
+-    "vanish": {
+-        "on": {"vanish": True, "vanish_constraints": True,
+-               "vanish_prune": True},
+-        "off": {"vanish": False},
+-        "ablation": {"vanish": True, "vanish_constraints": False,
+-                     "vanish_prune": False},
+-        "local": {"vanish": True, "vanish_constraints": False,
+-                  "vanish_prune": True},
+-        "basis": {"vanish": True, "vanish_constraints": True,
+-                  "vanish_prune": False},
+-    },
+-    "portfolio": {
+-        "on": {"discovery": True, "discovery_compose": True},
+-        "off": {"discovery": False},
+-        "ablation": {"discovery": True, "discovery_compose": False},
+-        "no_project": {"discovery": True, "discovery_compose": True,
+-                       "discovery_omit": "project"},
+-        "no_conflict": {"discovery": True, "discovery_compose": True,
+-                        "discovery_omit": "conflict"},
+-        "no_logic": {"discovery": True, "discovery_compose": True,
+-                     "discovery_omit": "logic"},
+-        "no_conflict_joint": {"discovery": True, "discovery_compose": True,
+-                              "discovery_omit": "conflict_joint"},
+-        "no_conflict_squares": {"discovery": True, "discovery_compose": True,
+-                                "discovery_omit": "conflict_squares"},
+@@ -479,4 +438,4 @@
+-    mode=local 仅 choice/synthesis/agenda/constructive/conflict/logic/vanish
+-    支持、mode=purefixed 仅 agenda/conflict 支持、mode=basis 仅 vanish
+-    支持、no_* 负消融仅 portfolio 支持，其余分量拒绝；未知
+-    mode/component（非 default）拒绝，不作自由透传。"""
++    mode=local 仅 choice/synthesis/agenda/constructive/conflict/logic 支持、
++    mode=purefixed 仅 agenda/conflict
++    支持，其余分量拒绝；未知 mode/component（非 default）拒绝，
++    不作自由透传。"""
+@@ -489,4 +447,0 @@
+-    if mode == "basis" and component not in _BASIS_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:basis:%s" % (component,))
+-    if mode in _OMIT_MODES and component != "portfolio":
+-        raise ValueError("mode_component_incompatible:%s:%s" % (mode, component))
+@@ -508,3 +463,2 @@
+-    mode=local 仅 choice/synthesis/agenda/constructive/conflict/logic/vanish、
+-    mode=purefixed 仅 agenda/conflict、mode=basis 仅 vanish、
+-    no_* 仅 portfolio，
++    mode=local 仅 choice/synthesis/agenda/constructive/conflict/logic、
++    mode=purefixed 仅 agenda/conflict，
+@@ -551,9 +504,0 @@
+-    if control["mode"] == "basis" \
+-            and control.get("component", "directions") not in _BASIS_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:basis:%s"
+-                         % (control.get("component", "directions"),))
+-    if control["mode"] in _OMIT_MODES \
+-            and control.get("component", "directions") != "portfolio":
+-        raise ValueError("mode_component_incompatible:%s:%s"
+-                         % (control["mode"],
+-                            control.get("component", "directions")))
+@@ -611 +555,0 @@
+-                          "vanish": compacted.get("vanish", []),
+@@ -790 +733,0 @@
+-            "final_vanish": (fin.get("vanish") or []),
+@@ -1008,2 +950,0 @@
+-    seg["vanish"] = (result or {}).get(
+-        "vanish", _extract_deep_stats(seg["stats"], "vanish"))
+@@ -1122,3 +1063,2 @@
+-                         "local 仅 choice/synthesis/agenda/constructive/conflict/logic/vanish 支持，"
+-                         "purefixed 仅 agenda/conflict 支持，basis 仅 vanish 支持，"
+-                         "no_* 仅 portfolio 支持")
++                         "local 仅 choice/synthesis/agenda/constructive/conflict/logic 支持，"
++                         "purefixed 仅 agenda/conflict 支持")
+@@ -1128 +1068 @@
+-                         "constructive、conflict、logic、vanish 或 portfolio")
++                         "constructive、conflict 或 logic")
+@@ -1143 +1083 @@
+-                 "choice|synthesis|agenda|constructive|conflict|logic|vanish")
++                 "choice|synthesis|agenda|constructive|conflict|logic")
+@@ -1146,4 +1085,0 @@
+-    if args.mode == "basis" and args.component not in _BASIS_COMPONENTS:
+-        ap.error("--mode basis 仅支持 --component vanish")
+-    if args.mode in _OMIT_MODES and args.component != "portfolio":
+-        ap.error("--mode %s 仅支持 --component portfolio" % args.mode)
+@@ -1206,4 +1141,0 @@
+-            "vanish_param": (component_param_of(args.mode, args.component)
+-                             if args.component == "vanish" else None),
+-            "portfolio_param": (component_param_of(args.mode, args.component)
+-                                if args.component == "portfolio" else None),

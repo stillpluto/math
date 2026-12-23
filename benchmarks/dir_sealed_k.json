@@ -1,0 +1,293 @@
+[
+  {
+    "case_id": "sk-01",
+    "goal": "exists x,y: x+y=a+4 and y-x>=1 and x>=1 and y>=3 and x<y and x*x+y*y>=a*a+2*a+5 and x*x+y*y<=a*a+4*a+13 and x*y>=2*a+3 and x*y<=3*a+5",
+    "given": [
+      "a>=2",
+      "a<=12"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-02",
+    "goal": "exists x,y: x+y=a+3 and x>=1 and y>=2 and x<y and y<=a+2 and x<=2",
+    "given": [
+      "a>=1",
+      "a<=5"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sk-03",
+    "goal": "(a>=0 and a<=5) => exists x,y: x+y=a+4 and x>=1 and y>=2 and x<=y and x*y>=a+2 and x*y<=a+4 and x*x+y*y>=a*a+6*a+9 and x*x+y*y<=a*a+6*a+12",
+    "given": [
+      "a>=-2",
+      "a<=5"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-04",
+    "goal": "exists x: x>=a and x<=a+3 and x>=4 and x<=5",
+    "given": [
+      "a>=0",
+      "a<=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-05",
+    "goal": "exists x,y: x+y=a+6 and x>=4 and y>=4 and x<=y and x<=a+2",
+    "given": [
+      "a>=0",
+      "a<=3"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-06",
+    "goal": "exists x: x>=2 and x*x<=a+1 and x*x>=4 and x<=3",
+    "given": [
+      "a>=0",
+      "a<=6"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-07",
+    "goal": "forall a,b: a>=1 and b>=a+1 and b<=a+2 => exists x: x>=a and x<=b and 2*x>=a+b and x>=2 and x<=b+1",
+    "given": [
+      "a>=1",
+      "b>=a+1",
+      "b<=a+2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-08",
+    "goal": "exists x,y: x+y=a and 2|x and 2|y and x>=2 and y>=4 and x<y and x*y>=12 and x*y<=30 and y<=a-2",
+    "given": [
+      "a>=1",
+      "a<=12"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-09",
+    "goal": "exists x: x>=a and x<=a+2 and x*x-a*x>=a and x*x<=a*a+3*a and x>=1",
+    "given": [
+      "a>=1",
+      "a<=5"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-10",
+    "goal": "exists x: x>=a and x<=a+1 and x*x>=2*a and x*x<=a*a+2*a+1 and x>=2",
+    "given": [
+      "a>=2",
+      "a<=7"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-11",
+    "goal": "(a>=0 and a<=4 and s>=1 and s<=a+2) => exists x,y: x+y>=a+4 and x+y<=a+6 and y-x>=s and y-x<=a+3 and x>=1 and y<=a+5 and x<y",
+    "given": [
+      "a>=0",
+      "a<=4",
+      "s>=1",
+      "s<=a+2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-12",
+    "goal": "forall a: a>=1 and a<=8 => exists x,y: x+y=a+2 and x>=1 and y>=a and x<y and x*x+y*y>=a*a+2*a+1 and x*x+y*y<=a*a+2*a+2",
+    "given": [
+      "a>=1",
+      "a<=8"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-13",
+    "goal": "exists x: 2*x=a and x>=2 and x<=6",
+    "given": [
+      "a>=4",
+      "a<=8"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-14",
+    "goal": "forall a: a>=1 and a<=7 => exists x,y,z: x+y+z=3*a+3 and x>=a and y>=a+1 and z>=a+2 and x<y and y<z and z<=a+5",
+    "given": [
+      "a>=1",
+      "a<=7"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-15",
+    "goal": "exists x,y: x+y=a and y-x=1 and x>=1 and x<y",
+    "given": [
+      "a>=1",
+      "a<=9"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-16",
+    "goal": "exists x,y,z: x+y+z=a+6 and 3|z and x>=2 and y>=4 and z>=9 and x<y and y<z and x<=4 and y<=5 and x*x+y*y+z*z>=a*a-6*a+20 and x*x+y*y+z*z<=a*a+30 and x*y*z>=8*a-60 and x*y*z<=20*a",
+    "given": [
+      "a>=12",
+      "a<=30"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-17",
+    "goal": "exists x,y,z: x+y+z=b and x>=1 and y>=2 and z>=3 and x<=y and y<=z and z<=b-3",
+    "given": [
+      "b>=6",
+      "b<=12"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-18",
+    "goal": "(a>=1 and a<=3) => exists x: 2*x>=a and 3*x<=a+9 and x>=1 and x<=3",
+    "given": [
+      "a>=1",
+      "a<=3"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-19",
+    "goal": "exists x,y: y-x=2 and x>=a and x<=a+2 and y<=a+4 and x<y and y>=3",
+    "given": [
+      "a>=2",
+      "a<=8"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-20",
+    "goal": "exists x: x>=a and x>=2 and x<=a+3 and x<=4",
+    "given": [
+      "a>=0",
+      "a<=2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-21",
+    "goal": "(a>=1 and a<=4) => exists x: x>=a and x<=a+2 and x*x>=a*a+3 and x*x<=a*a+2*a+3 and x>=1",
+    "given": [
+      "a>=1",
+      "a<=4"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-22",
+    "goal": "exists x,y: x+y=a and x>=2 and y>=2 and x<=y and y<=a-1 and x>=1",
+    "given": [
+      "a>=4",
+      "a<=10"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-23",
+    "goal": "exists x: x>=a and x<=a+1 and x*x*x>=a*a*a+a and x*x*x<=a*a*a+4*a*a+4*a+2 and x>=1",
+    "given": [
+      "a>=1",
+      "a<=3"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-24",
+    "goal": "exists x,y: x+y=a+2 and x*x+y*y<=a*a and x>=1 and y>=1 and x<y",
+    "given": [
+      "a>=1",
+      "a<=10"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-25",
+    "goal": "exists x: x>=b and x<=b+4 and x<=6 and (x>=3 or x<=1)",
+    "given": [
+      "b>=0",
+      "b<=6"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-26",
+    "goal": "forall a: a>=2 and a<=9 => exists x,y: 2|x and 3|y and x>=a and y>=a+2 and x<y and x+y<=5*a+2 and x*y>=6*a*a and x*y<=6*a*a+4*a",
+    "given": [
+      "a>=2",
+      "a<=9"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-27",
+    "goal": "exists x,y: 2*x+2*y=2*a+6 and x>=2 and y>=3 and x<y and x*y>=2*a and x*y<=2*a+4 and x*x+y*y>=a*a+2*a+4 and x*x+y*y<=a*a+2*a+8",
+    "given": [
+      "a>=4",
+      "a<=10"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-28",
+    "goal": "exists x: x>a and x<a+3 and x>=1 and x<=4",
+    "given": [
+      "a>=0",
+      "a<=3"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-29",
+    "goal": "exists x,y,z: x+y+z=a+6 and x>=1 and y>=2 and z>=3 and x<y and y<z and x*x+y*y+z*z>=a*a+2*a+10 and x*x+y*y+z*z<=a*a+6*a+20 and x*y*z>=2*a+5 and x*y*z<=6*a+8",
+    "given": [
+      "a>=0",
+      "a<=9"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-30",
+    "goal": "exists x: x*x=a and x>=2 and x<=5",
+    "given": [
+      "a>=1",
+      "a<=20"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sk-31",
+    "goal": "forall a: a>=2 and a<=6 => exists x,y: x+y=a+2 and x>=1 and y>=1 and x<=y and x*y>=2*a and x*y<=3*a",
+    "given": [
+      "a>=2",
+      "a<=6"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sk-32",
+    "goal": "(a>=1 and a<=4) => exists x: x>=a and x<=2*a and x>=2 and x<=5",
+    "given": [
+      "a>=1",
+      "a<=4"
+    ],
+    "domain": "positive"
+  }
+]

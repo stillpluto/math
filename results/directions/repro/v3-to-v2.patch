@@ -1,0 +1,150 @@
+# from_sha256=b70f25de0eea7e58c683ddf4727c2d616dbd65d8bd908823f5303f88b6d32cee
+# to_sha256=30504fb00f59c65dfe80ced50d01a7cd9b6a8e6730a7615cdc0872fb19f498db
+# target=benchmarks/direction_benchmark.py
+--- a/benchmarks/direction_benchmark.py
++++ b/benchmarks/direction_benchmark.py
+@@ -10,11 +10,3 @@
+-``ablation`` 另传 ``abstraction_guidance=False``；
+-``--component choice`` 复用 ``order_splits`` 映射并附加
+-``local``（``order_splits=True, split_compose=False``）；
+-``--component synthesis`` 下 ``default`` 不传、``off`` 传
+-``abstractions=False``、``local`` 传
+-``abstractions=True, synthesis=False``、``on`` 传
+-``abstractions=True, synthesis=True``、``ablation`` 另传
+-``abstraction_guidance=False``（``local`` 仅 choice/synthesis 支持，
+-其余分量拒绝；仅 ``component_param_of`` 单一映射表，供
+-``prove_kwargs`` 与汇总记录复用，禁止自由透传）。目标树若无对应
+-参数子进程异常记 ERROR。所有组禁止
++``ablation`` 另传 ``abstraction_guidance=False``（仅
++``component_param_of`` 单一映射，供 ``prove_kwargs`` 与汇总记录复用，
++禁止自由透传）。目标树若无对应参数子进程异常记 ERROR。所有组禁止
+@@ -68 +60 @@
+-SCHEMA = "direction-benchmark/4"
++SCHEMA = "direction-benchmark/3"
+@@ -76 +68 @@
+-MODES = ("default", "on", "off", "ablation", "local")
++MODES = ("default", "on", "off", "ablation")
+@@ -236 +228 @@
+-# ---------------- 统计精简（保留 stats.directions/abstractions/splits/synthesis） ----------------
++# ---------------- 统计精简（保留 stats.directions/abstractions/splits） ----------------
+@@ -254,2 +246,2 @@
+-    """directions/abstractions/splits/synthesis 专用深精简：通用
+-    _compact_value 在 depth=3 清空字典，会丢 used_in_final.fact.poly、
++    """directions/abstractions/splits 专用深精简：通用 _compact_value
++    在 depth=3 清空字典，会丢 used_in_final.fact.poly、
+@@ -280 +272 @@
+-    for key in ("directions", "abstractions", "splits", "synthesis"):
++    for key in ("directions", "abstractions", "splits"):
+@@ -299,40 +291 @@
+-def _extract_synthesis(stats):
+-    return _compact_stats(stats).get("synthesis", []) if isinstance(stats, dict) else []
+-
+-
+-COMPONENTS = ("directions", "splits", "abstractions", "choice", "synthesis")
+-_LOCAL_COMPONENTS = ("choice", "synthesis")
+-
+-# 唯一实验参数映射表（prove_kwargs 与汇总记录共用，避免分歧）。
+-# shapes 与既有口径一致：directions/abstractions 的 on/off 布尔简写，
+-# 其余为字典；default 在查表前统一返回 "not_passed"，不传任何参数。
+-_COMPONENT_PARAMS = {
+-    "directions": {
+-        "on": True,
+-        "off": False,
+-        "ablation": {"directions": True, "directions_compose": False},
+-    },
+-    "splits": {
+-        "on": {"order_splits": True},
+-        "off": {"order_splits": False},
+-        "ablation": {"order_splits": True, "split_guidance": False},
+-    },
+-    "abstractions": {
+-        "on": True,
+-        "off": False,
+-        "ablation": {"abstractions": True, "abstraction_guidance": False},
+-    },
+-    "choice": {
+-        "on": {"order_splits": True},
+-        "off": {"order_splits": False},
+-        "local": {"order_splits": True, "split_compose": False},
+-        "ablation": {"order_splits": True, "split_guidance": False},
+-    },
+-    "synthesis": {
+-        "on": {"abstractions": True, "synthesis": True},
+-        "off": {"abstractions": False},
+-        "local": {"abstractions": True, "synthesis": False},
+-        "ablation": {"abstractions": True, "synthesis": True,
+-                     "abstraction_guidance": False},
+-    },
+-}
++COMPONENTS = ("directions", "splits", "abstractions")
+@@ -342 +295 @@
+-    """查唯一映射表返回实验参数（字典返回副本）。
++    """唯一实验参数映射（prove_kwargs 与汇总记录共用，避免分歧）。
+@@ -344,2 +297,2 @@
+-    mode=local 仅 choice/synthesis 支持，其余分量拒绝；
+-    未知 mode/component（非 default）拒绝，不作自由透传。"""
++    shapes 与既有口径一致：default 为 "not_passed"；directions/
++    abstractions 的 on/off 为布尔简写；splits 与各分量 ablation 为字典。"""
+@@ -348,7 +301,17 @@
+-    if mode == "local" and component not in _LOCAL_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:local:%s" % (component,))
+-    try:
+-        param = _COMPONENT_PARAMS[component][mode]
+-    except (KeyError, TypeError):
+-        raise ValueError("mode_component_bad:%s:%s" % (mode, component))
+-    return dict(param) if isinstance(param, dict) else param
++    if component == "splits":
++        if mode == "on":
++            return {"order_splits": True}
++        if mode == "off":
++            return {"order_splits": False}
++        return {"order_splits": True, "split_guidance": False}
++    if component == "abstractions":
++        if mode == "on":
++            return True
++        if mode == "off":
++            return False
++        return {"abstractions": True, "abstraction_guidance": False}
++    if mode == "on":
++        return True
++    if mode == "off":
++        return False
++    return {"directions": True, "directions_compose": False}
+@@ -363,4 +326,4 @@
+-    component_param_of(mode, component) 查同一映射表派生（布尔简写
+-    以分量名为参数名，字典原样并入）。mode=default 不传实验参数；
+-    mode=local 仅 choice/synthesis，其余分量经映射表拒绝；
+-    均 qrep=False，公共整数预算仅在 control 给出时转发。"""
++    component_param_of(mode, component) 派生（directions/splits/
++    abstractions 共用同一映射；布尔简写以分量名为参数名，字典原样
++    并入）。mode=default 不传实验参数；均 qrep=False，公共整数预算
++    仅在 control 给出时转发。"""
+@@ -397,4 +359,0 @@
+-    if control["mode"] == "local" \
+-            and control.get("component", "directions") not in _LOCAL_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:local:%s"
+-                         % (control.get("component", "directions"),))
+@@ -445 +403,0 @@
+-                          "synthesis": compacted.get("synthesis", []),
+@@ -617 +574,0 @@
+-            "final_synthesis": (fin.get("synthesis") or []),
+@@ -796,2 +752,0 @@
+-    seg["synthesis"] = (result or {}).get(
+-        "synthesis", _extract_synthesis(seg["stats"]))
+@@ -909,2 +864 @@
+-                    help="default=不传实验参数；on/off/ablation 按 --component 映射；"
+-                         "local 仅 choice/synthesis 支持")
++                    help="default=不传实验参数；on/off/ablation 按 --component 映射")
+@@ -912,2 +866,2 @@
+-                    help="实验分量：directions（默认）、splits、abstractions、"
+-                         "choice（order_splits+split_compose）或 synthesis（abstractions+synthesis）")
++                    help="实验分量：directions（默认）、splits（order_splits 映射）"
++                         "或 abstractions（abstractions 映射）")
+@@ -926,2 +879,0 @@
+-    if args.mode == "local" and args.component not in _LOCAL_COMPONENTS:
+-        ap.error("--mode local 仅支持 --component choice|synthesis")
+@@ -968,4 +919,0 @@
+-            "choice_param": (component_param_of(args.mode, args.component)
+-                             if args.component == "choice" else None),
+-            "synthesis_param": (component_param_of(args.mode, args.component)
+-                                if args.component == "synthesis" else None),

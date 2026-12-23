@@ -1,0 +1,81 @@
+{
+  "version": "sealed-L-v1",
+  "title": "独立封存跨场景量化推理盲测 L",
+  "input_file": "benchmarks/dir_sealed_l.json",
+  "key_file": "results/directions/sealed_l_key.json",
+  "input_sha256": "1e125e2accc3e4e8819d09ba472d598d3283d610b0cabb7331ded4fb29e447bf",
+  "input_bytes": 5233,
+  "key_sha256": "41ed1bcfd6eec8d09709447223315cb15c68990b04df03b79d3090ee4efe0a68",
+  "key_bytes": 15640,
+  "counts": {
+    "total": 36,
+    "G1": {
+      "layer": "参数满足若干约束推出另一条或多条关系",
+      "true": 8,
+      "false": 4
+    },
+    "G2": {
+      "layer": "由已知量构造未知量满足多个相互联系限制",
+      "true": 8,
+      "false": 4
+    },
+    "G3": {
+      "layer": "混合开放（量词/逻辑联结/顺序选择/非线性）",
+      "true": 8,
+      "false": 4
+    },
+    "overall_true": 24,
+    "overall_false": 12,
+    "explicit_quantifier_cases": 24,
+    "domains": {
+      "real": 3,
+      "positive": 5,
+      "natural": 18,
+      "integer": 10
+    },
+    "distinct_clusters": 36
+  },
+  "cluster_ids": [
+    "ABS-CASE",
+    "BETWEEN-PROD",
+    "CAPACITY-SUM",
+    "CONSEC-SQ-GAP",
+    "CONVEX-2TO1",
+    "CUBEMONO-ALL",
+    "CYCLIC-CUBIC-SORTED",
+    "DEGREE-SQ-VS-CUBE",
+    "ENDPOINT-SQUEEZE",
+    "EUCLID-DIV",
+    "FIXSUM-SPREAD",
+    "GAPSPLIT",
+    "INTERVAL-CHOICE",
+    "MAX-CASE",
+    "MIDDLE-GAP",
+    "MIDPOINT-LIN-FALSE",
+    "MOD4-SQUARE",
+    "OUTSIDE-PROD",
+    "PARITY-ODD2",
+    "PRODMONO-NONNEG",
+    "QUANT-DEPTH3",
+    "SCALE-SQUAREBOUND",
+    "SIGNSQ-SUM",
+    "SQ2-DIFF",
+    "SQBETWEEN-NONE",
+    "SQDOM-LIN",
+    "SQMONO-POS",
+    "SQNONNEG-EX",
+    "SQRT-CEIL-MIN",
+    "SUCCSQ-FALSE",
+    "SUMBOUND-PROD",
+    "SUMDIFF-LINSYS",
+    "TRI-PROD3",
+    "UNBOUNDED-NOUNIF",
+    "UNIF-MARGIN",
+    "WEIGHTED-LIN"
+  ],
+  "source_constraints": "题目由作者从普通教材与生活数量关系（面积与边长、分配与容量、误差与区间、参数范围、计数与倍数等）独立构思后提炼为整系数多项式命题；未搜网、未参考已知题库/名题/他人结果，未运行任何求解器。题面仅含整系数多项式、常规序/等式、逻辑联结与全称/存在量词，不含故事、提示、预选中间关系或方向；真实来源简述只写入答案键 source 字段。36 题的 cluster 按实际代数结构逐题登记且互不相同，不以改名、换常数或增无关前提充独立来源；不存在型假题在键中给出原域参数赋值与排除一切候选的初等论证。",
+  "generation_method": "作者独立设计 36 题条目（3 组各 12 题、每组 8 真 4 假，组内难度递增），经确定性随机置换后顺序赋 case_id（sl-01..sl-36）形成混排题单；题单每题仅 case_id/goal/given/domain 四键。生成脚本仅在系统临时目录，仓库内只写入题单、答案键与本清单三文件。",
+  "checking_method": "逐题以 descent.qformula 的 compile_context、parse_formula、parse_given、check_domain、prepare 全流程解析并断言 prepare 无隐式全称包裹（wrapped_vars 为空）且绑定变量与 given 自由变量不重名；以独立实现的多项式字典精确有理展开核对键中关键恒等式；以精确赋值求值核对每题 given 可满足赋值、真题存在见证实例与假题反例赋值（求值只核对所给赋值、非搜索、非抽样证明）。未运行任何证明搜索器。",
+  "limitations": "答案键证明为可人工复核的初等文本论证；解析管线通过仅证明题面语法/域合法，证明正确性依赖键中逐题初等论证与上述恒等式/赋值精确核对，未经求解器重放。个别存在题见证为端点/后继等简单表达式，但约束为多重耦合限制且证明需情形或极值论证，非显式见证回显。",
+  "frozen": true
+}

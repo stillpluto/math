@@ -1,0 +1,1117 @@
+{
+  "assignment_seq": 194,
+  "cross_vs_seven_groups": {
+    "ablation": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": [
+        "so-28"
+      ]
+    },
+    "basis": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": [
+        "so-06",
+        "so-28",
+        "so-34"
+      ]
+    },
+    "default": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-17",
+        "so-19",
+        "so-25",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": []
+    },
+    "local": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": [
+        "so-28"
+      ]
+    },
+    "off": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-17",
+        "so-19",
+        "so-25",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": []
+    },
+    "on": {
+      "ref_solved_this_group_not": [
+        "so-05",
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": [
+        "so-06",
+        "so-28",
+        "so-34"
+      ]
+    },
+    "previous": {
+      "ref_solved_this_group_not": [
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-17",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "this_group_solved_ref_not": [
+        "so-08",
+        "so-12",
+        "so-22",
+        "so-27",
+        "so-28",
+        "so-34",
+        "so-35"
+      ]
+    }
+  },
+  "deductions_separate": {
+    "dirnull_test_target_poly_fixture_matches": [
+      {
+        "line": 58,
+        "matched_o_cases_goal_poly": [
+          "so-25"
+        ],
+        "poly": {
+          "xx": "1",
+          "xy": "-1",
+          "xz": "-1",
+          "yy": "1",
+          "yz": "-1",
+          "zz": "1"
+        },
+        "test_function": "test_three_var_reduction"
+      }
+    ],
+    "expanded_atom_comparable_counts": {
+      "development_in_tree": 15,
+      "dir_sealed_a.json": 0,
+      "dir_sealed_b.json": 0,
+      "dir_sealed_c.json": 0,
+      "dir_sealed_d.json": 0,
+      "dir_sealed_e.json": 0,
+      "dir_sealed_f.json": 0,
+      "dir_sealed_g.json": 10,
+      "dir_sealed_h.json": 32,
+      "dir_sealed_i.json": 3,
+      "dir_sealed_j.json": 28,
+      "dir_sealed_k.json": 0,
+      "dir_sealed_m.json": 0
+    },
+    "expanded_atom_matches_by_source": {
+      "dir_sealed_h.json": {
+        "so-05": [
+          "sh-06"
+        ],
+        "so-22": [
+          "sh-17"
+        ],
+        "so-25": [
+          "sh-21"
+        ],
+        "so-33": [
+          "sh-18"
+        ]
+      },
+      "dir_sealed_j.json": {
+        "so-25": [
+          "sj-16"
+        ]
+      }
+    },
+    "expanded_atom_uncomparable_counts": {
+      "development_in_tree": 7,
+      "dir_sealed_a.json": 24,
+      "dir_sealed_b.json": 24,
+      "dir_sealed_c.json": 20,
+      "dir_sealed_d.json": 24,
+      "dir_sealed_e.json": 24,
+      "dir_sealed_f.json": 24,
+      "dir_sealed_g.json": 10,
+      "dir_sealed_h.json": 0,
+      "dir_sealed_i.json": 37,
+      "dir_sealed_j.json": 0,
+      "dir_sealed_k.json": 32,
+      "dir_sealed_m.json": 30
+    },
+    "mechanisms_vs_cases": {
+      "audit_informed_grouping_upper_bound": "authorized anonymous audit groups so-13 with so-30 (shared cubic identity) and so-19 with so-33 (shared adjacent-integer gap); treating only those pairings as one mechanism each gives at most 5 audit-informed mechanism groups among the 7 cases, before deducting so-33 as previously seen. This is an upper-bound grouping from the audit, not a script-proved mechanism count.",
+      "case_count": 7,
+      "expanded_atom_previously_seen_cases_among_reference_only": [
+        "so-33"
+      ],
+      "reference_only_cases": [
+        "so-10",
+        "so-11",
+        "so-13",
+        "so-15",
+        "so-19",
+        "so-30",
+        "so-33"
+      ],
+      "script_exact_rename_equivalent_pairs_text": 0,
+      "sealed_manifest_clusters_are_partial_theme_index_only": true
+    },
+    "old_tool_alternative_expression_overlaps_on_vanish_proved_union": {
+      "cases_in_vanish_proved_union_covered_by_previous_or_reference": [
+        "so-17",
+        "so-25",
+        "so-28",
+        "so-34"
+      ],
+      "previous_discovery_already_solved": [
+        "so-25",
+        "so-28",
+        "so-34"
+      ],
+      "reference_unified_already_solved": [
+        "so-17",
+        "so-25"
+      ],
+      "uncovered_case": [
+        "so-06"
+      ]
+    },
+    "previously_seen_among_reference_only": [
+      "so-33"
+    ],
+    "previously_seen_expanded_cases": [
+      "so-05",
+      "so-22",
+      "so-25",
+      "so-33"
+    ],
+    "text_exact_canonical_matches_development_and_old": [],
+    "uncertain_time_deduction": {
+      "effect": "so-34 is removed from every solved difference involving the reference; it also cannot support a vanish overall-new claim because previous already solves it",
+      "timeout_ids": [
+        "so-34"
+      ]
+    }
+  },
+  "diagnosis": {
+    "formal_measurement_rerun": false,
+    "path": "results/directions/trials/o/diagnosis.json",
+    "script_path": "results/directions/trials/o/diagnose.py",
+    "script_sha256": "e58a6f352fb14cab696023c6f503d04c22e31c2a8e1e349eedaa8630770c930f",
+    "search_invoked_by_this_script": false,
+    "sha256": "a29665aca2793495373781ec931b6a2b4bddc1e4f60140bb12c2b7f1d5a7067e"
+  },
+  "group_label": "O",
+  "limitations": [
+    "No formal measurement rerun; search_diagnosis is a diagnostic layer over frozen difference cases only, serial, no best-of.",
+    "Ordinary rule-shaped reference certificates received no positive-scaling credit in the frozen-cert layer; search-level scaled variants for the unified entry are in search_diagnosis.json.",
+    "Timeout case: frozen TIMEOUT retained verbatim; diagnostic unified runs on original/rename/scaled variants are recorded as-is (TIMEOUT if over the same rules) and are not stable unsolved controls.",
+    "Expanded atom matching covers 73 of 322 old a-k/m entries (plus development comparable subset); all other old entries are uncomparable by this method and no no-same-shape claim is made for them.",
+    "Mechanism grouping beyond expanded signature relies on the authorized anonymous audit and partial sealed-manifest theme clusters.",
+    "This comparison is not a second-model independent review."
+  ],
+  "protocol": {
+    "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+    "formal_measurement_rerun": false,
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "interventions_serial": true,
+    "key_read_only_after_prechecks": true,
+    "key_sha256": "fb24a3f854d2ec4fc4f43b26b14bc7b20c61e50af4a27ba86a73d0cb5f9952bb",
+    "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+    "qrep": false,
+    "reference_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+    "sealed_input_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+    "sealed_manifest_sha256": "dc2af68db4ff6afbeb95e5515cbd8cf68b4b2aa430bd23701363cb0f3ab33758",
+    "search_diagnosis_sha256": "39fcbdc43bdcfddb31985a7f957129aa93befc3bb1aa1fa46ddaa1b513bb6d91",
+    "time_budget_s_each": 5.0
+  },
+  "provable_solved_differences": {
+    "bounded_overall_gain_cases_not_solved_by_reference_frozen": [
+      "so-06"
+    ],
+    "note": "only PROVED/DISPROVED with independently replayed certificates enter these sets; TIMEOUT and UNKNOWN never count as solved",
+    "reference_only_count": 7,
+    "reference_only_excluding_previously_seen_expanded": [
+      "so-10",
+      "so-11",
+      "so-13",
+      "so-15",
+      "so-19",
+      "so-30"
+    ],
+    "reference_only_vs_union7": [
+      "so-10",
+      "so-11",
+      "so-13",
+      "so-15",
+      "so-19",
+      "so-30",
+      "so-33"
+    ],
+    "union7_only_cases_that_are_reference_timeout": [
+      "so-34"
+    ],
+    "union7_only_vs_reference_solved_excluding_timeout_cases": [
+      "so-06",
+      "so-08",
+      "so-12",
+      "so-22",
+      "so-27",
+      "so-28",
+      "so-35"
+    ]
+  },
+  "reference_cert_replay_frozen_not_search": {
+    "first_pass": {
+      "not_claimed": 19,
+      "verified": 17
+    },
+    "kind_shape_count": 0,
+    "note": "all 17 reference certificates are ordinary rule shapes; proofcheck replayed in fresh subprocesses, qcheck not required and not counted",
+    "qcheck_applies_only_to_kind_shapes": true,
+    "shapes": {
+      "ordinary_counterexample": 8,
+      "ordinary_proved": 9
+    }
+  },
+  "reference_frozen_cert_interventions_ref_only": [
+    {
+      "case_id": "so-10",
+      "cert_sha256": "e50bcb6e410813477bd445c75f7e6eb8631bbd9a4ed00014262bb6f3660cd0ab",
+      "claimed": "DISPROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "from": "0",
+          "key": "a",
+          "method": "perturb_first_counterexample_value",
+          "to": "1"
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "c",
+          "b": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-11",
+      "cert_sha256": "f81ebee5460fe03a12f1ec9ae8c25887ae1d47d4bf03803196a92c2926f1067c",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "poly": {
+              "b": "-1",
+              "c": "1"
+            },
+            "weight_or_coeff": "6"
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-13",
+      "cert_sha256": "3e1abef5e34a1d4415602ba9c269a0176ba2604e01ac781fa89d7df4899e4924",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "poly": {
+              "": "-1/2",
+              "b": "1/2",
+              "c": "1"
+            },
+            "weight_or_coeff": "3"
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-15",
+      "cert_sha256": "b786b16d8b89a49c2717fe46b79b8d2538775989f8a55b1058c09176b9d70d14",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "f",
+          "b": "g",
+          "c": "h"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-19",
+      "cert_sha256": "0c90d5169b7016df55d065f7c3c5d2bd2333501b5bafebba3266c87d8e91dcee",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "c",
+          "b": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-30",
+      "cert_sha256": "1c592b07cc33269067bff6fad61bda321e85fbc39bf10949dedb98853708964e",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b",
+          "z": "c"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-33",
+      "cert_sha256": "202a20228f300b89e1906cdbb69c50145c6a229393b28c5acac16ae29361527e",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "x": "c",
+          "y": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    }
+  ],
+  "reference_frozen_cert_interventions_ref_only_summary": {
+    "evidence_kind": "frozen_cert_replay_not_search",
+    "perturbation_not_applicable": 4,
+    "perturbation_rejected_as_expected": 3,
+    "positive_scaling_not_counted": [
+      {
+        "case_id": "so-10",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-11",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-13",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-15",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-19",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-30",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      },
+      {
+        "case_id": "so-33",
+        "groups": [
+          "reference"
+        ],
+        "reason": "scale_not_applicable_nonkind_shape"
+      }
+    ],
+    "positive_scaling_verified_x2": 0,
+    "rename_not_all_verified": 0,
+    "rename_verified_x2": 7,
+    "repeat_replay_verified": 7,
+    "subjects": 7
+  },
+  "reference_precheck": {
+    "descent_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+    "descent_py_count": 111,
+    "overall_measurement_exit": 2,
+    "problems_list": [
+      {
+        "case_id": "so-34",
+        "status": "TIMEOUT",
+        "substatus": "overtime wall_s=11.488 stats_time_s=11.432>time_budget_s=5.000"
+      }
+    ],
+    "reference_program_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+    "source_binding_match": true,
+    "summary_sha256": "5e4e84d5c2ff38331a1d502e1b9adc42bbd308d034526905d638381cf2508cba",
+    "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+    "target_path": "/Users/pluto/math"
+  },
+  "reference_scoring": {
+    "correct": 17,
+    "correct_by_domain": {
+      "integer": 2,
+      "natural": 1,
+      "positive": 3,
+      "real": 11
+    },
+    "correct_by_layer": {
+      "1": 8,
+      "2": 4,
+      "3": 5
+    },
+    "counts": {
+      "DISPROVED": 8,
+      "PROVED": 9,
+      "TIMEOUT": 1,
+      "UNKNOWN": 18
+    },
+    "false_claims": [],
+    "solved_correct_ids": [
+      "so-01",
+      "so-05",
+      "so-07",
+      "so-10",
+      "so-11",
+      "so-13",
+      "so-15",
+      "so-17",
+      "so-18",
+      "so-19",
+      "so-20",
+      "so-23",
+      "so-25",
+      "so-30",
+      "so-32",
+      "so-33",
+      "so-36"
+    ],
+    "timeout_ids": [
+      "so-34"
+    ]
+  },
+  "reference_timeout_separate": {
+    "counted_as_solved": false,
+    "ids": [
+      "so-34"
+    ],
+    "note": "overtime TIMEOUT retained; subprocess exit_code=0 and timed_out=false for the record, wall/stats over the 5s budget; the frozen measurement process exit was 2 because the problems list is non-empty. Search-diagnosis unified attempts on this case are real diagnostic runs recorded in search_diagnosis.json and never overwrite this record.",
+    "records": [
+      {
+        "case_id": "so-34",
+        "exit_code": 0,
+        "has_certificate": false,
+        "stats_time_s": 11.432,
+        "substatus": "overtime wall_s=11.488 stats_time_s=11.432>time_budget_s=5.000",
+        "timed_out": false,
+        "wall_s": 11.488
+      }
+    ]
+  },
+  "revision_of": 172,
+  "schema": "direction-o-reference-comparison/2",
+  "search_diagnosis": {
+    "aggregate": {
+      "by_entrance": {
+        "ablation": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "basis": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "default": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "local": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "off": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "on": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "previous": {
+          "reproduces": 18,
+          "total": 18
+        },
+        "reference": {
+          "reproduces": 18,
+          "total": 18
+        }
+      },
+      "combos_original_twice_reproduce_frozen": 144,
+      "combos_total": 144,
+      "status_counts": {
+        "DISPROVED": 4,
+        "PROVED": 129,
+        "TIMEOUT": 5,
+        "UNKNOWN": 438
+      },
+      "total_runs": 576
+    },
+    "discrepancies_original_twice_vs_frozen": [],
+    "frozen_reference_timeout_ids_preserved": [
+      "so-34"
+    ],
+    "layer": "diagnostic_only_not_formal_measurement",
+    "path": "results/directions/trials/o/search_diagnosis.json",
+    "scope_diff_cases": [
+      "so-05",
+      "so-06",
+      "so-08",
+      "so-10",
+      "so-11",
+      "so-12",
+      "so-13",
+      "so-15",
+      "so-17",
+      "so-19",
+      "so-22",
+      "so-25",
+      "so-27",
+      "so-28",
+      "so-30",
+      "so-33",
+      "so-34",
+      "so-35"
+    ],
+    "script_path": "results/directions/trials/o/search_diagnosis.py",
+    "script_sha256": "05c5e46af59e90ab833e00aa10a62912af2b03ddfecad9ac1cad9fa07d9c06ca",
+    "sha256": "39fcbdc43bdcfddb31985a7f957129aa93befc3bb1aa1fa46ddaa1b513bb6d91"
+  },
+  "search_diagnosis_reference_entrance": {
+    "combos_original_twice_reproduce_frozen": 18,
+    "combos_total": 18,
+    "rows": [
+      {
+        "case_id": "so-05",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "PROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-06",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-08",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-10",
+        "diagnostic_statuses": {
+          "original_run1": "DISPROVED",
+          "original_run2": "DISPROVED",
+          "rename": "DISPROVED",
+          "scaled": "DISPROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "DISPROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-11",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-12",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-13",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-15",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-17",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "PROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-19",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-22",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "TIMEOUT",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-25",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "PROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-27",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-28",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-30",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "PROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-33",
+        "diagnostic_statuses": {
+          "original_run1": "PROVED",
+          "original_run2": "PROVED",
+          "rename": "PROVED",
+          "scaled": "PROVED"
+        },
+        "entrance": "reference",
+        "frozen_status": "PROVED",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": true,
+        "scaled_solved": true
+      },
+      {
+        "case_id": "so-34",
+        "diagnostic_statuses": {
+          "original_run1": "TIMEOUT",
+          "original_run2": "TIMEOUT",
+          "rename": "TIMEOUT",
+          "scaled": "TIMEOUT"
+        },
+        "entrance": "reference",
+        "frozen_status": "TIMEOUT",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      },
+      {
+        "case_id": "so-35",
+        "diagnostic_statuses": {
+          "original_run1": "UNKNOWN",
+          "original_run2": "UNKNOWN",
+          "rename": "UNKNOWN",
+          "scaled": "UNKNOWN"
+        },
+        "entrance": "reference",
+        "frozen_status": "UNKNOWN",
+        "original_twice_reproduces_frozen": true,
+        "rename_solved": false,
+        "scaled_solved": false
+      }
+    ]
+  },
+  "signature_example_ref_brief": {
+    "case_id": "so-06",
+    "note": "full signature evidence (zero point, squares, frozen-cert replay interventions) is in the vanish score; the reference frozen run does not solve this case (UNKNOWN). Search-diagnosis unified attempts are in search_diagnosis.json.",
+    "problem": {
+      "case_id": "so-06",
+      "domain": "real",
+      "given": [
+        "a>=0",
+        "b>=0",
+        "a*b>=1"
+      ],
+      "goal": "a^4+b^4>=a^2+b^2"
+    },
+    "reference_frozen_status": "UNKNOWN"
+  }
+}

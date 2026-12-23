@@ -1,0 +1,58 @@
+{
+  "version": "sealed-i-v1",
+  "input_file": "benchmarks/dir_sealed_i.json",
+  "input_sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586",
+  "input_bytes": 6083,
+  "key_file": "results/directions/sealed_i_key.json",
+  "key_sha256": "a0fd8e8747aa4e181f35cb5ff31b2e127784cfd5b9001f7ac8487d26d1c865e8",
+  "key_bytes": 15051,
+  "counts": {
+    "total": 40,
+    "per_layer": {
+      "1": 8,
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+    },
+    "truth": {
+      "true": 30,
+      "false": 10
+    },
+    "per_layer_truth": {
+      "1": {
+        "true": 6,
+        "false": 2
+      },
+      "2": {
+        "true": 6,
+        "false": 2
+      },
+      "3": {
+        "true": 6,
+        "false": 2
+      },
+      "4": {
+        "true": 6,
+        "false": 2
+      },
+      "5": {
+        "true": 6,
+        "false": 2
+      }
+    },
+    "domains": {
+      "integer": 12,
+      "natural": 10,
+      "positive": 8,
+      "real": 10
+    },
+    "explicit_quantifier_cases": 25,
+    "variables_per_case": "2-4"
+  },
+  "source_constraints": "原创初等代数与序推理命题；仅依据本树 qformula 及其解析依赖定题；未读取原有样本、引擎、测试、文档或其它任务文件，未查外部资源，未运行求解器；系数适中；四域（real/integer/natural/positive）均出现。",
+  "generation": "先按五层定义逐题独立构造（每层 8 题、6 真 2 假，含容易/中等/多步），再确定性随机混排并分配 si-01..si-40；题单每题仅 case_id、goal、given、domain 四键，不含分层、真值或证明信息。",
+  "checking": "逐题 compile_context -> parse_formula/parse_given -> check_domain -> prepare 全部通过；独立精确代数核对包括具体赋值代入、前提可满足见证、恒等式展开（解析器多项式归一为零多项式）、整除/模余类与整数介于关系全对象排除；有限采样不作真命题证明依据。",
+  "scope_notes": "存在型假命题均给出原域全体对象的排除证明；全称/蕴含型假命题给出原域精确反例并满足前提；带显式量词的题作用域经解析器绑定检查。",
+  "limitations": "仅做解析链与独立代数核对，未运行证明搜索器；真值结论依据答案键内的初等证明/反例。"
+}

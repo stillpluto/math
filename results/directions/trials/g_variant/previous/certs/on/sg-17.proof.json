@@ -1,0 +1,366 @@
+{
+  "goal": "forall l,m,n: ((3)*(l) >= (3)*(1) & (2)*(m+n) = (2)*(k) & (3)*(l+m) = (3)*(k) => ((2)*(l) = (2)*(n) & (3)*(m) <= (3)*(k-1)))",
+  "given": "(2)*(k) >= (2)*(3)\nd*d >= 0",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "b",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "c",
+          "proof": {
+            "rule": "imp_intro",
+            "proof": {
+              "rule": "cut",
+              "formula": {
+                "kind": "and",
+                "left": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "-3",
+                    "a": "3"
+                  },
+                  "op": ">=",
+                  "modulus": 0
+                },
+                "right": {
+                  "kind": "atom",
+                  "poly": {
+                    "b": "2",
+                    "c": "2",
+                    "k": "-2"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              },
+              "proof": {
+                "rule": "and_elim_left",
+                "formula": {
+                  "kind": "and",
+                  "left": {
+                    "kind": "and",
+                    "left": {
+                      "kind": "atom",
+                      "poly": {
+                        "": "-3",
+                        "a": "3"
+                      },
+                      "op": ">=",
+                      "modulus": 0
+                    },
+                    "right": {
+                      "kind": "atom",
+                      "poly": {
+                        "b": "2",
+                        "c": "2",
+                        "k": "-2"
+                      },
+                      "op": "=",
+                      "modulus": 0
+                    }
+                  },
+                  "right": {
+                    "kind": "atom",
+                    "poly": {
+                      "a": "3",
+                      "b": "3",
+                      "k": "-3"
+                    },
+                    "op": "=",
+                    "modulus": 0
+                  }
+                },
+                "proof": {
+                  "rule": "assumption",
+                  "index": 2
+                }
+              },
+              "then": {
+                "rule": "cut",
+                "formula": {
+                  "kind": "atom",
+                  "poly": {
+                    "a": "3",
+                    "b": "3",
+                    "k": "-3"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                },
+                "proof": {
+                  "rule": "and_elim_right",
+                  "formula": {
+                    "kind": "and",
+                    "left": {
+                      "kind": "and",
+                      "left": {
+                        "kind": "atom",
+                        "poly": {
+                          "": "-3",
+                          "a": "3"
+                        },
+                        "op": ">=",
+                        "modulus": 0
+                      },
+                      "right": {
+                        "kind": "atom",
+                        "poly": {
+                          "b": "2",
+                          "c": "2",
+                          "k": "-2"
+                        },
+                        "op": "=",
+                        "modulus": 0
+                      }
+                    },
+                    "right": {
+                      "kind": "atom",
+                      "poly": {
+                        "a": "3",
+                        "b": "3",
+                        "k": "-3"
+                      },
+                      "op": "=",
+                      "modulus": 0
+                    }
+                  },
+                  "proof": {
+                    "rule": "assumption",
+                    "index": 2
+                  }
+                },
+                "then": {
+                  "rule": "cut",
+                  "formula": {
+                    "kind": "atom",
+                    "poly": {
+                      "": "-3",
+                      "a": "3"
+                    },
+                    "op": ">=",
+                    "modulus": 0
+                  },
+                  "proof": {
+                    "rule": "and_elim_left",
+                    "formula": {
+                      "kind": "and",
+                      "left": {
+                        "kind": "atom",
+                        "poly": {
+                          "": "-3",
+                          "a": "3"
+                        },
+                        "op": ">=",
+                        "modulus": 0
+                      },
+                      "right": {
+                        "kind": "atom",
+                        "poly": {
+                          "b": "2",
+                          "c": "2",
+                          "k": "-2"
+                        },
+                        "op": "=",
+                        "modulus": 0
+                      }
+                    },
+                    "proof": {
+                      "rule": "assumption",
+                      "index": 3
+                    }
+                  },
+                  "then": {
+                    "rule": "cut",
+                    "formula": {
+                      "kind": "atom",
+                      "poly": {
+                        "b": "2",
+                        "c": "2",
+                        "k": "-2"
+                      },
+                      "op": "=",
+                      "modulus": 0
+                    },
+                    "proof": {
+                      "rule": "and_elim_right",
+                      "formula": {
+                        "kind": "and",
+                        "left": {
+                          "kind": "atom",
+                          "poly": {
+                            "": "-3",
+                            "a": "3"
+                          },
+                          "op": ">=",
+                          "modulus": 0
+                        },
+                        "right": {
+                          "kind": "atom",
+                          "poly": {
+                            "b": "2",
+                            "c": "2",
+                            "k": "-2"
+                          },
+                          "op": "=",
+                          "modulus": 0
+                        }
+                      },
+                      "proof": {
+                        "rule": "assumption",
+                        "index": 3
+                      }
+                    },
+                    "then": {
+                      "rule": "cut",
+                      "formula": {
+                        "kind": "atom",
+                        "poly": {
+                          "": "-3",
+                          "a": "3"
+                        },
+                        "op": "|",
+                        "modulus": 3
+                      },
+                      "proof": {
+                        "rule": "residue_fact",
+                        "poly": {
+                          "": "-3",
+                          "a": "3"
+                        },
+                        "modulus": 3,
+                        "residue": 0,
+                        "enum_modulus": 3,
+                        "vars": [
+                          "a",
+                          "b",
+                          "c",
+                          "k"
+                        ],
+                        "premises": [
+                          3,
+                          4,
+                          6,
+                          7,
+                          9
+                        ]
+                      },
+                      "then": {
+                        "rule": "cut",
+                        "formula": {
+                          "kind": "atom",
+                          "poly": {
+                            "": "-6",
+                            "k": "2"
+                          },
+                          "op": "|",
+                          "modulus": 2
+                        },
+                        "proof": {
+                          "rule": "residue_fact",
+                          "poly": {
+                            "": "-6",
+                            "k": "2"
+                          },
+                          "modulus": 2,
+                          "residue": 0,
+                          "enum_modulus": 6,
+                          "vars": [
+                            "a",
+                            "b",
+                            "c",
+                            "k"
+                          ],
+                          "premises": [
+                            3,
+                            4,
+                            6,
+                            7,
+                            9,
+                            10
+                          ]
+                        },
+                        "then": {
+                          "rule": "and_intro",
+                          "left": {
+                            "rule": "atom",
+                            "evidence": {
+                              "method": "combination",
+                              "terms": [
+                                {
+                                  "ref": 4,
+                                  "coeff": "2/3"
+                                },
+                                {
+                                  "ref": 6,
+                                  "coeff": "-1"
+                                }
+                              ],
+                              "squares": [],
+                              "offset": "0"
+                            }
+                          },
+                          "right": {
+                            "rule": "product_order",
+                            "y": {
+                              "": "1"
+                            },
+                            "z": {
+                              "": "-3",
+                              "a": "3"
+                            },
+                            "product_terms": [
+                              {
+                                "ref": 4,
+                                "coeff": "-1"
+                              }
+                            ],
+                            "y_sign": {
+                              "poly": {
+                                "": "1"
+                              },
+                              "op": ">",
+                              "evidence": {
+                                "kind": "combination",
+                                "terms": [],
+                                "squares": [],
+                                "offset": "1"
+                              }
+                            },
+                            "z_sign": {
+                              "poly": {
+                                "": "-3",
+                                "a": "3"
+                              },
+                              "op": ">=",
+                              "evidence": {
+                                "kind": "combination",
+                                "terms": [
+                                  {
+                                    "ref": 5,
+                                    "coeff": "1"
+                                  }
+                                ],
+                                "squares": [],
+                                "offset": "0"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

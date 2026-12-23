@@ -1,0 +1,51 @@
+{
+  "goal": "(a*b+b*c+c*a)^2>=3*a*b*c*(a+b+c)",
+  "given": "",
+  "domain": "positive",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "d",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "a",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "b",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "ab": "1",
+                    "ad": "-1"
+                  },
+                  "coeff": "1/2"
+                },
+                {
+                  "poly": {
+                    "ab": "1",
+                    "bd": "-1"
+                  },
+                  "coeff": "1/2"
+                },
+                {
+                  "poly": {
+                    "ad": "1",
+                    "bd": "-1"
+                  },
+                  "coeff": "1/2"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "goal": "x^2 - 2*x + y^2 - 2*y + 1 >= 0",
+  "given": "",
+  "domain": "positive",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "1",
+      "y": "1"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "goal": "2*x^4-2*x^2*y^2-2*w^2*x^2+3*y^4-4*y^2*z^2+5*z^4-6*w^2*z^2+4*w^4>=0",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "wamgm",
+    "groups": [
+      {
+        "monos": [
+          "xxxx",
+          "wwww"
+        ],
+        "weights": [
+          "1/2",
+          "1/2"
+        ],
+        "target": "wwxx",
+        "amount": "2"
+      },
+      {
+        "monos": [
+          "zzzz",
+          "wwww"
+        ],
+        "weights": [
+          "1/2",
+          "1/2"
+        ],
+        "target": "wwzz",
+        "amount": "6"
+      },
+      {
+        "monos": [
+          "xxxx",
+          "yyyy"
+        ],
+        "weights": [
+          "1/2",
+          "1/2"
+        ],
+        "target": "xxyy",
+        "amount": "2"
+      },
+      {
+        "monos": [
+          "yyyy",
+          "zzzz"
+        ],
+        "weights": [
+          "1/2",
+          "1/2"
+        ],
+        "target": "yyzz",
+        "amount": "4"
+      }
+    ],
+    "remainder_poly": {},
+    "multiplier": null
+  }
+}

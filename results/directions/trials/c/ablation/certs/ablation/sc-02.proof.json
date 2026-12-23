@@ -1,0 +1,35 @@
+{
+  "goal": "exists x: x < a & (a-x)*(a-x) >= a*a",
+  "given": "a >= 1",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {},
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [
+              {
+                "ref": 0,
+                "coeff": "1"
+              }
+            ],
+            "squares": [],
+            "offset": "1"
+          }
+        },
+        "right": {
+          "rule": "atom",
+          "evidence": {
+            "method": "identity"
+          }
+        }
+      }
+    }
+  }
+}

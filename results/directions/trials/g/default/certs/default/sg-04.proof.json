@@ -1,0 +1,26 @@
+{
+  "goal": "a*a-b*b = 21",
+  "given": "a-b = 3\na+b = 7",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "eq_combination",
+      "terms": [
+        {
+          "ref": 1,
+          "multiplier": {
+            "a": "1",
+            "b": "-1"
+          }
+        },
+        {
+          "ref": 0,
+          "multiplier": {
+            "": "7"
+          }
+        }
+      ]
+    }
+  }
+}

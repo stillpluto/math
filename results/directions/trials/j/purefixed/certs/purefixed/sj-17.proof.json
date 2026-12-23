@@ -1,0 +1,51 @@
+{
+  "goal": "x^4-x^2*y^2-x^2*z^2+y^4-y^2*z^2+z^4>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "xx": "1",
+                    "yy": "-1"
+                  },
+                  "coeff": "1/2"
+                },
+                {
+                  "poly": {
+                    "xx": "1",
+                    "zz": "-1"
+                  },
+                  "coeff": "1/2"
+                },
+                {
+                  "poly": {
+                    "yy": "1",
+                    "zz": "-1"
+                  },
+                  "coeff": "1/2"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

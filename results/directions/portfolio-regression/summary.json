@@ -1,0 +1,234 @@
+{
+ "base_commit": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+ "comparisons_by_benchmark_index": {
+  "conflict_on_independent": {
+   "control_counts": {
+    "disproved": 6,
+    "error": 0,
+    "proved": 14,
+    "unknown": 12
+   },
+   "gain_disproved": [],
+   "gain_proved": [
+    10,
+    13,
+    18,
+    24,
+    28
+   ],
+   "loss_resolved": [],
+   "wrong_direction": []
+  },
+  "default_trunk": {
+   "control_counts": {
+    "disproved": 1,
+    "error": 0,
+    "proved": 14,
+    "unknown": 17
+   },
+   "gain_disproved": [
+    3,
+    4,
+    5,
+    23,
+    29
+   ],
+   "gain_proved": [
+    10,
+    13,
+    18,
+    24,
+    28
+   ],
+   "loss_resolved": [],
+   "wrong_direction": []
+  },
+  "discovery_v1": {
+   "control_counts": {
+    "disproved": 1,
+    "error": 0,
+    "proved": 14,
+    "unknown": 17
+   },
+   "gain_disproved": [
+    3,
+    4,
+    5,
+    23,
+    29
+   ],
+   "gain_proved": [
+    0,
+    13,
+    18,
+    28,
+    30
+   ],
+   "loss_resolved": [],
+   "wrong_direction": []
+  },
+  "schedule_on": {
+   "control_arm_K_counts": {
+    "disproved": 1,
+    "proved": 19,
+    "unknown": 12
+   },
+   "note": "schedule comparisons list proved diffs only; its single disproved case identity is not reconstructed here",
+   "proved_gain": [],
+   "proved_loss": [],
+   "proved_reconstruction_consistent": true
+  }
+ },
+ "frozen_controls": {
+  "conflict_on_independent": {
+   "disproved": 6,
+   "error": 0,
+   "proved": 14,
+   "unknown": 12
+  },
+  "default_trunk": {
+   "disproved": 1,
+   "error": 0,
+   "proved": 14,
+   "unknown": 17
+  },
+  "discovery_v1": {
+   "disproved": 1,
+   "error": 0,
+   "proved": 14,
+   "unknown": 17
+  },
+  "schedule_on_arm_K": {
+   "disproved": 1,
+   "proved": 19,
+   "unknown": 12
+  }
+ },
+ "patch_application_order": [
+  "results/directions/repro/discovery-v1.patch",
+  "results/directions/repro/schedule-v1.patch",
+  "results/directions/repro/portfolio-v1.patch"
+ ],
+ "patch_sha256_verified": {
+  "results/directions/repro/discovery-v1.patch": "1302128a2e94c56812e754afe7eba35c82bb68dc7b0e45c3e3b0cc8c7b47f71a",
+  "results/directions/repro/portfolio-v1.patch": "dae0a6e8a36c18229cf5353d5d2f4b6402f5c37c0dc627cadec869578eac4002",
+  "results/directions/repro/schedule-v1.patch": "ff9a4d72378cab34d137a0ac55fd250f5d45d9b1edbca5989796aee4803184cd"
+ },
+ "public_benchmark_sha256": "b7e03eff0556ada2ed951a5582ef46bdc3d242120f7daab1fd614584b632fec4",
+ "recorded_new_run": {
+  "cli": {
+   "cert_created": true,
+   "cert_equals_api_cert": true,
+   "files_in_cli_dir_after_prove": [
+    "cert_cli.json"
+   ],
+   "kind": "disproved_example",
+   "prove_rc": 0,
+   "stdout_has_unknown_word": false,
+   "verify_rc": 0
+  },
+  "counts_raw": {
+   "disproved": 6,
+   "error": 0,
+   "proved": 19,
+   "unknown": 7
+  },
+  "counts_verified": {
+   "disproved": 6,
+   "error": 0,
+   "proved": 19,
+   "unknown": 0
+  },
+  "run_parameters": {
+   "discovery": true,
+   "fresh_process_per_case": true,
+   "hashseed": 0,
+   "qrep": false,
+   "serial": true,
+   "time_budget_s": 5
+  },
+  "status_by_index": [
+   "proved",
+   "proved",
+   "proved",
+   "disproved",
+   "disproved",
+   "disproved",
+   "proved",
+   "unknown",
+   "proved",
+   "proved",
+   "proved",
+   "proved",
+   "unknown",
+   "proved",
+   "disproved",
+   "unknown",
+   "unknown",
+   "proved",
+   "proved",
+   "proved",
+   "proved",
+   "unknown",
+   "proved",
+   "disproved",
+   "proved",
+   "unknown",
+   "unknown",
+   "proved",
+   "proved",
+   "disproved",
+   "proved",
+   "proved"
+  ],
+  "verify_ok_by_index": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   null,
+   true,
+   true,
+   true,
+   true,
+   null,
+   true,
+   true,
+   null,
+   null,
+   true,
+   true,
+   true,
+   true,
+   null,
+   true,
+   true,
+   true,
+   null,
+   null,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "verify_pass_among_nonunknown": "25/25"
+ },
+ "schema": "portfolio-regression-record/1",
+ "scope_note": "Public K group only. The proved/disproved/unknown counts are from one single recorded run of the integrated tree, not a union of frozen prototype result sets. No extrapolation to new groups.",
+ "tree_sha256_verified": {
+  "descent/__main__.py": "e4d23d280325ee31df9da51d90928633a05279c045782411181d8648dccbd169",
+  "descent/frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+  "descent/qbranch.py": "407180986b9957221e056096ab7967df0847f3216ddecb31dd5da3c43b123fc3",
+  "descent/qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+  "descent/qcombine.py": "be0b86f562303b4fae700e87c4f3e2ea0abb54bb2c9a4abe57d5edf79deb75a1",
+  "descent/qconflict.py": "495ae52a25d77c7a28dc5066ed8ffd09c230f7281c355e23b5176c206012a4e5",
+  "descent/qdirection.py": "a9ec93bbae637584f6ee628401b602c41ad359bf54780f56918fa3a2aae870b7",
+  "descent/qproject.py": "0c4215ff8dd4c1715e9611c5a633008d857d9a567cf40ec9d55237ac1c5fd978",
+  "descent/qsearch.py": "329d64160bc797d905072fe20ceb887e09070925baa54875654b47adaafef422",
+  "descent/whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447"
+ }
+}

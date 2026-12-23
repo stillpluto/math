@@ -1,0 +1,52 @@
+{
+  "benchmark_sha256": "b2a490a032c409a2df587f692b52822dbb5a131ed7d35da7582188230fbeea0e",
+  "cert_count": 4,
+  "component": "splits",
+  "counts": {
+    "PROVED": 4,
+    "UNKNOWN": 16
+  },
+  "exit_nonzero_count": 0,
+  "file_sha256_sorted": [
+    "73f2a098bde522e1293f94ee81c2afa20b4bb8ad5f7c09c83366115c4f974829",
+    "7fb59ac2fedc1303e715871faa5f552d0b6a888f2b22eb43472c9c53ad96509f",
+    "da7f76f97f0feb1883a6bf1cb818402586711d5cfcc118f074baa0f26c633a74",
+    "dc50c5077d00a0472da80756e5966740972a8295cfae16f91fcac2b0ffc09109",
+    "e46623711d0533b9d2894dce518e3598c2da76dede89a2fba5e663adefa63d8f"
+  ],
+  "files_combined_algorithm": "sha256 of sorted '<relative_path> <sha256>\\n' lines over summary.json and certs/** (manifest.json excluded)",
+  "files_combined_sha256": "d9dccb8f74ce8b8e5c19eac301378994198df0c0008b170de34225a374d44a71",
+  "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+  "input_file_sha256": "4df43267bb43299b76e7d5ebd5e67f56c2c8cdd064230220a75013749a5dc19c",
+  "input_n_valid": 20,
+  "mode": "off",
+  "reason_counts": {
+    "proved": 4,
+    "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 14,
+    "witness_budget": 2
+  },
+  "schema": "c-splits-frozen-measurement-manifest/1",
+  "stats_time_over_5_count": 0,
+  "stats_time_s_max": 0.7992167089832947,
+  "stderr_nonempty_count": 0,
+  "substatus_counts": {
+    "prove+qcheck_verify_qrepFalse": 4,
+    "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 14,
+    "witness_budget": 2
+  },
+  "summary_sha256": "e46623711d0533b9d2894dce518e3598c2da76dede89a2fba5e663adefa63d8f",
+  "target_descent_combined_sha256": "a63b5cce75bccb689349a4691941572a5d45ec1a61d7c5863859343384188e62",
+  "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "target_path": "/Users/pluto/math-dircases",
+  "time_budget_s": 5.0,
+  "timed_out_count": 0,
+  "total_elapsed_s": 3.402,
+  "transition_vs_default": {
+    "PROVED->PROVED": 4,
+    "UNKNOWN->UNKNOWN": 16
+  },
+  "transition_vs_previous": {
+    "PROVED->PROVED": 4,
+    "UNKNOWN->UNKNOWN": 16
+  }
+}

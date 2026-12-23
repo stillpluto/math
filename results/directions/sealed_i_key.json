@@ -1,0 +1,322 @@
+[
+  {
+    "case_id": "si-01",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：多步；思路：∀∃∀ 作用域下先选见证再验",
+    "proof_or_counterexample": "任给 a∈N0，先取（在 c 之前）b=a+2∈N0。对任意 c∈N0，(b+c)^2-(a+c)^2=(a+c+2)^2-(a+c)^2=4a+4c+4≥0；且 b=a+2。",
+    "premise_evidence": "given 为空；实例见证 a=1,b=3,c=2。"
+  },
+  {
+    "case_id": "si-02",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：多步；思路：四元环邻平方和",
+    "proof_or_counterexample": "2[(x^2+y^2+z^2+w^2)-(xy+yz+zw+wx)]=(x-y)^2+(y-z)^2+(z-w)^2+(w-x)^2≥0（展开核对），故括号内 ≥0。",
+    "premise_evidence": "given 为空（无条件）；实例 x=1,y=2,z=3,w=4。"
+  },
+  {
+    "case_id": "si-03",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：多步；思路：乘积极性定同号",
+    "proof_or_counterexample": "设 xy≥0。x=0 时按 y≥0 或 y<0 分别取第一、二支（0 同属两支符号）。x>0 时 y 不能 <0（否则 xy<0），取第一支。x<0 时 y 不能 >0（否则 xy<0），取第二支。符号乘积规则为初等序推理。",
+    "premise_evidence": "given 为空；前件见证 x=-1,y=-2。"
+  },
+  {
+    "case_id": "si-04",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：多步；思路：二元均值界的平方放缩",
+    "proof_or_counterexample": "设 x,y∈N0 且前件成立，记 s=x+y。s^2-4xy=(x-y)^2≥0，且 36-s^2=(6-s)(6+s)≥0（s≤6 且 s≥3>0），故 4xy≤36，xy≤9。又 s≥1+2=3。",
+    "premise_evidence": "given 为空；前件见证 x=3,y=3。"
+  },
+  {
+    "case_id": "si-05",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：多步；思路：平移消去一次项",
+    "proof_or_counterexample": "令 a=x-1,b=y-1,c=z-1≥0。展开 xyz-(x+y+z-2)=ab+bc+ca+abc≥0（各项为非负数乘积与和）；xyz-1=(a+b+c)+(ab+bc+ca)+abc≥0。",
+    "premise_evidence": "x=2,y=2,z=2 满足前提（x=y=z=1 时两式取等）。"
+  },
+  {
+    "case_id": "si-06",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：中等；思路：平方差加非负乘积",
+    "proof_or_counterexample": "(x+y)^2-4xy=(x-y)^2≥0。x^2+y^2-xy=(x-y)^2+xy，且 xy≥0（两非负数乘积），故后式亦 ≥0。",
+    "premise_evidence": "x=1,y=2 满足前提。"
+  },
+  {
+    "case_id": "si-07",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：中等；思路：正因子逐次乘积下界",
+    "proof_or_counterexample": "设前件成立。xy-2=x(y-2)+2(x-1)≥0，其中各项由 x≥1,y≥2 非负。于是 xyz-2=(xy-2)z+2(z-1)≥0。另 xz-1=x(z-1)+(x-1)≥0。",
+    "premise_evidence": "given 为空；前件见证 x=1,y=2,z=1（正整数域内）。"
+  },
+  {
+    "case_id": "si-08",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：容易；思路：仿射见证构造",
+    "proof_or_counterexample": "任给正整数 a，取 b=2a+1（正整数）。b-a=a+1>0，且 b≥3≥1。",
+    "premise_evidence": "given 为空；实例见证 a=1,b=3。"
+  },
+  {
+    "case_id": "si-09",
+    "truth": false,
+    "layer": 3,
+    "source": "原创；难度：容易；思路：反向不等式在正域即假",
+    "proof_or_counterexample": "反例 x=y=1（正整数）：x^2+y^2=2>1=xy，目标不等式假。",
+    "premise_evidence": "given 为空；反例赋值 x=1,y=1。"
+  },
+  {
+    "case_id": "si-10",
+    "truth": false,
+    "layer": 1,
+    "source": "原创；难度：中等；思路：负数平方不保序（缺符号前提）",
+    "proof_or_counterexample": "反例 x=-1,y=-2：满足 -3≤x,y≤3，且 x≥y 成立；但 x^2=1<4=y^2，后件假。故蕴含式为假。",
+    "premise_evidence": "同一赋值 x=-1,y=-2 满足全部 given。"
+  },
+  {
+    "case_id": "si-11",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：容易；思路：差平方非负",
+    "proof_or_counterexample": "x^2+y^2-2xy=(x-y)^2≥0 对任意实数成立。",
+    "premise_evidence": "given 为空（无条件）；实例 x=2,y=1。"
+  },
+  {
+    "case_id": "si-12",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：多步；思路：立方差因式商构造",
+    "proof_or_counterexample": "任给 a,b∈N0，取 k=a^2+ab+b^2∈N0。展开 (a-b)(a^2+ab+b^2)=a^3-b^3。",
+    "premise_evidence": "given 为空；实例见证 a=3,b=1,k=13。"
+  },
+  {
+    "case_id": "si-13",
+    "truth": false,
+    "layer": 5,
+    "source": "原创；难度：多步；思路：两平方和模 4 排除",
+    "proof_or_counterexample": "对任意整数，平方模 4 为 0（偶数）或 1（奇数）。两平方和模 4 只能是 0、1、2，不可能 ≡3（而 3 模 4 为 3）。故无整数对使 x^2+y^2=3，存在命题假。",
+    "premise_evidence": "given 为空；全对象排除见证明（任意整数 x,y）。"
+  },
+  {
+    "case_id": "si-14",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：多步；思路：变量分组后平方放缩",
+    "proof_or_counterexample": "记 p=a+c≥0，q=b+d≥0，则 p+q≤4。(p+q)^2-(p^2+q^2)=2pq≥0，且 16-(p+q)^2=(4-(p+q))(4+(p+q))≥0。串联得 p^2+q^2≤16。",
+    "premise_evidence": "a=b=c=d=1 满足全部前提。"
+  },
+  {
+    "case_id": "si-15",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：中等；思路：矩形上界的乘积差分解",
+    "proof_or_counterexample": "9-x(y+1)=(3-x)(y+1)+3(2-y)≥0（3-x≥0、y+1>0、2-y≥0）。xy-2=(x-2)y+2(y-1)≥0。",
+    "premise_evidence": "x=3,y=2 满足全部前提（第一结论取等）。"
+  },
+  {
+    "case_id": "si-16",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：容易；思路：非负松弛量相加",
+    "proof_or_counterexample": "由 x≤3 得 3-x≥0，由 y≤2 得 2-y≥0；又 y≥0。故 5-(x+y)=(3-x)+(2-y)≥0，且 3-(x-y)=(3-x)+y≥0，于是 x+y≤5 且 x-y≤3。",
+    "premise_evidence": "x=3,y=2 满足全部前提（且两结论取等号）。"
+  },
+  {
+    "case_id": "si-17",
+    "truth": false,
+    "layer": 2,
+    "source": "原创；难度：多步；思路：量词次序使见证不可能与任意元比较",
+    "proof_or_counterexample": "取 a=0。任何候选整数 b 都须对所有 c∈Z 满足 b>c；取 c=b 本身在域中，得 b>b，矛盾。故 a=0 时无 b 存在，与第二式无关，全称命题假。",
+    "premise_evidence": "given 为空；反例参数 a=0（对一切候选 b 排除）。"
+  },
+  {
+    "case_id": "si-18",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：中等；思路：后继立方差展开",
+    "proof_or_counterexample": "代入 y=x+1 展开：(x+1)^3-x^3=3x^2+3x+1。自然数下此式 ≥1，故 y^3≥x^3+1。",
+    "premise_evidence": "x=1,y=2 满足前提。"
+  },
+  {
+    "case_id": "si-19",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：中等；思路：乘积型多项式见证",
+    "proof_or_counterexample": "任给 x,y∈N0，取 z=xy+x+y∈N0。z-x=y+xy≥0，z-y=x+xy≥0（自然数乘积与和非负）。",
+    "premise_evidence": "given 为空；实例见证 x=2,y=3,z=11。"
+  },
+  {
+    "case_id": "si-20",
+    "truth": false,
+    "layer": 3,
+    "source": "原创；难度：中等；思路：展开缺交叉项",
+    "proof_or_counterexample": "反例 x=y=z=1：左端 9，右端 3+2+2=7，不等。故等式对全称命题假（正确展开还差 2zx）。",
+    "premise_evidence": "given 为空；反例赋值 x=1,y=1,z=1。"
+  },
+  {
+    "case_id": "si-21",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：中等；思路：间隔量与下界链式相加",
+    "proof_or_counterexample": "由 y≥x+1 得 y-x-1≥0；又 y-5=(y-x-1)+(x-4)≥0，故 y≥5。y-x≥1 与 y-x≤5 由 y≥x+1、y≤x+5 改写。最后 2y-(x+6)=(y-x-1)+(y-5)≥0。",
+    "premise_evidence": "x=4,y=5 满足全部前提。"
+  },
+  {
+    "case_id": "si-22",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：容易；思路：零乘积的绝对值排除",
+    "proof_or_counterexample": "设 xy=0。若 x≠0 且 y≠0，则 |x|,|y| 为正整数，|xy|=|x||y|≥1，xy≠0，矛盾。故 x=0 或 y=0。",
+    "premise_evidence": "given 为空；前件见证 x=0,y=3。"
+  },
+  {
+    "case_id": "si-23",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：中等；思路：三元传递链",
+    "proof_or_counterexample": "z-(x+1)=(z-y-1)+(y-x)≥0；z≥y+1 即前提。另 z-3=(z-y-1)+(y-x)+(x-2)≥0，故 x+z-5=(x-2)+(z-3)≥0。",
+    "premise_evidence": "x=2,y=2,z=3 满足全部前提。"
+  },
+  {
+    "case_id": "si-24",
+    "truth": false,
+    "layer": 1,
+    "source": "原创；难度：中等；思路：整除因子不传递到和",
+    "proof_or_counterexample": "反例 x=3,y=4：3|x、4|y 成立，但 x+y=7。若 12|7，则 7=12k（k∈Z），得 0<k<1，不可能（k≤0 时 12k≤0，k≥1 时 12k≥12）。故目标假。",
+    "premise_evidence": "同一赋值 x=3,y=4 满足全部 given。"
+  },
+  {
+    "case_id": "si-25",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：容易；思路：后继构造与平方展开",
+    "proof_or_counterexample": "任给 x∈Z，取 y=x+1∈Z。则 y=x+1 且 y^2=(x+1)^2=x^2+2x+1（展开）。",
+    "premise_evidence": "given 为空；实例见证 x=0,y=1。"
+  },
+  {
+    "case_id": "si-26",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：中等；思路：参数为零/非零分情形消去",
+    "proof_or_counterexample": "设 ax=a。若 a=0 取第一支。否则 a(x-1)=0 且 a≠0，由零乘积（非零因子乘积非零）得 x-1=0。",
+    "premise_evidence": "given 为空；前件见证 a=2,x=1。"
+  },
+  {
+    "case_id": "si-27",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：多步；思路：有限参数值枚举加整除支",
+    "proof_or_counterexample": "设前件成立。整数 y 满足 0≤y≤1，故 y=0 或 y=1。y=0 时 x+y=x 被 3 整除（右支）；y=1 时 x+y=x+1 被 2 整除（左支）。",
+    "premise_evidence": "given 为空；前件见证 x=3,y=1。"
+  },
+  {
+    "case_id": "si-28",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：中等；思路：平移因子乘积非负",
+    "proof_or_counterexample": "(x-1)(y-1)≥0 展开得 xy-x-y+1≥0。另 xy-1=x(y-1)+(x-1)≥0（x,y≥1）。",
+    "premise_evidence": "x=2,y=3 满足前提（x=y=1 时取等）。"
+  },
+  {
+    "case_id": "si-29",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：中等；思路：三变量平方和差分解",
+    "proof_or_counterexample": "3(x^2+y^2+z^2)-(x+y+z)^2=(x-y)^2+(y-z)^2+(z-x)^2≥0（展开核对），整数平方非负。",
+    "premise_evidence": "given 为空（无条件）；实例 x=1,y=2,z=3。"
+  },
+  {
+    "case_id": "si-30",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：中等；思路：符号分情形选绝对值见证",
+    "proof_or_counterexample": "任给 a∈Z：a≥0 时取 b=a，第一支成立；a<0 时取 b=-a∈Z，第二支成立。",
+    "premise_evidence": "given 为空；实例见证 a=-2,b=2。"
+  },
+  {
+    "case_id": "si-31",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：中等；思路：互素整除因子乘积合成",
+    "proof_or_counterexample": "由整除写 x=3a、y=5b（a,b∈Z），则 xy=15ab，故 15|xy。",
+    "premise_evidence": "x=3,y=5 满足全部前提。"
+  },
+  {
+    "case_id": "si-32",
+    "truth": false,
+    "layer": 4,
+    "source": "原创；难度：中等；思路：整数无严格中间元",
+    "proof_or_counterexample": "任取 x（如 0）。对任意 y∈N0，若 y>x，则 y-x 为正整数，≥1，故 y≥x+1，与 y<x+1 矛盾。故不存在 y，全称式假。",
+    "premise_evidence": "given 为空；反例参数 x=0（对一切 y 排除）。"
+  },
+  {
+    "case_id": "si-33",
+    "truth": true,
+    "layer": 4,
+    "source": "原创；难度：中等；思路：全序分情形平方单调",
+    "proof_or_counterexample": "按自然数全序：若 a≤b，则 b^2-a^2=(b-a)(a+b)≥0，第一析取支成立；否则 b≤a，对称得第二支成立（b-a、a+b 在相应情形非负）。",
+    "premise_evidence": "given 为空；实例 a=1,b=3（第一支）。"
+  },
+  {
+    "case_id": "si-34",
+    "truth": false,
+    "layer": 2,
+    "source": "原创；难度：中等；思路：平方模 4 排除",
+    "proof_or_counterexample": "取 x=2 反驳全称。若整数 y 满足 y^2=2：y 偶时 y=2k，y^2=4k^2 模 4 为 0；y 奇时 y=2k+1，y^2=4k(k+1)+1 模 4 为 1。两者皆不为 2（模 4），矛盾。故不存在 y，命题假。",
+    "premise_evidence": "given 为空；反例参数 x=2（全称反例）。"
+  },
+  {
+    "case_id": "si-35",
+    "truth": false,
+    "layer": 4,
+    "source": "原创；难度：中等；思路：符号条件被参数方向破坏",
+    "proof_or_counterexample": "反例：取参数 y=1（满足 y≥1），全称变量 x=-1。则 x≥0 假，xy=-1≥0 亦假，两析取支皆假。故全称式假。",
+    "premise_evidence": "前提见证 y=1；反例赋值 y=1,x=-1 满足 given。"
+  },
+  {
+    "case_id": "si-36",
+    "truth": false,
+    "layer": 5,
+    "source": "原创；难度：中等；思路：乘积增长越过线性界",
+    "proof_or_counterexample": "反例 x=3,y=2（正整数且 ≥2）：xy=6>5=x+y，目标假。",
+    "premise_evidence": "同一赋值 x=3,y=2 满足全部 given。"
+  },
+  {
+    "case_id": "si-37",
+    "truth": true,
+    "layer": 1,
+    "source": "原创；难度：多步；思路：双边界因子乘积",
+    "proof_or_counterexample": "由 x≤y+2 得 2-(x-y)≥0；由 y≤x+2 得 2+(x-y)≥0。两非负因子乘积为 4-(x-y)^2≥0，故 (x-y)^2≤4。又 (x+y)-2=(x-1)+(y-1)≥0。",
+    "premise_evidence": "x=1,y=1 满足全部前提。"
+  },
+  {
+    "case_id": "si-38",
+    "truth": true,
+    "layer": 2,
+    "source": "原创；难度：中等；思路：有界域上的一致见证",
+    "proof_or_counterexample": "在正整数域取一致见证 b=3。任给 c，若 0≤c≤3，则 b=3≥c、b≥3，且由 c≥0 得 3≤c+3。",
+    "premise_evidence": "given 为空；实例见证 b=3,c=2（满足前件）。"
+  },
+  {
+    "case_id": "si-39",
+    "truth": true,
+    "layer": 3,
+    "source": "原创；难度：多步；思路：立方和因式差",
+    "proof_or_counterexample": "x^3+y^3-xy(x+y)=(x+y)(x-y)^2。自然数域 x+y≥0 且平方 ≥0，乘积 ≥0（展开：(x+y)(x^2-xy+y^2)-xy(x+y)=(x+y)(x-y)^2）。",
+    "premise_evidence": "given 为空（无条件）；实例 x=2,y=1。"
+  },
+  {
+    "case_id": "si-40",
+    "truth": true,
+    "layer": 5,
+    "source": "原创；难度：多步；思路：补量乘积推出和约束下乘积下界",
+    "proof_or_counterexample": "(4-x)(4-y)≥0 展开：16-4x-4y+xy≥0，即 xy≥4(x+y)-16≥4·5-16=4。",
+    "premise_evidence": "x=1,y=4 满足全部前提（xy=4）。"
+  }
+]

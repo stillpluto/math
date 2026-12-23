@@ -1,0 +1,2454 @@
+{
+ "schema": "atomic-pilot/v1",
+ "restored_sha256": {
+  "__main__.py": "e4d23d280325ee31df9da51d90928633a05279c045782411181d8648dccbd169",
+  "qsearch.py": "cf444369fccd69146353cc86f66ef25d45cabf3ad499fe3973ec213f9dc06b78",
+  "qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+  "whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+  "frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+  "qcombine.py": "be0b86f562303b4fae700e87c4f3e2ea0abb54bb2c9a4abe57d5edf79deb75a1",
+  "qdirection.py": "a9ec93bbae637584f6ee628401b602c41ad359bf54780f56918fa3a2aae870b7",
+  "qbranch.py": "407180986b9957221e056096ab7967df0847f3216ddecb31dd5da3c43b123fc3",
+  "qlogic.py": "a41ca1ba502542af2d6bf2b300dfa3aa3e6301e8b822c152da81cb6788dd9426"
+ },
+ "assumptions": {
+  "time_budget_per_arm": 3.0,
+  "node_budget_per_arm": 2048,
+  "qrep": false,
+  "probe_plain_slice_seconds": 1.5,
+  "probe_logic_slice_seconds": 1.5,
+  "modulus_range": [
+   2,
+   12
+  ],
+  "arms": [
+   "default(discovery=F,logic=F)",
+   "discovery(discovery=T,logic=F)",
+   "logic(discovery=T,logic=T,feedback=T)"
+  ],
+  "note": "prove() 其余默认（recurrence/invariants=True）三臂一致；discovery/logic 内部时间切片为既有实现上限。"
+ },
+ "cases": [
+  {
+   "id": "ctrl-order-cover",
+   "category": "control_direct_cover",
+   "goal": "x>=0 or -x>=0",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.045,
+     "nodes": 4,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.011,
+     "nodes": 14,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 2,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.009,
+     "nodes": 20,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "4481545ebd37cb33d4369f0e598e3c3060beb6197f716d2365f2e60a5a7c0917",
+     "logic_status": "used_in_final",
+     "logic_direct_covers": 1,
+     "logic_case_contributions": 0,
+     "logic_local_used": 1,
+     "logic_case_actions": 0,
+     "logic_local_actions": 1,
+     "logic_branch_callbacks": 2,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 2,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "no_divisibility_candidate",
+    "gap": "目标与 gamma 中无 2..12 小常量整除原子可供分类；通用探测无候选。",
+    "order_cover_premise": {
+     "checked": true,
+     "ok": true,
+     "error": null,
+     "poly": {
+      "a": "1"
+     },
+     "cover": {
+      "kind": "or",
+      "left": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": ">=",
+       "modulus": 0
+      },
+      "right": {
+       "kind": "atom",
+       "poly": {
+        "a": "-1"
+       },
+       "op": ">",
+       "modulus": 0
+      }
+     }
+    },
+    "candidates": [],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.0
+   }
+  },
+  {
+   "id": "ctrl-atom-direct",
+   "category": "control_direct_closure",
+   "goal": "2|(x+x)",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "4ee374bd429285d248c52b92a968a210cb11729be963ae71a1459d2dca8000df",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "4ee374bd429285d248c52b92a968a210cb11729be963ae71a1459d2dca8000df",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "4ee374bd429285d248c52b92a968a210cb11729be963ae71a1459d2dca8000df",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "2"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "a": "2"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "assumption",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "divides_intro",
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "divides_intro",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.011,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_positive",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "676f9020afc629f71db872a63228713a70f641efbf5d82cd49ba7327228e65d8",
+    "n_wrapped_layers": 1,
+    "assembled_verify_error": null,
+    "seconds": 0.014
+   }
+  },
+  {
+   "id": "direct-pos-unique",
+   "category": "direct_closure_known_positive",
+   "goal": "2|x*x",
+   "given": "2|x",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.0,
+     "nodes": 1,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "6af93f6d6b3fef28044f7a99e15c7135fa37d200d9e1a1788a53ece06e53337e",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.0,
+     "nodes": 1,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "6af93f6d6b3fef28044f7a99e15c7135fa37d200d9e1a1788a53ece06e53337e",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.0,
+     "nodes": 1,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "6af93f6d6b3fef28044f7a99e15c7135fa37d200d9e1a1788a53ece06e53337e",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "xx": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "xx": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "assumption",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.015,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "residue_fact",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_positive",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "9803c600c90b212651db5809cd472d544832786b019b9818c2a96f98facdd280",
+    "n_wrapped_layers": 0,
+    "assembled_verify_error": null,
+    "seconds": 0.02
+   }
+  },
+  {
+   "id": "direct-neg-shifted",
+   "category": "direct_closure_known_negative",
+   "goal": "!(2|x)",
+   "given": "2|(x+1)",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "23d6da6e07a8f820ddd74ace066e4d71698f845dd6ffea3c288d6b162d389df8",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "23d6da6e07a8f820ddd74ace066e4d71698f845dd6ffea3c288d6b162d389df8",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "23d6da6e07a8f820ddd74ace066e4d71698f845dd6ffea3c288d6b162d389df8",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "x": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "x": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "assumption",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.003,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "not_intro",
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_negative",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "e21dcf747cf5ccf13ce2aff14d33b2a9fd974fbf7f75781b584b256bbffc66f8",
+    "n_wrapped_layers": 0,
+    "assembled_verify_error": null,
+    "seconds": 0.006
+   }
+  },
+  {
+   "id": "known-side-pos-or",
+   "category": "known_one_side_positive",
+   "goal": "(2|x) or (3|y)",
+   "given": "2|x",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 3,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "f00ed1ce3541adb3b863b46f41dba1b38f6af85cc3ea195d889944a455db614d",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 3,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "f00ed1ce3541adb3b863b46f41dba1b38f6af85cc3ea195d889944a455db614d",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 3,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "f00ed1ce3541adb3b863b46f41dba1b38f6af85cc3ea195d889944a455db614d",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "x": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "x": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_left",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "assumption",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_positive",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "e20c36b7cf712f7478c798896d87417d77603b258ba029b5e1f8d90d320bdaa0",
+    "n_wrapped_layers": 1,
+    "assembled_verify_error": null,
+    "seconds": 0.002
+   }
+  },
+  {
+   "id": "known-side-neg-d7",
+   "category": "known_one_side_negative_unique_residue",
+   "goal": "(7|x) or !(7|x)",
+   "given": "7|(x+2)",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 4,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "268426e788fa099ce1bb1555dd79499b3064ae175bca66f2553ba4d2995fac6d",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 19,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "268426e788fa099ce1bb1555dd79499b3064ae175bca66f2553ba4d2995fac6d",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 19,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "268426e788fa099ce1bb1555dd79499b3064ae175bca66f2553ba4d2995fac6d",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "x": "1"
+       },
+       "op": "|",
+       "modulus": 7
+      },
+      "modulus": 7,
+      "poly": {
+       "x": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_right",
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "not_intro",
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_negative",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "ad72f9213e307f886b3780b6d401d9cbe2474ed42024fdcd4fb610dc2742a753",
+    "n_wrapped_layers": 0,
+    "assembled_verify_error": null,
+    "seconds": 0.006
+   }
+  },
+  {
+   "id": "unique-poly-d4",
+   "category": "unique_residue_poly_positive",
+   "goal": "(4|(x*x-1)) or !(4|(x*x-1))",
+   "given": "2|(x+1)",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "693bba0775c9f777d18f9d45a9ab5a2b3f130a2f69519e85d8275cdc3840abf2",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "693bba0775c9f777d18f9d45a9ab5a2b3f130a2f69519e85d8275cdc3840abf2",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "693bba0775c9f777d18f9d45a9ab5a2b3f130a2f69519e85d8275cdc3840abf2",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "": "-1",
+        "xx": "1"
+       },
+       "op": "|",
+       "modulus": 4
+      },
+      "modulus": 4,
+      "poly": {
+       "": "-1",
+       "xx": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.007,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "residue_fact",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.007,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.007,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_positive",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "318a4feb03ecd104cbac0d24b756fe7a273b7f6a853071776f07a0c1d47cd7dd",
+    "n_wrapped_layers": 0,
+    "assembled_verify_error": null,
+    "seconds": 0.022
+   }
+  },
+  {
+   "id": "direct-neg-poly-d3",
+   "category": "direct_closure_negative_poly",
+   "goal": "!(3|(x*x))",
+   "given": "3|(x+1)",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "09798c3c3dcbbd8401983c3ef9ff777b3a0dbf248f8ac5c7a91f6d6c42cf95f8",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "09798c3c3dcbbd8401983c3ef9ff777b3a0dbf248f8ac5c7a91f6d6c42cf95f8",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "proved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 2,
+     "candidates": 0,
+     "reason": "proved",
+     "cert_sha256": "09798c3c3dcbbd8401983c3ef9ff777b3a0dbf248f8ac5c7a91f6d6c42cf95f8",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "not_triggered",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "assembled_proved",
+    "gap": "无缺口：现有规则（cut/or_elim/或侧）组装并经原题 qcheck 重放。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "xx": "1"
+       },
+       "op": "|",
+       "modulus": 3
+      },
+      "modulus": 3,
+      "poly": {
+       "xx": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "false_elim",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "assumption",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "not_intro",
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "cover_search": null,
+      "assemblies": [
+       {
+        "kind": "cut_negative",
+        "verified_at_instance": true,
+        "error": null
+       }
+      ]
+     }
+    ],
+    "assembled_full_verified": true,
+    "assembled_cert_sha256": "d5ae435a325b3c4cb60205c0b492f198913254ae11f00bd2ce48639b07187a68",
+    "n_wrapped_layers": 0,
+    "assembled_verify_error": null,
+    "seconds": 0.004
+   }
+  },
+  {
+   "id": "canon-d2",
+   "category": "both_realizable_canonical",
+   "goal": "(2|x) or !(2|x)",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 5,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 20,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 20,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "branches_close_cover_missing",
+    "gap": "在现有受信规则下缺口为有限余数覆盖凭据：order_cover 仅接受无模数序/等式原子（模原子被 verifier 拒绝）；residue_fact 只证余数唯一时的单个正向整除原子；residue_clash 只在 gamma 与该原子不相容时证 False。两侧均可实现且已证分支可闭合时，仍无凭据导出 (d|P)∨¬(d|P) 供 or_elim。最小语义缺口即类比 order_cover 的有限余数覆盖规则（verifier 内按有限模独立重算），本实验不新增任何规则，不主张不可导。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "a": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_left",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "assemblies": []
+     }
+    ],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.006
+   }
+  },
+  {
+   "id": "canon-d12",
+   "category": "both_realizable_canonical",
+   "goal": "(12|x) or !(12|x)",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 5,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 20,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 20,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "branches_close_cover_missing",
+    "gap": "在现有受信规则下缺口为有限余数覆盖凭据：order_cover 仅接受无模数序/等式原子（模原子被 verifier 拒绝）；residue_fact 只证余数唯一时的单个正向整除原子；residue_clash 只在 gamma 与该原子不相容时证 False。两侧均可实现且已证分支可闭合时，仍无凭据导出 (d|P)∨¬(d|P) 供 or_elim。最小语义缺口即类比 order_cover 的有限余数覆盖规则（verifier 内按有限模独立重算），本实验不新增任何规则，不主张不可导。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": "|",
+       "modulus": 12
+      },
+      "modulus": 12,
+      "poly": {
+       "a": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_left",
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_right",
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "assemblies": []
+     }
+    ],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.008
+   }
+  },
+  {
+   "id": "branches-nontrivial",
+   "category": "both_realizable_nontrivial_branches",
+   "goal": "((2|x) and (2|x*x)) or (!(2|x) and !(2|x*x))",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 7,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "branches_close_cover_missing",
+    "gap": "在现有受信规则下缺口为有限余数覆盖凭据：order_cover 仅接受无模数序/等式原子（模原子被 verifier 拒绝）；residue_fact 只证余数唯一时的单个正向整除原子；residue_clash 只在 gamma 与该原子不相容时证 False。两侧均可实现且已证分支可闭合时，仍无凭据导出 (d|P)∨¬(d|P) 供 or_elim。最小语义缺口即类比 order_cover 的有限余数覆盖规则（verifier 内按有限模独立重算），本实验不新增任何规则，不主张不可导。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "a": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "or_intro_left",
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.004,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.0,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "assemblies": []
+     },
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "aa": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "aa": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.025,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.003,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.003,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "assemblies": []
+     }
+    ],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.048
+   }
+  },
+  {
+   "id": "nested-needs-two-covers",
+   "category": "nested_split_needed",
+   "goal": "((2|x) and (3|y)) or ((2|x) and !(3|y)) or (!(2|x) and (y>=0))",
+   "given": "y>=0",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.012,
+     "nodes": 10,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.012,
+     "nodes": 31,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 7,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.011,
+     "nodes": 31,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 7,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "branch_not_closed",
+    "gap": "在现有搜索下缺口为分支内证明未闭合：gamma+(A) 或 gamma+(¬A) 扩展后plain/logic 两层 _Prover 仍未找到原目标证明并经重放（见各候选分支记录）。单层 A 分类不足以闭合，可能还需嵌套余数分类或混合形状支持；现有逻辑层形状门要求叶全为无模数序原子，含整除/否定叶的目标不进入order 分类。本实验不主张不可导，只记录当前可复现边界。",
+    "order_cover_premise": {
+     "checked": true,
+     "ok": true,
+     "error": null,
+     "poly": {
+      "y": "1"
+     },
+     "cover": {
+      "kind": "or",
+      "left": {
+       "kind": "atom",
+       "poly": {
+        "y": "1"
+       },
+       "op": ">=",
+       "modulus": 0
+      },
+      "right": {
+       "kind": "atom",
+       "poly": {
+        "y": "-1"
+       },
+       "op": ">",
+       "modulus": 0
+      }
+     }
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "a": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.055,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.058,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": true,
+        "rule": "cut",
+        "seconds": 0.016,
+        "error": null,
+        "self_verify": true
+       }
+      ],
+      "side_positive": null,
+      "side_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.009,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.009,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "cover_search": null,
+      "assemblies": []
+     },
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "y": "1"
+       },
+       "op": "|",
+       "modulus": 3
+      },
+      "modulus": 3,
+      "poly": {
+       "y": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.04,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.04,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.058,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.06,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_positive": null,
+      "side_negative": null,
+      "cover_search": null,
+      "assemblies": []
+     }
+    ],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.347
+   }
+  },
+  {
+   "id": "mixed-order-residue",
+   "category": "mixed_order_and_residue",
+   "goal": "((x>=0) and (2|x)) or ((x>=0) and !(2|x)) or ((-x>0) and (2|x)) or ((-x>0) and !(2|x))",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 12,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 2,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "unknown",
+     "verified_qrep_false": null,
+     "verify_error": null,
+     "seconds": 0.002,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "cert_sha256": null,
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "failed",
+     "discovery_atom_actions": 2,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "branch_not_closed",
+    "gap": "在现有搜索下缺口为分支内证明未闭合：gamma+(A) 或 gamma+(¬A) 扩展后plain/logic 两层 _Prover 仍未找到原目标证明并经重放（见各候选分支记录）。单层 A 分类不足以闭合，可能还需嵌套余数分类或混合形状支持；现有逻辑层形状门要求叶全为无模数序原子，含整除/否定叶的目标不进入order 分类。本实验不主张不可导，只记录当前可复现边界。",
+    "order_cover_premise": {
+     "checked": true,
+     "ok": true,
+     "error": null,
+     "poly": {
+      "a": "1"
+     },
+     "cover": {
+      "kind": "or",
+      "left": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": ">=",
+       "modulus": 0
+      },
+      "right": {
+       "kind": "atom",
+       "poly": {
+        "a": "-1"
+       },
+       "op": ">",
+       "modulus": 0
+      }
+     }
+    },
+    "candidates": [
+     {
+      "atom": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": "|",
+       "modulus": 2
+      },
+      "modulus": 2,
+      "poly": {
+       "a": "1"
+      },
+      "branch_positive": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.001,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.002,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "branch_negative": [
+       {
+        "prover": "plain",
+        "found": false,
+        "rule": null,
+        "seconds": 0.018,
+        "error": null,
+        "self_verify": null
+       },
+       {
+        "prover": "logic",
+        "found": false,
+        "rule": null,
+        "seconds": 0.019,
+        "error": null,
+        "self_verify": null
+       }
+      ],
+      "side_positive": null,
+      "side_negative": null,
+      "cover_search": null,
+      "assemblies": []
+     }
+    ],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "n_wrapped_layers": 1,
+    "seconds": 0.04
+   }
+  },
+  {
+   "id": "false-two-moduli",
+   "category": "false_goal",
+   "goal": "(2|x) or (3|x)",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 4,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "9b17502ff0f24f870634d9cfbf726867c5630ceb4b5ee358292601d385a69a28",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 31,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "9b17502ff0f24f870634d9cfbf726867c5630ceb4b5ee358292601d385a69a28",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 9,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 31,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "9b17502ff0f24f870634d9cfbf726867c5630ceb4b5ee358292601d385a69a28",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 9,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "not_applicable_disproved",
+    "gap": "三臂反例已由 qcheck.verify(qrep=False) 重放；通用探测不适用。",
+    "order_cover_premise": {
+     "checked": false,
+     "ok": null,
+     "poly": null
+    },
+    "candidates": [],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "seconds": 0.0
+   }
+  },
+  {
+   "id": "false-mixed",
+   "category": "false_goal",
+   "goal": "((2|x) and (x>=0)) or (!(2|x) and (-x>0))",
+   "given": "",
+   "domain": "integer",
+   "arms": {
+    "default": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 7,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "e80e61db5dead2adc2cf48aa30c8a080990299eba5e7fadd4aeaa74c2270ce71",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "disabled",
+     "discovery_atom_actions": 0,
+     "discovery_branch_actions": 0
+    },
+    "discovery": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "e80e61db5dead2adc2cf48aa30c8a080990299eba5e7fadd4aeaa74c2270ce71",
+     "logic_status": "disabled",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    },
+    "logic": {
+     "status": "disproved",
+     "verified_qrep_false": true,
+     "verify_error": null,
+     "seconds": 0.001,
+     "nodes": 22,
+     "candidates": 0,
+     "reason": "disproved",
+     "cert_sha256": "e80e61db5dead2adc2cf48aa30c8a080990299eba5e7fadd4aeaa74c2270ce71",
+     "logic_status": "not_triggered",
+     "logic_direct_covers": 0,
+     "logic_case_contributions": 0,
+     "logic_local_used": 0,
+     "logic_case_actions": 0,
+     "logic_local_actions": 0,
+     "logic_branch_callbacks": 0,
+     "discovery_status": "explored_unused",
+     "discovery_atom_actions": 5,
+     "discovery_branch_actions": 0
+    }
+   },
+   "pilot": {
+    "classification": "not_applicable_disproved",
+    "gap": "三臂反例已由 qcheck.verify(qrep=False) 重放；通用探测不适用。",
+    "order_cover_premise": {
+     "checked": true,
+     "ok": true,
+     "error": null,
+     "poly": {
+      "a": "1"
+     },
+     "cover": {
+      "kind": "or",
+      "left": {
+       "kind": "atom",
+       "poly": {
+        "a": "1"
+       },
+       "op": ">=",
+       "modulus": 0
+      },
+      "right": {
+       "kind": "atom",
+       "poly": {
+        "a": "-1"
+       },
+       "op": ">",
+       "modulus": 0
+      }
+     }
+    },
+    "candidates": [],
+    "assembled_full_verified": null,
+    "assembled_cert_sha256": null,
+    "seconds": 0.0
+   }
+  }
+ ],
+ "tamper": [
+  {
+   "id": "forge-residue-cover",
+   "target": "canon-d2/logic-arm-or-manual",
+   "mutation": "or_elim premise 伪造为未知规则 residue_cover",
+   "rejected": true,
+   "error": "ValueError: 未知规则 residue_cover"
+  },
+  {
+   "id": "tamper-order-cover(extra-field)",
+   "target": "ctrl-order-cover/logic",
+   "mutation": "order_cover 节点增加 poly 字段",
+   "rejected": true,
+   "error": "ValueError: order_cover 字段不合法"
+  },
+  {
+   "id": "tamper-residue-fact(residue)",
+   "target": "direct-pos-unique/default",
+   "mutation": "residue_fact.residue +1 mod modulus",
+   "rejected": true,
+   "error": "ValueError: 同余事实与目标不符"
+  }
+ ],
+ "summary": {
+  "cases": 15,
+  "arms": {
+   "default": {
+    "unknown": 6,
+    "proved": 7,
+    "disproved": 2
+   },
+   "discovery": {
+    "unknown": 6,
+    "proved": 7,
+    "disproved": 2
+   },
+   "logic": {
+    "proved": 8,
+    "unknown": 5,
+    "disproved": 2
+   }
+  },
+  "pilot_classifications": {
+   "no_divisibility_candidate": 1,
+   "assembled_proved": 7,
+   "branches_close_cover_missing": 3,
+   "branch_not_closed": 2,
+   "not_applicable_disproved": 2
+  },
+  "tamper_rejected": 3,
+  "tamper_total": 3
+ }
+}

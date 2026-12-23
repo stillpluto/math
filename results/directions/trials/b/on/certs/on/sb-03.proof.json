@@ -1,0 +1,12 @@
+{
+  "goal": "a >= 5",
+  "given": "a <= b & b <= 5",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "-2",
+      "b": "-2"
+    }
+  }
+}

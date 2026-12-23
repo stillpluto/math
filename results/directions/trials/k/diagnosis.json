@@ -1,0 +1,1386 @@
+{
+ "schema": "directions-k-diagnosis/2",
+ "bounded_success_definition": "冻结参数/预算/工具池内、经独立重放核验的成功与差集；超出边界的诊断为 external_observations，不计正式分数。",
+ "note": "诊断数据，不替代正式 5 秒计数；证书未传给搜索器；反事实枚举与实际复现已分开标记。",
+ "coverage": {
+  "counterfactual_pool_membership": "仅主干 witness_candidates 逐层精确多项式成员比较（反事实，不喂搜索器）",
+  "certificate_replay_and_perturbation": "仅 qcheck 重放；扰动类为 change_ref/coeff_plus1/delete_term/delete_square 逐项",
+  "atom_scaling_search": "仅核验原子变形后搜索状态保留；不核证书等价；变换完整性逐例记录",
+  "template_similarity": "仅 exact/alpha/skeleton 签名比较；不推断模板独立性"
+ },
+ "inputs": {
+  "trials_root": "/Users/pluto/math-dirjudge/results/directions/trials/k",
+  "trees": {
+   "main": "/Users/pluto/math",
+   "constructive": "/Users/pluto/math-dirconstruct",
+   "conflict": "/Users/pluto/math-dirconflict",
+   "discovery": "/Users/pluto/math-discovery"
+  },
+  "dev_file": "/Users/pluto/math-dirjudge/benchmarks/dir_development.json",
+  "sealed_files_explicit": [
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_a.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_b.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_c.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_d.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_e.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_f.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_g.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_h.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_i.json",
+   "/Users/pluto/math-discovery/benchmarks/dir_sealed_j.json"
+  ],
+  "hash_file": "/tmp/kdiag145/hashes.txt",
+  "verified_inputs": [
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/ablation/summary.json",
+    "sha256": "1c51f3a7ada79341e045d8923d5fc25ec8331b443a6847b5a3323e870d510e74"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_ablation/summary.json",
+    "sha256": "830a994724e77d0721d9409e09a0a9ac25ba31954bd01e2df6ae4d9aef04137a"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_base/summary.json",
+    "sha256": "f115208c69ab4ebb839a4190e9f192547b5da20f9758b3a1d78c3aac018c6a2e"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_local/summary.json",
+    "sha256": "6b2050029b22d3fe97ab0e83ef2c82bbf681436472f8903bb377946b946e4572"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_off/summary.json",
+    "sha256": "4154d1d646b4900c04f70b7e1f1cd7dbdb68a8a27f9025ef9d26f96d0cf8aac1"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/summary.json",
+    "sha256": "e0f19ff7f3dbf2ac9069030e49bd84abbb0b963de7e57c68242c78101a9c4556"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/default/summary.json",
+    "sha256": "1d46b13fb0f3c67a39a21c3ac369af785ac4e3fec1feccac086bec8c30164fa4"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/discovery/summary.json",
+    "sha256": "a055f1ac23e613054744427eb008872a342718bf21e19c2e712d191ee54d48b7"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/local/summary.json",
+    "sha256": "da624fe743c8e9872b443c5ccf25e1d4ab1a4697050d50b604fd596842d0aa3c"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/off/summary.json",
+    "sha256": "2dde571ad3b87ba7713e5250939f7376280ca2e2362a9d4f6f9abbf95215002b"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/on/summary.json",
+    "sha256": "764b9ebace7488cf79be87271e247344931c7d311120ebd549cdbc1b2f0a6b68"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/benchmarks/dir_development.json",
+    "sha256": "01c530199594d2959977508fe186171f0c34d0c15e4d13af875484656ac7acc9"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_a.json",
+    "sha256": "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_b.json",
+    "sha256": "8f444a1ccd8dcac1b05e692607e0dbb7bc9f9ba351db53ef742d3ccf98a6ae65"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_c.json",
+    "sha256": "4df43267bb43299b76e7d5ebd5e67f56c2c8cdd064230220a75013749a5dc19c"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_d.json",
+    "sha256": "580a67c17b050ce26375d53f29ea7e0dc5a02025814b8e9343a8b4d227732615"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_e.json",
+    "sha256": "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_f.json",
+    "sha256": "f8931608462a0c6a5ad258fbc3cbae7330b4481833b344016ef19deb0f767838"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_g.json",
+    "sha256": "9974481c62d0a008f1fd46a6c93f3de21489c8bd07859f711f26a6ca9f7cacbc"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_h.json",
+    "sha256": "d16425bb3c06cd5ee63fcb8234a717b7f254c136b0cfa17162ae94ee07cef231"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_i.json",
+    "sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586"
+   },
+   {
+    "path": "/Users/pluto/math-discovery/benchmarks/dir_sealed_j.json",
+    "sha256": "ad74547b0a5d8b3673ac0551e7180721ffb1744befd95a822ae5daf27b806165"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/on/certs/on/sk-19.proof.json",
+    "sha256": "63fe4063c02fb0178a33a7d7309ede1964d74dbc93954fdd8619515b188be954"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/on/certs/on/sk-22.proof.json",
+    "sha256": "bfd205390a89be6d58e40eb5223f0c9c2a8f1277ffa58151d124b6a10a9908de"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/certs/on/sk-04.proof.json",
+    "sha256": "c8321348044e4e1c8933c62d5e8f47f3163a9c9a90a786a19ec8ed32a9f80bf3"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/certs/on/sk-05.proof.json",
+    "sha256": "b46692065d2024886341139741e52882b65c3647445e26bc647a7dd27fd5c372"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/certs/on/sk-06.proof.json",
+    "sha256": "a98b26a0e50d5b307c218f671a0b8a948cc2d6f53450e19590d18dabf678bfa2"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/certs/on/sk-24.proof.json",
+    "sha256": "4eb50f8454967028dbcc825a83510cb23cd6625a033eb9705fa6de5944a3c5b4"
+   },
+   {
+    "path": "/Users/pluto/math-dirjudge/results/directions/trials/k/conflict_on/certs/on/sk-30.proof.json",
+    "sha256": "fe9c4b573ba26b44c60d5653d8e57addb76182d631d893e52025c228991563db"
+   }
+  ],
+  "output_basename": "diagnosis.json"
+ },
+ "targets_derived_from_diff_sets": {
+  "constructive_proved_gains": [
+   "sk-19",
+   "sk-22"
+  ],
+  "discovery_proved_gains": [
+   "sk-11",
+   "sk-25"
+  ],
+  "conflict_disproved_gains": [
+   "sk-04",
+   "sk-05",
+   "sk-06",
+   "sk-24",
+   "sk-30"
+  ]
+ },
+ "counterfactual_pool_membership": {
+  "kind": "counterfactual_local_enumeration_not_search",
+  "verified_contexts": {
+   "sk-19": true,
+   "sk-22": true
+  },
+  "layers": {
+   "sk-19": [
+    {
+     "layer": 0,
+     "depth": 0,
+     "pool_size": 15,
+     "exact_in_raw_pool": true,
+     "exact_index": 6,
+     "chain_len_at_layer": 2,
+     "joint_first_equals_cert_witness": false,
+     "qjoint_tuple_count": 0,
+     "cert_witness_in_qjoint_tuples": false
+    },
+    {
+     "layer": 1,
+     "depth": 1,
+     "pool_size": 16,
+     "exact_in_raw_pool": true,
+     "exact_index": 0,
+     "chain_len_at_layer": 1
+    }
+   ],
+   "sk-22": [
+    {
+     "layer": 0,
+     "depth": 0,
+     "pool_size": 12,
+     "exact_in_raw_pool": true,
+     "exact_index": 4,
+     "chain_len_at_layer": 2,
+     "joint_first_equals_cert_witness": false,
+     "qjoint_tuple_count": 0,
+     "cert_witness_in_qjoint_tuples": false
+    },
+    {
+     "layer": 1,
+     "depth": 1,
+     "pool_size": 13,
+     "exact_in_raw_pool": true,
+     "exact_index": 0,
+     "chain_len_at_layer": 1
+    }
+   ]
+  },
+  "call_counts": {
+   "witness_candidates": 4,
+   "joint_witnesses": 2,
+   "qjoint_tuples": 2
+  }
+ },
+ "frozen_actual_records": {
+  "kind": "verified_summary_records_not_new_runs",
+  "default_off_ablation_for_constructive_gains": {
+   "sk-19": {
+    "default": {
+     "status": "UNKNOWN",
+     "candidates": 96,
+     "nodes": 33,
+     "reason": "witness_budget",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 1,
+      "exists_budget": 0,
+      "quick_reject": 86,
+      "degree_reject": 0,
+      "quantifier_budget": 0
+     }
+    },
+    "off": {
+     "status": "UNKNOWN",
+     "candidates": 96,
+     "nodes": 33,
+     "reason": "witness_budget",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 1,
+      "exists_budget": 0,
+      "quick_reject": 86,
+      "degree_reject": 0,
+      "quantifier_budget": 0
+     }
+    },
+    "ablation": {
+     "status": "UNKNOWN",
+     "candidates": 96,
+     "nodes": 37,
+     "reason": "witness_budget",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 1,
+      "exists_budget": 0,
+      "quick_reject": 86,
+      "degree_reject": 0,
+      "quantifier_budget": 0
+     }
+    }
+   },
+   "sk-22": {
+    "default": {
+     "status": "UNKNOWN",
+     "candidates": 46,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 0,
+      "exists_budget": 0,
+      "quick_reject": 0,
+      "degree_reject": 0,
+      "quantifier_budget": 1
+     }
+    },
+    "off": {
+     "status": "UNKNOWN",
+     "candidates": 46,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 0,
+      "exists_budget": 0,
+      "quick_reject": 0,
+      "degree_reject": 0,
+      "quantifier_budget": 1
+     }
+    },
+    "ablation": {
+     "status": "UNKNOWN",
+     "candidates": 44,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "node_budget": 0,
+      "witness_budget": 0,
+      "exists_budget": 0,
+      "quick_reject": 0,
+      "degree_reject": 0,
+      "quantifier_budget": 1
+     }
+    }
+   }
+  }
+ },
+ "conflict_perturbations": {
+  "kind": "certificate_replay_trials_only",
+  "cases": {
+   "sk-04": {
+    "original_verified": true,
+    "original_error": "",
+    "combination_atoms": [
+     {
+      "atom_index": 0,
+      "n_terms": 2,
+      "n_squares": 0,
+      "terms": [
+       {
+        "term_index": 0,
+        "ref": 2,
+        "coeff": "1",
+        "trials": {
+         "change_ref": {
+          "new_ref": 3,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 2,
+          "deleted_coeff": "1",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 1,
+        "ref": 3,
+        "coeff": "1",
+        "trials": {
+         "change_ref": {
+          "new_ref": 2,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 3,
+          "deleted_coeff": "1",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       }
+      ],
+      "delete_square": []
+     }
+    ]
+   },
+   "sk-05": {
+    "original_verified": true,
+    "original_error": "",
+    "combination_atoms": [
+     {
+      "atom_index": 0,
+      "n_terms": 3,
+      "n_squares": 0,
+      "terms": [
+       {
+        "term_index": 0,
+        "ref": 3,
+        "coeff": "-1/2",
+        "trials": {
+         "change_ref": {
+          "new_ref": 4,
+          "accepted": false,
+          "error": "ValueError: 不等式前提只能取正系数"
+         },
+         "coeff_plus1": {
+          "old_coeff": "-1/2",
+          "accepted": true,
+          "error": ""
+         },
+         "delete_term": {
+          "deleted_ref": 3,
+          "deleted_coeff": "-1/2",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 1,
+        "ref": 4,
+        "coeff": "1/2",
+        "trials": {
+         "change_ref": {
+          "new_ref": 5,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1/2",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 4,
+          "deleted_coeff": "1/2",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 2,
+        "ref": 5,
+        "coeff": "1/2",
+        "trials": {
+         "change_ref": {
+          "new_ref": 3,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1/2",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 5,
+          "deleted_coeff": "1/2",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       }
+      ],
+      "delete_square": []
+     }
+    ]
+   },
+   "sk-06": {
+    "original_verified": true,
+    "original_error": "",
+    "combination_atoms": [
+     {
+      "atom_index": 0,
+      "n_terms": 2,
+      "n_squares": 0,
+      "terms": [
+       {
+        "term_index": 0,
+        "ref": 2,
+        "coeff": "1/3",
+        "trials": {
+         "change_ref": {
+          "new_ref": 3,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1/3",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 2,
+          "deleted_coeff": "1/3",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 1,
+        "ref": 3,
+        "coeff": "1/3",
+        "trials": {
+         "change_ref": {
+          "new_ref": 2,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1/3",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 3,
+          "deleted_coeff": "1/3",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       }
+      ],
+      "delete_square": []
+     }
+    ]
+   },
+   "sk-24": {
+    "original_verified": true,
+    "original_error": "",
+    "combination_atoms": [
+     {
+      "atom_index": 0,
+      "n_terms": 3,
+      "n_squares": 2,
+      "terms": [
+       {
+        "term_index": 0,
+        "ref": 3,
+        "coeff": "1/2",
+        "trials": {
+         "change_ref": {
+          "new_ref": 4,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1/2",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 3,
+          "deleted_coeff": "1/2",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 1,
+        "ref": 4,
+        "coeff": "1",
+        "trials": {
+         "change_ref": {
+          "new_ref": 5,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 4,
+          "deleted_coeff": "1",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 2,
+        "ref": 5,
+        "coeff": "1",
+        "trials": {
+         "change_ref": {
+          "new_ref": 3,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 5,
+          "deleted_coeff": "1",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       }
+      ],
+      "delete_square": [
+       {
+        "square_index": 0,
+        "accepted": false,
+        "error": "ValueError: 该组合没有推出矛盾"
+       },
+       {
+        "square_index": 1,
+        "accepted": false,
+        "error": "ValueError: 该组合没有推出矛盾"
+       }
+      ]
+     }
+    ]
+   },
+   "sk-30": {
+    "original_verified": true,
+    "original_error": "",
+    "combination_atoms": [
+     {
+      "atom_index": 0,
+      "n_terms": 2,
+      "n_squares": 1,
+      "terms": [
+       {
+        "term_index": 0,
+        "ref": 2,
+        "coeff": "-1/2",
+        "trials": {
+         "change_ref": {
+          "new_ref": 3,
+          "accepted": false,
+          "error": "ValueError: 不等式前提只能取正系数"
+         },
+         "coeff_plus1": {
+          "old_coeff": "-1/2",
+          "accepted": true,
+          "error": ""
+         },
+         "delete_term": {
+          "deleted_ref": 2,
+          "deleted_coeff": "-1/2",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       },
+       {
+        "term_index": 1,
+        "ref": 3,
+        "coeff": "1",
+        "trials": {
+         "change_ref": {
+          "new_ref": 2,
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "coeff_plus1": {
+          "old_coeff": "1",
+          "accepted": false,
+          "error": "ValueError: 该组合没有推出矛盾"
+         },
+         "delete_term": {
+          "deleted_ref": 3,
+          "deleted_coeff": "1",
+          "accepted": true,
+          "error": ""
+         }
+        }
+       }
+      ],
+      "delete_square": [
+       {
+        "square_index": 0,
+        "accepted": false,
+        "error": "ValueError: 该组合没有推出矛盾"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "call_counts": {
+   "verify": 44
+  },
+  "classes_in_package": [
+   "change_ref",
+   "coeff_plus1",
+   "delete_term",
+   "delete_square"
+  ],
+  "note": "删 cut 并重编号类不在本包复现（见 external_observations）；单项删除可能被核验器上下文回退接受，逐项原样记录，不概括为全拒。"
+ },
+ "atom_scaling_search": {
+  "kind": "actual_reproduction_on_scaled_problem_not_formal_score",
+  "records": [
+   {
+    "arm": "constructive",
+    "case_id": "sk-19",
+    "expected_frozen_status": "PROVED",
+    "domain": "integer",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "proved",
+    "preserved": true
+   },
+   {
+    "arm": "constructive",
+    "case_id": "sk-22",
+    "expected_frozen_status": "PROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 8,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "proved",
+    "preserved": true
+   },
+   {
+    "arm": "discovery",
+    "case_id": "sk-11",
+    "expected_frozen_status": "PROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 15,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "proved",
+    "preserved": true
+   },
+   {
+    "arm": "discovery",
+    "case_id": "sk-25",
+    "expected_frozen_status": "PROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "proved",
+    "preserved": true
+   },
+   {
+    "arm": "conflict",
+    "case_id": "sk-04",
+    "expected_frozen_status": "DISPROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "disproved",
+    "preserved": true
+   },
+   {
+    "arm": "conflict",
+    "case_id": "sk-05",
+    "expected_frozen_status": "DISPROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "disproved",
+    "preserved": true
+   },
+   {
+    "arm": "conflict",
+    "case_id": "sk-06",
+    "expected_frozen_status": "DISPROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 6,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "disproved",
+    "preserved": true
+   },
+   {
+    "arm": "conflict",
+    "case_id": "sk-24",
+    "expected_frozen_status": "DISPROVED",
+    "domain": "real",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 7,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "disproved",
+    "preserved": true
+   },
+   {
+    "arm": "conflict",
+    "case_id": "sk-30",
+    "expected_frozen_status": "DISPROVED",
+    "domain": "integer",
+    "transform": "atom_both_sides_x2",
+    "complete": true,
+    "scaled_atoms": 5,
+    "skipped_divisibility_atoms": 0,
+    "unscaled_atoms": 0,
+    "scaled_search_status": "disproved",
+    "preserved": true
+   }
+  ]
+ },
+ "template_similarity": {
+  "kind": "read_only_signature_comparison_explicit_files",
+  "signatures": [
+   "exact",
+   "alpha_renamed",
+   "skeleton_constants_erased"
+  ],
+  "reference_sets": {
+   "dev": 22,
+   "dir_sealed_a": 24,
+   "dir_sealed_b": 24,
+   "dir_sealed_c": 20,
+   "dir_sealed_d": 24,
+   "dir_sealed_e": 24,
+   "dir_sealed_f": 24,
+   "dir_sealed_g": 20,
+   "dir_sealed_h": 32,
+   "dir_sealed_i": 40,
+   "dir_sealed_j": 28
+  },
+  "per_gain_case": {
+   "sk-04": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-05": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-06": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-11": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-19": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-22": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-24": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-25": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   },
+   "sk-30": {
+    "dev": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_a": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_b": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_c": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_d": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_e": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_f": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_g": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_h": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_i": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    },
+    "dir_sealed_j": {
+     "exact": false,
+     "alpha": false,
+     "skeleton": false
+    }
+   }
+  }
+ },
+ "external_observations_not_in_package": [
+  {
+   "item": "cap_relaxation",
+   "status": "external_observation_not_reproduced_by_package",
+   "summary": "对构造增益案例，主干原题仅单独放宽一个公开上限(witness 或 quantifier)后以相同见证闭合，反向单改另一上限失败。公开命令模式: 在主干树以 qsearch.prove(goal,given,domain,time_budget=5,qrep=False,<单个上限参数>) 新进程运行并以主干 qcheck(qrep=False) 重放所得证书。",
+   "limits": "触发条件为改动单个公开上限；本包未加额重跑，不替代正式计数，未复现细节不作脚本结论。"
+  },
+  {
+   "item": "delete_cut_with_renumber",
+   "status": "external_observation_not_reproduced_by_package",
+   "summary": "冲突证书逐个移除对应 cut 并重编号后重放均被拒（独立审查记录）。",
+   "limits": "本包未实现该类扰动；仅引为外部观察，与包内四类逐项结果分开。"
+  },
+  {
+   "item": "discovery_single_factor_ablations",
+   "status": "external_observation_not_reproduced_by_package",
+   "summary": "discovery 关闭/仅局部/全开与单因素干预的候选计数对照（独立审查记录），支持共享 witness 预算归因。",
+   "limits": "含 monkeypatch 单因素与临时副本干预，本包未复现；正式差集以冻结 summary 为准。"
+  }
+ ],
+ "call_counts": {
+  "context_verify_calls": 2,
+  "perturb_verify_calls": 44,
+  "pools_joint_witnesses": 2,
+  "pools_qjoint_tuples": 2,
+  "pools_witness_candidates": 4,
+  "worker_contexts_calls": 1,
+  "worker_perturb_calls": 1,
+  "worker_pools_calls": 1,
+  "worker_search_calls": 9
+ }
+}

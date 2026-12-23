@@ -1,0 +1,11 @@
+{
+  "goal": "forall x: exists y: y*y = x",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-2"
+    }
+  }
+}

@@ -1,0 +1,2696 @@
+{
+ "schema": "directions-n-score/1",
+ "batch": "N",
+ "protocol": {
+  "arm_order_preregistered": [
+   "default",
+   "previous",
+   "constructive_off",
+   "constructive_ablation",
+   "constructive_local",
+   "constructive_on",
+   "conflict_on",
+   "off",
+   "ablation",
+   "no_project",
+   "no_conflict",
+   "no_conflict_joint",
+   "no_conflict_squares",
+   "on"
+  ],
+  "time_budget_s_per_case": 5.0,
+  "qrep": false,
+  "single_run_per_arm": true,
+  "strictly_serial": true,
+  "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in independent subprocess in target tree (measurer v9); scoring replay adds main-tree cross-check (see diagnosis)",
+  "measurer": "benchmarks/direction_benchmark.py SHA 3a282509... (assignment v9 file); summary schema field is direction-benchmark/10",
+  "note": "UNKNOWN is not a wrong claim; correct = claimed matches sealed truth; wrong_claims = claimed solved opposite truth",
+  "qrep_statement": "qrep attempted=false on all 420 records and qrep_experiment never loaded; stats.qrep.reason is 'disabled' on 412 records and 'not_started' on the 8 solved constructive records (local/on x4), i.e. 8 not_started, none attempted"
+ },
+ "inputs": {
+  "sealed_file": "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+  "sealed_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+  "problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+  "key_file": "/Users/pluto/math-dirtuples/results/directions/sealed_n_key.json",
+  "key_sha256": "b17817a7444149f8dd180a2338476f37bc9d75bd5dbce661fc2565e963db86de",
+  "sealed_manifest_sha256": "a6966c2e70aa7a624dde6a703406a7564d8fd147dd86a4565bcff6faae355856",
+  "sealed_errata_sha256": "3ef9713bdf01763d04c286663178834f04435334c4be60487e5bdf35e89cd02b",
+  "errata_scope": "two source-wording corrections only; truth/conditions/proofs unchanged (sealed_n_errata.json)",
+  "trials_manifest": "results/directions/trials/n/manifest.json",
+  "trials_manifest_sha256": "440052e882a1a97422ace56381fe2da48cfdbab95651539000e4f332ef1b19d2",
+  "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+  "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+  "direction_reference_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+  "reference_summary_sha256": "e71b36e8cea7e1dd8e7a50d9009c89e0acc764f33bedf99799bf19a382f157d2",
+  "diagnose_py": "results/directions/trials/n/diagnose.py",
+  "diagnose_py_sha256": "aae7503e63ca3f029bd2243336f956030f38415a634b54ddd66124e1a84f4e21",
+  "diagnosis_json": "results/directions/trials/n/diagnosis.json",
+  "diagnosis_json_sha256": "b6c7c821ce5db2e550304c4060c146a6deeaf752f54ea31a17d793e0d2d7d265",
+  "development_file": "benchmarks/dir_development.json",
+  "development_sha256": "01c530199594d2959977508fe186171f0c34d0c15e4d13af875484656ac7acc9",
+  "judge_baseline": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae branch pluto/test/dirjudge (git worktree list/status checked; other trees' files not modified)",
+  "errata_211": "assignment #211 partitioned corrections applied; formal scores unchanged; diagnosis original replay retained, corrected pool partition added"
+ },
+ "preregistration_verification": {
+  "all_14_summary_sha256_match_frozen": true,
+  "frozen_summary_sha256": {
+   "default": "7673a894c83f9bf4bec675cab431d98b723f16cc79b5c103744573be3f551d21",
+   "previous": "1608d2fda69790f3294fadc95c64f4ca9c32a18f0ebdba0ee9941719a544d784",
+   "constructive_off": "798c82b05ebaf07df3c165af21e3e0b22c66d596eb810d731cd88500a7c33e3e",
+   "constructive_ablation": "685a015f1a36163af9c29445f7092ee8cfc69ca34ea1b73c2420ce949ec2aa4a",
+   "constructive_local": "77b05c5394b33fd2cb9f7e67c76f09cd9efaab7f6763e3c4eb70ef4e4b397c26",
+   "constructive_on": "d9e1adedf7d716f89919a4e74791f736d54d28f01d70933d508fb36fc1015d5a",
+   "conflict_on": "b2ed01dd26d9341bb46ce627b7d4f1b2e7cd00735d2a3ad2c235e0f668c4972f",
+   "off": "a7f63c5ba7e772ef157c250fe8111519738a272feeefb75115054816520eadb3",
+   "ablation": "49a35d56db14032c5ece28ad78f528554a29da26e3fed1c90f8cbd111076354b",
+   "no_project": "fcf206f527db6766bdc3d117e3019472d4ed0a6e5841871d78c60fd199224029",
+   "no_conflict": "4fb99ffa79bcb6661ea6804498894fb9b24c6f8e420dd11868502a17d7e8f620",
+   "no_conflict_joint": "32fcd6bfb200e07393e58463f2c2967390e1f0066a70d68ba5e2a72f056d0231",
+   "no_conflict_squares": "d6b85dc9743edf4af936869555bb1efc28a1d6c929e5c07fa8098045098d0fef",
+   "on": "5742584fe2a8ee951b42e741f326823a18e13d13161adf2bd3b16a52f841d193"
+  },
+  "records_total": 420,
+  "records_per_arm": 30,
+  "cases": 30,
+  "timeouts": 0,
+  "errors_rejected_verify_failed_invalid": 0,
+  "all_run_exit_code_0_and_no_stderr": true,
+  "all_problems_binding_exact": true,
+  "binding_detail": "sealed raw goal/given/domain == load_cases normalised == every arm summary problem == certificate goal + '\\n'.join(given) + domain; problems_sha256 matches manifest",
+  "all_imports_inside_target_tree": true,
+  "source_snapshots_match_manifest_and_current_trees": {
+   "/Users/pluto/math": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+   "/Users/pluto/math-discovery": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+   "/Users/pluto/math-dirconstruct": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+   "/Users/pluto/math-dirconflict": "e16288a2e03803557221b7325607aa47c3dfae958dc7c5151c987a04370d86c3",
+   "/Users/pluto/math-dirportfolio": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88"
+  },
+  "component_params_match_manifest": true,
+  "max_elapsed_s_overall": 0.603,
+  "time_truncation_effect": "none for wall time (all <=0.61s of 5s; 0 timeouts); the 2 abnormal constructive_ablation records above are exception-truncated, separately disclosed, not wall-time truncation and not normal exhaustion",
+  "qrep_reasons": {
+   "disabled": 412,
+   "not_started": 8,
+   "note": "8 not_started = constructive_local/on solved 4 each; attempted=false everywhere"
+  },
+  "all_abnormal_unknowns": {
+   "group": "constructive_ablation",
+   "cases": {
+    "sn-19": {
+     "status": "UNKNOWN",
+     "reason": "固定见证含有参数作用域外变量",
+     "nodes": 322,
+     "candidates": 63,
+     "attempts": 21
+    },
+    "sn-28": {
+     "status": "UNKNOWN",
+     "reason": "固定见证含有参数作用域外变量",
+     "nodes": 311,
+     "candidates": 74,
+     "attempts": 21
+    }
+   },
+   "off_same_cases": {
+    "sn-19": {
+     "nodes": 467,
+     "candidates": 96
+    },
+    "sn-28": {
+     "nodes": 381,
+     "candidates": 96
+    }
+   },
+   "classification": "abnormal exception-truncated UNKNOWN (frame-isolation bug), NOT normal exhaustion; frozen arm score unchanged (0 correct either way); does not affect the 4 target cases",
+   "count": 2
+  }
+ },
+ "key_counts": {
+  "total": 30,
+  "true": 21,
+  "false": 9,
+  "per_layer_true_false": {
+   "1": [
+    7,
+    3
+   ],
+   "2": [
+    7,
+    3
+   ],
+   "3": [
+    7,
+    3
+   ]
+  }
+ },
+ "per_arm": [
+  {
+   "group": "default",
+   "component": "portfolio",
+   "mode": "default",
+   "tree": "/Users/pluto/math",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": "not_passed",
+   "summary_sha256": "7673a894c83f9bf4bec675cab431d98b723f16cc79b5c103744573be3f551d21",
+   "target_snapshot_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 7254,
+   "candidates_total": 2324,
+   "total_elapsed_s_summary": 6.386,
+   "max_elapsed_s": 0.529,
+   "max_stats_time_s": 0.4637479580123909,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "previous",
+   "component": "discovery",
+   "mode": "on",
+   "tree": "/Users/pluto/math-discovery",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true
+   },
+   "summary_sha256": "1608d2fda69790f3294fadc95c64f4ca9c32a18f0ebdba0ee9941719a544d784",
+   "target_snapshot_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 8202,
+   "candidates_total": 2023,
+   "total_elapsed_s_summary": 5.632,
+   "max_elapsed_s": 0.501,
+   "max_stats_time_s": 0.4538263750146143,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "constructive_off",
+   "component": "constructive",
+   "mode": "off",
+   "tree": "/Users/pluto/math-dirconstruct",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "constructive": false
+   },
+   "summary_sha256": "798c82b05ebaf07df3c165af21e3e0b22c66d596eb810d731cd88500a7c33e3e",
+   "target_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 7254,
+   "candidates_total": 2324,
+   "total_elapsed_s_summary": 6.915,
+   "max_elapsed_s": 0.603,
+   "max_stats_time_s": 0.5001422500354238,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "constructive_ablation",
+   "component": "constructive",
+   "mode": "ablation",
+   "tree": "/Users/pluto/math-dirconstruct",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "constructive": true,
+    "constructive_joint": false,
+    "constructive_products": true
+   },
+   "summary_sha256": "685a015f1a36163af9c29445f7092ee8cfc69ca34ea1b73c2420ce949ec2aa4a",
+   "target_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 7103,
+   "candidates_total": 2236,
+   "total_elapsed_s_summary": 7.299,
+   "max_elapsed_s": 0.55,
+   "max_stats_time_s": 0.4844530419795774,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "constructive_local",
+   "component": "constructive",
+   "mode": "local",
+   "tree": "/Users/pluto/math-dirconstruct",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "constructive": true,
+    "constructive_joint": true,
+    "constructive_products": false
+   },
+   "summary_sha256": "77b05c5394b33fd2cb9f7e67c76f09cd9efaab7f6763e3c4eb70ef4e4b397c26",
+   "target_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+   "correct": 4,
+   "correct_cases": [
+    "sn-07",
+    "sn-11",
+    "sn-16",
+    "sn-20"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 26,
+   "correct_proved": 4,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 6,
+     "correct": 4
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 6,
+     "correct": 1
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 5,
+     "correct": 3
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "correct": 2,
+     "unknown": 1
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 1,
+     "correct": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 6125,
+   "candidates_total": 2174,
+   "total_elapsed_s_summary": 7.226,
+   "max_elapsed_s": 0.561,
+   "max_stats_time_s": 0.4915868329699151,
+   "certificates": [
+    {
+     "case_id": "sn-07",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "ca7ea77754acb76fe5cd723d5bd99c06a211270ba2a7804717fcffdcfb2d268a",
+     "kind": "proved",
+     "path": "certs/local/sn-07.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-11",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "7b3325ec8f1901ecf69ff49cafb7774bf377c08fed8bfd370ba732d857690405",
+     "kind": "proved",
+     "path": "certs/local/sn-11.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-16",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "a39db523388ce1ac9a0404746bcbdfe2acd00fadf3e049b22cf1d72d20f1dc88",
+     "kind": "proved",
+     "path": "certs/local/sn-16.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-20",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "20eaeb1feae9feb335c7d7b509c94db650146322deaac319878c7984abad43b5",
+     "kind": "proved",
+     "path": "certs/local/sn-20.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-07": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": false,
+      "enabled": true
+     }
+    },
+    "sn-11": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": false,
+      "enabled": true
+     }
+    },
+    "sn-16": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": false,
+      "enabled": true
+     }
+    },
+    "sn-20": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": false,
+      "enabled": true
+     }
+    }
+   }
+  },
+  {
+   "group": "constructive_on",
+   "component": "constructive",
+   "mode": "on",
+   "tree": "/Users/pluto/math-dirconstruct",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "constructive": true,
+    "constructive_joint": true,
+    "constructive_products": true
+   },
+   "summary_sha256": "d9e1adedf7d716f89919a4e74791f736d54d28f01d70933d508fb36fc1015d5a",
+   "target_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+   "correct": 4,
+   "correct_cases": [
+    "sn-07",
+    "sn-11",
+    "sn-16",
+    "sn-20"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 26,
+   "correct_proved": 4,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 6,
+     "correct": 4
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 6,
+     "correct": 1
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 5,
+     "correct": 3
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "correct": 2,
+     "unknown": 1
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 1,
+     "correct": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 6125,
+   "candidates_total": 2174,
+   "total_elapsed_s_summary": 7.162,
+   "max_elapsed_s": 0.548,
+   "max_stats_time_s": 0.4836846249527298,
+   "certificates": [
+    {
+     "case_id": "sn-07",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "ca7ea77754acb76fe5cd723d5bd99c06a211270ba2a7804717fcffdcfb2d268a",
+     "kind": "proved",
+     "path": "certs/on/sn-07.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-11",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "7b3325ec8f1901ecf69ff49cafb7774bf377c08fed8bfd370ba732d857690405",
+     "kind": "proved",
+     "path": "certs/on/sn-11.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-16",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "a39db523388ce1ac9a0404746bcbdfe2acd00fadf3e049b22cf1d72d20f1dc88",
+     "kind": "proved",
+     "path": "certs/on/sn-16.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-20",
+     "claimed": "PROVED",
+     "expected": "PROVED",
+     "certificate_sha256": "20eaeb1feae9feb335c7d7b509c94db650146322deaac319878c7984abad43b5",
+     "kind": "proved",
+     "path": "certs/on/sn-20.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-07": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": true,
+      "enabled": true
+     }
+    },
+    "sn-11": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": true,
+      "enabled": true
+     }
+    },
+    "sn-16": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": true,
+      "enabled": true
+     }
+    },
+    "sn-20": {
+     "constructive": {
+      "mode": "joint",
+      "sources": [
+       "joint_synthesis"
+      ],
+      "evidence_kind": "combination",
+      "in_pool": null,
+      "squares_used": 0,
+      "add_square_columns_used": 0,
+      "joint": true,
+      "products": true,
+      "enabled": true
+     }
+    }
+   }
+  },
+  {
+   "group": "conflict_on",
+   "component": "conflict",
+   "mode": "on",
+   "tree": "/Users/pluto/math-dirconflict",
+   "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "component_param": {
+    "conflict": true,
+    "conflict_joint": true,
+    "conflict_squares": true
+   },
+   "summary_sha256": "b2ed01dd26d9341bb46ce627b7d4f1b2e7cd00735d2a3ad2c235e0f668c4972f",
+   "target_snapshot_combined_sha256": "e16288a2e03803557221b7325607aa47c3dfae958dc7c5151c987a04370d86c3",
+   "correct": 2,
+   "correct_cases": [
+    "sn-04",
+    "sn-29"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 28,
+   "correct_proved": 0,
+   "correct_disproved": 2,
+   "by_layer": {
+    "L1": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L2": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "correct": 2,
+     "unknown": 5
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "correct": 1,
+     "unknown": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 1,
+     "correct": 1
+    }
+   },
+   "nodes_total": 7254,
+   "candidates_total": 2324,
+   "total_elapsed_s_summary": 6.932,
+   "max_elapsed_s": 0.529,
+   "max_stats_time_s": 0.4804918330046348,
+   "certificates": [
+    {
+     "case_id": "sn-04",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a",
+     "kind": "counterexample",
+     "path": "certs/on/sn-04.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-29",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb",
+     "kind": "counterexample",
+     "path": "certs/on/sn-29.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-04": {
+     "conflict": {
+      "squares_used": [],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       3,
+       4
+      ],
+      "condition_count": 4,
+      "stage": "linear",
+      "offset": "1"
+     }
+    },
+    "sn-29": {
+     "conflict": {
+      "squares_used": [
+       {
+        "d": "1"
+       },
+       {
+        "": "-1",
+        "c": "1"
+       }
+      ],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       2
+      ],
+      "condition_count": 3,
+      "stage": "squares",
+      "offset": "1"
+     }
+    }
+   }
+  },
+  {
+   "group": "off",
+   "component": "portfolio",
+   "mode": "off",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": false
+   },
+   "summary_sha256": "a7f63c5ba7e772ef157c250fe8111519738a272feeefb75115054816520eadb3",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 7254,
+   "candidates_total": 2324,
+   "total_elapsed_s_summary": 6.285,
+   "max_elapsed_s": 0.582,
+   "max_stats_time_s": 0.5139237919938751,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "ablation",
+   "component": "portfolio",
+   "mode": "ablation",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": false
+   },
+   "summary_sha256": "49a35d56db14032c5ece28ad78f528554a29da26e3fed1c90f8cbd111076354b",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 7317,
+   "candidates_total": 2347,
+   "total_elapsed_s_summary": 7.451,
+   "max_elapsed_s": 0.576,
+   "max_stats_time_s": 0.5100955830421299,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "no_project",
+   "component": "portfolio",
+   "mode": "no_project",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true,
+    "discovery_omit": "project"
+   },
+   "summary_sha256": "fcf206f527db6766bdc3d117e3019472d4ed0a6e5841871d78c60fd199224029",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 2,
+   "correct_cases": [
+    "sn-04",
+    "sn-29"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 28,
+   "correct_proved": 0,
+   "correct_disproved": 2,
+   "by_layer": {
+    "L1": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L2": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "correct": 2,
+     "unknown": 5
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "correct": 1,
+     "unknown": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 1,
+     "correct": 1
+    }
+   },
+   "nodes_total": 8202,
+   "candidates_total": 2023,
+   "total_elapsed_s_summary": 6.83,
+   "max_elapsed_s": 0.549,
+   "max_stats_time_s": 0.47948187502333894,
+   "certificates": [
+    {
+     "case_id": "sn-04",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a",
+     "kind": "counterexample",
+     "path": "certs/no_project/sn-04.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-29",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb",
+     "kind": "counterexample",
+     "path": "certs/no_project/sn-29.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-04": {
+     "conflict": {
+      "squares_used": [],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       3,
+       4
+      ],
+      "condition_count": 4,
+      "stage": "linear",
+      "offset": "1",
+      "joint": true
+     }
+    },
+    "sn-29": {
+     "conflict": {
+      "squares_used": [
+       {
+        "d": "1"
+       },
+       {
+        "": "-1",
+        "c": "1"
+       }
+      ],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       2
+      ],
+      "condition_count": 3,
+      "stage": "squares",
+      "offset": "1",
+      "joint": true
+     }
+    }
+   }
+  },
+  {
+   "group": "no_conflict",
+   "component": "portfolio",
+   "mode": "no_conflict",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true,
+    "discovery_omit": "conflict"
+   },
+   "summary_sha256": "4fb99ffa79bcb6661ea6804498894fb9b24c6f8e420dd11868502a17d7e8f620",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 8344,
+   "candidates_total": 2006,
+   "total_elapsed_s_summary": 6.317,
+   "max_elapsed_s": 0.521,
+   "max_stats_time_s": 0.4593951660208404,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "no_conflict_joint",
+   "component": "portfolio",
+   "mode": "no_conflict_joint",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true,
+    "discovery_omit": "conflict_joint"
+   },
+   "summary_sha256": "32fcd6bfb200e07393e58463f2c2967390e1f0066a70d68ba5e2a72f056d0231",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 0,
+   "correct_cases": [],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 30,
+   "correct_proved": 0,
+   "correct_disproved": 0,
+   "by_layer": {
+    "L1": {
+     "unknown": 10
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "unknown": 7
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "unknown": 3
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 8344,
+   "candidates_total": 2006,
+   "total_elapsed_s_summary": 7.312,
+   "max_elapsed_s": 0.561,
+   "max_stats_time_s": 0.4953935829689726,
+   "certificates": [],
+   "solved_component_stats": {}
+  },
+  {
+   "group": "no_conflict_squares",
+   "component": "portfolio",
+   "mode": "no_conflict_squares",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true,
+    "discovery_omit": "conflict_squares"
+   },
+   "summary_sha256": "d6b85dc9743edf4af936869555bb1efc28a1d6c929e5c07fa8098045098d0fef",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 1,
+   "correct_cases": [
+    "sn-04"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 29,
+   "correct_proved": 0,
+   "correct_disproved": 1,
+   "by_layer": {
+    "L1": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L2": {
+     "unknown": 10
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "correct": 1,
+     "unknown": 6
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "correct": 1,
+     "unknown": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 2
+    }
+   },
+   "nodes_total": 8344,
+   "candidates_total": 2006,
+   "total_elapsed_s_summary": 7.427,
+   "max_elapsed_s": 0.568,
+   "max_stats_time_s": 0.4975845000008121,
+   "certificates": [
+    {
+     "case_id": "sn-04",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a",
+     "kind": "counterexample",
+     "path": "certs/no_conflict_squares/sn-04.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-04": {
+     "conflict": {
+      "squares_used": [],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       3,
+       4
+      ],
+      "condition_count": 4,
+      "stage": "linear",
+      "offset": "1",
+      "joint": true
+     }
+    }
+   }
+  },
+  {
+   "group": "on",
+   "component": "portfolio",
+   "mode": "on",
+   "tree": "/Users/pluto/math-dirportfolio",
+   "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "component_param": {
+    "discovery": true,
+    "discovery_compose": true
+   },
+   "summary_sha256": "5742584fe2a8ee951b42e741f326823a18e13d13161adf2bd3b16a52f841d193",
+   "target_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+   "correct": 2,
+   "correct_cases": [
+    "sn-04",
+    "sn-29"
+   ],
+   "wrong_claims": 0,
+   "wrong_cases": [],
+   "unknown": 28,
+   "correct_proved": 0,
+   "correct_disproved": 2,
+   "by_layer": {
+    "L1": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L2": {
+     "unknown": 9,
+     "correct": 1
+    },
+    "L3": {
+     "unknown": 10
+    }
+   },
+   "by_domain": {
+    "integer": {
+     "unknown": 7
+    },
+    "natural": {
+     "correct": 2,
+     "unknown": 5
+    },
+    "positive": {
+     "unknown": 8
+    },
+    "real": {
+     "unknown": 8
+    }
+   },
+   "by_cluster": {
+    "M1": {
+     "unknown": 3
+    },
+    "M2": {
+     "unknown": 5
+    },
+    "M3": {
+     "correct": 1,
+     "unknown": 2
+    },
+    "M4": {
+     "unknown": 6
+    },
+    "M5": {
+     "unknown": 7
+    },
+    "M6": {
+     "unknown": 2
+    },
+    "M7": {
+     "unknown": 2
+    },
+    "M8": {
+     "unknown": 1,
+     "correct": 1
+    }
+   },
+   "nodes_total": 8344,
+   "candidates_total": 2006,
+   "total_elapsed_s_summary": 7.266,
+   "max_elapsed_s": 0.587,
+   "max_stats_time_s": 0.5144875420373864,
+   "certificates": [
+    {
+     "case_id": "sn-04",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a",
+     "kind": "counterexample",
+     "path": "certs/on/sn-04.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    },
+    {
+     "case_id": "sn-29",
+     "claimed": "DISPROVED",
+     "expected": "DISPROVED",
+     "certificate_sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb",
+     "kind": "counterexample",
+     "path": "certs/on/sn-29.proof.json",
+     "replay_own_qcheck": true,
+     "replay_main_qcheck": true,
+     "replay_own_proofcheck": true,
+     "replay_main_proofcheck": true
+    }
+   ],
+   "solved_component_stats": {
+    "sn-04": {
+     "conflict": {
+      "squares_used": [],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       3,
+       4
+      ],
+      "condition_count": 4,
+      "stage": "linear",
+      "offset": "1",
+      "joint": true
+     }
+    },
+    "sn-29": {
+     "conflict": {
+      "squares_used": [
+       {
+        "d": "1"
+       },
+       {
+        "": "-1",
+        "c": "1"
+       }
+      ],
+      "joint_used": true,
+      "used_conditions": [
+       0,
+       1,
+       2
+      ],
+      "condition_count": 3,
+      "stage": "squares",
+      "offset": "1",
+      "joint": true
+     }
+    }
+   }
+  }
+ ],
+ "per_case": {
+  "sn-01": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-02": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 1,
+   "cluster": "M2",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-03": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M5",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-04": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 1,
+   "cluster": "M3",
+   "domain": "natural",
+   "solving_groups": [
+    "conflict_on",
+    "no_project",
+    "no_conflict_squares",
+    "on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "DISPROVED",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "DISPROVED",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "DISPROVED",
+    "on": "DISPROVED"
+   }
+  },
+  "sn-05": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "real",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-06": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M2",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-07": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M3",
+   "domain": "integer",
+   "solving_groups": [
+    "constructive_local",
+    "constructive_on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "PROVED",
+    "constructive_on": "PROVED",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-08": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M2",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-09": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "natural",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-10": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 2,
+   "cluster": "M8",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-11": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M3",
+   "domain": "real",
+   "solving_groups": [
+    "constructive_local",
+    "constructive_on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "PROVED",
+    "constructive_on": "PROVED",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-12": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "real",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-13": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "real",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-14": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 2,
+   "cluster": "M5",
+   "domain": "natural",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-15": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M4",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-16": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M1",
+   "domain": "real",
+   "solving_groups": [
+    "constructive_local",
+    "constructive_on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "PROVED",
+    "constructive_on": "PROVED",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-17": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 3,
+   "cluster": "M5",
+   "domain": "natural",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-18": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 1,
+   "cluster": "M1",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-19": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M5",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-20": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M1",
+   "domain": "real",
+   "solving_groups": [
+    "constructive_local",
+    "constructive_on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "PROVED",
+    "constructive_on": "PROVED",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-21": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M6",
+   "domain": "real",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-22": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M6",
+   "domain": "real",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-23": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M2",
+   "domain": "natural",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-24": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M5",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-25": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 3,
+   "cluster": "M7",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-26": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 1,
+   "cluster": "M2",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-27": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 3,
+   "cluster": "M5",
+   "domain": "natural",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-28": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 2,
+   "cluster": "M5",
+   "domain": "integer",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  },
+  "sn-29": {
+   "truth": false,
+   "expected": "DISPROVED",
+   "layer": 2,
+   "cluster": "M8",
+   "domain": "natural",
+   "solving_groups": [
+    "conflict_on",
+    "no_project",
+    "on"
+   ],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "DISPROVED",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "DISPROVED",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "DISPROVED"
+   }
+  },
+  "sn-30": {
+   "truth": true,
+   "expected": "PROVED",
+   "layer": 3,
+   "cluster": "M7",
+   "domain": "positive",
+   "solving_groups": [],
+   "status_by_group": {
+    "default": "UNKNOWN",
+    "previous": "UNKNOWN",
+    "constructive_off": "UNKNOWN",
+    "constructive_ablation": "UNKNOWN",
+    "constructive_local": "UNKNOWN",
+    "constructive_on": "UNKNOWN",
+    "conflict_on": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "no_project": "UNKNOWN",
+    "no_conflict": "UNKNOWN",
+    "no_conflict_joint": "UNKNOWN",
+    "no_conflict_squares": "UNKNOWN",
+    "on": "UNKNOWN"
+   }
+  }
+ },
+ "diff_sets": {
+  "constructive_solved_cases": [
+   "sn-07",
+   "sn-11",
+   "sn-16",
+   "sn-20"
+  ],
+  "constructive_local_vs_on": "identical solved set and identical certificate sha256 per case; products arm adds no case (squares_used=0 in both)",
+  "constructive_vs_off_ablation_default": "4 cases gained, 0 lost; off and ablation (joint=false) remain UNKNOWN on all 4",
+  "conflict_solved_cases": [
+   "sn-04",
+   "sn-29"
+  ],
+  "conflict_on_vs_portfolio_on": "identical solved set and identical certificate sha256 per case",
+  "portfolio_on_vs_no_project": "identical solved set (project on/off does not change these two); nodes/candidates differ by project ticks on other cases",
+  "portfolio_on_vs_no_conflict": "gained 2, lost 0",
+  "portfolio_on_vs_no_conflict_joint": "gained 2, lost 0 (joint=false arm exhausts pivot_budget on both: stats in summaries)",
+  "portfolio_on_vs_no_conflict_squares": "gained sn-29 only; sn-04 retained by linear stage without squares",
+  "portfolio_on_vs_ablation_compose_false": "gained 2, lost 0",
+  "portfolio_on_vs_off_and_previous": "gained 2, lost 0",
+  "previous_vs_default_off": "all zero; no case solved by any of them on N",
+  "any_arm_losses_vs_default": "none (default solves 0; every claimed solve is a gain and key-correct)",
+  "unique_solved_problems_across_all_arms": 6,
+  "unique_solved_by_mechanism": {
+   "constructive_joint_synthesis": [
+    "sn-07",
+    "sn-11",
+    "sn-16",
+    "sn-20"
+   ],
+   "joint_conflict": [
+    "sn-04",
+    "sn-29"
+   ]
+  }
+ },
+ "mechanism_attribution": {
+  "constructive": {
+   "frozen_stats": "mode=joint, sources=[joint_synthesis], evidence_kind=combination, squares_used=[], in_pool=null in frozen stats (null is NOT out-of-pool evidence)",
+   "premise_ref_sets_by_case": {
+    "sn-07": [
+     1,
+     2
+    ],
+    "sn-11": [
+     0,
+     1,
+     2
+    ],
+    "sn-16": [
+     0,
+     1
+    ],
+    "sn-20": [
+     0,
+     1
+    ]
+   },
+   "single_mechanism": "all 4 cases are ONE joint affine witness synthesis mechanism (multi-variable tuples jointly satisfying layered exists); premise ref sets above; counting 4 independent mechanisms is incorrect",
+   "pool_diagnostic_corrected_211": "diagnosis.json errata_211_partitioned.corrected_pool_analysis_211 supersedes #191 per-layer substituted joint/qjoint fields. Layered witness_candidates (cert-order substitution): outermost layer witness absent from raw pool in all 4 cases; sn-20 layer 2 also absent; other inner layers present at index 0. Reviewer prefix walk over old pools (env filter 1..16) leaves 0 survivors (raw leaves 10817/420/411/8659) - partitioned #210 evidence, bounded env filter.",
+   "original_qjoint_corrected": "with ORIGINAL unsubstituted chain/body from prepare: _qjoint_tuples on the mixed =/>= body returns 0 tuples for all 4 (descent/qjoint.py _flatten_eqs returns None for mixed bodies; natural call sites main qsearch.py:625 pure-eq path, :812 _joint_witnesses wrapper, :884 _qjoint_tuples wrapper). _joint_witnesses(original) returns first-polys lists that do not equal any cert tuple.",
+   "equality_projection_EXTRA_NOT_NATURAL": {
+    "sn-07": "equalities-only group 2 is exactly the cert tuple (1+2a-b, -2-a+b, 1). This equality-projection route is NOT invoked by the natural entry (mixed-body gate above); listed as a potential old-method alternative under an extra projection step, not counted as a natural-entry proof.",
+    "sn-11": "equalities-only group 3 is (x=a-2b, y=b), which satisfies the original constraints under given (direct substitution); candidate analysis only, not counted as proof, not invoked naturally.",
+    "sn-16": "no equality-projection group equals cert; stronger support for generation outside checked generators",
+    "sn-20": "no equality-projection group equals cert; stronger support for generation outside checked generators",
+    "scope": "checked generators only: witness_candidates layer pools, original _joint_witnesses, original mixed-body _qjoint_tuples, equality-only projection. No claim that no other mathematical solution or other generator exists."
+   },
+   "fixed_ablation_caveat": "constructive_ablation (joint=false) attempts=12 on each target: it fixes only the first outer tuple (from _joint_witnesses) and varies inner pool candidates (trace). Its failure alone does not exhaust all old-pool prefixes; the separate prefix walk above is the broader bounded check.",
+   "nontrivial_example": "sn-11 final atom refs {0,1,2} coeffs 1/3,2/3,1/3; #191 perturb delete/change/coeff all rejected for constructive atoms. This shows cert-level joint premise use, not old-pool reachability.",
+   "products": "local(products=false) and on(products=true) byte-identical certs, squares_used=0; products contribute 0 cases on N. Recommendation: retain controlled synthesis WITHOUT extra squares, and add a same-limit equality-projection control before any enablement; constructive prototype is NOT to be directly enabled (lead #211 decision).",
+   "ablation_abnormal": "constructive_ablation sn-19/sn-28 are abnormal exception-truncated UNKNOWNs (see preregistration_verification.all_abnormal_unknowns); frame-isolation fix required in prototype (construct qsearch _abl_frames prefix mutation across contexts; qconstruct raises; qsearch converts to UNKNOWN). Scores unchanged.",
+   "integrated_in_portfolio": false,
+   "note": "standalone prototype arm in this batch, not part of portfolio on; do not add its 4 to portfolio score"
+  },
+  "conflict": {
+   "sn-04": {
+    "used_conditions": [
+     0,
+     1,
+     3,
+     4
+    ],
+    "joint_used": true,
+    "squares_used": [],
+    "stage": "linear",
+    "env": {
+     "a": "6",
+     "b": "6"
+    },
+    "certificate_sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a"
+   },
+   "sn-29": {
+    "used_conditions": [
+     0,
+     1,
+     2
+    ],
+    "joint_used": true,
+    "squares_used": [
+     {
+      "d": "1"
+     },
+     {
+      "": "-1",
+      "c": "1"
+     }
+    ],
+    "stage": "squares",
+    "env": {
+     "a": "6",
+     "b": "1"
+    },
+    "certificate_sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb"
+   },
+   "env_check": "both envs satisfy given in natural domain; qcheck replay verifies full tree",
+   "old_coverage_bounded": {
+    "legacy_natural_pool": "main _counterexample natural pool is [0,1,2,3] (qsearch.py:1942), never reaches a=6",
+    "quantified_refutation_gate": "main _quantified_refutation skips params>1 (qsearch.py:1854-1856); both cases have 2 params, so that route is inapplicable despite its wider pool",
+    "single_condition_reach": "no_conflict_joint/ablation reach the SAME first env and SAME first tool_pool_sequence as on for both cases (frozen stats; reviewer check asserts equality), attempt linear (sn-04) / linear+squares pool (sn-29) components, then exhaust pivot_budget at pivots=512. Joint failure is thus a bounded-attempt (512 pivots, specific env/tool order) statement, NOT mathematical minimality or proof that no single-condition search could succeed with other limits/order."
+   },
+   "cut_deletion_partitioned": "#211 targeted cert replay (method from #210 check.py): delete i-th cut + pop i-th term + renumber refs, replay with main qcheck(qrep=False): sn-04 4/4 rejected, sn-29 3/3 rejected ('该组合没有推出矛盾'). Single-term deletion without cut deletion remains accepted via qcheck gamma pairing (main qcheck.py:509-517); that acceptance is neither falsity nor uselessness. Support: retain joint conflict and ablatable squares as experiment arms, not a minimality theorem.",
+   "search_ablations_frozen": "no_conflict_joint/ablation pivot_budget on both; no_conflict UNKNOWN both; no_conflict_squares retains sn-04 linear, loses sn-29 squares stage - squares necessity is per-case bounded evidence (search ablation + delete_square rejected 2/2 in #191 perturb + cut trials), not uniform",
+   "independent_vs_integrated": "conflict_on/on/no_project byte-identical certs per case; conflict stats identical except portfolio main-search candidates. Portfolio qconflict differs from conflict-v1 only by deadline rechecks + meta fields (offline diff). Integration consistency stands; attribution scope is narrowed as above."
+  },
+  "scheduling_project": {
+   "gain_on_N": 0,
+   "loss_on_N": 0,
+   "project_totals_portfolio_on": {
+    "started": 150,
+    "rejected": 11,
+    "passed": 138,
+    "nodes": 150,
+    "reasons": {
+     "ground_const_false": 11
+    },
+    "rejects_by_case": {
+     "sn-12": 11
+    },
+    "reject_substitution_note": "trace (#210 partitioned): all 11 rejects on sn-12 with (a,b)=(2,1) substituted, each a ground false constant; sn-08 has one additional billed interruption (interrupted at nodes 258)"
+   },
+   "discovery_final_used_total_all_portfolio_arms": 0,
+   "on_vs_no_project_frozen": {
+    "nodes_on": 8344,
+    "nodes_no_project": 8202,
+    "nodes_diff": 142,
+    "candidates_on": 2006,
+    "candidates_no_project": 2023,
+    "candidates_diff": -17,
+    "total_elapsed_s_on": 7.266,
+    "total_elapsed_s_no_project": 6.83
+   },
+   "interpretation": "project changes accounting (nodes/candidates/time) but adds/loses 0 cases on N. The proved baseline for the discovery/project path is empty on N, so 'lossless' cannot be proved from this batch; retain project only as an experiment switch. Count savings alone are not a new lemma.",
+   "no_conflict_vs_schedule_v1": "#210 partitioned overlay evidence: sequentially overlaying the three patches yields 10 descent files byte-identical to portfolio counterparts (hash-compared #211); qproject.py byte-identical and qsearch project lines match except one comment punctuation (checked #191). In no_conflict the conflict entry is omitted, so reachable execution matches old schedule search path. It is still NOT a separately measured schedule-v1 arm in this batch; report 0/30 separately, never merge."
+  },
+  "discovery_previous": {
+   "gain_on_N": 0,
+   "note": "previous (discovery v1) and portfolio off/default all 0/30; previous vs no_project nodes/candidates are identical per case on all 30 (status differs only where portfolio conflict fires), confirming the shared base search accounting"
+  }
+ },
+ "diagnosis_summary": {
+  "file": "results/directions/trials/n/diagnosis.json",
+  "certificate_replay": "15/15 cert records qcheck(qrep=False)=True in own tree and main tree (and proofcheck no-exception in both); 6 unique certificate contents",
+  "original_repeat1_all_arms_on_targets": {
+   "n": 84,
+   "by_status": {
+    "unknown": 69,
+    "disproved": 7,
+    "proved": 8
+   }
+  },
+  "original_repeat2_solving_only": {
+   "n": 15,
+   "by_status": {
+    "disproved": 7,
+    "proved": 8
+   }
+  },
+  "note_repeat": "repeat1 reproduces exactly the frozen solving pattern on the 6 targets (15 solving arm-case combos solved, other 69 arm-case combos unknown); repeat2 solves all 15 again; every successful search certificate re-verified same-tree qcheck=True",
+  "variants_by_role_status": {
+   "('rename', 'solving', 'disproved')": 7,
+   "('rename', 'control_no_gain_expected', 'unknown')": 18,
+   "('reorder_given', 'solving', 'disproved')": 7,
+   "('reorder_given', 'control_no_gain_expected', 'unknown')": 18,
+   "('scale_x2', 'solving', 'disproved')": 7,
+   "('scale_x2', 'control_no_gain_expected', 'unknown')": 18,
+   "('rename', 'solving', 'proved')": 8,
+   "('reorder_given', 'solving', 'proved')": 8,
+   "('scale_x2', 'solving', 'unknown')": 2,
+   "('scale_x2', 'solving', 'proved')": 6
+  },
+  "variant_caveat": "rename and reorder preserve all 15 solving combos; atom x2 scaling preserves 13/15 — constructive sn-07 fails scaling in both local and on (attempts=4, 0 successes) while all controls also unknown. This is a robustness limitation recorded verbatim; it does not deduct the formal original-problem score (original+rename+reorder succeed twice).",
+  "perturb": "constructive delete_term rejected for all terms (11 atoms); conflict change_ref rejected all, delete_term accepted all (context re-matching caveat above), delete_square rejected 2/2 for sn-29",
+  "search_calls": {
+   "perturb_verify_calls": 71,
+   "pools_joint_witnesses": 12,
+   "pools_qjoint_tuples": 12,
+   "pools_witness_candidates": 20,
+   "verify_worker_calls": 103,
+   "worker_contexts_calls": 1,
+   "worker_perturb_calls": 6,
+   "worker_pools_calls": 2,
+   "worker_search_calls": 198
+  },
+  "pools_superseded_211": "counterfactual_pool_membership per-layer joint/qjoint fields are superseded by errata_211_partitioned.corrected_pool_analysis_211; witness_candidates membership stands. Targeted #211 run: fixed workers on 4 constructive cases only (contexts replay + pools enumeration, no prove search), plus conflict cut-deletion cert replay (no search). No full rerun.",
+  "abnormal_unknowns_pointer": "constructive_ablation sn-19/sn-28 exception-truncated UNKNOWNs disclosed in preregistration_verification.all_abnormal_unknowns; not normal exhaustion"
+ },
+ "limitations": [
+  "N is a single sealed batch of 30 multi-parameter existence problems in 8 named clusters with documented cross-cluster overlap/redundancy (sealed manifest limitations; anonymous audit agrees); solved cases are all layer 1 except sn-29 layer 2, so no claim about layer-3 or general difficulty",
+  "constructive 4 cases share ONE joint affine synthesis mechanism (different clusters M1/M3, different domains integer/real) — counting them as 4 independent mechanisms would overstate; likewise 6 solved problems = 2 mechanisms, of which only joint conflict is integrated in portfolio",
+  "all UNKNOWN results are bounded by the frozen internal budgets (quantifier/witness) at 5s wall; they are not disproofs and not evidence of unprovability",
+  "diagnostic reruns are not formal scores and used no extra time budget per search (5s each, same kwargs); variant/perturb/pool observations do not change any arm's formal count",
+  "certificates are elementary qcheck trees (exists_intro/and_intro/atom combination; conflict not_intro/exists_elim/cut) verified with qrep=False; no qrep_experiment, no lemma bank, no hints were passed to search",
+  "K batch contains a similar sum/order problem (reviewer finding); A-K/M character signatures show no collisions, but small-sample same-source generation does not support extrapolating mechanism independence from signature non-collision",
+  "constructive attribution narrowed in #211: sn-07/sn-11 have equality-projection potential alternatives (extra step, not natural entry); sn-16/sn-20 support generation outside CHECKED generators only; prototype not to be directly enabled, controlled no-extra-squares synthesis + same-limit projection control is the proposed next step"
+ ],
+ "conclusion": "On frozen N protocol (14 arms, 30 cases, 5s, qrep=False): default 0, previous 0, constructive off/ablation 0, constructive local/on 4 correct PROVED, conflict_on 2 correct DISPROVED, portfolio off/ablation/no_conflict/no_conflict_joint 0, no_conflict_squares 1, no_project/on 2; wrong claims 0 in every arm. Gains: (a) standalone constructive joint synthesis - 1 mechanism, sn-16/sn-20 stronger out-of-checked-generator support, sn-07/sn-11 have non-natural equality-projection alternatives, prototype not integrated and not to be directly enabled; (b) joint conflict - independent and integrated certs identical, joint/square necessity is bounded-attempt evidence (512 pivots / cut trials), not minimality. Scheduling/project adds 0 cases on N (empty proved baseline, keep switch only). Two constructive_ablation UNKNOWNs are abnormal exception-truncated records, disclosed, scores unchanged."
+}

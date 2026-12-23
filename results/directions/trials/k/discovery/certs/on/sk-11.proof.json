@@ -1,0 +1,249 @@
+{
+  "goal": "(a>=0 and a<=4 and s>=1 and s<=a+2) => exists x,y: x+y>=a+4 and x+y<=a+6 and y-x>=s and y-x<=a+3 and x>=1 and y<=a+5 and x<y",
+  "given": "a>=0\na<=4\ns>=1\ns<=a+2",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "imp_intro",
+      "proof": {
+        "rule": "cut",
+        "formula": {
+          "kind": "and",
+          "left": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "a": "1"
+              },
+              "op": ">=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "4",
+                "a": "-1"
+              },
+              "op": ">=",
+              "modulus": 0
+            }
+          },
+          "right": {
+            "kind": "atom",
+            "poly": {
+              "": "-1",
+              "s": "1"
+            },
+            "op": ">=",
+            "modulus": 0
+          }
+        },
+        "proof": {
+          "rule": "and_elim_left",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "and",
+              "left": {
+                "kind": "and",
+                "left": {
+                  "kind": "atom",
+                  "poly": {
+                    "a": "1"
+                  },
+                  "op": ">=",
+                  "modulus": 0
+                },
+                "right": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "4",
+                    "a": "-1"
+                  },
+                  "op": ">=",
+                  "modulus": 0
+                }
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "": "-1",
+                  "s": "1"
+                },
+                "op": ">=",
+                "modulus": 0
+              }
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "2",
+                "a": "1",
+                "s": "-1"
+              },
+              "op": ">=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "assumption",
+            "index": 4
+          }
+        },
+        "then": {
+          "rule": "cut",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "a": "1"
+              },
+              "op": ">=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "4",
+                "a": "-1"
+              },
+              "op": ">=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "and_elim_left",
+            "formula": {
+              "kind": "and",
+              "left": {
+                "kind": "and",
+                "left": {
+                  "kind": "atom",
+                  "poly": {
+                    "a": "1"
+                  },
+                  "op": ">=",
+                  "modulus": 0
+                },
+                "right": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "4",
+                    "a": "-1"
+                  },
+                  "op": ">=",
+                  "modulus": 0
+                }
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "": "-1",
+                  "s": "1"
+                },
+                "op": ">=",
+                "modulus": 0
+              }
+            },
+            "proof": {
+              "rule": "assumption",
+              "index": 5
+            }
+          },
+          "then": {
+            "rule": "exists_intro",
+            "witness": {
+              "": "1"
+            },
+            "proof": {
+              "rule": "exists_intro",
+              "witness": {
+                "": "4",
+                "a": "1"
+              },
+              "proof": {
+                "rule": "and_intro",
+                "left": {
+                  "rule": "and_intro",
+                  "left": {
+                    "rule": "and_intro",
+                    "left": {
+                      "rule": "and_intro",
+                      "left": {
+                        "rule": "and_intro",
+                        "left": {
+                          "rule": "and_intro",
+                          "left": {
+                            "rule": "atom",
+                            "evidence": {
+                              "method": "identity"
+                            }
+                          },
+                          "right": {
+                            "rule": "atom",
+                            "evidence": {
+                              "method": "identity"
+                            }
+                          }
+                        },
+                        "right": {
+                          "rule": "atom",
+                          "evidence": {
+                            "method": "combination",
+                            "terms": [
+                              {
+                                "ref": 3,
+                                "coeff": "1"
+                              }
+                            ],
+                            "squares": [],
+                            "offset": "1"
+                          }
+                        }
+                      },
+                      "right": {
+                        "rule": "atom",
+                        "evidence": {
+                          "method": "identity"
+                        }
+                      }
+                    },
+                    "right": {
+                      "rule": "atom",
+                      "evidence": {
+                        "method": "identity"
+                      }
+                    }
+                  },
+                  "right": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "identity"
+                    }
+                  }
+                },
+                "right": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "combination",
+                    "terms": [
+                      {
+                        "ref": 0,
+                        "coeff": "1"
+                      }
+                    ],
+                    "squares": [],
+                    "offset": "3"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

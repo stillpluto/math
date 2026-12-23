@@ -1,0 +1,182 @@
+--- a/descent/proofengine.py
++++ b/descent/proofengine.py
+@@ -317,0 +318,2 @@ class _Engine:
++            if not self._time_left():
++                return None
+@@ -318,0 +321,3 @@ class _Engine:
++            # 每次返回都查：已越时立即停，不再推进生成器构造下一乘子。
++            if not self._time_left():
++                return None
+@@ -328,0 +334 @@ class _Engine:
++        tick = 0
+@@ -329,0 +336,2 @@ class _Engine:
++            if not self._time_left():
++                return None
+@@ -332,0 +341,2 @@ class _Engine:
++                    if not self._time_left():
++                        return None
+@@ -336,0 +347,2 @@ class _Engine:
++                if not self._time_left():
++                    return None
+@@ -346,0 +359,3 @@ class _Engine:
++                        tick += 1
++                        if tick % 64 == 0 and not self._time_left():
++                            return None
+@@ -363,0 +379,2 @@ class _Engine:
++                if not self._time_left():
++                    return None
+--- /dev/null
++++ b/tests/test_circuit_deadline.py
+@@ -0,0 +1,152 @@
++import unittest
++from fractions import Fraction
++from unittest import mock
++
++import descent.proofengine as pe
++from descent.proofcheck import verify
++from descent.proofengine import _Engine, _initial_domains, prove_proposition
++from descent.statement import parse_problem
++
++
++class _FakeTime:
++    """可控单调时钟：now 可由测试在枚举中途翻转越过截止。"""
++
++    def __init__(self, now=0.0):
++        self.now = now
++        self.calls = 0
++
++    def monotonic(self):
++        self.calls += 1
++        return self.now
++
++
++class CircuitDeadlineTests(unittest.TestCase):
++    def test_between_multipliers_deadline_stops(self):
++        # 第一个乘子失败且其间已越时：不得再推进生成器构造下一乘子。
++        # 第一个乘子返回节点但构造期间已越时：迟到节点须丢弃。
++        for returns_node in (False, True):
++            with self.subTest(returns_node=returns_node):
++                fake = _FakeTime(now=1000.0)
++                engine = _Engine(1010.0)
++                calls = []
++                generations = []
++                original_multipliers = engine._multipliers
++
++                def counting_multipliers(poly_, domains_):
++                    for item in original_multipliers(poly_, domains_):
++                        generations.append(1)
++                        yield item
++
++                def stub(effective, variables, domains):
++                    calls.append(1)
++                    fake.now = 2000.0
++                    return {'rule': 'circuit', 'circuits': [], 'multiplier': None} \
++                        if returns_node else None
++
++                engine._multipliers = counting_multipliers
++                engine._circuit_on = stub
++                poly = {'aa': Fraction(1), 'bb': Fraction(1), 'ab': Fraction(-2)}
++                with mock.patch.object(pe, 'time', fake):
++                    result = engine._try_circuit(poly, {'a': 'nn', 'b': 'nn'})
++                self.assertIsNone(result)
++                self.assertEqual(len(calls), 1)
++                # 生成器每产出一个乘子即已构造其乘积；只应产出第一个。
++                self.assertEqual(len(generations), 1)
++
++    def test_deadline_inside_single_circuit_enumeration_stops_early(self):
++        fake = _FakeTime(now=0.0)
++        original_mono_of = pe._mono_of
++        original_product = pe.product
++        mono_calls = [0]
++        product_yields = [0]
++
++        def counting_mono_of(exp, variables):
++            mono_calls[0] += 1
++            if mono_calls[0] == 40:
++                fake.now = 100.0  # 枚举中途翻转：此时刚进入内层枚举不久
++            return original_mono_of(exp, variables)
++
++        def counting_product(*args):
++            for item in original_product(*args):
++                product_yields[0] += 1
++                yield item
++
++        # 自拟通用多项式（nn 域不跳奇偶）：负项指数 (12,12) 的单个负项在
++        # 一轮内有 (2*12+1)^2=625 个 beta 组合、169 个 alpha 组合，
++        # 每 beta 作 2 次单项构造，完整枚举仅第一项即 1250 次构造。
++        # 最内层每 64 个 beta 查截止，故翻转后应在约 63 个 beta（126 次
++        # 构造、65 次 product 产出）处中止；若移除该检查，须跑完第一项
++        # 的 1250 次构造才会被应用前检查截住，下方上界将明确失败。
++        poly = {'a' * 24: Fraction(1), 'b' * 24: Fraction(1),
++                'a' * 12 + 'b' * 12: Fraction(-2)}
++        engine = _Engine(10.0)
++        with mock.patch.object(pe, 'time', fake), \
++                mock.patch.object(pe, '_mono_of', counting_mono_of), \
++                mock.patch.object(pe, 'product', counting_product):
++            result = engine._circuit_on(
++                dict(poly), ['a', 'b'], {'a': 'nn', 'b': 'nn'})
++        self.assertIsNone(result)
++        self.assertGreaterEqual(mono_calls[0], 40)
++        self.assertLess(mono_calls[0], 600)
++        self.assertLess(product_yields[0], 300)
++
++    def test_late_circuit_success_is_discarded(self):
++        # 无负项且系数合格本应成功，但合格判定期间越时，迟到证据不得成功。
++        fake = _FakeTime(now=0.0)
++        original_coeff_ok = pe._coeff_ok
++
++        def expiring_coeff_ok(poly, domains):
++            fake.now = 100.0
++            return original_coeff_ok(poly, domains)
++
++        engine = _Engine(10.0)
++        with mock.patch.object(pe, 'time', fake), \
++                mock.patch.object(pe, '_coeff_ok', expiring_coeff_ok):
++            result = engine._circuit_on({'aa': Fraction(1)}, ['a'], {'a': 'nn'})
++        self.assertIsNone(result)
++
++    def test_circuit_success_via_leaf_entry_verified(self):
++        # 最小真实入口：公开入口的解析/初始域 + 叶策略 _try_circuit。
++        # 公开入口中同一乘子会先被 coeff 策略接受，故此处直达 circuit
++        # 策略并断言其真实返回节点，再用独立核验器重放原题。
++        # (a+b)(a^2-ab+b^2)=a^3+b^3 的有效多项式无负项，故可达的
++        # circuit 成功为乘子非空、电路列表为空的节点。
++        goal = 'a^2-a*b+b^2>=0'
++        domain = 'natural'
++        problem = parse_problem(goal, '', domain)
++        domains = _initial_domains(problem)
++        engine = _Engine(float('inf'))
++        node = engine._try_circuit(problem.goal.fact.p, domains)
++        self.assertIsNotNone(node)
++        self.assertEqual(node['rule'], 'circuit')
++        self.assertEqual(node['multiplier'],
++                         {'kind': 'sum_power', 'vars': ['a', 'b'], 'power': 1})
++        cert = {'goal': problem.goal.source,
++                'given': problem.header()['given'],
++                'domain': problem.domain, 'proof': node}
++        verify(goal, cert, '', domain)
++
++    def test_original_budget_paths_and_public_entry(self):
++        fake = _FakeTime(now=0.0)
++        with mock.patch.object(pe, 'time', fake):
++            self.assertTrue(_Engine(float('inf'))._time_left())
++
++        # 省略参数走原有缺省预算；显式合法有限预算与 inf 亦为原有支持路径。
++        omitted = prove_proposition('a^2+b^2>=2*a*b', '', 'real')
++        self.assertEqual(omitted['status'], 'proved')
++        verify('a^2+b^2>=2*a*b', omitted['certificate'], '', 'real')
++        for budget in (float('inf'), 10):
++            with self.subTest(time_budget=budget):
++                result = prove_proposition(
++                    'a^2+b^2>=2*a*b', '', 'real', time_budget=budget)
++                self.assertEqual(result['status'], 'proved')
++                verify('a^2+b^2>=2*a*b', result['certificate'], '', 'real')
++
++        # 截止即为起点时刻：单调时钟非减，后续检查恒已越时，回退 UNKNOWN。
++        result = prove_proposition('a^2+b^2>=2*a*b', '', 'real', time_budget=0)
++        self.assertEqual(result['status'], 'unknown')
++        self.assertIsNone(result['certificate'])
++
++
++if __name__ == '__main__':
++    unittest.main()

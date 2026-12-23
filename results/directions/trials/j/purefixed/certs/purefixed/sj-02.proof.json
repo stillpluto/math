@@ -1,0 +1,62 @@
+{
+  "goal": "x^2+2*x*y+2*y^2-2*y*z+2*z^2-2*x+2*y-10*z+14>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "": "1",
+                    "y": "1/2",
+                    "z": "-1/2"
+                  },
+                  "coeff": "2"
+                },
+                {
+                  "poly": {
+                    "": "1",
+                    "x": "-1",
+                    "y": "-1"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "": "1",
+                    "y": "1/14",
+                    "z": "-5/14"
+                  },
+                  "coeff": "98/9"
+                },
+                {
+                  "poly": {
+                    "": "1",
+                    "y": "2",
+                    "z": "-1"
+                  },
+                  "coeff": "1/9"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

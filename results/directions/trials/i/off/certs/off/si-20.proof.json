@@ -1,0 +1,13 @@
+{
+  "goal": "forall x, y, z: (x + y + z)^2 = x^2 + y^2 + z^2 + 2*x*y + 2*y*z",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-2",
+      "y": "-2",
+      "z": "-2"
+    }
+  }
+}

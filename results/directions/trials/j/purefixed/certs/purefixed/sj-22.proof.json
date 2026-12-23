@@ -1,0 +1,45 @@
+{
+  "goal": "13*x^2-4*x*y-6*x*z+10*y^2-12*y*z+5*z^2>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "x": "1",
+                    "y": "-1/2"
+                  },
+                  "coeff": "56/5"
+                },
+                {
+                  "poly": {
+                    "x": "1",
+                    "y": "2",
+                    "z": "-5/3"
+                  },
+                  "coeff": "9/5"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,794 @@
+{
+  "batch": "i",
+  "kind": "独立正式测量 I（discovery 分量，4 组）",
+  "created_utc": "2026-12-23T12:01:25.424330+00:00",
+  "authorization": {
+    "cases_path": "/Users/pluto/math-dirpool/benchmarks/dir_sealed_i.json",
+    "cases_sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586",
+    "problems_sha256": "b50a6d5e92c552229925571b459272d7df2756d9e9423150906ef4c16d324e7f",
+    "benchmark_sha256": "5bbc69db11d633c7fefd4087cc244e8e4087d6a54f35574cfdd45d6b07251594",
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "baseline_main": "/Users/pluto/math",
+    "baseline_main_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+    "candidate_tree": "/Users/pluto/math-discovery",
+    "candidate_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae"
+  },
+  "protocol": {
+    "time_budget_s": 5,
+    "component": "discovery",
+    "qrep": false,
+    "selection": "single run per case; strictly serial; no best-of; no repeats; no hints or lemma libraries passed",
+    "verify": "independent subprocess descent.qcheck.verify(..., qrep=False) per claimed certificate",
+    "note": "main 对照树在预注册后仅改 RESEARCH.md，按当前 8e7ebda 记录；候选源码树为 bb901e2。"
+  },
+  "groups": [
+    {
+      "name": "default",
+      "mode": "default",
+      "component": "discovery",
+      "discovery_param": "not_passed",
+      "worktree": "/Users/pluto/math",
+      "head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "descent_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirpool/benchmarks/dir_sealed_i.json --expect-input-sha256 7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586 --worktree /Users/pluto/math --time-budget 5 --component discovery --mode default --out results/directions/trials/i/default",
+      "exit_code": 0,
+      "n_entries": 40,
+      "n_valid": 40,
+      "counts": {
+        "default": {
+          "UNKNOWN": 25,
+          "PROVED": 9,
+          "DISPROVED": 6
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 5.177,
+      "substatus_counts": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 25,
+        "prove+qcheck_verify_qrepFalse": 9,
+        "prove+qcheck_verify_qrepFalse_counterexample": 6
+      },
+      "n_certificates": 15,
+      "certificates_match_recorded": true,
+      "certificates": [
+        {
+          "case_id": "si-06",
+          "status": "PROVED",
+          "path": "certs/default/si-06.proof.json",
+          "sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "recorded_sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-08",
+          "status": "PROVED",
+          "path": "certs/default/si-08.proof.json",
+          "sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "recorded_sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-10",
+          "status": "DISPROVED",
+          "path": "certs/default/si-10.proof.json",
+          "sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "recorded_sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-11",
+          "status": "PROVED",
+          "path": "certs/default/si-11.proof.json",
+          "sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "recorded_sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-13",
+          "status": "DISPROVED",
+          "path": "certs/default/si-13.proof.json",
+          "sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "recorded_sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-16",
+          "status": "PROVED",
+          "path": "certs/default/si-16.proof.json",
+          "sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "recorded_sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-21",
+          "status": "PROVED",
+          "path": "certs/default/si-21.proof.json",
+          "sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "recorded_sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-23",
+          "status": "PROVED",
+          "path": "certs/default/si-23.proof.json",
+          "sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "recorded_sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-24",
+          "status": "DISPROVED",
+          "path": "certs/default/si-24.proof.json",
+          "sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "recorded_sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-25",
+          "status": "PROVED",
+          "path": "certs/default/si-25.proof.json",
+          "sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "recorded_sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-31",
+          "status": "PROVED",
+          "path": "certs/default/si-31.proof.json",
+          "sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "recorded_sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-34",
+          "status": "DISPROVED",
+          "path": "certs/default/si-34.proof.json",
+          "sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "recorded_sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-35",
+          "status": "DISPROVED",
+          "path": "certs/default/si-35.proof.json",
+          "sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "recorded_sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-36",
+          "status": "DISPROVED",
+          "path": "certs/default/si-36.proof.json",
+          "sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "recorded_sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-38",
+          "status": "PROVED",
+          "path": "certs/default/si-38.proof.json",
+          "sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "recorded_sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        }
+      ],
+      "summary_path": "results/directions/trials/i/default/summary.json"
+    },
+    {
+      "name": "off",
+      "mode": "off",
+      "component": "discovery",
+      "discovery_param": {
+        "discovery": false
+      },
+      "worktree": "/Users/pluto/math-discovery",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "descent_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirpool/benchmarks/dir_sealed_i.json --expect-input-sha256 7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586 --worktree /Users/pluto/math-discovery --time-budget 5 --component discovery --mode off --out results/directions/trials/i/off",
+      "exit_code": 0,
+      "n_entries": 40,
+      "n_valid": 40,
+      "counts": {
+        "off": {
+          "UNKNOWN": 23,
+          "PROVED": 9,
+          "DISPROVED": 8
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 7.878,
+      "substatus_counts": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 23,
+        "prove+qcheck_verify_qrepFalse": 9,
+        "prove+qcheck_verify_qrepFalse_counterexample": 8
+      },
+      "n_certificates": 17,
+      "certificates_match_recorded": true,
+      "certificates": [
+        {
+          "case_id": "si-06",
+          "status": "PROVED",
+          "path": "certs/off/si-06.proof.json",
+          "sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "recorded_sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-08",
+          "status": "PROVED",
+          "path": "certs/off/si-08.proof.json",
+          "sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "recorded_sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-09",
+          "status": "DISPROVED",
+          "path": "certs/off/si-09.proof.json",
+          "sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "recorded_sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-10",
+          "status": "DISPROVED",
+          "path": "certs/off/si-10.proof.json",
+          "sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "recorded_sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-11",
+          "status": "PROVED",
+          "path": "certs/off/si-11.proof.json",
+          "sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "recorded_sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-13",
+          "status": "DISPROVED",
+          "path": "certs/off/si-13.proof.json",
+          "sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "recorded_sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-16",
+          "status": "PROVED",
+          "path": "certs/off/si-16.proof.json",
+          "sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "recorded_sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-20",
+          "status": "DISPROVED",
+          "path": "certs/off/si-20.proof.json",
+          "sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "recorded_sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-21",
+          "status": "PROVED",
+          "path": "certs/off/si-21.proof.json",
+          "sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "recorded_sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-23",
+          "status": "PROVED",
+          "path": "certs/off/si-23.proof.json",
+          "sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "recorded_sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-24",
+          "status": "DISPROVED",
+          "path": "certs/off/si-24.proof.json",
+          "sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "recorded_sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-25",
+          "status": "PROVED",
+          "path": "certs/off/si-25.proof.json",
+          "sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "recorded_sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-31",
+          "status": "PROVED",
+          "path": "certs/off/si-31.proof.json",
+          "sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "recorded_sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-34",
+          "status": "DISPROVED",
+          "path": "certs/off/si-34.proof.json",
+          "sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "recorded_sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-35",
+          "status": "DISPROVED",
+          "path": "certs/off/si-35.proof.json",
+          "sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "recorded_sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-36",
+          "status": "DISPROVED",
+          "path": "certs/off/si-36.proof.json",
+          "sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "recorded_sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-38",
+          "status": "PROVED",
+          "path": "certs/off/si-38.proof.json",
+          "sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "recorded_sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        }
+      ],
+      "summary_path": "results/directions/trials/i/off/summary.json"
+    },
+    {
+      "name": "ablation",
+      "mode": "ablation",
+      "component": "discovery",
+      "discovery_param": {
+        "discovery": true,
+        "discovery_compose": false
+      },
+      "worktree": "/Users/pluto/math-discovery",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "descent_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirpool/benchmarks/dir_sealed_i.json --expect-input-sha256 7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586 --worktree /Users/pluto/math-discovery --time-budget 5 --component discovery --mode ablation --out results/directions/trials/i/ablation",
+      "exit_code": 0,
+      "n_entries": 40,
+      "n_valid": 40,
+      "counts": {
+        "ablation": {
+          "UNKNOWN": 20,
+          "PROVED": 12,
+          "DISPROVED": 8
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 4.874,
+      "substatus_counts": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 20,
+        "prove+qcheck_verify_qrepFalse": 12,
+        "prove+qcheck_verify_qrepFalse_counterexample": 8
+      },
+      "n_certificates": 20,
+      "certificates_match_recorded": true,
+      "certificates": [
+        {
+          "case_id": "si-02",
+          "status": "PROVED",
+          "path": "certs/ablation/si-02.proof.json",
+          "sha256": "66dfb8d3172632b4f29a17847026a85828fc86d01ff807a1b2c58bdcfa0cd865",
+          "recorded_sha256": "66dfb8d3172632b4f29a17847026a85828fc86d01ff807a1b2c58bdcfa0cd865",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-06",
+          "status": "PROVED",
+          "path": "certs/ablation/si-06.proof.json",
+          "sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "recorded_sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-08",
+          "status": "PROVED",
+          "path": "certs/ablation/si-08.proof.json",
+          "sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "recorded_sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-09",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-09.proof.json",
+          "sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "recorded_sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-10",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-10.proof.json",
+          "sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "recorded_sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-11",
+          "status": "PROVED",
+          "path": "certs/ablation/si-11.proof.json",
+          "sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "recorded_sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-13",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-13.proof.json",
+          "sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "recorded_sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-16",
+          "status": "PROVED",
+          "path": "certs/ablation/si-16.proof.json",
+          "sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "recorded_sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-20",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-20.proof.json",
+          "sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "recorded_sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-21",
+          "status": "PROVED",
+          "path": "certs/ablation/si-21.proof.json",
+          "sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "recorded_sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-23",
+          "status": "PROVED",
+          "path": "certs/ablation/si-23.proof.json",
+          "sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "recorded_sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-24",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-24.proof.json",
+          "sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "recorded_sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-25",
+          "status": "PROVED",
+          "path": "certs/ablation/si-25.proof.json",
+          "sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "recorded_sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-29",
+          "status": "PROVED",
+          "path": "certs/ablation/si-29.proof.json",
+          "sha256": "4c3f511fdaf609e512cf77f46daeb94b9b3e07a2b10ba77818a117419e79e836",
+          "recorded_sha256": "4c3f511fdaf609e512cf77f46daeb94b9b3e07a2b10ba77818a117419e79e836",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-31",
+          "status": "PROVED",
+          "path": "certs/ablation/si-31.proof.json",
+          "sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "recorded_sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-34",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-34.proof.json",
+          "sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "recorded_sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-35",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-35.proof.json",
+          "sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "recorded_sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-36",
+          "status": "DISPROVED",
+          "path": "certs/ablation/si-36.proof.json",
+          "sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "recorded_sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-37",
+          "status": "PROVED",
+          "path": "certs/ablation/si-37.proof.json",
+          "sha256": "2104804179081ac77ac121e1a2f017c2506d1cab03b0a1ef11301d291fac3ecb",
+          "recorded_sha256": "2104804179081ac77ac121e1a2f017c2506d1cab03b0a1ef11301d291fac3ecb",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-38",
+          "status": "PROVED",
+          "path": "certs/ablation/si-38.proof.json",
+          "sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "recorded_sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        }
+      ],
+      "summary_path": "results/directions/trials/i/ablation/summary.json"
+    },
+    {
+      "name": "on",
+      "mode": "on",
+      "component": "discovery",
+      "discovery_param": {
+        "discovery": true,
+        "discovery_compose": true
+      },
+      "worktree": "/Users/pluto/math-discovery",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "descent_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirpool/benchmarks/dir_sealed_i.json --expect-input-sha256 7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586 --worktree /Users/pluto/math-discovery --time-budget 5 --component discovery --mode on --out results/directions/trials/i/on",
+      "exit_code": 0,
+      "n_entries": 40,
+      "n_valid": 40,
+      "counts": {
+        "on": {
+          "UNKNOWN": 13,
+          "PROVED": 19,
+          "DISPROVED": 8
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 6.086,
+      "substatus_counts": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 13,
+        "prove+qcheck_verify_qrepFalse": 19,
+        "prove+qcheck_verify_qrepFalse_counterexample": 8
+      },
+      "n_certificates": 27,
+      "certificates_match_recorded": true,
+      "certificates": [
+        {
+          "case_id": "si-02",
+          "status": "PROVED",
+          "path": "certs/on/si-02.proof.json",
+          "sha256": "66dfb8d3172632b4f29a17847026a85828fc86d01ff807a1b2c58bdcfa0cd865",
+          "recorded_sha256": "66dfb8d3172632b4f29a17847026a85828fc86d01ff807a1b2c58bdcfa0cd865",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-04",
+          "status": "PROVED",
+          "path": "certs/on/si-04.proof.json",
+          "sha256": "996bdf834102406010b3fa14c36ee06b29c8cd560d4adfcdf56ade19a2608d01",
+          "recorded_sha256": "996bdf834102406010b3fa14c36ee06b29c8cd560d4adfcdf56ade19a2608d01",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-05",
+          "status": "PROVED",
+          "path": "certs/on/si-05.proof.json",
+          "sha256": "c316bef1f408ad22d43cc4fbf25996a7cb71bcfdadf68acdf43d3bf92688285d",
+          "recorded_sha256": "c316bef1f408ad22d43cc4fbf25996a7cb71bcfdadf68acdf43d3bf92688285d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-06",
+          "status": "PROVED",
+          "path": "certs/on/si-06.proof.json",
+          "sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "recorded_sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-07",
+          "status": "PROVED",
+          "path": "certs/on/si-07.proof.json",
+          "sha256": "37353aaa2d0f6861c31bd60cbcf5091f8fe3697d90eb585e3656d10acef29ce0",
+          "recorded_sha256": "37353aaa2d0f6861c31bd60cbcf5091f8fe3697d90eb585e3656d10acef29ce0",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-08",
+          "status": "PROVED",
+          "path": "certs/on/si-08.proof.json",
+          "sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "recorded_sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-09",
+          "status": "DISPROVED",
+          "path": "certs/on/si-09.proof.json",
+          "sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "recorded_sha256": "f861cfa7b41129a140badb54d3a513b85a0d1a9564e141f6e4063ea940337d12",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-10",
+          "status": "DISPROVED",
+          "path": "certs/on/si-10.proof.json",
+          "sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "recorded_sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-11",
+          "status": "PROVED",
+          "path": "certs/on/si-11.proof.json",
+          "sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "recorded_sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-13",
+          "status": "DISPROVED",
+          "path": "certs/on/si-13.proof.json",
+          "sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "recorded_sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-15",
+          "status": "PROVED",
+          "path": "certs/on/si-15.proof.json",
+          "sha256": "62ff92ea340cd705d3dd9948ef7938fc0fd8174f28abbb678f2789e29b1927ca",
+          "recorded_sha256": "62ff92ea340cd705d3dd9948ef7938fc0fd8174f28abbb678f2789e29b1927ca",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-16",
+          "status": "PROVED",
+          "path": "certs/on/si-16.proof.json",
+          "sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "recorded_sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-18",
+          "status": "PROVED",
+          "path": "certs/on/si-18.proof.json",
+          "sha256": "fb30b18495956f592af9f4f13558f84f9812e17e4683a6f00dad824f05d83fea",
+          "recorded_sha256": "fb30b18495956f592af9f4f13558f84f9812e17e4683a6f00dad824f05d83fea",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-20",
+          "status": "DISPROVED",
+          "path": "certs/on/si-20.proof.json",
+          "sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "recorded_sha256": "9bccb2e99aa7608e9421a40d200e3ab0f6699a22072bc03c9b67172adbb43d53",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-21",
+          "status": "PROVED",
+          "path": "certs/on/si-21.proof.json",
+          "sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "recorded_sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-23",
+          "status": "PROVED",
+          "path": "certs/on/si-23.proof.json",
+          "sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "recorded_sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-24",
+          "status": "DISPROVED",
+          "path": "certs/on/si-24.proof.json",
+          "sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "recorded_sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-25",
+          "status": "PROVED",
+          "path": "certs/on/si-25.proof.json",
+          "sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "recorded_sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-28",
+          "status": "PROVED",
+          "path": "certs/on/si-28.proof.json",
+          "sha256": "6cbb05187518bea79958e92c8342b29f5fd41fbc922b265f11b3083ad7a8e66f",
+          "recorded_sha256": "6cbb05187518bea79958e92c8342b29f5fd41fbc922b265f11b3083ad7a8e66f",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-29",
+          "status": "PROVED",
+          "path": "certs/on/si-29.proof.json",
+          "sha256": "4c3f511fdaf609e512cf77f46daeb94b9b3e07a2b10ba77818a117419e79e836",
+          "recorded_sha256": "4c3f511fdaf609e512cf77f46daeb94b9b3e07a2b10ba77818a117419e79e836",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-31",
+          "status": "PROVED",
+          "path": "certs/on/si-31.proof.json",
+          "sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "recorded_sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-34",
+          "status": "DISPROVED",
+          "path": "certs/on/si-34.proof.json",
+          "sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "recorded_sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-35",
+          "status": "DISPROVED",
+          "path": "certs/on/si-35.proof.json",
+          "sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "recorded_sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-36",
+          "status": "DISPROVED",
+          "path": "certs/on/si-36.proof.json",
+          "sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "recorded_sha256": "de0d737596fbf1bae06957ebb5cde3fdc7e92505c2eddce47ffe96cb4b78474d",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "si-37",
+          "status": "PROVED",
+          "path": "certs/on/si-37.proof.json",
+          "sha256": "2104804179081ac77ac121e1a2f017c2506d1cab03b0a1ef11301d291fac3ecb",
+          "recorded_sha256": "2104804179081ac77ac121e1a2f017c2506d1cab03b0a1ef11301d291fac3ecb",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-38",
+          "status": "PROVED",
+          "path": "certs/on/si-38.proof.json",
+          "sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "recorded_sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "si-40",
+          "status": "PROVED",
+          "path": "certs/on/si-40.proof.json",
+          "sha256": "934fef1c9a10b767792c3805bc7ce93e4ff123f98fb5a124ea6d8f9dc0f6b665",
+          "recorded_sha256": "934fef1c9a10b767792c3805bc7ce93e4ff123f98fb5a124ea6d8f9dc0f6b665",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        }
+      ],
+      "summary_path": "results/directions/trials/i/on/summary.json"
+    }
+  ]
+}

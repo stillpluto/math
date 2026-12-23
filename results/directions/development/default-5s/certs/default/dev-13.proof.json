@@ -1,0 +1,11 @@
+{
+  "goal": "forall x: x>=x^2",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-2"
+    }
+  }
+}

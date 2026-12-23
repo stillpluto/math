@@ -1,0 +1,232 @@
+[
+  {
+    "case_id": "sm-01",
+    "goal": "((y = x) and (y - x = 0)) or ((y > x) and (y - x >= x))",
+    "given": [
+      "x|y"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-02",
+    "goal": "forall x, y: (x^2 + y^2 >= 2*x*y + 1) or (x^2 + y^2 <= 2*x*y - 1)",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-03",
+    "goal": "forall y: ((y >= x) => (((2|y) and (2|y^2) and (y^2 >= x*y)) or ((!(2|y)) and (!(2|y^2)) and (y^2 >= x*y))))",
+    "given": [
+      "x >= 2"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-04",
+    "goal": "forall x, y: ((x >= y) and (x^2 <= y^2)) or ((y > x) and (y^2 <= x^2))",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sm-05",
+    "goal": "((x >= y) and (2*(x^2 + y^2) >= 1)) or ((y > x) and (2*(x^2 + y^2) >= 1))",
+    "given": [
+      "x >= 0",
+      "y >= 0",
+      "x + y >= 1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-06",
+    "goal": "forall x, y: (((x >= y) and (x >= 0)) => (((x >= a) and (x^2 >= a*x)) or ((x < a) and (x^2 <= a*x))))",
+    "given": [
+      "a >= 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-07",
+    "goal": "forall x, y, z: ((x + y + z >= 0) and (x^3 + y^3 + z^3 >= 3*x*y*z)) or ((x + y + z < 0) and (x^3 + y^3 + z^3 <= 3*x*y*z))",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-08",
+    "goal": "forall x: ((x >= 1) and (x^2 >= x)) or ((x >= 0) and (x < 1) and (x^2 <= x)) or ((x < 0) and (x^2 >= x))",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-09",
+    "goal": "((3|x) and (3|y) and (6|(x+y))) or ((3|x) and (!(3|y)) and (2|(x+y)) and (!(6|(x+y)))) or ((!(3|x)) and (3|y) and (2|(x+y)) and (!(6|(x+y)))) or ((!(3|x)) and (!(3|y)) and (2|(x+y)))",
+    "given": [
+      "2|x",
+      "2|y"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sm-10",
+    "goal": "((3|x) and (!(2|x^2))) or ((!(3|x)) and (!(2|x)))",
+    "given": [
+      "2|x"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sm-11",
+    "goal": "forall x, y: ((3|(x+y)) and (3|(x^3+y^3))) or ((3|(x+y-1)) and (3|(x^3+y^3-1))) or ((3|(x+y-2)) and (3|(x^3+y^3-2)))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sm-12",
+    "goal": "((x >= y) and (x*y >= x + y)) or ((y > x) and (x*y >= x + y))",
+    "given": [
+      "x >= 2",
+      "y >= 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-13",
+    "goal": "((4|x) and (8|x^2)) or ((!(4|x)) and (4|x^2) and (!(8|x^2)))",
+    "given": [
+      "2|x"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sm-14",
+    "goal": "((y = x) and (y - x >= x)) or ((y > x) and (y = x))",
+    "given": [
+      "x|y"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-15",
+    "goal": "((x > 0) and (y > 0) and (x^2 + y^2 >= 2)) or ((x < 0) and (y < 0) and (x^2 + y^2 >= 2))",
+    "given": [
+      "x*y >= 1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-16",
+    "goal": "forall x, y: (x^2 + y^2 >= x*y) or (x^2 + y^2 <= x*y)",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-17",
+    "goal": "forall t: ((t >= a) => (((t >= b) and (t^2 <= b*t)) or ((t < b) and (t^2 >= b*t))))",
+    "given": [
+      "a >= 2",
+      "b >= 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-18",
+    "goal": "forall x: ((2|x) and (!(2|x^2))) or ((!(2|x)) and (2|x^2))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sm-19",
+    "goal": "forall t: ((t >= 0) => (((t >= a) and (t^2 >= a*t)) or ((t >= b) and (t < a) and (t^2 >= b*t)) or ((t >= c) and (t < b) and (t^2 >= c*t)) or ((t < c) and (t^2 <= c*t))))",
+    "given": [
+      "a >= b",
+      "b >= c",
+      "c >= 0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-20",
+    "goal": "forall x, y: ((2|x) and (2|y) and (4|(x^2+y^2))) or ((2|x) and (!(2|y)) and (4|(x^2+y^2-1))) or ((!(2|x)) and (2|y) and (4|(x^2+y^2-1))) or ((!(2|x)) and (!(2|y)) and (8|(x^2+y^2-2)))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sm-21",
+    "goal": "forall t: ((t >= x) => (((t >= y) and (t^2 >= y*t)) or ((t >= x) and (t < y) and (t^2 <= y*t))))",
+    "given": [
+      "y = x^2",
+      "x >= 1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-22",
+    "goal": "forall t: ((t >= x) => (((t >= 5) and (t^2 >= 5*t)) or ((t >= x) and (t < 5) and (t^2 >= x*t))))",
+    "given": [
+      "x >= 2",
+      "x <= 5"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-23",
+    "goal": "forall x, y, z: ((x >= y) and (x >= z) and (x^2 + y^2 + z^2 >= x*y + y*z + z*x)) or ((y >= x) and (y >= z) and (x^2 + y^2 + z^2 >= x*y + y*z + z*x)) or ((z >= x) and (z >= y) and (x^2 + y^2 + z^2 >= x*y + y*z + z*x))",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-24",
+    "goal": "forall t: ((t|x) => (((t|y) and (t = 1)) or ((!(t|y)) and (t <= x))))",
+    "given": [
+      "gcd(x,y)=1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-25",
+    "goal": "forall n: (((2|n) and (3|n)) => (((3|m) and (6|(m+n))) or ((!(3|m)) and (!(2|(m+n))))))",
+    "given": [
+      "2|m"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sm-26",
+    "goal": "forall x, y: ((2|x) and (2|y) and (2|(x+y))) or ((2|x) and (!(2|y)) and (!(2|(x+y)))) or ((!(2|x)) and (2|y) and (!(2|(x+y)))) or ((!(2|x)) and (!(2|y)) and (2|(x+y)))",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sm-27",
+    "goal": "forall t: ((t|x) => (((t|y) and (t > 1)) or ((!(t|y)) and (t > x))))",
+    "given": [
+      "gcd(x,y)=1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-28",
+    "goal": "((4|x) and (!(4|y)) and (2|x) and (2|y)) or ((!(4|x)) and (4|y) and (2|x) and (2|y)) or ((!(4|x)) and (!(4|y)) and (2|x) and (2|y))",
+    "given": [
+      "gcd(x,y)=2"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sm-29",
+    "goal": "((x >= y) and (x*y <= x + y)) or ((y > x) and (x*y <= x + y))",
+    "given": [
+      "x >= 2",
+      "y >= 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sm-30",
+    "goal": "forall n: (((2|n) and (3|n)) => (((3|m) and (6|(m+n))) or ((!(3|m)) and (2|(m+n)))))",
+    "given": [
+      "2|m"
+    ],
+    "domain": "integer"
+  }
+]

@@ -1,0 +1,2374 @@
+{
+  "schema": "direction-o-manifest/1",
+  "assignment_seq": 162,
+  "revision_seq": 164,
+  "protocol": {
+    "sealed_case_list": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+    "sealed_input_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+    "time_budget_s": 5,
+    "qrep": false,
+    "selection": "single run per case per group; strict serial order; no best-of, no retry, no extra time",
+    "group_order": [
+      "default",
+      "previous",
+      "off",
+      "ablation",
+      "local",
+      "basis",
+      "on"
+    ],
+    "reruns": "none: default/previous ran before revision #164 and were preserved; off/ablation/local/basis/on ran after",
+    "verification": "every claimed certificate replayed by an independent subprocess via the target tree's qcheck.verify(..., qrep=False)",
+    "cases_content_analyzed": false
+  },
+  "baseline_main": {
+    "path": "/Users/pluto/math",
+    "head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87"
+  },
+  "measurement_harness": {
+    "path": "/Users/pluto/math-dirjudge/benchmarks/direction_benchmark.py",
+    "sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+  },
+  "authorized_target_hashes": {
+    "/Users/pluto/math-dirnull/descent/qsearch.py": "ece08069276984fedfad625041ad07590f35bba9b7046f2a07e269c9f2f05977",
+    "/Users/pluto/math-dirnull/descent/qvanish.py": "a67bf710793e826a0871060dd16c9e66e1fb955f3790272498a7ab8afa87b65c",
+    "/Users/pluto/math-discovery/descent/__main__.py": "e4d23d280325ee31df9da51d90928633a05279c045782411181d8648dccbd169",
+    "/Users/pluto/math-discovery/descent/qsearch.py": "e5838680f52b71fc928dd776919c37baecf5a6eb64ddad689d649c9e44af19af",
+    "/Users/pluto/math-discovery/descent/qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+    "/Users/pluto/math-discovery/descent/whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+    "/Users/pluto/math-discovery/descent/frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+    "/Users/pluto/math-discovery/descent/qcombine.py": "be0b86f562303b4fae700e87c4f3e2ea0abb54bb2c9a4abe57d5edf79deb75a1",
+    "/Users/pluto/math-discovery/descent/qdirection.py": "a9ec93bbae637584f6ee628401b602c41ad359bf54780f56918fa3a2aae870b7",
+    "/Users/pluto/math-discovery/descent/qbranch.py": "407180986b9957221e056096ab7967df0847f3216ddecb31dd5da3c43b123fc3"
+  },
+  "groups": [
+    {
+      "group": "default",
+      "mode": "default",
+      "component": "vanish",
+      "component_param": "not_passed",
+      "worktree": "/Users/pluto/math",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math --time-budget 5 --component vanish --mode default --out results/directions/trials/o/default",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "no_code_drift": true,
+      "counts": {
+        "default": {
+          "DISPROVED": 7,
+          "UNKNOWN": 29
+        }
+      },
+      "total_elapsed_s": 7.904,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-17",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-06",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/default/certs/default/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "98207d7f4b5edbe1a6a5f02f9187e4f2e666a3d9aa2caf818836284dd5349f11",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_default.log",
+      "log_sha256": "e9d7f6b5cf1cda5d7d98099f7a6adf4d98510c4935f259a4b8e6dba0d68aa6b3"
+    },
+    {
+      "group": "previous",
+      "mode": "on",
+      "component": "discovery",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true
+      },
+      "worktree": "/Users/pluto/math-discovery",
+      "worktree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-discovery --time-budget 5 --component discovery --mode on --out results/directions/trials/o/previous",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+      "no_code_drift": true,
+      "counts": {
+        "on": {
+          "DISPROVED": 7,
+          "UNKNOWN": 20,
+          "PROVED": 9
+        }
+      },
+      "total_elapsed_s": 5.5,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-12",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-17",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-06",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-35",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-05",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-05.proof.json",
+          "recorded_sha256": "7fc4e5aaf3d0693fd272a63523e0f2d30ddd48cca2302ec6e8d5457df2ada66d",
+          "file_sha256": "7fc4e5aaf3d0693fd272a63523e0f2d30ddd48cca2302ec6e8d5457df2ada66d",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-12",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-12.proof.json",
+          "recorded_sha256": "ca0ac0c0075b2698ce801bab9715441fdc3506df09183436d2a3c31a3bebba13",
+          "file_sha256": "ca0ac0c0075b2698ce801bab9715441fdc3506df09183436d2a3c31a3bebba13",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-34",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-34.proof.json",
+          "recorded_sha256": "d58b7e55da3a22b48481946fd771cbad9d3dc82a575313d7125b14335ff50ba4",
+          "file_sha256": "d58b7e55da3a22b48481946fd771cbad9d3dc82a575313d7125b14335ff50ba4",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-27",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-27.proof.json",
+          "recorded_sha256": "7782ba75dabccc7d4de9d6279491ee2ed13e554032bcefa7a270c57e6e4c81eb",
+          "file_sha256": "7782ba75dabccc7d4de9d6279491ee2ed13e554032bcefa7a270c57e6e4c81eb",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/previous/certs/on/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-08",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-08.proof.json",
+          "recorded_sha256": "c4e98e8b41396d3a41e872f332fd521700da6d296896d00bd1d80ab87d3c905c",
+          "file_sha256": "c4e98e8b41396d3a41e872f332fd521700da6d296896d00bd1d80ab87d3c905c",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-25",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-25.proof.json",
+          "recorded_sha256": "bcaaf3e405520ff629d47dec6188d438cdfffa95f6f3e24d3a04385a62813e37",
+          "file_sha256": "bcaaf3e405520ff629d47dec6188d438cdfffa95f6f3e24d3a04385a62813e37",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-28",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-28.proof.json",
+          "recorded_sha256": "a2d7abfc14b9ecef02a7f7be6a9d8b101a95e37dca35c0b20a788cee5cc6897b",
+          "file_sha256": "a2d7abfc14b9ecef02a7f7be6a9d8b101a95e37dca35c0b20a788cee5cc6897b",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-22",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-22.proof.json",
+          "recorded_sha256": "272375a7777ead59ed57dfc0c8a728f79807a943ed7d9289d152703c6dc7e03f",
+          "file_sha256": "272375a7777ead59ed57dfc0c8a728f79807a943ed7d9289d152703c6dc7e03f",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-35",
+          "kind": "proved",
+          "path": "results/directions/trials/o/previous/certs/on/so-35.proof.json",
+          "recorded_sha256": "304fb3898df2efc9708825acf1794d8d199dcc93e2dc174a6d1470d9940268dd",
+          "file_sha256": "304fb3898df2efc9708825acf1794d8d199dcc93e2dc174a6d1470d9940268dd",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "778857209e035b5c06901545eb8a011c61f72f6fbdff685c0174a5b9ff43d06f",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_previous.log",
+      "log_sha256": "924913c35e16d32b72a73421363e49b522cf7111d83ca874aff126361bceaa4b"
+    },
+    {
+      "group": "off",
+      "mode": "off",
+      "component": "vanish",
+      "component_param": {
+        "vanish": false
+      },
+      "worktree": "/Users/pluto/math-dirnull",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-dirnull --time-budget 5 --component vanish --mode off --out results/directions/trials/o/off",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+      "no_code_drift": true,
+      "counts": {
+        "off": {
+          "DISPROVED": 7,
+          "UNKNOWN": 29
+        }
+      },
+      "total_elapsed_s": 8.112,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-17",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-06",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/off/certs/off/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "577b2b6eddb2af51f3b2eaab28d275712b238f5f193524e2bb3fca3a62877be0",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_off.log",
+      "log_sha256": "0f59cac7f39c04c1c338a2a176c077ea6a44509a25f48e257511d472afa9c919"
+    },
+    {
+      "group": "ablation",
+      "mode": "ablation",
+      "component": "vanish",
+      "component_param": {
+        "vanish": true,
+        "vanish_constraints": false,
+        "vanish_prune": false
+      },
+      "worktree": "/Users/pluto/math-dirnull",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-dirnull --time-budget 5 --component vanish --mode ablation --out results/directions/trials/o/ablation",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+      "no_code_drift": true,
+      "counts": {
+        "ablation": {
+          "DISPROVED": 7,
+          "UNKNOWN": 26,
+          "PROVED": 3
+        }
+      },
+      "total_elapsed_s": 7.923,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-17",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-06",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-25",
+          "kind": "proved",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-25.proof.json",
+          "recorded_sha256": "f10c416e3d39910c42b50312b428f384ad756a8bba4297dc05f568f9c913766e",
+          "file_sha256": "f10c416e3d39910c42b50312b428f384ad756a8bba4297dc05f568f9c913766e",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-28",
+          "kind": "proved",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-28.proof.json",
+          "recorded_sha256": "a450453493ce9050adef10584186da1cd15038d2a603b119ccb61476271a19fb",
+          "file_sha256": "a450453493ce9050adef10584186da1cd15038d2a603b119ccb61476271a19fb",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-17",
+          "kind": "proved",
+          "path": "results/directions/trials/o/ablation/certs/ablation/so-17.proof.json",
+          "recorded_sha256": "3bcff6fd133aebc67329ed7d37c79428c753d65e600238f3c0271e45abd3245c",
+          "file_sha256": "3bcff6fd133aebc67329ed7d37c79428c753d65e600238f3c0271e45abd3245c",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "25b7fea1425f217cc30eb16c275d2f99ea0816159ffb5666d6bc3fe01cde6bdd",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_ablation.log",
+      "log_sha256": "462da0f5a6c7f9408582497d0fcf9d8be5b7e68ad3febefba0a444f5ea8464a4"
+    },
+    {
+      "group": "local",
+      "mode": "local",
+      "component": "vanish",
+      "component_param": {
+        "vanish": true,
+        "vanish_constraints": false,
+        "vanish_prune": true
+      },
+      "worktree": "/Users/pluto/math-dirnull",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-dirnull --time-budget 5 --component vanish --mode local --out results/directions/trials/o/local",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+      "no_code_drift": true,
+      "counts": {
+        "local": {
+          "DISPROVED": 7,
+          "UNKNOWN": 26,
+          "PROVED": 3
+        }
+      },
+      "total_elapsed_s": 8.07,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-17",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-06",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/local/certs/local/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-25",
+          "kind": "proved",
+          "path": "results/directions/trials/o/local/certs/local/so-25.proof.json",
+          "recorded_sha256": "f10c416e3d39910c42b50312b428f384ad756a8bba4297dc05f568f9c913766e",
+          "file_sha256": "f10c416e3d39910c42b50312b428f384ad756a8bba4297dc05f568f9c913766e",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-28",
+          "kind": "proved",
+          "path": "results/directions/trials/o/local/certs/local/so-28.proof.json",
+          "recorded_sha256": "a450453493ce9050adef10584186da1cd15038d2a603b119ccb61476271a19fb",
+          "file_sha256": "a450453493ce9050adef10584186da1cd15038d2a603b119ccb61476271a19fb",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-17",
+          "kind": "proved",
+          "path": "results/directions/trials/o/local/certs/local/so-17.proof.json",
+          "recorded_sha256": "3bcff6fd133aebc67329ed7d37c79428c753d65e600238f3c0271e45abd3245c",
+          "file_sha256": "3bcff6fd133aebc67329ed7d37c79428c753d65e600238f3c0271e45abd3245c",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "13faff955b73b0a2c42b5494f94ddfb3aecf52f1b396d2caa87d635fc0707033",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_local.log",
+      "log_sha256": "0d9b1578236c2b5269826d130e54e85ae340eae4a0ea000d6f0b5cc9591577fe"
+    },
+    {
+      "group": "basis",
+      "mode": "basis",
+      "component": "vanish",
+      "component_param": {
+        "vanish": true,
+        "vanish_constraints": true,
+        "vanish_prune": false
+      },
+      "worktree": "/Users/pluto/math-dirnull",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-dirnull --time-budget 5 --component vanish --mode basis --out results/directions/trials/o/basis",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+      "no_code_drift": true,
+      "counts": {
+        "basis": {
+          "DISPROVED": 7,
+          "UNKNOWN": 24,
+          "PROVED": 5
+        }
+      },
+      "total_elapsed_s": 8.334,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-17",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-06",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-34",
+          "kind": "proved",
+          "path": "results/directions/trials/o/basis/certs/basis/so-34.proof.json",
+          "recorded_sha256": "ee55acda66ac7b4e822199186e823da8af2d3f507a3c21568725d20e78c9cbc4",
+          "file_sha256": "ee55acda66ac7b4e822199186e823da8af2d3f507a3c21568725d20e78c9cbc4",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/basis/certs/basis/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-25",
+          "kind": "proved",
+          "path": "results/directions/trials/o/basis/certs/basis/so-25.proof.json",
+          "recorded_sha256": "5a8dddcf74a84fe4fc254df3713430b5750a5e6ae75dfd8975b9f0e72a7ff2d9",
+          "file_sha256": "5a8dddcf74a84fe4fc254df3713430b5750a5e6ae75dfd8975b9f0e72a7ff2d9",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-28",
+          "kind": "proved",
+          "path": "results/directions/trials/o/basis/certs/basis/so-28.proof.json",
+          "recorded_sha256": "95c09e4fcf733ee4a29c15432853cae8178739e8883ae021f523f42e20696318",
+          "file_sha256": "95c09e4fcf733ee4a29c15432853cae8178739e8883ae021f523f42e20696318",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-17",
+          "kind": "proved",
+          "path": "results/directions/trials/o/basis/certs/basis/so-17.proof.json",
+          "recorded_sha256": "017c496f62a2e60249a1e7c4b57f39c57a053c62ed3bf86afd05bbb752c8034f",
+          "file_sha256": "017c496f62a2e60249a1e7c4b57f39c57a053c62ed3bf86afd05bbb752c8034f",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-06",
+          "kind": "proved",
+          "path": "results/directions/trials/o/basis/certs/basis/so-06.proof.json",
+          "recorded_sha256": "702ffda6df5e032f1e94ad058bc9cf28aaa0649491b21ab9bd7346f957d41fe1",
+          "file_sha256": "702ffda6df5e032f1e94ad058bc9cf28aaa0649491b21ab9bd7346f957d41fe1",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "6d2bf075a55953d2547945779d0a477aae0872f3c637d2eeb5acf7668dd7bf77",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_basis.log",
+      "log_sha256": "d39afe8d03aa64c06a910e073d6413d447623df9bb4fadc4b07c86cd92891a55"
+    },
+    {
+      "group": "on",
+      "mode": "on",
+      "component": "vanish",
+      "component_param": {
+        "vanish": true,
+        "vanish_constraints": true,
+        "vanish_prune": true
+      },
+      "worktree": "/Users/pluto/math-dirnull",
+      "worktree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json --expect-input-sha256 ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e --worktree /Users/pluto/math-dirnull --time-budget 5 --component vanish --mode on --out results/directions/trials/o/on",
+      "cwd": "/Users/pluto/math-dirjudge",
+      "cases_path": "/Users/pluto/math-direstimates/benchmarks/dir_sealed_o.json",
+      "input_file_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+      "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+      "n_entries": 36,
+      "n_valid": 36,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "code_start": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_combined_sha256_start": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+      "no_code_drift": true,
+      "counts": {
+        "on": {
+          "DISPROVED": 7,
+          "UNKNOWN": 24,
+          "PROVED": 5
+        }
+      },
+      "total_elapsed_s": 8.866,
+      "problems": [],
+      "case_statuses": [
+        {
+          "case_id": "so-18",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-16",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-05",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-12",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-11",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-29",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-30",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-03",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-23",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-01",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-26",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-34",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-24",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-36",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-19",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-14",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-10",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-31",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-27",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-20",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-13",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-09",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-07",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-04",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-32",
+          "status": "DISPROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse_counterexample"
+        },
+        {
+          "case_id": "so-08",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-21",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-25",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-15",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-28",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-17",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-06",
+          "status": "PROVED",
+          "substatus": "prove+qcheck_verify_qrepFalse"
+        },
+        {
+          "case_id": "so-33",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-22",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-35",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        },
+        {
+          "case_id": "so-02",
+          "status": "UNKNOWN",
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+        }
+      ],
+      "certificates": [
+        {
+          "case_id": "so-18",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-18.proof.json",
+          "recorded_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256": "e6a2eb2a9fd9e867a3f239a72e716f4f1509d3faab8eabd20a90979ba7ab9678",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-23",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-23.proof.json",
+          "recorded_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256": "0bbfbe77c1b14f5016c92130184655db6df0a4ac0afb2291575a29f532ec4162",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-01",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-01.proof.json",
+          "recorded_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256": "4281007109b82ab59d637f0f3e47d468dc94082a41b603c84be48d3cd6fbcbd3",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-34",
+          "kind": "proved",
+          "path": "results/directions/trials/o/on/certs/on/so-34.proof.json",
+          "recorded_sha256": "ee55acda66ac7b4e822199186e823da8af2d3f507a3c21568725d20e78c9cbc4",
+          "file_sha256": "ee55acda66ac7b4e822199186e823da8af2d3f507a3c21568725d20e78c9cbc4",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-36",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-36.proof.json",
+          "recorded_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256": "f274f576da67d8f753fb362eaaa0edf562d127b5a6118839ab68bc0957256273",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-20",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-20.proof.json",
+          "recorded_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256": "05056e5235796eed4ee2027a943cf256856b642e693810306b23c1e19066ccf8",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-07",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-07.proof.json",
+          "recorded_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256": "0507efc9606e4e37b35adf26757cb92e1487d68916ed98ccd9a36ad6d3a8b940",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-32",
+          "kind": "counterexample",
+          "path": "results/directions/trials/o/on/certs/on/so-32.proof.json",
+          "recorded_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256": "8dde344a151bd990c4782cdc3f5d3781b2392098cbbf003222e9d42dfc80a08b",
+          "file_sha256_matches": true,
+          "status": "DISPROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-25",
+          "kind": "proved",
+          "path": "results/directions/trials/o/on/certs/on/so-25.proof.json",
+          "recorded_sha256": "5a8dddcf74a84fe4fc254df3713430b5750a5e6ae75dfd8975b9f0e72a7ff2d9",
+          "file_sha256": "5a8dddcf74a84fe4fc254df3713430b5750a5e6ae75dfd8975b9f0e72a7ff2d9",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-28",
+          "kind": "proved",
+          "path": "results/directions/trials/o/on/certs/on/so-28.proof.json",
+          "recorded_sha256": "95c09e4fcf733ee4a29c15432853cae8178739e8883ae021f523f42e20696318",
+          "file_sha256": "95c09e4fcf733ee4a29c15432853cae8178739e8883ae021f523f42e20696318",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-17",
+          "kind": "proved",
+          "path": "results/directions/trials/o/on/certs/on/so-17.proof.json",
+          "recorded_sha256": "017c496f62a2e60249a1e7c4b57f39c57a053c62ed3bf86afd05bbb752c8034f",
+          "file_sha256": "017c496f62a2e60249a1e7c4b57f39c57a053c62ed3bf86afd05bbb752c8034f",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        },
+        {
+          "case_id": "so-06",
+          "kind": "proved",
+          "path": "results/directions/trials/o/on/certs/on/so-06.proof.json",
+          "recorded_sha256": "702ffda6df5e032f1e94ad058bc9cf28aaa0649491b21ab9bd7346f957d41fe1",
+          "file_sha256": "702ffda6df5e032f1e94ad058bc9cf28aaa0649491b21ab9bd7346f957d41fe1",
+          "file_sha256_matches": true,
+          "status": "PROVED",
+          "verified": true
+        }
+      ],
+      "summary_sha256": "119b5f2bcee0c502a04bafe1f3b664083551fb04edbc407c05a03e1f3cd49db4",
+      "log_path": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/dirjudge_o_on.log",
+      "log_sha256": "172a5bd6da4ba01c638cbf55de0b18a6aaa5ce112b16f6d1a24153b9a15af02d"
+    }
+  ]
+}

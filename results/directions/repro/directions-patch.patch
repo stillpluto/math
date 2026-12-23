@@ -1,0 +1,1703 @@
+--- /dev/null
++++ b/descent/qdirection.py
+@@ -0,0 +1,851 @@
++"""通用方向规划候选生成（搜索侧，只产出候选，不拥有证明权限）。
++
++设计（第 2 阶段）：在当前上下文 gamma 与目标 goal 之上，按精确代数结构
++提出多个竞争性的中间原子命题候选；候选必须由既有规则在当前 gamma 内
++可重放（调用方经 qcheck._Verifier 逐项核验后才可作 cut 事实），且不得
++等于目标的正倍式、不得等于既有前提或其倍式、不得为常数命题。候选按
++与目标单项式的重合/整除关系评分排序，评分只看结构（单项式集合、变量
++集合、次数），不识别任何具体题目、系数数值或预设证明路线。
++
++三个可独立开关的动作来源（sources 参数可消融）：
++- product_sign：两个有序前提（或域事实）的符号证据之积给出乘积极小事实；
++  证明节点为 qorder 的 product_order（Y=1 特化，z_sign 为积符号证据）。
++- eq_multiple：等式前提乘以一个单项式（次数≤2，由目标/前提单项式池生成）
++  给出的等式事实；证明节点为 eq_combination。
++- forall_instance：全称前提以目标单项式子集构成的复合项实例化得到的原子
++  事实；证明节点为 forall_elim。
++
++同一批来源另有直接闭合路径（direct_candidates）：来源构造器若能直接
++给出当前原子目标的证明节点，由调用方当场核验后使用，不写 cut、不计
++为方向发现；只有额外切入中间事实并被下游复用才属于组合收益。
++
++候选排序含残差判据：把目标扣减候选（±）后的精确残差与前提常数倍
++张成比较，残差可闭合者优先；残差随已切入事实动态重算，多步路径中
++每轮重新排序。评分与残差都只看代数结构，不识别具体题目。
++
++本模块只构造候选与证明节点，不导入 qsearch，不作任何结论判定。
++"""
++from __future__ import annotations
++
++import time
++from collections import Counter
++from fractions import Fraction
++from itertools import combinations
++
++from .qformula import (Atom, ForAll, atom as _make_atom, children,
++                       formula_to_json, free_vars, poly_to_json, poly_vars,
++                       subst)
++from .qlinear import solve as _solve_dense
++from .statement import add, mono, mul, power, scale
++
++SOURCE_ORDER = ('product_sign', 'eq_multiple', 'forall_instance')
++
++_MAX_DEGREE = 6
++_MAX_TERMS = 16
++_MAX_FACTORS = 8
++_MAX_EQ_REFS = 6
++_MAX_MONOMIALS = 48
++_MAX_GOAL_MONOMIALS = 8
++_MAX_FORALL_PREMISES = 4
++_RESIDUAL_EVAL_CAP = 24   # 残差重排仅评估评分前列的候选数（排序启发式窗口）
++_MAX_DIRECT = 6           # 直接闭合候选数上限（调用方核验窗口与此统一）
++
++
++def _norm(p):
++    return {k: Fraction(v) for k, v in p.items() if v}
++
++
++def _poly_key(p):
++    return tuple(sorted(_norm(p).items()))
++
++
++def _vars_of(p):
++    return set(poly_vars(p))
++
++
++def _degree(p):
++    return max((len(k) for k in p), default=0)
++
++
++def _expired(deadline):
++    return deadline is not None and time.monotonic() >= deadline
++
++
++def _is_multiple_of(cand, base):
++    """cand 是否为 base 的非零有理倍式（同一单项式集合）。"""
++    cand, base = _norm(cand), _norm(base)
++    if not cand or not base or set(cand) != set(base):
++        return False
++    k = None
++    for key in base:
++        r = cand[key] / base[key]
++        if k is None:
++            k = r
++        elif r != k:
++            return False
++    return k not in (None, Fraction(0))
++
++
++def _monomial_divides(a, b):
++    ca, cb = Counter(a), Counter(b)
++    return all(cb[ch] >= n for ch, n in ca.items())
++
++
++def _goal_polys(goal, gamma, params):
++    """goal 中自由变量在 params 内的原子多项式；FalseF 时退回 gamma 原子。"""
++    out = []
++
++    def walk(f):
++        if isinstance(f, Atom):
++            out.append(dict(f.p))
++        for c in children(f):
++            walk(c)
++
++    walk(goal)
++    if not out:
++        for g in gamma:
++            if isinstance(g, Atom):
++                out.append(dict(g.p))
++    pset = set(params)
++    return [{m: c for m, c in p.items() if set(m) <= pset} for p in out]
++
++
++def _score(poly, goal_monos, goal_vars, goal_signed=None):
++    """结构评分：目标单项式精确重合与同号匹配优先，其次整除关系。
++
++    整除项覆盖“中间事实被后续乘法放大到目标”的情形（中间单项式是目标
++    单项式的因子）；同号项惩罚符号反向的膨胀候选；项数惩罚抑制无关大
++    多项式候选。返回 (总分, 精确数, 同号数, 整除数)。"""
++    goal_signed = goal_signed or {}
++    exact = sum(1 for m in poly if m in goal_monos)
++    signed = sum(1 for m, c in poly.items()
++                 if m in goal_signed and c * goal_signed[m] > 0)
++    div = 0
++    for m in poly:
++        if m in goal_monos:
++            continue
++        if any(_monomial_divides(m, g) for g in goal_monos):
++            div += 1
++    bonus = 1 if (_vars_of(poly) and _vars_of(poly) <= goal_vars) else 0
++    penalty = max(0, len(poly) - 3) * 2
++    return (exact * 4 + signed * 4 + div * 2 + bonus - penalty,
++            exact, signed, div)
++
++
++def _acceptable(poly, op, gamma_keys, gamma_polys, goal_atom_poly,
++                params, goal_monos, goal_vars, goal_signed=None):
++    """通用非平凡性过滤；返回拒绝原因或 None（通过）。"""
++    poly = _norm(poly)
++    if not poly:
++        return 'empty'
++    if not _vars_of(poly):
++        return 'constant'
++    if not _vars_of(poly) <= set(params):
++        return 'scope'
++    if _degree(poly) > _MAX_DEGREE or len(poly) > _MAX_TERMS:
++        return 'too_large'
++    if (op, _poly_key(poly)) in gamma_keys:
++        return 'in_gamma'
++    if any(_is_multiple_of(poly, gp) for gp in gamma_polys):
++        return 'premise_multiple'
++    if goal_atom_poly is not None and _is_multiple_of(poly, goal_atom_poly):
++        return 'goal_multiple'
++    base = _score(poly, goal_monos, goal_vars, goal_signed)[0]
++    if base < 2:
++        return 'low_relevance'
++    return None
++
++
++def _sign_evidence(poly, strict, terms):
++    return {'poly': poly_to_json(poly), 'op': '>' if strict else '>=',
++            'evidence': {'kind': 'combination', 'terms': terms,
++                         'squares': [], 'offset': '0'}}
++
++
++def _sign_factor_pool(gamma, params, domain, goal_vars):
++    """有序前提/域事实的符号因子池（取与目标变量重合度最高的前若干）。
++
++    每项为 (多项式, 是否严格正已证, 组合证据项, 描述)；等式前提给出
++    正反两个弱因子项。"""
++    pset = set(params)
++    refs = []
++    for i, g in enumerate(gamma):
++        if (isinstance(g, Atom) and g.op in ('=', '>=', '>') and g.modulus == 0
++                and _norm(g.p) and _vars_of(g.p) <= pset):
++            refs.append(i)
++    refs.sort(key=lambda i: (-len(_vars_of(gamma[i].p) & goal_vars), i))
++    factors = []  # (poly, strict, terms, desc)
++    for i in refs[:_MAX_FACTORS]:
++        g, p = gamma[i], _norm(gamma[i].p)
++        if g.op == '=':
++            factors.append((p, False, [{'ref': i, 'coeff': '1'}], f'ref{i}'))
++            factors.append((scale(p, -1), False,
++                            [{'ref': i, 'coeff': '-1'}], f'-ref{i}'))
++        elif g.op == '>':
++            factors.append((p, True, [{'ref': i, 'coeff': '1'}], f'ref{i}'))
++        else:
++            factors.append((p, False, [{'ref': i, 'coeff': '1'}], f'ref{i}'))
++    if domain == 'natural':
++        for v in sorted(pset & goal_vars) + sorted(pset - goal_vars):
++            factors.append((mono(v), False,
++                            [{'domain': v, 'coeff': '1'}], f'dom({v})'))
++    elif domain == 'positive':
++        for v in sorted(pset & goal_vars) + sorted(pset - goal_vars):
++            factors.append((mono(v), True,
++                            [{'domain': v, 'coeff': '1'}], f'dom({v})'))
++            factors.append((add(mono(v), {'': Fraction(1)}, -1), False,
++                            [{'domain1': v, 'coeff': '1'}], f'dom1({v})'))
++    return factors
++
++
++def _product_node(poly, op, fa, fb):
++    pa, sa, ta, _da = fa
++    pb, sb, tb, _db = fb
++    z_sign = {'poly': poly_to_json(poly), 'op': op,
++              'evidence': {'kind': 'product',
++                           'left': _sign_evidence(pa, sa, ta),
++                           'right': _sign_evidence(pb, sb, tb)}}
++    return {'rule': 'product_order', 'y': {'': '1'},
++            'z': poly_to_json(poly), 'product_terms': [],
++            'y_sign': {'poly': {'': '1'}, 'op': '>',
++                       'evidence': {'kind': 'combination', 'terms': [],
++                                    'squares': [], 'offset': '1'}},
++            'z_sign': z_sign}
++
++
++def _product_candidates(gamma, params, domain, goal_vars, deadline):
++    factors = _sign_factor_pool(gamma, params, domain, goal_vars)
++    out = []
++    truncated = False
++    for a in range(len(factors)):
++        if _expired(deadline):
++            truncated = True
++            break
++        for b in range(a, len(factors)):
++            if _expired(deadline):
++                truncated = True
++                break
++            pa, sa, ta, da = factors[a]
++            pb, sb, tb, db = factors[b]
++            poly = _norm(mul(pa, pb))
++            if not poly or _degree(poly) > _MAX_DEGREE or len(poly) > _MAX_TERMS:
++                continue
++            strict = sa and sb
++            op = '>' if strict else '>='
++            node = _product_node(poly, op, factors[a], factors[b])
++            out.append({'source': 'product_sign', 'poly': poly, 'op': op,
++                        'proof': node, 'reason': f'product_sign({da}*{db})'})
++    return out, truncated
++
++
++def _eq_monomial_pool(refs, goal_monos, goal_vars, params):
++    """等式乘子单项式池（相关性优先截断，统一上限 _MAX_MONOMIALS）。
++
++    先按与目标的连通性分层：与目标变量在同一单项式中共现的变量闭包
++    为相关前沿，其单项式（单变量、乘积对、目标单项式、前提单项式）
++    排在无连通关系变量之前生成，再截断——无关等式前提的单项式不能
++    把可消去目标单项式的有效乘子挤出池外。"""
++    pset = set(params)
++    seed = set(goal_vars) & pset
++    relevant = set(seed)
++    changed = True
++    while changed:
++        changed = False
++        for m in list(goal_monos) + [mm for _, e in refs for mm in e]:
++            if set(m) & relevant and not set(m) <= relevant:
++                relevant |= set(m)
++                changed = True
++    frontier_all = sorted({v for _, e in refs for v in _vars_of(e)} | seed)
++    rel_vars = [v for v in frontier_all if v in relevant]
++    rest_vars = [v for v in frontier_all if v not in relevant]
++    out = []
++
++    def push(m):
++        if m and m not in out:
++            out.append(m)
++
++    for v in rel_vars + rest_vars:
++        push(v)
++    for a in rel_vars:
++        for b in rel_vars:
++            push(''.join(sorted(a + b)))
++    for m in sorted(goal_monos):
++        if _degree({m: Fraction(1)}) <= 3:
++            push(m)
++    for _, e in refs:
++        for m in sorted(e):
++            push(m)
++    for a in rel_vars + rest_vars:
++        for b in rel_vars + rest_vars:
++            push(''.join(sorted(a + b)))
++    return out[:_MAX_MONOMIALS]
++
++
++def _eq_candidates(gamma, params, goal_monos, goal_vars, deadline):
++    pset = set(params)
++    refs = []
++    for i, g in enumerate(gamma):
++        if (isinstance(g, Atom) and g.op == '=' and g.modulus == 0
++                and _norm(g.p) and _vars_of(g.p) <= pset):
++            refs.append((i, _norm(g.p)))
++    if not refs:
++        return [], False
++    refs.sort(key=lambda it: (-len(_vars_of(it[1]) & goal_vars), it[0]))
++    refs = refs[:_MAX_EQ_REFS]
++    monomials = _eq_monomial_pool(refs, goal_monos, goal_vars, params)
++    out, truncated = [], False
++    for i, e in refs:
++        if _expired(deadline):
++            truncated = True
++            break
++        for m in monomials:
++            if _expired(deadline):
++                truncated = True
++                break
++            poly = _norm(mul(e, {m: Fraction(1)}))
++            if not poly or _degree(poly) > _MAX_DEGREE or len(poly) > _MAX_TERMS:
++                continue
++            node = {'rule': 'eq_combination',
++                    'terms': [{'ref': i, 'multiplier': {m: '1'}}]}
++            out.append({'source': 'eq_multiple', 'poly': poly, 'op': '=',
++                        'proof': node, 'reason': f'eq_multiple(ref{i}*{m})'})
++    return out, truncated
++
++
++def _half_monomial(m):
++    """偶次单项式的半次单项式（次数减半）；非偶次返回 None。"""
++    cnt = Counter(m)
++    if cnt and all(n % 2 == 0 for n in cnt.values()):
++        return ''.join(ch * (n // 2) for ch, n in sorted(cnt.items()))
++    return None
++
++
++def _forall_term_pool(params, goal_monos, gamma_monos):
++    """复合实例项池（纯结构）：目标新单项式、其半项、整除目标的参数乘积，
++    以及这些单项式组成的 ± 小子集。term 为多项式 dict 列表。"""
++    pset = set(params)
++    gms = sorted(m for m in goal_monos if m and set(m) <= pset)
++    # 优先目标中未在任何前提出现的单项式：用已有单项式拼项只重复普通
++    # 线性组合的覆盖，复合实例的增量在于引入新单项式（结构判据，通用）。
++    novel = [m for m in gms if m not in gamma_monos]
++    base = novel if novel else gms
++    if len(base) > _MAX_GOAL_MONOMIALS:
++        base = sorted(sorted(base, key=lambda m: (-len(m), m))
++                      [:_MAX_GOAL_MONOMIALS])
++    pool = []
++
++    def push_pool(m):
++        if m and set(m) <= pset and m not in pool:
++            pool.append(m)
++
++    for m in base:
++        push_pool(m)
++    for m in base:
++        half = _half_monomial(m)
++        if half:
++            push_pool(half)
++    for a in sorted(pset):
++        for b in sorted(pset):
++            if a == b:
++                continue
++            m = ''.join(sorted(a + b))
++            if any(_monomial_divides(m, g) for g in base):
++                push_pool(m)
++    pool = pool[:12]
++    terms = []
++
++    def push_term(t):
++        t = _norm(t)
++        if t and _vars_of(t) <= pset and t not in terms:
++            terms.append(t)
++
++    for m in pool:
++        push_term({m: Fraction(1)})
++        push_term({m: Fraction(-1)})
++    for pair in combinations(pool, 2):
++        for signs in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
++            push_term({pair[0]: Fraction(signs[0]),
++                       pair[1]: Fraction(signs[1])})
++    if len(pool) <= 5:
++        for triple in combinations(pool, 3):
++            for mask in range(8):
++                push_term({triple[j]: Fraction(1 if mask >> j & 1 else -1)
++                           for j in range(3)})
++    return [t for t in terms if any(len(m) >= 2 for m in t)][:160]
++
++
++def _term_domain_obvious(term, domain):
++    """项在域内是否显然合法（与 _domain_ok_obvious 同口径的轻量版）：
++    自然域须系数全非负，正域还须有正项；整数/实数域不筛。"""
++    if domain == 'natural':
++        return all(c >= 0 for c in term.values())
++    if domain == 'positive':
++        return bool(term) and all(c >= 0 for c in term.values()) \
++            and any(c > 0 for c in term.values())
++    return True
++
++
++def _forall_candidates(gamma, params, goal_monos, gamma_monos, domain,
++                       deadline):
++    pset = set(params)
++    premises = [(i, g) for i, g in enumerate(gamma)
++                if isinstance(g, ForAll) and isinstance(g.body, Atom)
++                and g.body.op in ('=', '>=', '>')]
++    if not premises:
++        return [], False
++    terms = [t for t in _forall_term_pool(params, goal_monos, gamma_monos)
++             if _term_domain_obvious(t, domain)]
++    out, truncated = [], False
++    for i, g in premises[:_MAX_FORALL_PREMISES]:
++        if _expired(deadline):
++            truncated = True
++            break
++        for term in terms:
++            if _expired(deadline):
++                truncated = True
++                break
++            inst = subst(g.body, g.var, term)
++            if not isinstance(inst, Atom) or inst.op not in ('=', '>=', '>'):
++                continue
++            poly = _norm(inst.p)
++            if not poly or _degree(poly) > _MAX_DEGREE or len(poly) > _MAX_TERMS:
++                continue
++            node = {'rule': 'forall_elim', 'term': poly_to_json(term),
++                    'formula': formula_to_json(g),
++                    'proof': {'rule': 'assumption', 'index': i}}
++            tdesc = '+'.join(f'{c}*{m}' for m, c in sorted(term.items()))
++            out.append({'source': 'forall_instance', 'poly': poly,
++                        'op': inst.op, 'proof': node,
++                        'reason': f'forall_instance(ref{i},term={tdesc})'})
++    return out, truncated
++
++
++def _span_coeffs(residual, cols, counter=None):
++    """残差是否落在 cols 的常数倍张成内（cols 项为 (多项式, kind)）。
++
++    kind='ord'（非严格序）/'strict'（严格序）/'const'（常数偏移）的
++    系数须非负（与 atom 组合证据口径一致）；kind='eq' 自由。线性求解
++    自由变量取零，只得一个特解，故未通过仅表示该特解不合规——本判定
++    只影响排序（启发式），下游原子组合核验为真门，不冒充已证。
++    counter 为单元素列表时计一次线性求解（供调用方记账）。"""
++    residual = _norm(residual)
++    if not residual:
++        return []
++    if not cols:
++        return None
++    universe = sorted(set(residual) | {m for p, _k in cols for m in p})
++    if len(universe) > 60:
++        return None
++    rows = [[p.get(u, Fraction(0)) for p, _k in cols] for u in universe]
++    rhs = [residual.get(u, Fraction(0)) for u in universe]
++    if counter is not None:
++        counter[0] += 1
++    sol = _solve_dense(rows, rhs)
++    if sol is None:
++        return None
++    for coeff, (_p, kind) in zip(sol, cols):
++        if kind in ('ord', 'strict', 'const') and coeff < 0:
++            return None
++    return sol
++
++
++def _residual_closed(cand_poly, cand_op, goal_atom_poly, goal_op, gamma,
++                     params=(), domain='integer', counter=None):
++    """目标扣减候选后的残差能否由当前前提/域事实精确闭合（排序判据）。
++
++    语义与下游 atom 组合一致：等式候选可正负使用，序候选只能正系数
++    使用；等式目标只能由等式项闭合（弱序候选不算）；严格目标必须有
++    严格来源（严格候选正用、严格前提正系数或正常数偏移）；自然/正
++    域的域事实可作非负残差项。每轮以最新 gamma 重算，排名动态变化。
++    本判定只是排序启发式，通过与否都不直接产生证明。"""
++    if goal_atom_poly is None or cand_op not in ('=', '>=', '>'):
++        return False
++    if goal_op == '=' and cand_op != '=':
++        return False
++    cols = []
++    for g in gamma:
++        if not (isinstance(g, Atom) and g.modulus == 0 and _norm(g.p)):
++            continue
++        if goal_op == '=':
++            if g.op == '=':
++                cols.append((_norm(g.p), 'eq'))
++        elif goal_op in ('>=', '>'):
++            if g.op == '=':
++                cols.append((_norm(g.p), 'eq'))
++            elif g.op == '>':
++                cols.append((_norm(g.p), 'strict'))
++            elif g.op == '>=':
++                cols.append((_norm(g.p), 'ord'))
++    if goal_op in ('>=', '>'):
++        cols.append(({'': Fraction(1)}, 'const'))
++        if domain == 'natural':
++            for v in sorted(set(params)):
++                cols.append((mono(v), 'ord'))
++        elif domain == 'positive':
++            for v in sorted(set(params)):
++                cols.append((mono(v), 'strict'))
++                cols.append((add(mono(v), {'': Fraction(1)}, -1), 'ord'))
++    if len(cols) > 16:
++        return False
++    signs = (Fraction(1), Fraction(-1)) if cand_op == '=' else (Fraction(1),)
++    for sgn in signs:
++        residual = _norm(add(goal_atom_poly, cand_poly, -sgn))
++        sol = _span_coeffs(residual, cols, counter)
++        if sol is None:
++            continue
++        if goal_op == '>':
++            strict_src = (cand_op == '>' and sgn == 1) or any(
++                coeff > 0 and kind in ('strict', 'const')
++                for coeff, (_p, kind) in zip(sol, cols))
++            if not strict_src:
++                continue
++        return True
++    return False
++
++
++def generate(gamma, params, goal, domain, deadline=None, sources=None):
++    """生成经非平凡性过滤的候选中间原子，按结构评分降序返回。
++
++    返回 (candidates, info)：candidates 为 dict 列表（含 Atom 事实 'fact'、
++    证明节点 'proof'、来源与理由）；info 含各来源生成数与截断标记。
++    本函数不核验候选，核验由调用方用 qcheck._Verifier 完成。
++    """
++    params = tuple(params)
++    enabled = set(SOURCE_ORDER if sources is None else sources)
++    goal_polys = _goal_polys(goal, gamma, params)
++    goal_monos = set()
++    for p in goal_polys:
++        goal_monos.update(p)
++    goal_vars = set(free_vars(goal)) & set(params)
++    if not goal_vars:
++        goal_vars = {v for g in gamma for v in free_vars(g)} & set(params)
++    gamma_keys = {(g.op, _poly_key(g.p)) for g in gamma if isinstance(g, Atom)}
++    gamma_polys = [_norm(g.p) for g in gamma if isinstance(g, Atom) and _norm(g.p)]
++    gamma_monos = {m for p in gamma_polys for m in p}
++    goal_signed = {}
++    for p in goal_polys:
++        for m, c in p.items():
++            goal_signed[m] = goal_signed.get(m, Fraction(0)) + c
++    goal_atom_poly = _norm(goal.p) if isinstance(goal, Atom) else None
++
++    raw, truncated = [], False
++    by_source = {}
++    for source in SOURCE_ORDER:
++        if source not in enabled or _expired(deadline):
++            if _expired(deadline):
++                truncated = True
++            continue
++        if source == 'product_sign' and isinstance(goal, Atom) \
++                and goal.op == '=':
++            # 等式目标的下游（eq_combination/等式组合）只能用等式事实，
++            # 有向不等式候选不可用：整源不生成，避免无用枚举与试切。
++            by_source[source] = 0
++            continue
++        if source == 'product_sign':
++            cands, tr = _product_candidates(gamma, params, domain, goal_vars,
++                                            deadline)
++        elif source == 'eq_multiple':
++            cands, tr = _eq_candidates(gamma, params, goal_monos, goal_vars,
++                                       deadline)
++        else:
++            cands, tr = _forall_candidates(gamma, params, goal_monos,
++                                           gamma_monos, domain, deadline)
++        truncated = truncated or tr
++        kept = []
++        for cand in cands:
++            if goal_atom_poly is not None and goal.op == '=' \
++                    and cand['op'] != '=':
++                continue
++            if _acceptable(cand['poly'], cand['op'], gamma_keys, gamma_polys,
++                           goal_atom_poly, params, goal_monos, goal_vars,
++                           goal_signed) is None:
++                kept.append(cand)
++        by_source[source] = len(kept)
++        raw.extend(kept)
++
++    seen = {}
++    for cand in raw:
++        key = (cand['op'], _poly_key(cand['poly']))
++        if key not in seen:
++            seen[key] = cand
++    candidates = []
++    for cand in seen.values():
++        base, exact, signed, div = _score(cand['poly'], goal_monos, goal_vars,
++                                          goal_signed)
++        cand = dict(cand)
++        cand.update({'fact': _make_atom(cand['poly'], cand['op']),
++                     'score': base, 'exact': exact, 'signed': signed,
++                     'div': div})
++        candidates.append(cand)
++    candidates.sort(key=lambda c: (-c['score'], -c['exact'], -c['signed'],
++                                   -c['div'], _degree(c['poly']),
++                                   len(c['poly']), _poly_key(c['poly']),
++                                   c['source'], c['reason']))
++    # 残差重排：前 _RESIDUAL_EVAL_CAP 个候选逐个检验残差闭合（启发式
++    # 排序判据，非证明）；可闭合者优先，理由写入 reason。
++    linear_solves = [0]
++    if goal_atom_poly is not None:
++        for cand in candidates[:_RESIDUAL_EVAL_CAP]:
++            if _expired(deadline):
++                truncated = True
++                break
++            closed = _residual_closed(cand['poly'], cand['op'],
++                                      goal_atom_poly, goal.op, gamma,
++                                      params, domain, linear_solves)
++            cand['residual'] = closed
++            if closed:
++                cand['reason'] += '+residual_closed'
++        candidates.sort(key=lambda c: (0 if c.get('residual') else 1,
++                                       -c['score'], -c['exact'], -c['signed'],
++                                       -c['div'], _degree(c['poly']),
++                                       len(c['poly']), _poly_key(c['poly']),
++                                       c['source'], c['reason']))
++    return candidates, {'by_source': by_source, 'truncated': truncated,
++                        'linear_solves': linear_solves[0]}
++
++
++def direct_candidates(gamma, params, goal, domain, deadline=None, sources=None,
++                      stats_out=None):
++    """同一批来源对当前原子目标的直接闭合候选（未核验，调用方核验）。
++
++    返回 [(证明节点, 来源, 理由), ...]，至多 _MAX_DIRECT 个；stats_out
++    为 dict 时记 linear_solves（稠密求解次数，供调用方按节点预算记账）。
++    只构造：乘积序要求
++    目标多项式恰为两个符号因子之积（弱×弱可证非严格目标）；等式直证
++    要求目标为等式前提×(≤2 次单项式池）的常数系数线性组合（精确求解
++    后组装 eq_combination）；全称直证要求某实例恰等于目标。任一节点
++    的真实性仍以调用方的 qcheck 重放为准。
++    """
++    out = []
++    if not isinstance(goal, Atom) or goal.op not in ('=', '>=', '>') \
++            or goal.modulus != 0:
++        return out
++    enabled = set(SOURCE_ORDER if sources is None else sources)
++    params = tuple(params)
++    pset = set(params)
++    goal_p = _norm(goal.p)
++    if not goal_p or not _vars_of(goal_p) <= pset:
++        return out
++    goal_vars = _vars_of(goal_p)
++    goal_monos = set(goal_p)
++
++    if 'product_sign' in enabled and goal.op in ('>=', '>') \
++            and not _expired(deadline):
++        factors = _sign_factor_pool(gamma, params, domain, goal_vars)
++        strict_needed = goal.op == '>'
++        done = False
++        for a in range(len(factors)):
++            if done or _expired(deadline):
++                break
++            for b in range(a, len(factors)):
++                pa, sa, _ta, da = factors[a]
++                pb, sb, _tb, db = factors[b]
++                if _norm(mul(pa, pb)) != goal_p:
++                    continue
++                if strict_needed and not (sa and sb):
++                    continue
++                node = _product_node(goal_p, goal.op, factors[a], factors[b])
++                out.append((node, 'product_sign',
++                            f'direct_product({da}*{db})'))
++                done = True
++                break
++
++    if 'eq_multiple' in enabled and goal.op == '=' and not _expired(deadline):
++        refs = []
++        for i, g in enumerate(gamma):
++            if (isinstance(g, Atom) and g.op == '=' and g.modulus == 0
++                    and _norm(g.p) and _vars_of(g.p) <= pset):
++                refs.append((i, _norm(g.p)))
++        refs.sort(key=lambda it: (-len(_vars_of(it[1]) & goal_vars), it[0]))
++        refs = refs[:_MAX_EQ_REFS]
++        if refs:
++            monomials = _eq_monomial_pool(refs, goal_monos, goal_vars, params)
++            monomials.sort(key=lambda m: (m not in goal_monos, m))
++            cap_m = max(1, min(len(monomials), max(1, 144 // len(refs))))
++            monomials = monomials[:cap_m]
++            cols, meta = [], []
++            for i, e in refs:
++                for m in monomials:
++                    cols.append(_norm(mul(e, {m: Fraction(1)})))
++                    meta.append((i, m))
++            universe = sorted(set(goal_p) | {k for c in cols for k in c})
++            if cols and len(universe) <= 120 and not _expired(deadline):
++                rows = [[c.get(u, Fraction(0)) for c in cols] for u in universe]
++                rhs = [goal_p.get(u, Fraction(0)) for u in universe]
++                if stats_out is not None:
++                    stats_out['linear_solves'] = \
++                        stats_out.get('linear_solves', 0) + 1
++                sol = _solve_dense(rows, rhs)
++                if sol is not None:
++                    per_ref = {}
++                    for coeff, (i, m) in zip(sol, meta):
++                        if coeff:
++                            slot = per_ref.setdefault(i, {})
++                            slot[m] = slot.get(m, Fraction(0)) + coeff
++                    terms = [{'ref': i, 'multiplier': poly_to_json(mp)}
++                             for i, mp in sorted(per_ref.items()) if mp]
++                    if terms:
++                        out.append(({'rule': 'eq_combination', 'terms': terms},
++                                    'eq_multiple',
++                                    'direct_eq_combination'))
++
++    if 'forall_instance' in enabled and not _expired(deadline):
++        premises = [(i, g) for i, g in enumerate(gamma)
++                    if isinstance(g, ForAll) and isinstance(g.body, Atom)
++                    and g.body.op in ('=', '>=', '>')]
++        if premises:
++            gamma_monos = {m for g in gamma if isinstance(g, Atom)
++                           for m in g.p}
++            terms, seen_terms = [], set()
++
++            def push_term(t):
++                t = _norm(t)
++                key = _poly_key(t)
++                if t and _vars_of(t) <= pset and key not in seen_terms \
++                        and _term_domain_obvious(t, domain):
++                    seen_terms.add(key)
++                    terms.append(t)
++
++            for v in sorted(pset):
++                push_term(mono(v))
++            for a in sorted(pset):
++                for b in sorted(pset):
++                    if a < b:
++                        push_term(add(mono(a), mono(b)))
++                        push_term(add(mono(a), mono(b), -1))
++            for v in sorted(pset):
++                push_term(add(mono(v), {'': Fraction(1)}))
++                push_term(add(mono(v), {'': Fraction(1)}, -1))
++                push_term(power(mono(v), 2))
++            for t in _forall_term_pool(params, goal_monos, gamma_monos):
++                push_term(t)
++            terms = terms[:200]
++            for i, g in premises[:_MAX_FORALL_PREMISES]:
++                if len(out) >= _MAX_DIRECT or _expired(deadline):
++                    break
++                for term in terms:
++                    if _expired(deadline):
++                        break
++                    inst = subst(g.body, g.var, term)
++                    if (isinstance(inst, Atom) and inst.op == goal.op
++                            and _norm(inst.p) == goal_p):
++                        node = {'rule': 'forall_elim',
++                                'term': poly_to_json(term),
++                                'formula': formula_to_json(g),
++                                'proof': {'rule': 'assumption', 'index': i}}
++                        out.append((node, 'forall_instance',
++                                    f'direct_forall_instance(ref{i})'))
++                        break
++    return out[:_MAX_DIRECT]
++
++
++def canonical_formula_key(formula_json):
++    import json
++    return json.dumps(formula_json, sort_keys=True, ensure_ascii=False)
++
++
++def cert_cut_identities(tree):
++    """最终证书中全部 cut 节点的对象身份 (cut_ids, proof_ids)。
++
++    按实际产出节点身份追踪（id 而非公式）：同式但不同证明节点/不同
++    分支的 cut 不会被混计。调用时直接证书对象须仍在内存中（prove()
++    返回前调用）。"""
++    cut_ids, proof_ids = set(), set()
++
++    def walk(node):
++        if isinstance(node, dict):
++            if node.get('rule') == 'cut':
++                cut_ids.add(id(node))
++                pr = node.get('proof')
++                if isinstance(pr, dict):
++                    proof_ids.add(id(pr))
++            for v in node.values():
++                walk(v)
++        elif isinstance(node, list):
++            for v in node:
++                walk(v)
++
++    walk(tree)
++    return cut_ids, proof_ids
++
++
++def cert_all_ids(tree):
++    """证书中全部 dict 节点的对象身份集合（供直证节点身份求交）。"""
++    ids = set()
++
++    def walk(node):
++        if isinstance(node, dict):
++            ids.add(id(node))
++            for v in node.values():
++                walk(v)
++        elif isinstance(node, list):
++            for v in node:
++                walk(v)
++
++    walk(tree)
++    return ids
++
++
++_REF_RULES = frozenset(('gcd_divides', 'prime_bound', 'prime_split',
++                        'definition', 'divides_elim'))
++
++
++def _nonzero_num(raw):
++    try:
++        return Fraction(raw) != 0
++    except (ValueError, TypeError, ZeroDivisionError):
++        return False
++
++
++def tree_depends_on_index(node, idx, gamma_len):
++    """证明子树是否真实（非零贡献地）依赖 gamma 第 idx 条前提。
++
++    跟踪沿途 gamma 长度与被污染（依赖目标事实）的下标集合：
++    - assumption 命中污染集，或带非零 coeff 的组合项 ref 命中，或带
++      非零乘子的 eq_combination 项命中，或 _REF_RULES 的前提引用命中；
++    - cut 节点：proof 在当前 γ 判定，then 在 γ+1 判定，且仅当 proof
++      依赖污染集时内层事实才计入污染集（死内层 cut 不算使用）；
++    - imp_intro/not_intro/exists_elim(body)/or_elim(分支) 使 γ 增长 1，
++      euclid_facts 的 then 使 γ 增长 4；其余规则子证明同 γ 泛查。
++    未知包装规则下仅直接命中仍可检出，传递性可能漏判（保守方向）。"""
++    def walk(n, glen, tainted):
++        if isinstance(n, list):
++            return any(walk(v, glen, tainted) for v in n)
++        if not isinstance(n, dict):
++            return False
++        rule = n.get('rule')
++        if rule == 'assumption':
++            return n.get('index') in tainted
++        if 'ref' in n and n.get('ref') in tainted:
++            if 'coeff' in n:
++                return _nonzero_num(n['coeff'])
++            if 'multiplier' in n:
++                mult = n['multiplier']
++                return isinstance(mult, dict) and any(
++                    _nonzero_num(v) for v in mult.values())
++            if rule in _REF_RULES:
++                return True
++            return False
++        if rule == 'cut':
++            inner_tainted = tainted
++            if walk(n.get('proof'), glen, tainted):
++                inner_tainted = tainted | {glen}
++            return walk(n.get('then'), glen + 1, inner_tainted)
++        if rule in ('imp_intro', 'not_intro'):
++            return walk(n.get('proof'), glen + 1, tainted)
++        if rule == 'exists_elim':
++            return walk(n.get('body'), glen + 1, tainted)
++        if rule == 'or_elim':
++            return (walk(n.get('left'), glen + 1, tainted)
++                    or walk(n.get('right'), glen + 1, tainted)
++                    or walk(n.get('premise'), glen, tainted))
++        if rule == 'euclid_facts':
++            return walk(n.get('then'), glen + 4, tainted)
++        return any(walk(v, glen, tainted) for v in n.values())
++
++    return walk(node, gamma_len, frozenset((idx,)))
++
++
++def tree_references_index(node, idx):
++    """兼容旧接口：子树是否真实依赖 gamma 第 idx 条（位于末尾追加处）。"""
++    return tree_depends_on_index(node, idx, idx + 1)
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -21 +21 @@ from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
+-from . import qcheck
++from . import qcheck, qdirection
+@@ -60,0 +61,58 @@ _DEFAULT_QUANTIFIER_NODES = 256
++# 方向规划（directions）内部统一上限：与用户放大的全局预算无关；
++# 总核验次数另按 node_budget//8 收紧（极小节点预算时为 0，直接跳过）。
++_DIRECTION_MAX_CUTS_PER_PATH = 3
++_DIRECTION_CHECK_PER_NODE = 12
++_DIRECTION_TRY_PER_NODE = 3
++_DIRECTION_DIRECT_PER_NODE = 6  # 与 qdirection._MAX_DIRECT 统一
++_DIRECTION_TOTAL_CHECK_CAP = 160
++_DIRECTION_TOTAL_CUT_CAP = 12   # 单次 prove 的方向试切总量（防推测子树膨胀）
++
++
++def _direction_stats_template():
++    return {'attempted': False, 'reason': 'disabled', 'proposed': 0,
++            'checked': 0, 'passed': 0, 'ticks': 0, 'elapsed_s': 0.0,
++            'triggers': {}, 'sources_checked': {}, 'selected': [],
++            'probed': [], 'direct_checked': 0, 'direct_passed': 0,
++            'direct_used': [], 'used_in_final': [], 'used_count': 0,
++            'cuts_tried': 0, 'backtracks': 0, 'max_depth': 0}
++
++
++def _finish_direction_stats(stats, prover, cert):
++    """主搜索成功后按实际产出节点身份从最终证书指认方向中间事实。
++
++    只记录真正产出过 cut（下游引用检查通过并已 yield）的节点，并以
++    cut 节点/proof 子节点的内存身份与证书求交；同式但失败尝试或其它
++    分支的产出不会被误计。须在 cert 对象仍为搜索原产对象时调用。"""
++    d = stats.get('directions')
++    if not isinstance(d, dict):
++        return
++    if not d.get('attempted'):
++        d['reason'] = ('not_reached' if getattr(prover, 'directions', False)
++                       else 'disabled')
++        return
++    tree = cert['proof']['tree']
++    cut_ids, proof_ids = qdirection.cert_cut_identities(tree)
++    all_ids = qdirection.cert_all_ids(tree)
++    used = []
++    for rec in getattr(prover, '_direction_selected', {}).values():
++        if rec.get('cut_id') in cut_ids or rec.get('proof_id') in proof_ids:
++            used.append({'source': rec['source'], 'fact': rec['fact'],
++                         'reason': rec['reason'][:120]})
++    direct_used = [{'source': rec['source'], 'fact': rec['fact'],
++                    'reason': rec['reason'][:120]}
++                   for rec in getattr(prover, '_direction_direct',
++                                      {}).values()
++                   if rec.get('proof_id') in all_ids]
++    # selected/direct_used 只在证书求交后展示（截断仅限展示，内部记录不截断）；
++    # 失败分支/UNKNOWN/DISPROVED/其它路径成功时此函数不被调用，两者保持空。
++    d['selected'] = used[:8]
++    d['used_in_final'] = used[:8]
++    d['used_count'] = len(used)
++    d['direct_used'] = direct_used[:8]
++    if used:
++        d['reason'] = 'proved_with_direction_cuts'
++    elif direct_used:
++        d['reason'] = 'direct_local_proved'
++    else:
++        d['reason'] = 'proved_without_direction_use'
++
+@@ -82 +140,3 @@ class _Prover:
+-                 exists_budget=None, quantifier_budget=None, descent_rules=None):
++                 exists_budget=None, quantifier_budget=None, descent_rules=None,
++                 directions=False, directions_compose=True,
++                 direction_sources=None, direction_stats=None):
+@@ -115,0 +176,15 @@ class _Prover:
++        # 方向规划开关与统计（默认关闭：不触碰任何原搜索路径）。
++        self.directions = directions
++        self.directions_compose = directions_compose
++        self.direction_sources = (None if direction_sources is None
++                                  else frozenset(direction_sources))
++        self._dstats = (direction_stats if direction_stats is not None
++                        else _direction_stats_template())
++        if self.directions:
++            self._dstats['reason'] = 'not_reached'
++        # 身份记录以 (cut_id, proof_id) 为键不设条数上限（展示截断在终局）；
++        # 记录内保留 proof/cut 对象引用，id 在记录存活期内不会被复用。
++        self._direction_selected = {}
++        self._direction_direct = {}
++        self._direction_checked_total = 0
++        self._direction_failed = set()  # 已回溯失败的 (gamma,params,goal,公式键)
+@@ -905 +980,2 @@ class _Prover:
+-                for p in self.search(gamma, params, inst, depth + 1, path):
++                for p in self.search(gamma, params, inst, depth + 1,
++                                    path | {('exists_witness',)}):
+@@ -1124 +1200 @@ class _Prover:
+-    def _direct(self, gamma, params, goal):
++    def _direct(self, gamma, params, goal, path=frozenset()):
+@@ -1168,0 +1245,8 @@ class _Prover:
++        if any(isinstance(t, tuple) and t and t[0] == 'direction'
++               for t in path):
++            # 推测性方向子树内跳过昂贵的 _special 乘积序搜索（每节点
++            # 最多 0.35s 切片在批量分支上会吞掉原策略时间）；该子树内
++            # 的乘积闭合改由方向直证路径承担，其余路线不变。深度由
++            # 不可变 path 标记传递（无共享可变计数；生成器挂起时兄弟
++            # 分支的 path 不含该标记，不会被误判为推测子树）。
++            return None
+@@ -1194 +1278 @@ class _Prover:
+-            proof = self._direct(gamma, params, goal)
++            proof = self._direct(gamma, params, goal, path)
+@@ -1242,0 +1327,5 @@ class _Prover:
++        # 方向规划（仅原子/矛盾目标，其余目标在此跳过，不干扰既有
++        # 引入/见证枚举）：既有消去路线失败后才触发；直接闭合不写 cut，
++        # 候选切入须下游真正引用（见 _direction_cuts）。
++        yield from self._direction_cuts(gamma, params, goal, depth, path)
++
+@@ -1516 +1605,4 @@ class _Prover:
+-                    for p in self.search(gamma, params, inst, depth + 1, path):
++                    # 见证子树标记：方向切入在此抑制（见 _direction_cuts），
++                    # 避免每个被试见证都重复展开推测切入。
++                    for p in self.search(gamma, params, inst, depth + 1,
++                                         path | {('exists_witness',)}):
+@@ -1585,0 +1678,179 @@ class _Prover:
++    def _direction_cuts(self, gamma, params, goal, depth, path):
++        """方向规划钩子：分直接闭合与候选切入两条路径（仅原子/矛盾目标）。
++
++        直接闭合：同一批来源构造器对当前原子目标的直证节点，逐项以
++        qcheck._Verifier(qrep=False) 重放，通过即产出、不写 cut、不计
++        方向发现；compose 开关均可用。候选切入（仅 compose=True）：
++        生成中间原子，逐项核验后回溯试切，子证明须真正以 ref/index
++        引用新事实才允许产出 cut，记录以实际产出节点身份为准。
++        compose=False 时直证后直接返回，不生成/核验切入候选。
++        新增构造与核验均经 _tick 记入共享节点预算（含子树上限），
++        次数记 stats['ticks']；方向核验总量另按 node_budget//8 收紧。
++        """
++        if not self.directions:
++            return
++        if not isinstance(goal, (Atom, FalseF)) or depth > 24 or not params:
++            return
++        if ('exists_witness',) in path:
++            # 见证枚举子树内方向整体让行：原策略已在枚举见证，直证/切入
++            # 在每个被试见证上重复展开只会吞掉其时间（通用抑制）。
++            return
++        if not any((isinstance(g, Atom) and g.op in ('=', '>=', '>')
++                    or isinstance(g, ForAll)) for g in gamma):
++            return
++        d = self._dstats
++        dir_depth = sum(1 for t in path
++                        if isinstance(t, tuple) and t and t[0] == 'direction')
++        total_cap = min(_DIRECTION_TOTAL_CHECK_CAP, self.node_budget // 8)
++        if time.monotonic() >= self.deadline:
++            d['reason'] = 'deadline'
++            return
++        if total_cap <= 0 or self._direction_checked_total >= total_cap:
++            d['reason'] = 'check_budget_exhausted'
++            return
++        d['attempted'] = True
++        t0 = time.monotonic()
++
++        def _dtick():
++            self._tick()
++            d['ticks'] += 1
++
++        _dtick()  # 本次方向构造（直证/候选池/残差求解）的入口成本
++        if isinstance(goal, Atom):
++            dstats_out = {}
++            dcands = qdirection.direct_candidates(
++                gamma, params, goal, self.domain,
++                deadline=self.deadline, sources=self.direction_sources,
++                stats_out=dstats_out)
++            for _ in range(dstats_out.get('linear_solves', 0)):
++                _dtick()
++            for node, src, reason in dcands[:_DIRECTION_DIRECT_PER_NODE]:
++                if (self._direction_checked_total >= total_cap
++                        or time.monotonic() >= self.deadline):
++                    break
++                _dtick()
++                self._direction_checked_total += 1
++                d['checked'] += 1
++                d['direct_checked'] += 1
++                d['sources_checked'][src] = d['sources_checked'].get(src, 0) + 1
++                try:
++                    ok = qcheck._Verifier(
++                        self.domain, self.descent_rules,
++                        qrep=False).verify_node(node, gamma, params, goal) \
++                        is not False
++                except ValueError as e:
++                    ok = False
++                    d['last_reject'] = f'direct:{src}:{e}'[:160]
++                if ok:
++                    d['direct_passed'] += 1
++                    # 只记内部身份记录（保留节点对象引用防 id 复用）；
++                    # direct_used 展示在终局按最终证书求交后才填充。
++                    self._direction_direct[id(node)] = {
++                        'proof_obj': node, 'proof_id': id(node),
++                        'source': src, 'reason': reason[:120],
++                        'fact': formula_to_json(goal)}
++                    d['elapsed_s'] = round(
++                        d['elapsed_s'] + time.monotonic() - t0, 6)
++                    yield node
++                    return
++        if not self.directions_compose:
++            # 仅局部：直证已尝试，切入生成/探测直接跳过（不耗额外时间）。
++            d['elapsed_s'] = round(d['elapsed_s'] + time.monotonic() - t0, 6)
++            return
++        if d['cuts_tried'] >= _DIRECTION_TOTAL_CUT_CAP:
++            d['elapsed_s'] = round(d['elapsed_s'] + time.monotonic() - t0, 6)
++            return
++        if dir_depth >= _DIRECTION_MAX_CUTS_PER_PATH:
++            d['elapsed_s'] = round(d['elapsed_s'] + time.monotonic() - t0, 6)
++            return
++        raw, info = qdirection.generate(
++            gamma, params, goal, self.domain,
++            deadline=self.deadline, sources=self.direction_sources)
++        for _ in range(info.get('linear_solves', 0)):
++            _dtick()
++        d['proposed'] += len(raw)
++        for src, n in info.get('by_source', {}).items():
++            d['triggers'][src] = d['triggers'].get(src, 0) + n
++        if not raw:
++            d['reason'] = 'no_candidates'
++            d['elapsed_s'] = round(d['elapsed_s'] + time.monotonic() - t0, 6)
++            return
++        passed = []
++        for cand in raw[:_DIRECTION_CHECK_PER_NODE]:
++            if (self._direction_checked_total >= total_cap
++                    or time.monotonic() >= self.deadline):
++                d['reason'] = 'deadline_or_check_budget'
++                break
++            _dtick()
++            self._direction_checked_total += 1
++            d['checked'] += 1
++            src = cand['source']
++            d['sources_checked'][src] = d['sources_checked'].get(src, 0) + 1
++            try:
++                # qcheck 各规则处理器成功时返回 True 或 None（隐式），
++                # 失败一律抛 ValueError；显式 False 视为不通过。
++                # 只捕获 ValueError（真正的证书拒绝）：构造缺陷直接暴露。
++                ok = qcheck._Verifier(
++                    self.domain, self.descent_rules,
++                    qrep=False).verify_node(
++                        cand['proof'], gamma, params, cand['fact']) is not False
++            except ValueError as e:
++                ok = False
++                d['last_reject'] = f'{src}:{e}'[:160]
++            if ok:
++                d['passed'] += 1
++                passed.append(cand)
++        d['elapsed_s'] = round(d['elapsed_s'] + time.monotonic() - t0, 6)
++        if not passed:
++            if d['reason'] == 'not_reached':
++                d['reason'] = 'all_candidates_rejected'
++            return
++        d['reason'] = 'candidates_selected'
++        tried = 0
++        for cand in passed:
++            if tried >= _DIRECTION_TRY_PER_NODE:
++                # 已核验但未试切的候选只记探测，不冒充选中。
++                if len(d['probed']) < 8:
++                    d['probed'].append({
++                        'source': cand['source'],
++                        'fact': formula_to_json(cand['fact']),
++                        'reason': cand['reason'][:120]})
++                continue
++            fact = cand['fact']
++            if fact in gamma:
++                continue
++            fjson = formula_to_json(fact)
++            token = ('direction', qdirection.canonical_formula_key(fjson))
++            if token in path:
++                continue
++            # 失败记忆以实际状态为键：仅当 (gamma,params,goal,候选公式)
++            # 完全相同时才跳过；不同目标/前提上下文的同公式候选不受影响。
++            fail_key = (gamma, params, goal, token[1])
++            if fail_key in self._direction_failed:
++                continue
++            tried += 1
++            _dtick()
++            d['cuts_tried'] += 1
++            d['max_depth'] = max(d['max_depth'], dir_depth + 1)
++            for tail in self.search(gamma + (fact,), params, goal,
++                                    depth + 1, path | {token}):
++                if not qdirection.tree_depends_on_index(
++                        tail, len(gamma), len(gamma) + 1):
++                    continue
++                cut_node = {'rule': 'cut', 'formula': fjson,
++                            'proof': cand['proof'], 'then': tail}
++                # 只在真正产出 cut 时按节点身份登记（失败尝试只计次数）；
++                # 记录保留 proof/cut 对象引用，内部条数不截断。子树深度
++                # 由 path 中的 direction 标记传递（无共享可变计数）。
++                rec = {'key': token[1], 'source': cand['source'],
++                       'fact': fjson, 'reason': cand['reason'][:120],
++                       'proof_obj': cand['proof'], 'cut_obj': cut_node,
++                       'proof_id': id(cand['proof']),
++                       'cut_id': id(cut_node)}
++                self._direction_selected[(rec['cut_id'],
++                                          rec['proof_id'])] = rec
++                yield cut_node
++                return
++            d['backtracks'] += 1
++            self._direction_failed.add(fail_key)
++
+@@ -2064 +2335,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None, directions=False,
++          directions_compose=True):
+@@ -2091,0 +2364,11 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    directions 为通用方向规划开关（默认关闭，关闭时搜索路径、预算与
++    证书不变）：开启后在既有消去路线失败处（仅原子/矛盾目标）由
++    qdirection 按目标/前提的代数结构处理两条路径——同一来源若能直接
++    给出目标的核验节点则当场直证（不写 cut、不计方向发现，compose
++    开关均可用），否则生成竞争性中间原子候选，逐项经核验器（qrep=False）
++    重放后以标准 cut 加入上下文回溯组合（见 descent/qdirection.py），
++    同一总时限与节点预算，不在 qrep/qspec 路线兜底。
++    directions_compose=False 时保留全部原有局部动作与上述直证，直证
++    未命中即直接跳过切入生成（不探测、不耗额外核验）。统计记于
++    stats['directions']（含最终证书中真正使用的中间事实）。
++
+@@ -2130,0 +2414 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'directions': _direction_stats_template(),
+@@ -2164,0 +2449,4 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(directions) is not bool:
++            raise ValueError('directions 应为 bool')
++        if type(directions_compose) is not bool:
++            raise ValueError('directions_compose 应为 bool')
+@@ -2200 +2488,4 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                     exists_budget, quantifier_budget, descent_rules=descent_rules)
++                     exists_budget, quantifier_budget, descent_rules=descent_rules,
++                     directions=directions,
++                     directions_compose=directions_compose,
++                     direction_stats=stats['directions'])
+@@ -2224,0 +2516 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++                _finish_direction_stats(stats, prover, cert)
+--- /dev/null
++++ b/tests/test_qdirection.py
+@@ -0,0 +1,519 @@
++"""方向规划（directions）：通用中间事实提议、组合与消融回归。
++
++全部用例为本测试文件自拟的多项式/序命题，不涉及任何既有题目；
++每例比较关闭（默认）、仅局部动作（compose=False）、完整组合三档。
++"""
++import copy
++import json
++import unittest
++
++from descent import qcheck, qdirection, qsearch
++
++
++def _prove(goal, given='', mode='full', budget=5.0, **extra):
++    kw = {}
++    if mode == 'local':
++        kw = dict(directions=True, directions_compose=False)
++    elif mode == 'full':
++        kw = dict(directions=True, directions_compose=True)
++    kw.update(extra)
++    return qsearch.prove(goal, given=given, domain='integer',
++                         time_budget=budget, **kw)
++
++
++def _assert_forall_premise_satisfiable(testcase):
++    """新 ∀ 前提确有满足赋值（v=1 时 u^2+v>=0 对一切 u 成立），
++    排除由矛盾前提得结论的退化例。"""
++    from fractions import Fraction
++    from descent.qformula import parse_formula
++    f = parse_formula('forall u: u^2+v>=0')
++    testcase.assertIs(qcheck._truth(f, {'v': Fraction(1)}), True)
++
++
++class TestDirectionCompose(unittest.TestCase):
++    def assertFullProved(self, goal, given, min_used=1, budget=5.0):
++        r = _prove(goal, given, 'full', budget)
++        self.assertEqual(r['status'], 'proved', f'{goal} given={given}: {r["stats"]}')
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertGreaterEqual(d['used_count'], min_used, d)
++        self.assertEqual(d['reason'], 'proved_with_direction_cuts', d)
++        return r
++
++    def assertNotProved(self, goal, given, mode, budget=2.0):
++        r = _prove(goal, given, mode, budget)
++        self.assertNotEqual(r['status'], 'proved', f'{mode}: {r}')
++        if r['certificate'] is not None:
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++        return r
++
++    def assertDirectProved(self, goal, given, source):
++        """局部独有直证：local 与 full 均可证、无中间命题 cut、不计组合。"""
++        for mode in ('local', 'full'):
++            r = _prove(goal, given, mode, 5.0)
++            self.assertEqual(r['status'], 'proved', (mode, r['stats']))
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++            d = r['stats']['directions']
++            self.assertEqual(d['used_count'], 0, (mode, d))
++            self.assertEqual(d['cuts_tried'], 0, (mode, d))
++            self.assertEqual(d['reason'], 'direct_local_proved', (mode, d))
++            self.assertTrue(any(u['source'] == source
++                                for u in d['direct_used']), (mode, d))
++        return r
++
++    # --- product_sign 来源 ---
++    def test_product_compose(self):
++        goal, given = 't*x+a>=t*y+b', 'x>=y; t>=0; a>=b'
++        self.assertNotProved(goal, given, 'off')
++        local = self.assertNotProved(goal, given, 'local')
++        d = local['stats']['directions']
++        # 仅局部：直证未命中即跳过切入生成——不探测、不核验切入候选。
++        self.assertEqual(d['cuts_tried'], 0, d)
++        self.assertEqual(d['proposed'], 0, d)
++        self.assertEqual(d['probed'], [], d)
++        r = self.assertFullProved(goal, given)
++        used = r['stats']['directions']['used_in_final']
++        self.assertTrue(any(u['source'] == 'product_sign' for u in used), used)
++
++    def test_product_direct_local(self):
++        # 跨变量例：目标恰为两弱/序因子之积，同一局部工具直证（无中间命题）。
++        goal, given = 't*x>=t*y', 'x>=y; t>=0'
++        self.assertNotProved(goal, given, 'off')
++        self.assertDirectProved(goal, given, 'product_sign')
++
++    def test_product_two_step(self):
++        # 两个中间步：先 (x-y)*t 一类/dir 乘积，再乘 s 后与 a-b 线性组合。
++        self.assertFullProved('s*t*x+a>=s*t*y+b',
++                              'x>=y; t>=0; s>=0; a>=b', min_used=2)
++
++    def test_product_renamed_scaled_redundant(self):
++        self.assertFullProved('3*r*p+3*m>=3*r*q+3*n',
++                              'p>=q; r>=0; m>=n; k>=0')
++
++    # --- eq_multiple 来源 ---
++    def test_eq_direct_local(self):
++        # 目标恰为两个等式前提的二次单项式倍式和：同一局部工具直证。
++        goal = 'x*x*t+x*y*t-x*t*w+y*s*s+y*s*t-y*s*u=0'
++        given = 'x+y=w; s+t=u'
++        self.assertNotProved(goal, given, 'off')
++        self.assertDirectProved(goal, given, 'eq_multiple')
++
++    def test_eq_compose(self):
++        # 不等式目标 = 等式倍式部分 + 序前提部分：直证不可达，须切入等式
++        # 中间事实后由普通线性组合下游闭合。
++        goal = 'x*x*t+x*y*t-x*w*t+a>=b'
++        given = 'x+y=w; a>=b; t>=0'
++        self.assertNotProved(goal, given, 'off')
++        self.assertNotProved(goal, given, 'local')
++        r = self.assertFullProved(goal, given)
++        used = r['stats']['directions']['used_in_final']
++        self.assertTrue(any(u['source'] == 'eq_multiple' for u in used), used)
++
++    def test_eq_renamed(self):
++        self.assertNotProved('a*a*d+a*b*d-a*c*d+b>=e',
++                             'a+b=c; b>=e; d>=0', 'local')
++        self.assertFullProved('a*a*d+a*b*d-a*c*d+b>=e', 'a+b=c; b>=e; d>=0')
++
++    # --- forall_instance 来源（前提可满足，见 _assert_forall_premise_satisfiable）---
++    def test_forall_direct_local(self):
++        _assert_forall_premise_satisfiable(self)
++        goal = 'forall x: forall t: x*x*t*t+v>=0'
++        given = 'forall u: u^2+v>=0'
++        self.assertNotProved(goal, given, 'off')
++        self.assertDirectProved(goal, given, 'forall_instance')
++
++    def test_forall_compose(self):
++        _assert_forall_premise_satisfiable(self)
++        goal = 'forall x: forall t: x*x*t*t+v+a-b>=0'
++        given = 'forall u: u^2+v>=0; a>=b'
++        self.assertNotProved(goal, given, 'local')
++        r = self.assertFullProved(goal, given)
++        used = r['stats']['directions']['used_in_final']
++        self.assertTrue(any(u['source'] == 'forall_instance' for u in used), used)
++
++    def test_forall_diff_term(self):
++        _assert_forall_premise_satisfiable(self)
++        self.assertFullProved(
++            'forall x: forall y: forall t: '
++            'x*x*t*t-2*x*y*t*t+y*y*t*t+v+a-b>=0',
++            'forall u: u^2+v>=0; a>=b')
++
++
++class TestDirectionInvariants(unittest.TestCase):
++    def test_off_path_unchanged(self):
++        goal, given = 'x+2>=y+2', 'x>=y'
++        r1 = qsearch.prove(goal, given=given, domain='integer', time_budget=2.0)
++        r2 = _prove(goal, given, 'off', 2.0)
++        self.assertEqual(r1['status'], 'proved')
++        self.assertEqual(r1['certificate'], r2['certificate'])
++        self.assertEqual(r1['stats']['nodes'], r2['stats']['nodes'])
++        self.assertEqual(r1['stats']['candidates'], r2['stats']['candidates'])
++        for r in (r1, r2):
++            d = r['stats']['directions']
++            self.assertFalse(d['attempted'], d)
++            self.assertEqual(d['reason'], 'disabled', d)
++
++    def test_local_direct_preserved(self):
++        # 原有局部动作直接可证的题在三档下均 proved（方向未触及）。
++        for mode in ('off', 'local', 'full'):
++            r = _prove('a>0', 'a*b=c; b>0; c>0', mode, 2.0)
++            self.assertEqual(r['status'], 'proved', (mode, r['stats']))
++
++    def test_bool_validation(self):
++        for kw in (dict(directions=1), dict(directions='yes'),
++                   dict(directions=True, directions_compose=None),
++                   dict(directions=True, directions_compose=0)):
++            r = qsearch.prove('x+2>=y+2', given='x>=y', domain='integer',
++                              time_budget=1.0, **kw)
++            self.assertEqual(r['status'], 'unknown', (kw, r))
++            self.assertIsNone(r['certificate'])
++            self.assertIn('directions', r['stats']['reason'])
++
++    def test_tiny_budgets(self):
++        goal, given = 't*x+a>=t*y+b', 'x>=y; t>=0; a>=b'
++        r = _prove(goal, given, 'full', 0.05)
++        # 极小时间下不变式：要么未决无证书，要么已完成且经 qcheck 核验
++        # （方向子树跳过 _special 后该例实测可在 0.05s 内完成，故不固定
++        # 为哪一种结果，固定“无未核验结论”）。
++        if r['status'] == 'proved':
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++        else:
++            self.assertEqual(r['status'], 'unknown', r['stats'])
++            self.assertIsNone(r['certificate'])
++        r = _prove(goal, given, 'full', 2.0, node_budget=1)
++        self.assertNotEqual(r['status'], 'proved', r['stats'])
++        # 极小节点预算：方向核验上限为 0，不做任何新增尝试（ticks=checked=0）。
++        self.assertEqual(r['stats']['directions']['ticks'], 0, r['stats'])
++        self.assertEqual(r['stats']['directions']['checked'], 0, r['stats'])
++        if r['certificate'] is not None:
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++
++    def test_negative_not_proved(self):
++        r = _prove('t*x+a<t*y+b', 'x>=y; t>=0; a>=b', 'full', 3.0)
++        self.assertNotEqual(r['status'], 'proved', r['stats'])
++        if r['certificate'] is not None:
++            self.assertIs(qcheck.verify('t*x+a<t*y+b', r['certificate'],
++                                         given='x>=y; t>=0; a>=b',
++                                         domain='integer'), True)
++
++    def test_tamper_intermediate_rejected(self):
++        goal, given = 't*x+a>=t*y+b', 'x>=y; t>=0; a>=b'
++        r = _prove(goal, given, 'full', 5.0)
++        self.assertEqual(r['status'], 'proved', r['stats'])
++
++        def find(node, rule):
++            if isinstance(node, dict):
++                if node.get('rule') == rule:
++                    return node
++                for v in node.values():
++                    got = find(v, rule)
++                    if got is not None:
++                        return got
++            elif isinstance(node, list):
++                for v in node:
++                    got = find(v, rule)
++                    if got is not None:
++                        return got
++            return None
++
++        bad = copy.deepcopy(r['certificate'])
++        po = find(bad['proof'], 'product_order')
++        self.assertIsNotNone(po)
++        po['z'] = {'tx': '2', 'ty': '-1'}
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad, given=given, domain='integer')
++        bad2 = copy.deepcopy(r['certificate'])
++        cut = find(bad2['proof'], 'cut')
++        self.assertIsNotNone(cut)
++        cut['formula']['poly']['tx'] = '5'
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad2, given=given, domain='integer')
++
++    def test_stats_schema_compact_json(self):
++        r = _prove('t*x+a>=t*y+b', 'x>=y; t>=0; a>=b', 'full', 5.0)
++        self.assertEqual(r['status'], 'proved')
++        d = r['stats']['directions']
++        for key in ('attempted', 'reason', 'proposed', 'checked', 'passed',
++                    'ticks', 'direct_checked', 'direct_passed', 'direct_used',
++                    'elapsed_s', 'triggers', 'sources_checked', 'selected',
++                    'probed', 'used_in_final', 'cuts_tried', 'backtracks',
++                    'max_depth'):
++            self.assertIn(key, d)
++        json.dumps(d)  # 紧凑统计须整体 JSON 可序列化
++        self.assertGreaterEqual(d['ticks'], d['checked'], d)
++        self.assertLessEqual(len(d['selected']), 8)
++        self.assertLessEqual(len(d['used_in_final']), 8)
++        json.dumps(r['stats'])
++
++    def test_source_ablation_unit(self):
++        from descent.qformula import compile_context, parse_formula, parse_given, prepare
++        def gen(goal, given, sources):
++            enc, prem, _ = compile_context(goal, given)
++            gamma, wrapped, params, _ = prepare(parse_formula(enc), parse_given(prem))
++            cands, _info = qdirection.generate(gamma, params, wrapped,
++                                                'integer', sources=sources)
++            return cands
++        p_goal, p_given = 't*x+a>=t*y+b', 'x>=y; t>=0; a>=b'
++        self.assertTrue(all(c['source'] == 'eq_multiple'
++                            for c in gen(p_goal, p_given, {'eq_multiple'})))
++        self.assertTrue(any(c['source'] == 'product_sign'
++                            for c in gen(p_goal, p_given, {'product_sign'})))
++        e_goal = 'x*x*t+x*y*t-x*t*w+y*s*s+y*s*t-y*s*u=0'
++        e_given = 'x+y=w; s+t=u'
++        self.assertTrue(all(c['source'] == 'product_sign'
++                            for c in gen(e_goal, e_given, {'product_sign'})))
++        self.assertTrue(any(c['source'] == 'eq_multiple'
++                            for c in gen(e_goal, e_given, {'eq_multiple'})))
++        # 直接闭合来源同样可消融（同一批工具的直证路径）：
++        def direct(goal, given, sources):
++            enc, prem, _ = compile_context(goal, given)
++            gamma, wrapped, params, _ = prepare(parse_formula(enc),
++                                                parse_given(prem))
++            return qdirection.direct_candidates(gamma, params, wrapped,
++                                                 'integer', sources=sources)
++        self.assertTrue(any(s == 'product_sign'
++                            for _n, s, _r in direct('t*x>=t*y', 'x>=y; t>=0',
++                                                    {'product_sign'})))
++        self.assertTrue(all(s == 'eq_multiple'
++                            for _n, s, _r in direct('t*x>=t*y', 'x>=y; t>=0',
++                                                    {'eq_multiple'})))
++
++    def test_residual_ranking_unit(self):
++        # 同一 gamma、两个目标：残差（目标扣减候选后可否由前提闭合）
++        # 决定首选来源，排序随目标而异（非固定套路）。
++        from descent.qformula import compile_context, parse_formula, parse_given, prepare
++        given = 'x+y=w; x>=y; t>=0; a>=b'
++
++        def top(goal):
++            enc, prem, _ = compile_context(goal, given)
++            gamma, wrapped, params, _ = prepare(parse_formula(enc),
++                                                parse_given(prem))
++            cands, _info = qdirection.generate(gamma, params, wrapped,
++                                                'integer')
++            return cands[0] if cands else None
++
++        a = top('x*x*t+x*y*t-x*w*t+a>=b')
++        b = top('t*x+a>=t*y+b')
++        self.assertIsNotNone(a)
++        self.assertIsNotNone(b)
++        self.assertEqual(a['source'], 'eq_multiple', a)
++        self.assertTrue(a.get('residual'), a)
++        self.assertEqual(b['source'], 'product_sign', b)
++        self.assertTrue(b.get('residual'), b)
++
++    def test_no_goal_multiple_candidate(self):
++        from descent.qformula import compile_context, parse_formula, parse_given, prepare
++        goal, given = 't*x+a>=t*y+b', 'x>=y; t>=0; a>=b'
++        enc, prem, _ = compile_context(goal, given)
++        gamma, wrapped, params, _ = prepare(parse_formula(enc), parse_given(prem))
++        cands, _info = qdirection.generate(gamma, params, wrapped, 'integer')
++        self.assertTrue(cands)
++        for c in cands:
++            self.assertFalse(qdirection._is_multiple_of(c['poly'], wrapped.p), c)
++            self.assertNotIn(c['fact'], gamma)
++
++    def test_misattribution_or_branch_proved_elsewhere(self):
++        # #10(1)：左支直证子目标在 And 中成立、整支回溯，右支独立获胜；
++        # 最终证书无方向节点，used/direct_used 不得被污染。
++        goal = '(t*x>=t*y and a=a+1) or (a+2>=b+1)'
++        given = 'x>=y; t>=0; a>=b'
++        r = _prove(goal, given, 'full', 5.0)
++        self.assertEqual(r['status'], 'proved', r['stats'])
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertEqual(d['used_count'], 0, d)
++        self.assertEqual(d['direct_used'], [], d)
++        self.assertEqual(d['used_in_final'], [], d)
++        self.assertEqual(d['reason'], 'proved_without_direction_use', d)
++
++    def test_misattribution_disproved_no_pollution(self):
++        # #10(2)：左支直证后整题被否定证书推翻，统计不得残留直证归因。
++        goal = 't*x>=t*y and a=a+1'
++        given = 'x>=y; t>=0; a>=b'
++        r = _prove(goal, given, 'full', 5.0)
++        self.assertEqual(r['status'], 'disproved', r['stats'])
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertEqual(d['used_count'], 0, d)
++        self.assertEqual(d['direct_used'], [], d)
++        self.assertEqual(d['used_in_final'], [], d)
++
++    def test_misattribution_unknown_left_backtrack(self):
++        # 左支经方向 cut 成功、右支无解回溯整题未决：used 不得污染。
++        goal = '(t*x+a>=t*y+b) and (a>=b+1)'
++        given = 'x>=y; t>=0; a>=b; forall u: u^2>=0'
++        r = _prove(goal, given, 'full', 2.0)
++        self.assertNotEqual(r['status'], 'proved', r['stats'])
++        if r['certificate'] is not None:
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertGreaterEqual(d['cuts_tried'], 1, d)  # 左支确有方向尝试
++        self.assertEqual(d['used_count'], 0, d)
++        self.assertEqual(d['direct_used'], [], d)
++        self.assertEqual(d['used_in_final'], [], d)
++
++    def test_residual_triggers_unit(self):
++        # #10 四触发 + 对照：符号方向、等式目标、严格性、域事实。
++        from descent.qformula import parse_formula, parse_given
++
++        def closed(goal_txt, gtxts, cand_txt, cand_op, domain, params):
++            gf = parse_formula(goal_txt)
++            gamma = tuple(parse_given('; '.join(gtxts)))
++            cand = dict(parse_formula(cand_txt + '>=0').p)
++            return qdirection._residual_closed(
++                cand, cand_op, dict(gf.p), gf.op, gamma, params, domain)
++
++        xyz = ('x', 'y', 't', 'a', 'b')
++        # 严格目标：弱候选+弱残差无严格来源 → False；严格候选/严格残差 → True
++        self.assertFalse(closed('t*x+a>t*y+b', ('x>=y', 't>=0', 'a>=b'),
++                                't*x-t*y', '>=', 'integer', xyz))
++        self.assertTrue(closed('t*x+a>t*y+b', ('x>=y', 't>=0', 'a>=b'),
++                               't*x-t*y', '>', 'integer', xyz))
++        self.assertTrue(closed('t*x+a>t*y+b', ('x>=y', 't>=0', 'a>b'),
++                               't*x-t*y', '>=', 'integer', xyz))
++        # 等式目标：弱序候选不能冒充 → False；等式候选 → True
++        self.assertFalse(closed('t*x+a=t*y+b', ('x>=y', 't>=0', 'a=b'),
++                                't*x-t*y', '>=', 'integer', xyz))
++        self.assertTrue(closed('t*x+a=t*y+b', ('x>=y', 't>=0', 'a=b'),
++                               't*x-t*y', '=', 'integer', xyz))
++        # 倒向：序候选只能正用 → False；正向 → True
++        self.assertFalse(closed('t*y-t*x+a-b>=0', ('x>=y', 't>=0', 'a>=b'),
++                                't*x-t*y', '>=', 'integer', xyz))
++        self.assertTrue(closed('t*x-t*y+a-b>=0', ('x>=y', 't>=0', 'a>=b'),
++                               't*x-t*y', '>=', 'integer', xyz))
++        # 域项：natural 域事实 v>=0 可闭合残差；integer 域不可
++        self.assertTrue(closed('t*x+v>=t*y', ('x>=y', 't>=0'),
++                               't*x-t*y', '>=', 'natural', ('x', 'y', 't', 'v')))
++        self.assertFalse(closed('t*x+v>=t*y', ('x>=y', 't>=0'),
++                                't*x-t*y', '>=', 'integer', ('x', 'y', 't', 'v')))
++
++    def test_eq_pool_noise_regression(self):
++        # #10 池截断触发：无关等式噪声不得压掉有效乘子 xy。
++        goal = 'forall x: forall y: x*y*z+x*y*w-x*y*t+a>=b'
++        for given in ('z+w=t; a>=b', 'z+w=t; a>=b; c+d+e+f+g=0'):
++            r = _prove(goal, given, 'full', 5.0)
++            self.assertEqual(r['status'], 'proved', (given, r['stats']))
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='integer'), True)
++            self.assertGreaterEqual(r['stats']['directions']['used_count'], 1,
++                                    r['stats']['directions'])
++
++    def test_depends_helper(self):
++        # 零系数不算使用；死内层 cut 不算；经内层事实传递算。
++        zero = {'rule': 'atom', 'evidence': {'method': 'combination',
++                'terms': [{'ref': 1, 'coeff': '0'}], 'squares': [],
++                'offset': '0'}}
++        self.assertFalse(qdirection.tree_depends_on_index(zero, 1, 2))
++        nz = {'rule': 'atom', 'evidence': {'method': 'combination',
++              'terms': [{'ref': 1, 'coeff': '2'}], 'squares': [],
++              'offset': '0'}}
++        self.assertTrue(qdirection.tree_depends_on_index(nz, 1, 2))
++        mult0 = {'rule': 'eq_combination',
++                 'terms': [{'ref': 1, 'multiplier': {}}]}
++        self.assertFalse(qdirection.tree_depends_on_index(mult0, 1, 2))
++        mult1 = {'rule': 'eq_combination',
++                 'terms': [{'ref': 1, 'multiplier': {'x': '1'}}]}
++        self.assertTrue(qdirection.tree_depends_on_index(mult1, 1, 2))
++        dead = {'rule': 'cut', 'formula': {'kind': 'atom', 'poly': {'x': '1'},
++                'op': '>=', 'modulus': 0},
++                'proof': {'rule': 'assumption', 'index': 1},
++                'then': {'rule': 'assumption', 'index': 0}}
++        self.assertFalse(qdirection.tree_depends_on_index(dead, 1, 2))
++        live = {'rule': 'cut', 'formula': {'kind': 'atom', 'poly': {'x': '1'},
++                'op': '>=', 'modulus': 0},
++                'proof': {'rule': 'assumption', 'index': 1},
++                'then': {'rule': 'assumption', 'index': 2}}
++        self.assertTrue(qdirection.tree_depends_on_index(live, 1, 2))
++
++    def test_perf_trigger_no_direction_cost(self):
++        # 性能触发样本族：完整模式不得在见证枚举上重复展开方向切入。
++        # 以尝试计数为稳定断言（cuts/proposed/ticks=0），墙钟只作宽松上限。
++        import time as _time
++        cases = [
++            ('exists x: exists y: x+y=a & x-y=b', '2|a; 2|b'),
++            ('exists x: exists y: x+y=p & x-y=q', '2|p; 2|q'),
++            ('exists x: exists y: x+y=a & x-y=b',
++             '2|a; 2|b; c>=0; c<=d+3; e+f=g'),
++            ('exists x: exists y: x+y=a & x-y=b', '3|a; 3|b'),
++        ]
++        for goal, given in cases:
++            t0 = _time.monotonic()
++            r = _prove(goal, given, 'full', 5.0)
++            elapsed = _time.monotonic() - t0
++            self.assertNotEqual(r['status'], 'proved', (given, r['stats']))
++            self.assertLess(elapsed, 3.0, (given, elapsed))
++            d = r['stats']['directions']
++            self.assertEqual(d['cuts_tried'], 0, (given, d))
++            self.assertEqual(d['proposed'], 0, (given, d))
++            self.assertEqual(d['ticks'], 0, (given, d))
++
++    def test_op_filter_equality_goal_unit(self):
++        # 等式目标：有向不等式候选整源不生成（下游不可用）。
++        from descent.qformula import compile_context, parse_formula, parse_given, prepare
++        goal, given = 't*x+a=t*y+b', 'x>=y; t>=0; a=b'
++        enc, prem, _ = compile_context(goal, given)
++        gamma, wrapped, params, _ = prepare(parse_formula(enc),
++                                            parse_given(prem))
++        cands, info = qdirection.generate(gamma, params, wrapped, 'integer')
++        self.assertEqual(info['by_source'].get('product_sign', 0), 0, info)
++        self.assertTrue(all(c['op'] == '=' for c in cands), cands)
++
++    def test_failed_memo_no_cross_goal_pollution(self):
++        # 左支更强式用同一候选失败不得阻止右支同 op 不同目标复用该候选
++        # （失败记忆以 (gamma,params,goal,公式) 实际状态为键）。
++        goal = '(t*x+a>=t*y+b+1) or (t*x+a>=t*y+b)'
++        given = 'x>=y; t>=0; a>=b'
++        r = _prove(goal, given, 'full', 5.0)
++        self.assertEqual(r['status'], 'proved', r['stats'])
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertGreaterEqual(d['used_count'], 1, d)
++        self.assertGreaterEqual(d['backtracks'], 1, d)
++
++    def test_special_not_suppressed_by_suspended_left(self):
++        # 左合取支经方向 cut 挂起产出证明时，右支的既有 _special 路径
++        # 不得被共享深度误判为推测子树（深度由 path 标记传递）。
++        goal = '(t*x+a>=t*y+b) and (p>0)'
++        given = 'x>=y; t>=0; a>=b; p*q=r; q>0; r>0'
++        r = _prove(goal, given, 'full', 5.0)
++        self.assertEqual(r['status'], 'proved', r['stats'])
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='integer'), True)
++        d = r['stats']['directions']
++        self.assertGreaterEqual(d['used_count'], 1, d)
++        rules = []
++
++        def walk(n):
++            if isinstance(n, dict):
++                if 'rule' in n:
++                    rules.append(n['rule'])
++                for v in n.values():
++                    walk(v)
++            elif isinstance(n, list):
++                for v in n:
++                    walk(v)
++
++        walk(r['certificate']['proof'])
++        # 左支方向 cut 的 product_order + 右支既有 _special 的 product_order
++        self.assertGreaterEqual(rules.count('product_order'), 2, rules)
++
++    def test_tree_references_helper(self):
++        tail = {'rule': 'atom', 'evidence': {'method': 'combination',
++                'terms': [{'ref': 3, 'coeff': '1'}], 'squares': [], 'offset': '0'}}
++        self.assertTrue(qdirection.tree_references_index(tail, 3))
++        self.assertFalse(qdirection.tree_references_index(tail, 2))
++        tail2 = {'rule': 'assumption', 'index': 0}
++        self.assertTrue(qdirection.tree_references_index(tail2, 0))
++
++
++if __name__ == '__main__':
++    unittest.main()

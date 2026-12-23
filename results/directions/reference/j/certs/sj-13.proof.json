@@ -1,0 +1,85 @@
+{
+  "goal": "x^6+y^6+z^6-2*x^3*y-2*x*z^3-2*y^3*z+x^2+y^2+z^2>=0",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "lemma",
+    "lemma_poly": {
+      "xxxxxx": "1",
+      "yy": "1",
+      "xxxy": "-2"
+    },
+    "lemma_op": ">=",
+    "lemma_proof": {
+      "rule": "sos",
+      "squares": [
+        {
+          "poly": {
+            "y": "1",
+            "xxx": "-1"
+          },
+          "weight": "1"
+        }
+      ],
+      "multiplier": null
+    },
+    "child": {
+      "rule": "lemma",
+      "lemma_poly": {
+        "yyyyyy": "1",
+        "zz": "1",
+        "yyyz": "-2"
+      },
+      "lemma_op": ">=",
+      "lemma_proof": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "z": "1",
+              "yyy": "-1"
+            },
+            "weight": "1"
+          }
+        ],
+        "multiplier": null
+      },
+      "child": {
+        "rule": "lemma",
+        "lemma_poly": {
+          "zzzzzz": "1",
+          "xx": "1",
+          "xzzz": "-2"
+        },
+        "lemma_op": ">=",
+        "lemma_proof": {
+          "rule": "sos",
+          "squares": [
+            {
+              "poly": {
+                "zzz": "1",
+                "x": "-1"
+              },
+              "weight": "1"
+            }
+          ],
+          "multiplier": null
+        },
+        "child": {
+          "rule": "lemma_combo",
+          "eq_coeffs": [],
+          "ge_coeffs": [
+            "1",
+            "1",
+            "1"
+          ],
+          "remainder_poly": {},
+          "remainder_cert": {
+            "rule": "coeff",
+            "multiplier": null
+          }
+        }
+      }
+    }
+  }
+}

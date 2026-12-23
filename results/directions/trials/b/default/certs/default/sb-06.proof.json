@@ -1,0 +1,12 @@
+{
+  "goal": "x*x + y*y > 18",
+  "given": "x + y = 6 & x*y = 9",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "3",
+      "y": "3"
+    }
+  }
+}

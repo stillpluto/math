@@ -1,0 +1,28 @@
+{
+  "goal": "x^3-x^2*y-x*y^2+y^3>=0",
+  "given": [
+    "x>=0",
+    "y>=0"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "sos",
+    "squares": [
+      {
+        "poly": {
+          "yy": "1",
+          "xx": "-1"
+        },
+        "weight": "1"
+      }
+    ],
+    "multiplier": {
+      "kind": "sum_power",
+      "vars": [
+        "x",
+        "y"
+      ],
+      "power": 1
+    }
+  }
+}

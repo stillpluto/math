@@ -1,0 +1,12 @@
+{
+  "goal": "forall x, y: (x^2 + y^2 >= 2*x*y + 1) or (x^2 + y^2 <= 2*x*y - 1)",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-2",
+      "y": "-2"
+    }
+  }
+}

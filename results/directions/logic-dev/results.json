@@ -1,0 +1,1811 @@
+{
+ "rows": [
+  {
+   "candidates": 0,
+   "case": "dichotomy_real",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0388,
+   "given": "",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_real",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0065,
+   "given": "",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 0.005326
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_real",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0021,
+   "given": "",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000839
+   },
+   "mode": "ablation",
+   "nodes": 30,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_real",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.002,
+   "given": "",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000842
+   },
+   "mode": "on",
+   "nodes": 32,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_rename_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0011,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_rename_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 2.1e-05
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_rename_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0019,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000743
+   },
+   "mode": "ablation",
+   "nodes": 30,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_rename_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.002,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000832
+   },
+   "mode": "on",
+   "nodes": 32,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0075,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0074,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 2.6e-05
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0114,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.004434
+   },
+   "mode": "ablation",
+   "nodes": 30,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "dichotomy_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0117,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.004654
+   },
+   "mode": "on",
+   "nodes": 32,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "product_form_integer",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0283,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 15,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "product_form_integer",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0266,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 3.1e-05
+   },
+   "mode": "local",
+   "nodes": 17,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "product_form_integer",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.1509,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "ac": "-1",
+       "cd": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.127847
+   },
+   "mode": "ablation",
+   "nodes": 31,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "product_form_integer",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.1468,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "ac": "-1",
+       "cd": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.123912
+   },
+   "mode": "on",
+   "nodes": 34,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0014,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0013,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0026,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001202
+   },
+   "mode": "ablation",
+   "nodes": 35,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0027,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001145
+   },
+   "mode": "on",
+   "nodes": 38,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0064,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0062,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 2.6e-05
+   },
+   "mode": "local",
+   "nodes": 18,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0182,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 2,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 2,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.007354
+   },
+   "mode": "ablation",
+   "nodes": 61,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0183,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 2,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 2,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.007425
+   },
+   "mode": "on",
+   "nodes": 65,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0067,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 23,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0069,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "local",
+   "nodes": 23,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0466,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 3,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "left",
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.040194
+   },
+   "mode": "ablation",
+   "nodes": 149,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0473,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 3,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "left",
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.04084
+   },
+   "mode": "on",
+   "nodes": 157,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1031,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 41,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1024,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "local",
+   "nodes": 41,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 1.3886,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "reason": "callback_limit",
+      "source": null
+     },
+     {
+      "branches": {},
+      "checked": 0,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "reason": "budget_abort",
+      "source": null
+     },
+     {
+      "branches": {},
+      "checked": 0,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "reason": "budget_abort",
+      "source": null
+     }
+    ],
+    "status": "failed",
+    "time": 1.286601
+   },
+   "mode": "ablation",
+   "nodes": 258,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1529,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 3,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "left",
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "d": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "option": "left",
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "d": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     },
+     {
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "c": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "reason": "ok",
+      "source": "goal"
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.130404
+   },
+   "mode": "on",
+   "nodes": 253,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0013,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     }
+    ],
+    "status": "explored_unused",
+    "time": 2.7e-05
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0089,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {},
+      "checked": 4,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "reason": "branch_not_closed",
+      "source": null
+     }
+    ],
+    "status": "explored_unused",
+    "time": 0.007559
+   },
+   "mode": "ablation",
+   "nodes": 85,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0118,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 5,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 2,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "no_option_proved",
+      "source": null
+     },
+     {
+      "branches": {},
+      "checked": 5,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "reason": "branch_not_closed",
+      "source": null
+     }
+    ],
+    "status": "explored_unused",
+    "time": 0.010469
+   },
+   "mode": "on",
+   "nodes": 110,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0009,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0006,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "local",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0006,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "ablation",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0006,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0
+   },
+   "mode": "on",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "local_direct_nodisc",
+   "discovery": false,
+   "domain": "real",
+   "elapsed_s": 0.0149,
+   "given": "a>=b\nb>=0",
+   "goal": "a*a>=b*b or b*b>=a*a",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0
+   },
+   "mode": "off_nodisc",
+   "nodes": 3,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "local_direct_nodisc",
+   "discovery": false,
+   "domain": "real",
+   "elapsed_s": 0.016,
+   "given": "a>=b\nb>=0",
+   "goal": "a*a>=b*b or b*b>=a*a",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_local_used": 1,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "reason": "ok",
+      "source": null
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001783
+   },
+   "mode": "local_nodisc",
+   "nodes": 13,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "goal": "2*x^2+2*x*y+3*y^2-2*x+4*y+5>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "b",
+        "proof": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [],
+            "squares": [
+              {
+                "poly": {
+                  "": "-1",
+                  "a": "1"
+                },
+                "coeff": "1"
+              },
+              {
+                "poly": {
+                  "": "1",
+                  "b": "1"
+                },
+                "coeff": "2"
+              },
+              {
+                "poly": {
+                  "a": "1",
+                  "b": "1"
+                },
+                "coeff": "1"
+              }
+            ],
+            "offset": "2"
+          }
+        }
+      }
+    }
+  }
+}

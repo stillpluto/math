@@ -1,0 +1,6 @@
+{
+  "method": "先独立初等论证或精确反例核验，再逐题以 qformula.quantified_context 识别、compile_context 编译，经 check_domain、parse_formula、parse_given 与 prepare 校验；未运行任何求解器，未访问现有题库。散列生成后不改题面与键。",
+  "cases": 20,
+  "benchmarks_sha256": "4df43267bb43299b76e7d5ebd5e67f56c2c8cdd064230220a75013749a5dc19c",
+  "key_sha256": "197fbb6030979504b08caf82280062a5e5a826faf85611121941af70b17bc281"
+}

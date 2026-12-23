@@ -1,0 +1,39 @@
+{
+  "goal": "exists x: a < x & x < b & a < x*x & x*x < b",
+  "given": "0 < a\na < 1\n1 < b",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "1"
+      },
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "assumption",
+              "index": 1
+            },
+            "right": {
+              "rule": "assumption",
+              "index": 2
+            }
+          },
+          "right": {
+            "rule": "assumption",
+            "index": 1
+          }
+        },
+        "right": {
+          "rule": "assumption",
+          "index": 2
+        }
+      }
+    }
+  }
+}

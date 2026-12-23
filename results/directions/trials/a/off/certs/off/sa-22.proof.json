@@ -1,0 +1,26 @@
+{
+  "goal": "forall x: forall y: forall z: a*(x + y + z)^2 = a*x^2 + a*y^2 + a*z^2 + 2*a*x*y + 2*a*x*z + 2*a*y*z",
+  "given": "a >= 0",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "b",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "c",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "d",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

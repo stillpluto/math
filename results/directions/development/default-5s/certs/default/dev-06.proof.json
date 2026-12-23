@@ -1,0 +1,25 @@
+{
+  "goal": "exists y: y=x^2-3*x",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "a": "-3",
+          "aa": "1"
+        },
+        "proof": {
+          "rule": "atom",
+          "evidence": {
+            "method": "identity"
+          }
+        }
+      }
+    }
+  }
+}

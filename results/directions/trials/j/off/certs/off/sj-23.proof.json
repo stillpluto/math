@@ -1,0 +1,12 @@
+{
+  "goal": "x^3-2*x^2*y-2*x*y^2+y^3>=0",
+  "given": "x>=0\ny>=0",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "1",
+      "y": "1"
+    }
+  }
+}

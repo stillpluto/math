@@ -1,0 +1,20 @@
+{
+  "goal": "27*a*b*c>=1",
+  "given": [
+    "a>=0",
+    "b>=0",
+    "c>=0",
+    "a<=b",
+    "b<=c",
+    "a+b+c=1"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "a": "0",
+      "b": "0",
+      "c": "1"
+    }
+  }
+}

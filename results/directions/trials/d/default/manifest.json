@@ -1,0 +1,47 @@
+{
+  "group": "default",
+  "order_index": 0,
+  "component": "abstractions",
+  "mode": "default",
+  "worktree": "/Users/pluto/math",
+  "worktree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "descent_snapshot_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+  "descent_tree_summary_sha256_pre_post_identical": "242523ea976d1aa4300ea0b58f66c25aa0082e1a1b36800ac86841ccdb7ac4d8",
+  "benchmark_sha256": "30504fb00f59c65dfe80ced50d01a7cd9b6a8e6730a7615cdc0872fb19f498db",
+  "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+  "input_path": "/Users/pluto/math-dirdiscrete/benchmarks/dir_sealed_d.json",
+  "input_file_sha256": "580a67c17b050ce26375d53f29ea7e0dc5a02025814b8e9343a8b4d227732615",
+  "input_problems_sha256": "f854be41bfe2763b538b65627f54b8be3018806fbb68af64f5d362cd27a38e76",
+  "n_entries": 24,
+  "n_valid": 24,
+  "time_budget_s": 5,
+  "integer_budgets": "default (none passed)",
+  "qrep": false,
+  "serial": true,
+  "runs_per_case": 1,
+  "exit_code": 0,
+  "counts": {
+    "UNKNOWN": 24
+  },
+  "problems_count": 0,
+  "error_counts": {
+    "ERROR": 0,
+    "TIMEOUT": 0,
+    "VERIFY_FAILED": 0,
+    "REJECTED": 0,
+    "INVALID_CASE": 0
+  },
+  "total_elapsed_s": 2.175,
+  "stats_time_s": {
+    "max": 0.03981699998257682,
+    "sum": 0.5598598759970628
+  },
+  "wall_s": {
+    "max": 0.103,
+    "sum": 2.04
+  },
+  "proved": [],
+  "summary_sha256": "59502c5b74011e4b3f4bb2281a46ba4b59b95582c061ba40c7d9849870c7f298",
+  "certs": [],
+  "note": "Raw measurer output frozen as-produced; no rerun/best-of; independent scoring deferred to later task; no case text in this manifest."
+}

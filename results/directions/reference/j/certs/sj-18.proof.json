@@ -1,0 +1,14 @@
+{
+  "goal": "x^2-2*x*y-2*x*z+y^2-2*y*z+z^2-2*w*z+w^2>=0",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "w": "-3",
+      "x": "-3",
+      "y": "-3",
+      "z": "-3"
+    }
+  }
+}

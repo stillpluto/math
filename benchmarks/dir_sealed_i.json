@@ -1,0 +1,306 @@
+[
+  {
+    "case_id": "si-01",
+    "goal": "forall a: exists b: forall c: (b + c)^2 >= (a + c)^2 & b >= a + 2",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-02",
+    "goal": "forall x, y, z, w: x^2 + y^2 + z^2 + w^2 >= x*y + y*z + z*w + w*x",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-03",
+    "goal": "forall x, y: x*y >= 0 => (x >= 0 & y >= 0) ∨ (x <= 0 & y <= 0)",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-04",
+    "goal": "forall x, y: (x >= 1 & y >= 2 & x + y <= 6) => x*y <= 9 & x + y >= 3",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-05",
+    "goal": "x*y*z >= x + y + z - 2 & x*y*z >= 1",
+    "given": [
+      "x >= 1",
+      "y >= 1",
+      "z >= 1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-06",
+    "goal": "(x + y)^2 >= 4*x*y & x^2 + y^2 >= x*y",
+    "given": [
+      "x >= 0",
+      "y >= 0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-07",
+    "goal": "forall x, y, z: (x >= 1 & y >= 2 & z >= 1) => x*y*z >= 2 & x*z >= 1",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-08",
+    "goal": "forall a: exists b: b = 2*a + 1 & b > a & b >= 1",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-09",
+    "goal": "forall x, y: x^2 + y^2 <= x*y",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-10",
+    "goal": "x >= y => x*x >= y*y",
+    "given": [
+      "x >= -3",
+      "y >= -3",
+      "x <= 3",
+      "y <= 3"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-11",
+    "goal": "forall x, y: x^2 + y^2 >= 2*x*y",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-12",
+    "goal": "forall a, b: exists k: a^3 - b^3 = (a - b)*k",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-13",
+    "goal": "exists x, y: x^2 + y^2 = 3",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-14",
+    "goal": "(a + c)^2 + (b + d)^2 <= 16",
+    "given": [
+      "a >= 0",
+      "b >= 0",
+      "c >= 0",
+      "d >= 0",
+      "a + b + c + d <= 4"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-15",
+    "goal": "x*(y + 1) <= 9 & x*y >= 2",
+    "given": [
+      "x >= 2",
+      "x <= 3",
+      "y >= 1",
+      "y <= 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-16",
+    "goal": "x + y <= 5 & x - y <= 3",
+    "given": [
+      "x <= 3",
+      "y <= 2",
+      "x >= 1",
+      "y >= 0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-17",
+    "goal": "forall a: exists b: forall c: b > c & b = a + c",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-18",
+    "goal": "y^3 - x^3 = 3*x^2 + 3*x + 1 & y^3 >= x^3 + 1",
+    "given": [
+      "y = x + 1",
+      "x >= 0"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-19",
+    "goal": "forall x, y: exists z: z = x*y + x + y & z >= x & z >= y",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-20",
+    "goal": "forall x, y, z: (x + y + z)^2 = x^2 + y^2 + z^2 + 2*x*y + 2*y*z",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-21",
+    "goal": "y >= 5 & y - x >= 1 & y - x <= 5 & 2*y >= x + 6",
+    "given": [
+      "x >= 4",
+      "y >= x + 1",
+      "y <= x + 5"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-22",
+    "goal": "forall x, y: x*y = 0 => x = 0 ∨ y = 0",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-23",
+    "goal": "z >= x + 1 & z >= y + 1 & x + z >= 5",
+    "given": [
+      "x >= 2",
+      "y >= x",
+      "z >= y + 1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-24",
+    "goal": "12 | x + y",
+    "given": [
+      "3 | x",
+      "4 | y"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-25",
+    "goal": "forall x: exists y: y = x + 1 & y*y = x*x + 2*x + 1",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-26",
+    "goal": "forall a, x: a*x = a => a = 0 ∨ x = 1",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-27",
+    "goal": "forall x, y: (3 | x & 2 | x + 1 & y >= 0 & y <= 1) => 2 | x + y ∨ 3 | x + y",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-28",
+    "goal": "x*y >= x + y - 1 & x*y >= 1",
+    "given": [
+      "x >= 1",
+      "y >= 1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-29",
+    "goal": "forall x, y, z: (x + y + z)^2 <= 3*(x^2 + y^2 + z^2)",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-30",
+    "goal": "forall a: exists b: (a >= 0 & b = a) ∨ (a < 0 & b = -a)",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-31",
+    "goal": "15 | x*y",
+    "given": [
+      "3 | x",
+      "5 | y"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-32",
+    "goal": "forall x: exists y: y > x & y < x + 1",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-33",
+    "goal": "forall a, b: (a <= b & a^2 <= b^2) ∨ (b <= a & b^2 <= a^2)",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-34",
+    "goal": "forall x: exists y: y*y = x",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "si-35",
+    "goal": "forall x: x >= 0 ∨ x*y >= 0",
+    "given": [
+      "y >= 1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-36",
+    "goal": "x*y <= x + y",
+    "given": [
+      "x >= 2",
+      "y >= 2"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-37",
+    "goal": "(x - y)^2 <= 4 & x + y >= 2",
+    "given": [
+      "x >= 1",
+      "y >= 1",
+      "x <= y + 2",
+      "y <= x + 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "si-38",
+    "goal": "exists b: forall c: (c >= 0 & c <= 3) => b >= c & b >= 3 & b <= c + 3",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "si-39",
+    "goal": "forall x, y: x^3 + y^3 >= x*y*(x + y)",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "si-40",
+    "goal": "x*y >= 4",
+    "given": [
+      "x >= 0",
+      "x <= 4",
+      "y >= 0",
+      "y <= 4",
+      "x + y >= 5"
+    ],
+    "domain": "real"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "goal": "exists x: x>a and x<a+3 and x>=1 and x<=4",
+  "given": "a>=0\na<=3",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "1",
+        "a": "1"
+      },
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            }
+          },
+          "right": {
+            "rule": "assumption",
+            "index": 0
+          }
+        },
+        "right": {
+          "rule": "assumption",
+          "index": 1
+        }
+      }
+    }
+  }
+}

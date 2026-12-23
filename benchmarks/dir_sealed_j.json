@@ -1,0 +1,189 @@
+[
+  {
+    "case_id": "sj-01",
+    "goal": "2*x^4*y^2-2*x^3*y*z^2-2*x^2*y^3*z+2*x^2*z^4-2*x*y^2*z^3+2*y^4*z^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-02",
+    "goal": "x^2+2*x*y+2*y^2-2*y*z+2*z^2-2*x+2*y-10*z+14>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-03",
+    "goal": "3*x^2-7*x*y+3*y^2+2*z^2+2*z>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-04",
+    "goal": "x^6-x^4*y^2-x^2*z^4+y^6-y^4*z^2+z^6>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-05",
+    "goal": "2*x^4-2*x^2*y^2-2*w^2*x^2+3*y^4-4*y^2*z^2+5*z^4-6*w^2*z^2+4*w^4>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-06",
+    "goal": "x^5*y-2*x^3*y^3+x*y^5>=0",
+    "given": [
+      "x*y>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-07",
+    "goal": "5*x^2-6*x*y+5*y^2-16*x+16*y+18>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-08",
+    "goal": "x^2+y^2+z^2+w^2-2*x+4*y-6*z+16>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-09",
+    "goal": "x^2*y^2+x^2*z^2+y^2*z^2-2*x*y-2*x*z-4*y*z+6>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-10",
+    "goal": "x^6-2*x^4*y^2-2*w^4*x^2+y^6-2*y^4*z^2+z^6-2*w^2*z^4+w^6>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-11",
+    "goal": "3*x^2-2*x*y+2*y^2-8*x+6*y+10>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-12",
+    "goal": "x^4+y^4+z^4-4*x^2*y-8*x*z^2-6*y^2*z+16*x^2+4*y^2+9*z^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-13",
+    "goal": "x^6+y^6+z^6-2*x^3*y-2*x*z^3-2*y^3*z+x^2+y^2+z^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-14",
+    "goal": "x^5-x^4*y+x^3*y^2>=0",
+    "given": [
+      "x>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-15",
+    "goal": "x^4-x^3*y-x*z^3+y^4-y^3*z+z^4>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-16",
+    "goal": "2*x^2-2*x*y-2*x*z+2*y^2-2*y*z+2*z^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-17",
+    "goal": "x^4-x^2*y^2-x^2*z^2+y^4-y^2*z^2+z^4>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-18",
+    "goal": "x^2-2*x*y-2*x*z+y^2-2*y*z+z^2-2*w*z+w^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-19",
+    "goal": "4*x^2-2*x*y+4*y^2-2*y*z+4*z^2-2*w*z+4*w^2-2*t*w+4*t^2-2*x+4*y-6*z+8*w-10*t+26>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-20",
+    "goal": "-x^3-3*x*y*z-y^3+z^3+x^2-2*x*y+y^2>=0",
+    "given": [
+      "x+y-z=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-21",
+    "goal": "x^4-2*x^3*y-2*x*z^3+y^4-2*y^3*z+z^4>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-22",
+    "goal": "13*x^2-4*x*y-6*x*z+10*y^2-12*y*z+5*z^2>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-23",
+    "goal": "x^3-2*x^2*y-2*x*y^2+y^3>=0",
+    "given": [
+      "x>=0",
+      "y>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-24",
+    "goal": "2*x^2+2*x*y+3*y^2-2*x+4*y+5>=0",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-25",
+    "goal": "-2*x^2*y^2+x^2+y^2-1>=0",
+    "given": [
+      "x+y=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-26",
+    "goal": "x^3-x^2*y-x*y^2+y^3>=0",
+    "given": [
+      "x>=0",
+      "y>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-27",
+    "goal": "x^3-3*x*y*z+y^3+z^3>=0",
+    "given": [
+      "x+y+z>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sj-28",
+    "goal": "x^2*y+x*y^2-x^2-2*x*y-y^2+x+y>=0",
+    "given": [
+      "x-1>=0",
+      "y-1>=0"
+    ],
+    "domain": "real"
+  }
+]

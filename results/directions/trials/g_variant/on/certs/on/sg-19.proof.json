@@ -1,0 +1,35 @@
+{
+  "goal": "(3)*(k*k-l*l+m*m) = (3)*(108)",
+  "given": "(2)*(m) = (2)*(k+l)\n(3)*(k-l) = (3)*(3)\n(2)*(k+l) = (2)*(9)\nd*d >= 0",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "eq_combination",
+      "terms": [
+        {
+          "ref": 2,
+          "multiplier": {
+            "": "27/2",
+            "k": "3/2",
+            "l": "-3/2",
+            "m": "3/2"
+          }
+        },
+        {
+          "ref": 1,
+          "multiplier": {
+            "": "9"
+          }
+        },
+        {
+          "ref": 0,
+          "multiplier": {
+            "": "27/2",
+            "m": "3/2"
+          }
+        }
+      ]
+    }
+  }
+}

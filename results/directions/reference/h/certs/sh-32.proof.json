@@ -1,0 +1,139 @@
+{
+  "goal": "x^2 + y^2 - 2 >= 0",
+  "given": [
+    "x*y=1"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "lemma",
+    "lemma_poly": {
+      "": "-1",
+      "xy": "1"
+    },
+    "lemma_op": "=",
+    "lemma_proof": {
+      "rule": "eq_multiply",
+      "given_index": 0,
+      "factor": {
+        "": "1"
+      }
+    },
+    "child": {
+      "rule": "lemma",
+      "lemma_poly": {
+        "yy": "-1",
+        "xyyy": "1"
+      },
+      "lemma_op": "=",
+      "lemma_proof": {
+        "rule": "eq_multiply",
+        "given_index": 0,
+        "factor": {
+          "yy": "1"
+        }
+      },
+      "child": {
+        "rule": "lemma",
+        "lemma_poly": {
+          "xxxy": "1",
+          "xx": "-1"
+        },
+        "lemma_op": "=",
+        "lemma_proof": {
+          "rule": "eq_multiply",
+          "given_index": 0,
+          "factor": {
+            "xx": "1"
+          }
+        },
+        "child": {
+          "rule": "lemma",
+          "lemma_poly": {
+            "xxy": "1",
+            "x": "-1"
+          },
+          "lemma_op": "=",
+          "lemma_proof": {
+            "rule": "eq_multiply",
+            "given_index": 0,
+            "factor": {
+              "x": "1"
+            }
+          },
+          "child": {
+            "rule": "lemma",
+            "lemma_poly": {
+              "y": "-1",
+              "xyy": "1"
+            },
+            "lemma_op": "=",
+            "lemma_proof": {
+              "rule": "eq_multiply",
+              "given_index": 0,
+              "factor": {
+                "y": "1"
+              }
+            },
+            "child": {
+              "rule": "lemma",
+              "lemma_poly": {
+                "xy": "-1",
+                "xxyy": "1"
+              },
+              "lemma_op": "=",
+              "lemma_proof": {
+                "rule": "eq_multiply",
+                "given_index": 0,
+                "factor": {
+                  "xy": "1"
+                }
+              },
+              "child": {
+                "rule": "lemma",
+                "lemma_poly": {
+                  "xx": "1",
+                  "yy": "1",
+                  "xy": "-2"
+                },
+                "lemma_op": ">=",
+                "lemma_proof": {
+                  "rule": "sos",
+                  "squares": [
+                    {
+                      "poly": {
+                        "y": "1",
+                        "x": "-1"
+                      },
+                      "weight": "1"
+                    }
+                  ],
+                  "multiplier": null
+                },
+                "child": {
+                  "rule": "lemma_combo",
+                  "eq_coeffs": [
+                    "2",
+                    "0",
+                    "0",
+                    "0",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  "ge_coeffs": [
+                    "1"
+                  ],
+                  "remainder_poly": {},
+                  "remainder_cert": {
+                    "rule": "coeff",
+                    "multiplier": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

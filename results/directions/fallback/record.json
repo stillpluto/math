@@ -1,0 +1,1442 @@
+{
+  "base_sha": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "frozen_qsearch_sha256": "535e6674f5cdaec07494e21b2f63f5761d00618b5728c5e22ce6a6fba4e2ce35",
+  "groups": {
+    "G0-baseline": {
+      "E": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 2,
+          "proved_verified": 3,
+          "unknown": 19
+        },
+        "n": 24,
+        "wall_s": 7.94
+      },
+      "F": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 2,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 21,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "unknown": 24
+        },
+        "n": 24,
+        "wall_s": 2.688
+      }
+    },
+    "G1-budget-only": {
+      "E": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 2,
+          "proved_verified": 3,
+          "unknown": 19
+        },
+        "n": 24,
+        "wall_s": 7.766
+      },
+      "F": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 2,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 21,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "unknown": 24
+        },
+        "n": 24,
+        "wall_s": 3.006
+      }
+    },
+    "G2-prefix-only": {
+      "E": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 2,
+          "proved_verified": 3,
+          "unknown": 19
+        },
+        "n": 24,
+        "wall_s": 7.743
+      },
+      "F": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 3,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 16,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 17,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 19,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 22,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 23,
+            "rejected": false,
+            "verified": true
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 8,
+          "unknown": 16
+        },
+        "n": 24,
+        "wall_s": 3.073
+      }
+    },
+    "G3-both": {
+      "E": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 3,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "proved_verified",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 16,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 17,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 19,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 22,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 23,
+            "rejected": false,
+            "verified": null
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 2,
+          "proved_verified": 3,
+          "unknown": 19
+        },
+        "n": 24,
+        "wall_s": 7.767
+      },
+      "F": {
+        "cases": [
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 0,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 1,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 2,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 3,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 4,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 5,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 6,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 7,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 8,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 9,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 10,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 11,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 12,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 13,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 14,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 15,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 16,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 17,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 18,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 19,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "unknown",
+            "cert_kind": null,
+            "i": 20,
+            "rejected": false,
+            "verified": null
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 21,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 22,
+            "rejected": false,
+            "verified": true
+          },
+          {
+            "bucket": "disproved_legacy_env_verified",
+            "cert_kind": "legacy_env",
+            "i": 23,
+            "rejected": false,
+            "verified": true
+          }
+        ],
+        "counts": {
+          "disproved_legacy_env_verified": 8,
+          "unknown": 16
+        },
+        "n": 24,
+        "wall_s": 3.121
+      }
+    }
+  },
+  "time_budget_s": 5.0,
+  "total_rejected": 0
+}

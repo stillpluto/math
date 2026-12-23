@@ -1,0 +1,12 @@
+{
+  "goal": "((x >= y) and (x*y <= x + y)) or ((y > x) and (x*y <= x + y))",
+  "given": "x >= 2\ny >= 2",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "2",
+      "y": "3"
+    }
+  }
+}

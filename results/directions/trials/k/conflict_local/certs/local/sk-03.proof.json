@@ -1,0 +1,137 @@
+{
+  "goal": "(a>=0 and a<=5) => exists x,y: x+y=a+4 and x>=1 and y>=2 and x<=y and x*y>=a+2 and x*y<=a+4 and x*x+y*y>=a*a+6*a+9 and x*x+y*y<=a*a+6*a+12",
+  "given": "a>=-2\na<=5",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "imp_intro",
+      "proof": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "a": "1"
+          },
+          "op": ">=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "and_elim_left",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "a": "1"
+              },
+              "op": ">=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "5",
+                "a": "-1"
+              },
+              "op": ">=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "assumption",
+            "index": 2
+          }
+        },
+        "then": {
+          "rule": "exists_intro",
+          "witness": {
+            "": "1"
+          },
+          "proof": {
+            "rule": "exists_intro",
+            "witness": {
+              "": "3",
+              "a": "1"
+            },
+            "proof": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "and_intro",
+                "left": {
+                  "rule": "and_intro",
+                  "left": {
+                    "rule": "and_intro",
+                    "left": {
+                      "rule": "and_intro",
+                      "left": {
+                        "rule": "and_intro",
+                        "left": {
+                          "rule": "and_intro",
+                          "left": {
+                            "rule": "atom",
+                            "evidence": {
+                              "method": "identity"
+                            }
+                          },
+                          "right": {
+                            "rule": "atom",
+                            "evidence": {
+                              "method": "identity"
+                            }
+                          }
+                        },
+                        "right": {
+                          "rule": "atom",
+                          "evidence": {
+                            "method": "combination",
+                            "terms": [
+                              {
+                                "ref": 3,
+                                "coeff": "1"
+                              }
+                            ],
+                            "squares": [],
+                            "offset": "1"
+                          }
+                        }
+                      },
+                      "right": {
+                        "rule": "assumption",
+                        "index": 0
+                      }
+                    },
+                    "right": {
+                      "rule": "atom",
+                      "evidence": {
+                        "method": "identity"
+                      }
+                    }
+                  },
+                  "right": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "identity"
+                    }
+                  }
+                },
+                "right": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "identity"
+                  }
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

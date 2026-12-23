@@ -1,0 +1,242 @@
+[
+  {
+    "case_id": "sp-01",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "面积12的矩形半周长界；簇: fixed-product-sum-range",
+    "proof": "下界：(x+y)^2=(x-y)^2+4*x*y>=48；若x+y<=6则36-(x+y)^2=(6-(x+y))(6+(x+y))>=0给出平方<=36，矛盾，故x+y>=7。上界：x>=1,y>=1使(x-1)(y-1)>=0，展开12-(x+y)+1>=0，即x+y<=13。",
+    "premise_witness": "x=3, y=4 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-02",
+    "truth": false,
+    "layer": "无前提一般规律",
+    "source": "高次幂大小的朴素增长猜测；簇: power-size-reverse-claim",
+    "proof": "反例x=2（整数域）：x*x*x=8>=2成立，但x*x=4>=8不成立，合取为假。",
+    "premise_witness": "given为空；x=2 位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-03",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "模4余2的数偏移后的平方；簇: premise-two-mod4-shifted-square",
+    "proof": "写x+2=4*a，即x=4*a-2。x*x-4=16*a*a-16*a=8*(2*a*a-2*a)被8整除。另x=2*(2*a-1)，其中2*a-1为非零奇整数，其平方>=1（非零整数绝对值>=1），故x*x=4*((2*a-1)^2)>=4。",
+    "premise_witness": "x=2 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-04",
+    "truth": false,
+    "layer": "无前提一般规律",
+    "source": "改动系数的平方和与平方和猜测；簇: altered-squares-vs-square-sum-options",
+    "proof": "反例x=3,y=1（正整数域）：左边表达式=9+2=11，右边(x+y)*(x+y)=16；11>16与11=16均不成立，析取为假。",
+    "premise_witness": "given为空；x=3, y=1 位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-05",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "相反量在平方与立方中的行为；簇: premise-opposites-powers",
+    "proof": "前提给出y=-x。代入：y*y=x*x；y*y*y=-(x*x*x)，故x*x*x+y*y*y=0。",
+    "premise_witness": "x=3, y=-3 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-06",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "偶数平方的整除与倍数下界；簇: premise-even-square-div4-threshold",
+    "proof": "写x=2*a，x*x=4*a*a被4整除。且x*x-2*x=4*a*a-4*a=4*a*(a-1)；整数a<=0时a与a-1均<=0，a>=1时均>=0，两情形完整，故a*(a-1)>=0，从而x*x>=2*x。",
+    "premise_witness": "x=2 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-07",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "有符号整数的立方保序；簇: cube-monotonic-factorization",
+    "proof": "x*x*x-y*y*y=(x-y)*(x*x+x*y+y*y)。记S=x*x+x*y+y*y，则2*S=(x+y)*(x+y)+x*x+y*y>=0，故S>=0。若S=0，右端平方和为0推出x=y=0，此时不可能x>y，所以x>y时S>0，积>0。若x<y，对调得y*y*y-x*x*x>0，即x*x*x<y*y*y。",
+    "premise_witness": "given为空；x=2, y=1 位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-08",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "边长递增的矩形计数；簇: shifted-product-growth",
+    "proof": "展开差值：(x+1)(x+2)-x*x=3*x+2>=2>0（x>=0）；(x+2)(x+3)-(x+1)(x+2)=2*x+4>=4>0。两式均由展开恒等式得到。",
+    "premise_witness": "given为空；x=2 位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-09",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "总量6分成两组的平方和范围；簇: fixed-sum-square-range",
+    "proof": "由(x+y)^2=36得x*x+y*y+2*x*y=36且2*x*y>=0，故平方和<=36。又0<=(x-y)^2=x*x+y*y-2*x*y给出2*x*y<=x*x+y*y，于是36=(平方和)+2*x*y<=2*(平方和)，得平方和>=18。",
+    "premise_witness": "x=2, y=4 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-10",
+    "truth": false,
+    "layer": "有实质前提的规律",
+    "source": "和被3整除时平方的余数关系；簇: premise-sum-multiple3-square-residues",
+    "proof": "反例x=1,y=2：前提3|(1+2)成立。x*x+y*y=5不被3整除，第一合取项为假；且x*x-y*y=-3被3整除，其否定亦为假。",
+    "premise_witness": "x=1, y=2 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-11",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "大正方形去掉小正方形的面积分解；簇: difference-of-squares-order",
+    "proof": "恒等式由展开(x-y)(x+y)=x*x-y*y。若x>=y，则x*x-y*y=(x-y)(x+y)>=0（非负整数因子之积），得左支。若x<y，则y*y-x*x=(y-x)(y+x)>0（y-x>=1且y+x>=1），得右支。自然数比较只有x>=y与x<y两情形，完整覆盖。",
+    "premise_witness": "given为空；x=3, y=1 位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-12",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "数量至少成倍增长时的面积与体积缩放；簇: premise-doubling-power-scaling",
+    "proof": "记d=x-2*y>=0。x*x-4*y*y=(x-2*y)(x+2*y)=d*(x+2*y)>=0（正整数因子非负）。x*x*x-8*y*y*y=(x-2*y)*(x*x+2*x*y+4*y*y)>=0（第二因子为正数和）。",
+    "premise_witness": "x=2, y=1 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-13",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "两组与三组共同计数；簇: premise-pair-triple-divisibility-product",
+    "proof": "写x=2*a，y=3*b（商为整数；x,y>=0且除数正，故商非负）。则x*y=6*a*b被6整除；x*x=4*a*a=2*(2*a*a)被2整除；y*y=9*b*b=3*(3*b*b)被3整除。",
+    "premise_witness": "x=4, y=6 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-14",
+    "truth": false,
+    "layer": "有实质前提的规律",
+    "source": "用平方关系替换后的次数比较；簇: premise-quadratic-substitution-degree-claim",
+    "proof": "反例x=2,y=4满足y=x*x：y*y=16=x*x*x*x成立，但y=4>=8不成立，合取为假。",
+    "premise_witness": "x=2, y=4 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-15",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "3的倍数平方及相邻乘积奇偶；簇: premise-multiple3-square-parity-exclusion",
+    "proof": "由3|x写x=3*q（q整数），x*x=9*q*q被9整除。x*x+x=x*(x+1)：x偶时因子x偶，x奇时x+1偶，完整覆盖模2，故该积为偶数；加1后为奇数，不能被2整除，否定成立。",
+    "premise_witness": "x=3 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-16",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "相邻整数乘积的符号与成对计数；簇: consecutive-product-sign-parity",
+    "proof": "x*x-x=x*(x-1)。若x<=0，则x<=0且x-1<0，两非正数之积>=0；若x>=1，则两因子均>=0，积>=0，故>=0全域成立。按模2：x偶时因子x偶，x奇时因子x-1偶，两种情形完整覆盖，所以积被2整除。",
+    "premise_witness": "given为空；x=2 位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-17",
+    "truth": false,
+    "layer": "整除与数量关系混合命题",
+    "source": "6的倍数的进一步整除猜测；簇: premise-multiple6-not-multiple4",
+    "proof": "反例x=6满足6|x：4|6不成立；x*x=36>=36成立。合取因第一项为假而为假。",
+    "premise_witness": "x=6 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-18",
+    "truth": false,
+    "layer": "无前提一般规律",
+    "source": "展开平方时交叉项的消失情形；簇: shifted-square-cross-term-boundary",
+    "proof": "反例x=1,y=0（自然数域）：恒等式1=1成立，但严格不等式1>1不成立，合取为假。",
+    "premise_witness": "given为空；x=1, y=0 位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-19",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "三个相邻计数乘积与阈值3；簇: premise-threshold-consecutive-triple-div6",
+    "proof": "整除：写x=6*q+r（q>=0，r=0,1,2,3,4,5，完整覆盖）。展开x*x*x-x中除r*r*r-r外的各项均含因子6q（6的倍数），而r=0..5时r*r*r-r依次为0,0,6,24,60,120，均为6的倍数，故总和被6整除。顺序：x*x-3*x=x*(x-3)>=0（由x>=3），得x*x>=3*x。",
+    "premise_witness": "x=3 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-20",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "多层计数中每层至少一个的缩放；簇: product-scaling-positive",
+    "proof": "正整数中y>=1且z>=1，故y*z>=1，乘以正数x得x*y*z>=x。对y、z同理（其余两因子之积>=1）。",
+    "premise_witness": "given为空；x=2, y=3, z=1 位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-21",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "两个偶数计数的有序比较；簇: premise-two-evens-order-difference-div4",
+    "proof": "写x=2*a,y=2*b，a,b为正整数。x<y得a<b。x*x=4*a*a被4整除，y*y-x*x=4*(b*b-a*a)被4整除。且b*b-a*a=(b-a)(b+a)>0（b>a>=1），故x*x<y*y。",
+    "premise_witness": "x=2, y=4 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-22",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "比4的倍数多1的计数；簇: premise-one-mod4-parity-exclusions",
+    "proof": "写x-1=4*a，x=4*a+1；x>=1给出a>=0。x*x-1=(x-1)(x+1)含被4整除的因子x-1，故被2整除。x*x-x=x*(x-1)>=0（正整数因子非负），故x*x>=x。若4|x，写x=4*b，则4*(b-a)=1，左边为4的倍数不可能等于1，故4不整除x。",
+    "premise_witness": "x=5 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-23",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "平方数 modulo 3 的剩余分类；簇: mod3-square-options-exclusion",
+    "proof": "写x=3*q+r，q为整数，r=0,1,2（整除算法，完整覆盖）。r=0时3|x。r=1时x*x-1=9*q*q+6*q=3*(3*q*q+2*q)。r=2时x*x-1=9*q*q+12*q+3=3*(3*q*q+4*q+1)。故前析取恒真。另x*x+1在三情形分别为9*q*q+1、9*q*q+6*q+2、9*q*q+12*q+5=3*(3*q*q+4*q+1)+2，余数1,2,2，皆不能等于3的倍数（否则两倍数差1或2与3整除矛盾），故其否定成立。",
+    "premise_witness": "given为空；x=2 位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-24",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "面积6矩形的整除、下界与奇偶；簇: premise-fixed-product6-parity-sum-bound",
+    "proof": "x*x*y*y=(x*y)^2=36被3整除。下界：(x+y)^2=(x-y)^2+4*x*y>=24；若x+y<=4则平方<=16（以(4-s)(4+s)>=0验证），矛盾，故x+y>=5。奇偶否定：x*y=6为偶数，x,y不能同奇（积奇），也不能同偶（积被4整除，但6不能）；故奇偶不同，和为奇数，其平方为奇数，不能被2整除。",
+    "premise_witness": "x=2, y=3 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-25",
+    "truth": false,
+    "layer": "整除与数量关系混合命题",
+    "source": "同奇偶时差平方被4整除但次序不定；簇: premise-same-parity-diffdiv4-order-claim",
+    "proof": "反例x=1,y=3：前提2|(1+3)成立，x*x-y*y=-8被4整除成立，但1>=9不成立，合取为假。",
+    "premise_witness": "x=1, y=3 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-26",
+    "truth": true,
+    "layer": "无前提一般规律",
+    "source": "两块正方形与矩形面积的比较；簇: sum-of-squares-comparisons",
+    "proof": "第一式差为(x-y)^2>=0（整数平方非负：差>=0时两因子非负，差<0时两因子皆负）。第二式差为2*x*y>0（正数）。第三式差x*x-x*y+y*y：若x>=y，x*x-x*y=x*(x-y)>=0且y*y>0；若y>x，对称地y*y-x*y>=0且x*x>0，故>0。",
+    "premise_witness": "given为空；x=2, y=1 位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-27",
+    "truth": false,
+    "layer": "整除与数量关系混合命题",
+    "source": "乘积被3整除时因子位置的猜测；簇: premise-product-multiple3-factor-location",
+    "proof": "反例x=1,y=3：前提3|(1*3)成立，3|(x*x*y)=3|(3)成立且x*y=3>=3成立，但3|x即3|1不成立，合取为假。",
+    "premise_witness": "x=1, y=3 满足全部给定条件且位于positive域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-28",
+    "truth": true,
+    "layer": "有实质前提的规律",
+    "source": "两平方数之差为8的因子配对；簇: premise-square-difference-factor-parity",
+    "proof": "令a=x-y，b=x+y，则a*b=8且a+b=2*x为偶数，故a,b同奇偶；积为偶数排除了二者皆奇（奇*奇为奇），所以a,b皆偶。写a=2*a1,b=2*b1得a1*b1=2。a1非零整数且|b1|>=1，故|a1|<=2，|a1|为1或2；由乘积2得(a1,b1)完整地为(1,2),(2,1),(-1,-2),(-2,-1)。逐一用x=(a+b)/2、y=(b-a)/2（代入a=2*a1、b=2*b1）解得(x,y)为(3,1),(3,-1),(-3,-1),(-3,1)，均有x*x=9且y*y=1。",
+    "premise_witness": "x=3, y=1 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-29",
+    "truth": false,
+    "layer": "有实质前提的规律",
+    "source": "忽略符号的大小序推出平方序；簇: premise-order-sign-blind-squaring",
+    "proof": "反例x=1,y=-2满足1>=-2：x*x=1>=4不成立（立方1>=-8成立），合取为假。",
+    "premise_witness": "x=1, y=-2 满足全部给定条件且位于integer域内（逐项精确代入核对）。"
+  },
+  {
+    "case_id": "sp-30",
+    "truth": true,
+    "layer": "整除与数量关系混合命题",
+    "source": "同余于模3且有序的两个计数；簇: premise-residue-difference-order-squares",
+    "proof": "x-y>=0且被3整除，写x-y=3*a，a为非负整数。x*x-y*y=(x-y)*(x+y)=3*(a*(x+y))被3整除；同一分解中两因子均非负，故差>=0，即x*x>=y*y。",
+    "premise_witness": "x=5, y=2 满足全部给定条件且位于natural域内（逐项精确代入核对）。"
+  }
+]

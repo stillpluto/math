@@ -1,0 +1,51 @@
+{
+  "goal": "x^4+y^4+z^4-4*x^2*y-8*x*z^2-6*y^2*z+16*x^2+4*y^2+9*z^2>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "xx": "1",
+                    "y": "-2"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "yy": "1",
+                    "z": "-3"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "x": "1",
+                    "zz": "-1/4"
+                  },
+                  "coeff": "16"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

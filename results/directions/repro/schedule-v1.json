@@ -1,0 +1,48 @@
+{
+  "base_commit": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+  "generation": "git diff --no-index --no-prefix -U0 between (clean main@8e7ebda + discovery-v1.patch) and current tree, restricted to descent/qsearch.py, descent/qproject.py, tests/test_qproject.py; headers are relative a/... b/... paths, no temp paths",
+  "discovery_v1_patch_sha256": "1302128a2e94c56812e754afe7eba35c82bb68dc7b0e45c3e3b0cc8c7b47f71a",
+  "schedule_v1_patch": {
+    "path": "results/directions/repro/schedule-v1.patch",
+    "sha256": "ff9a4d72378cab34d137a0ac55fd250f5d45d9b1edbca5989796aee4803184cd",
+    "bytes": 36255,
+    "lines": 821,
+    "files": [
+      "descent/qproject.py (new)",
+      "descent/qsearch.py (modified)",
+      "tests/test_qproject.py (new)"
+    ]
+  },
+  "file_sha256_after_restore": {
+    "descent/__main__.py": "e4d23d280325ee31df9da51d90928633a05279c045782411181d8648dccbd169",
+    "descent/qsearch.py": "9a90dd540126f6162a52d72561b0b6ece5fffc2de017aa87d0c707ab65fe610e",
+    "descent/qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+    "descent/whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+    "descent/frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+    "descent/qcombine.py": "be0b86f562303b4fae700e87c4f3e2ea0abb54bb2c9a4abe57d5edf79deb75a1",
+    "descent/qdirection.py": "a9ec93bbae637584f6ee628401b602c41ad359bf54780f56918fa3a2aae870b7",
+    "descent/qbranch.py": "407180986b9957221e056096ab7967df0847f3216ddecb31dd5da3c43b123fc3",
+    "descent/qproject.py": "0c4215ff8dd4c1715e9611c5a633008d857d9a567cf40ec9d55237ac1c5fd978",
+    "tests/test_qproject.py": "f43d76fdd84c4dda9a465d108b927832bcea7e3eb23336babdb01d45f47ba475"
+  },
+  "overall_digest": {
+    "definition": "sha256 of sorted manifest lines '<sha256>  <relpath>' over all regular files under descent/ excluding __pycache__/*.pyc, plus tests/test_qproject.py",
+    "files": 123,
+    "sha256": "4849480569b8af37aa927b540362bfca834c39ef2b6fa55dcca19f5820d94959",
+    "current_tree_equal_restored": true
+  },
+  "two_step_restore": {
+    "steps": [
+      "git archive 8e7ebda59e489cab8f50604bdd6e88010f3e5e87 extracted to a fresh temp dir",
+      "patch -p1 < discovery-v1.patch",
+      "patch -p1 < results/directions/repro/schedule-v1.patch"
+    ],
+    "byte_equal_files": [
+      "descent/qsearch.py",
+      "descent/qproject.py",
+      "tests/test_qproject.py"
+    ],
+    "all_listed_shas_match": true,
+    "overall_digest_match": true
+  }
+}

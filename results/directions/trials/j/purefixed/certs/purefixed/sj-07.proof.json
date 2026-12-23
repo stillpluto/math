@@ -1,0 +1,62 @@
+{
+  "goal": "5*x^2-6*x*y+5*y^2-16*x+16*y+18>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [],
+            "squares": [
+              {
+                "poly": {
+                  "": "1",
+                  "y": "8"
+                },
+                "coeff": "2/5015"
+              },
+              {
+                "poly": {
+                  "": "1",
+                  "x": "-5/8"
+                },
+                "coeff": "128/25"
+              },
+              {
+                "poly": {
+                  "": "1",
+                  "y": "4/9"
+                },
+                "coeff": "324/1105"
+              },
+              {
+                "poly": {
+                  "": "1",
+                  "y": "5/8"
+                },
+                "coeff": "18816/3835"
+              },
+              {
+                "poly": {
+                  "": "1",
+                  "x": "-5/8",
+                  "y": "5/8"
+                },
+                "coeff": "192/25"
+              }
+            ],
+            "offset": "0"
+          }
+        }
+      }
+    }
+  }
+}

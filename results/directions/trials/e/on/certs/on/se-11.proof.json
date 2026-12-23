@@ -1,0 +1,129 @@
+{
+  "goal": "exists y: (y-a)*(y-b)=0 & y>=a & y>=b",
+  "given": "a!=b",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "cut",
+      "formula": {
+        "kind": "or",
+        "left": {
+          "kind": "atom",
+          "poly": {
+            "a": "1",
+            "b": "-1"
+          },
+          "op": ">=",
+          "modulus": 0
+        },
+        "right": {
+          "kind": "atom",
+          "poly": {
+            "a": "-1",
+            "b": "1"
+          },
+          "op": ">",
+          "modulus": 0
+        }
+      },
+      "proof": {
+        "rule": "order_cover"
+      },
+      "then": {
+        "rule": "or_elim",
+        "formula": {
+          "kind": "or",
+          "left": {
+            "kind": "atom",
+            "poly": {
+              "a": "1",
+              "b": "-1"
+            },
+            "op": ">=",
+            "modulus": 0
+          },
+          "right": {
+            "kind": "atom",
+            "poly": {
+              "a": "-1",
+              "b": "1"
+            },
+            "op": ">",
+            "modulus": 0
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 1
+        },
+        "left": {
+          "rule": "exists_intro",
+          "witness": {
+            "a": "1"
+          },
+          "proof": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              }
+            },
+            "right": {
+              "rule": "assumption",
+              "index": 2
+            }
+          }
+        },
+        "right": {
+          "rule": "exists_intro",
+          "witness": {
+            "b": "1"
+          },
+          "proof": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "combination",
+                  "terms": [
+                    {
+                      "ref": 2,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

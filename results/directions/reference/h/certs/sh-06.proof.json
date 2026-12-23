@@ -1,0 +1,19 @@
+{
+  "goal": "x*y - x - y + 1 >= 0",
+  "given": [],
+  "domain": "positive",
+  "proof": {
+    "rule": "shift",
+    "var": "x",
+    "new_var": "a",
+    "child": {
+      "rule": "shift",
+      "var": "y",
+      "new_var": "b",
+      "child": {
+        "rule": "coeff",
+        "multiplier": null
+      }
+    }
+  }
+}

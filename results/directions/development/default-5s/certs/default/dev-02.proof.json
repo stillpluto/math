@@ -1,0 +1,30 @@
+{
+  "goal": "a>=d",
+  "given": "a>=b\nb>=c\nc>=d",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "atom",
+      "evidence": {
+        "method": "combination",
+        "terms": [
+          {
+            "ref": 0,
+            "coeff": "1"
+          },
+          {
+            "ref": 1,
+            "coeff": "1"
+          },
+          {
+            "ref": 2,
+            "coeff": "1"
+          }
+        ],
+        "squares": [],
+        "offset": "0"
+      }
+    }
+  }
+}

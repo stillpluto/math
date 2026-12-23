@@ -1,0 +1,12 @@
+{
+  "goal": "x^2+y^2>=x*y+x+y",
+  "given": [],
+  "domain": "integer",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "x": "1",
+      "y": "1"
+    }
+  }
+}

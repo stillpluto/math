@@ -1,0 +1,45 @@
+{
+  "goal": "x^2+y^2+z^2>=x*y+y*z+z*x",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "x": "1",
+                    "y": "-1/2",
+                    "z": "-1/2"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "y": "1",
+                    "z": "-1"
+                  },
+                  "coeff": "3/4"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

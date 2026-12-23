@@ -1,0 +1,12 @@
+{
+  "goal": "a >= 4",
+  "given": "a*b = 12\na >= 2\nb >= 2",
+  "domain": "positive",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "3",
+      "b": "4"
+    }
+  }
+}

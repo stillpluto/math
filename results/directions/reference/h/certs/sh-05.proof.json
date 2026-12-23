@@ -1,0 +1,18 @@
+{
+  "goal": "x^2 - 2*x*y + y^2 >= 0",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "sos",
+    "squares": [
+      {
+        "poly": {
+          "y": "1",
+          "x": "-1"
+        },
+        "weight": "1"
+      }
+    ],
+    "multiplier": null
+  }
+}

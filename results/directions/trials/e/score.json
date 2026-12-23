@@ -1,0 +1,2082 @@
+{
+  "schema": "directions-e-second-score/1",
+  "assignment": 42,
+  "round": 1,
+  "dataset": "E",
+  "n": 24,
+  "workspace": "/Users/pluto/math-dirjudge",
+  "branch": "pluto/test/dirjudge",
+  "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "hashes": {
+    "e/ablation": {
+      "expected": "2b4a122e62e5964cd2c67ee6efdc4f4ec6f6f758fe84f2b6f409637d3b22c5d0",
+      "actual": "2b4a122e62e5964cd2c67ee6efdc4f4ec6f6f758fe84f2b6f409637d3b22c5d0",
+      "match": true
+    },
+    "e/default": {
+      "expected": "55d27b1462a4e78b84875142c87cf236c4950b531a9bf84c5b4ead87ae2a7acb",
+      "actual": "55d27b1462a4e78b84875142c87cf236c4950b531a9bf84c5b4ead87ae2a7acb",
+      "match": true
+    },
+    "e/local": {
+      "expected": "5a0a5b70487b5d189e4131dbf7fd77c3e10d6fc233e85e55060d11884bbab532",
+      "actual": "5a0a5b70487b5d189e4131dbf7fd77c3e10d6fc233e85e55060d11884bbab532",
+      "match": true
+    },
+    "e/off": {
+      "expected": "02bf1c5cbcf534e57816637ee4ae754bb30eb0340ddde3d0c348cb37604a2a6a",
+      "actual": "02bf1c5cbcf534e57816637ee4ae754bb30eb0340ddde3d0c348cb37604a2a6a",
+      "match": true
+    },
+    "e/on": {
+      "expected": "32bf3a57b9e3ee359f469f922b5e4568519bcaf5eacba1f20b5f26956f54fa7c",
+      "actual": "32bf3a57b9e3ee359f469f922b5e4568519bcaf5eacba1f20b5f26956f54fa7c",
+      "match": true
+    },
+    "e/previous": {
+      "expected": "9340b9f069bcc8fa19c586be056248c6f7ee20ab979bae1cb136ecc3aa772d05",
+      "actual": "9340b9f069bcc8fa19c586be056248c6f7ee20ab979bae1cb136ecc3aa772d05",
+      "match": true
+    },
+    "bench": {
+      "path": "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+      "expected": "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+      "actual": "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+      "match": true
+    },
+    "key": {
+      "path": "/Users/pluto/math-dirunseen/results/directions/sealed_e_key.json",
+      "expected": "caf5b2a34b5b0648642779d2a7bbd5631d598a37c0376274f9151e4d7d38848a",
+      "actual": "caf5b2a34b5b0648642779d2a7bbd5631d598a37c0376274f9151e4d7d38848a",
+      "match": true
+    },
+    "detail_review": {
+      "path": "/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/tmp.mTzWpVjeim/sealed_e_detail_review.md",
+      "present": true,
+      "sha256": "4fc07251619c354b1c7f014ae83931a480a995a5226870df98cb26603d822f89"
+    }
+  },
+  "benchmark_sha256_in_summaries_and_judge_tree": "b70f25de0eea7e58c683ddf4727c2d616dbd65d8bd908823f5303f88b6d32cee",
+  "protocol": {
+    "formal_scoring": "Frozen original groups only; a gain counts only if unsolved in both default and off and the new-group certificate independently replays on the original statement. Reruns/renaming are stability/intervention evidence only and do not change formal counts or select best-of.",
+    "time_budget_s": 5.0,
+    "qrep": false,
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False)",
+    "verify_baseline_tree": "/Users/pluto/math",
+    "order_cover_trees": [
+      "/Users/pluto/math-dircases",
+      "/Users/pluto/math-dirchoice"
+    ],
+    "rename_mapping": {
+      "a": "x",
+      "b": "z",
+      "y": "w",
+      "u": "p",
+      "v": "q"
+    },
+    "rerun_rule": "Important gains/losses: serial same-budget (5s, single subprocess per run) original reruns at least twice for the key group plus one alpha-renamed run; interventions (off/default/local/ablation) as listed in rerun_summary.",
+    "temp_probe_dir": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/e42"
+  },
+  "groups": {
+    "default": {
+      "target": "/Users/pluto/math",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "default",
+      "component": "choice",
+      "component_param": "not_passed",
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 7.863,
+      "wall_excl_se06_total_s": 2.36,
+      "wall_excl_se06_median_s": 0.09,
+      "wall_excl_se06_max_s": 0.319,
+      "se06_wall_s": 5.072,
+      "candidates_total": 733,
+      "nodes_total": 393,
+      "proved": [
+        "se-05",
+        "se-10",
+        "se-15"
+      ],
+      "disproved": [
+        "se-03",
+        "se-22"
+      ],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-09",
+        "se-11",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-16",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 15,
+        "超时": 1,
+        "witness_budget": 3
+      },
+      "correct_by_key": 5,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        },
+        "ii": {
+          "correct": 3,
+          "proved": 3,
+          "disproved": 0,
+          "unknown": 5
+        },
+        "iii": {
+          "correct": 2,
+          "proved": 0,
+          "disproved": 2,
+          "unknown": 6
+        }
+      },
+      "descent_snapshot_files": 111,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "cert_replay": {
+        "n_certs": 5,
+        "baseline_ok": 5,
+        "order_cover_certs": 0,
+        "order_cover_baseline_errors": [],
+        "order_cover_dircases_ok": 0,
+        "order_cover_dirchoice_ok": 0
+      }
+    },
+    "off": {
+      "target": "/Users/pluto/math-dirchoice",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "off",
+      "component": "choice",
+      "component_param": {
+        "order_splits": false
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 7.715,
+      "wall_excl_se06_total_s": 2.264,
+      "wall_excl_se06_median_s": 0.082,
+      "wall_excl_se06_max_s": 0.349,
+      "se06_wall_s": 5.067,
+      "candidates_total": 733,
+      "nodes_total": 393,
+      "proved": [
+        "se-05",
+        "se-10",
+        "se-15"
+      ],
+      "disproved": [
+        "se-03",
+        "se-22"
+      ],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-09",
+        "se-11",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-16",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 15,
+        "超时": 1,
+        "witness_budget": 3
+      },
+      "correct_by_key": 5,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        },
+        "ii": {
+          "correct": 3,
+          "proved": 3,
+          "disproved": 0,
+          "unknown": 5
+        },
+        "iii": {
+          "correct": 2,
+          "proved": 0,
+          "disproved": 2,
+          "unknown": 6
+        }
+      },
+      "descent_snapshot_files": 112,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "cert_replay": {
+        "n_certs": 5,
+        "baseline_ok": 5,
+        "order_cover_certs": 0,
+        "order_cover_baseline_errors": [],
+        "order_cover_dircases_ok": 0,
+        "order_cover_dirchoice_ok": 0
+      }
+    },
+    "local": {
+      "target": "/Users/pluto/math-dirchoice",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "local",
+      "component": "choice",
+      "component_param": {
+        "order_splits": true,
+        "split_compose": false
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 7.88,
+      "wall_excl_se06_total_s": 2.382,
+      "wall_excl_se06_median_s": 0.081,
+      "wall_excl_se06_max_s": 0.418,
+      "se06_wall_s": 5.066,
+      "candidates_total": 772,
+      "nodes_total": 402,
+      "proved": [
+        "se-05",
+        "se-09",
+        "se-10",
+        "se-15"
+      ],
+      "disproved": [
+        "se-03",
+        "se-22"
+      ],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-11",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-16",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 14,
+        "超时": 1,
+        "witness_budget": 3
+      },
+      "correct_by_key": 6,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        },
+        "ii": {
+          "correct": 4,
+          "proved": 4,
+          "disproved": 0,
+          "unknown": 4
+        },
+        "iii": {
+          "correct": 2,
+          "proved": 0,
+          "disproved": 2,
+          "unknown": 6
+        }
+      },
+      "descent_snapshot_files": 112,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "cert_replay": {
+        "n_certs": 6,
+        "baseline_ok": 6,
+        "order_cover_certs": 0,
+        "order_cover_baseline_errors": [],
+        "order_cover_dircases_ok": 0,
+        "order_cover_dirchoice_ok": 0
+      }
+    },
+    "ablation": {
+      "target": "/Users/pluto/math-dirchoice",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "ablation",
+      "component": "choice",
+      "component_param": {
+        "order_splits": true,
+        "split_guidance": false
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 7.89,
+      "wall_excl_se06_total_s": 2.504,
+      "wall_excl_se06_median_s": 0.083,
+      "wall_excl_se06_max_s": 0.42,
+      "se06_wall_s": 5.066,
+      "candidates_total": 1731,
+      "nodes_total": 468,
+      "proved": [
+        "se-05",
+        "se-09",
+        "se-10",
+        "se-15"
+      ],
+      "disproved": [],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-03",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-11",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-16",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-22",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "witness_budget": 16,
+        "超时": 1,
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 3
+      },
+      "correct_by_key": 4,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        },
+        "ii": {
+          "correct": 4,
+          "proved": 4,
+          "disproved": 0,
+          "unknown": 4
+        },
+        "iii": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        }
+      },
+      "descent_snapshot_files": 112,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "cert_replay": {
+        "n_certs": 4,
+        "baseline_ok": 4,
+        "order_cover_certs": 0,
+        "order_cover_baseline_errors": [],
+        "order_cover_dircases_ok": 0,
+        "order_cover_dirchoice_ok": 0
+      }
+    },
+    "on": {
+      "target": "/Users/pluto/math-dirchoice",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "on",
+      "component": "choice",
+      "component_param": {
+        "order_splits": true
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 8.24,
+      "wall_excl_se06_total_s": 2.661,
+      "wall_excl_se06_median_s": 0.091,
+      "wall_excl_se06_max_s": 0.363,
+      "se06_wall_s": 5.075,
+      "candidates_total": 1628,
+      "nodes_total": 728,
+      "proved": [
+        "se-05",
+        "se-09",
+        "se-10",
+        "se-11",
+        "se-15",
+        "se-16"
+      ],
+      "disproved": [],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-03",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-22",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "witness_budget": 14,
+        "超时": 1,
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 3
+      },
+      "correct_by_key": 6,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 2,
+          "proved": 2,
+          "disproved": 0,
+          "unknown": 6
+        },
+        "ii": {
+          "correct": 4,
+          "proved": 4,
+          "disproved": 0,
+          "unknown": 4
+        },
+        "iii": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        }
+      },
+      "descent_snapshot_files": 112,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "cert_replay": {
+        "n_certs": 6,
+        "baseline_ok": 4,
+        "order_cover_certs": 2,
+        "order_cover_baseline_errors": [
+          "ValueError: 未知规则 order_cover"
+        ],
+        "order_cover_dircases_ok": 2,
+        "order_cover_dirchoice_ok": 2
+      }
+    },
+    "previous": {
+      "target": "/Users/pluto/math-dircases",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "head_match_current": true,
+      "mode": "on",
+      "component": "splits",
+      "component_param": {
+        "order_splits": true
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "summary_elapsed_s": 8.667,
+      "wall_excl_se06_total_s": 3.092,
+      "wall_excl_se06_median_s": 0.07,
+      "wall_excl_se06_max_s": 0.676,
+      "se06_wall_s": 5.058,
+      "candidates_total": 1789,
+      "nodes_total": 660,
+      "proved": [
+        "se-05",
+        "se-10",
+        "se-11",
+        "se-15",
+        "se-16"
+      ],
+      "disproved": [],
+      "unknown": [
+        "se-01",
+        "se-02",
+        "se-03",
+        "se-04",
+        "se-06",
+        "se-07",
+        "se-08",
+        "se-09",
+        "se-12",
+        "se-13",
+        "se-14",
+        "se-17",
+        "se-18",
+        "se-19",
+        "se-20",
+        "se-21",
+        "se-22",
+        "se-23",
+        "se-24"
+      ],
+      "unknown_reasons": {
+        "witness_budget": 17,
+        "超时": 1,
+        "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 1
+      },
+      "correct_by_key": 5,
+      "errors_vs_key": [],
+      "by_layer": {
+        "i": {
+          "correct": 2,
+          "proved": 2,
+          "disproved": 0,
+          "unknown": 6
+        },
+        "ii": {
+          "correct": 3,
+          "proved": 3,
+          "disproved": 0,
+          "unknown": 5
+        },
+        "iii": {
+          "correct": 0,
+          "proved": 0,
+          "disproved": 0,
+          "unknown": 8
+        }
+      },
+      "descent_snapshot_files": 112,
+      "descent_snapshot_mismatches_current": [],
+      "combined_sha256": "a63b5cce75bccb689349a4691941572a5d45ec1a61d7c5863859343384188e62",
+      "cert_replay": {
+        "n_certs": 5,
+        "baseline_ok": 3,
+        "order_cover_certs": 2,
+        "order_cover_baseline_errors": [
+          "ValueError: 未知规则 order_cover"
+        ],
+        "order_cover_dircases_ok": 2,
+        "order_cover_dirchoice_ok": 2
+      }
+    }
+  },
+  "gains_losses": {
+    "local": {
+      "gained_vs_default_and_off_unsolved": [
+        "se-09"
+      ],
+      "gained_proved": [
+        "se-09"
+      ],
+      "lost_vs_default_resolved": [],
+      "net_resolved_vs_default": 1
+    },
+    "ablation": {
+      "gained_vs_default_and_off_unsolved": [
+        "se-09"
+      ],
+      "gained_proved": [
+        "se-09"
+      ],
+      "lost_vs_default_resolved": [
+        "se-03",
+        "se-22"
+      ],
+      "net_resolved_vs_default": -1
+    },
+    "on": {
+      "gained_vs_default_and_off_unsolved": [
+        "se-09",
+        "se-11",
+        "se-16"
+      ],
+      "gained_proved": [
+        "se-09",
+        "se-11",
+        "se-16"
+      ],
+      "lost_vs_default_resolved": [
+        "se-03",
+        "se-22"
+      ],
+      "net_resolved_vs_default": 1
+    },
+    "previous": {
+      "gained_vs_default_and_off_unsolved": [
+        "se-11",
+        "se-16"
+      ],
+      "gained_proved": [
+        "se-11",
+        "se-16"
+      ],
+      "lost_vs_default_resolved": [
+        "se-03",
+        "se-22"
+      ],
+      "net_resolved_vs_default": 0
+    }
+  },
+  "attribution_on": {
+    "local_witness_only_gains": [
+      "se-09"
+    ],
+    "local_witness_basis": "local/ablation/on certificates byte-identical (sha256[:12]=6e49b6344658), zero splits attempts, no order_cover, candidates 21 vs 20 in default/off; ablation (split_guidance=False) and local (split_compose=False) both prove it, so neither guidance nor compose is required for se-09.",
+    "order_cover_classification_gains": [
+      "se-11",
+      "se-16"
+    ],
+    "sorting_unique_vs_ablation": [
+      "se-11",
+      "se-16"
+    ],
+    "classification_not_new_vs_previous": [
+      "se-11",
+      "se-16"
+    ],
+    "new_vs_previous_proved": [
+      "se-09"
+    ],
+    "lost_disproved_vs_default_off_local": [
+      "se-03",
+      "se-22"
+    ]
+  },
+  "cert_replay_summary": {
+    "total_certs": 31,
+    "baseline_ok_non_order_cover": 27,
+    "order_cover_certs": 4,
+    "order_cover_baseline_result": "ValueError: 未知规则 order_cover (all 4)",
+    "order_cover_pass_in_dircases": 4,
+    "order_cover_pass_in_dirchoice": 4,
+    "qcheck_sha_dircases_equals_dirchoice": true,
+    "internal_goal_given_domain_match_all_certs": true
+  },
+  "splits_records_on": {
+    "records": {
+      "branch_closed/None": 2,
+      "failed/_Budget": 22,
+      "failed/attempt_timeout": 2,
+      "failed/branch_not_closed": 3,
+      "skipped/no_evidence": 15
+    },
+    "by_source_outcome": {
+      "gamma_atom/failed": 4,
+      "gamma_atom/skipped": 7,
+      "lin_sum/failed": 1,
+      "obligation/failed": 1,
+      "pair_diff/branch_closed": 1,
+      "pair_diff/failed": 1,
+      "pair_diff/skipped": 3,
+      "param/failed": 2,
+      "param/skipped": 5,
+      "residual/branch_closed": 1,
+      "residual/failed": 1,
+      "residual_eq/failed": 17
+    }
+  },
+  "splits_records_ablation": {
+    "records": {
+      "failed/_Budget": 26,
+      "failed/branch_not_closed": 11,
+      "skipped/no_evidence": 15
+    },
+    "by_source_outcome": {
+      "gamma_atom/failed": 19,
+      "gamma_atom/skipped": 7,
+      "pair_diff/failed": 8,
+      "pair_diff/skipped": 3,
+      "param/failed": 10,
+      "param/skipped": 5
+    }
+  },
+  "rerun": {
+    "n_runs": 39,
+    "all_proved_disproved_rerun_certs_verified_in_producing_tree": true,
+    "original_rerun_certs_identical_to_frozen_certs": true,
+    "summary": [
+      {
+        "case_id": "se-09",
+        "group": "on",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "on",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "on",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "local",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "local",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "local",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "ablation",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 21,
+        "nodes": 4,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-09",
+        "group": "off",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 20,
+        "nodes": 1,
+        "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "se-09",
+        "group": "default",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 20,
+        "nodes": 1,
+        "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "se-11",
+        "group": "on",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 41,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "on",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 41,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "on",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 41,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "previous",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 39,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "previous",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 39,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "previous",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 39,
+        "nodes": 13,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-11",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 11,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-11",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 2,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 11,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-11",
+        "group": "local",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 22,
+        "nodes": 1,
+        "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "se-16",
+        "group": "on",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 48,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "on",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 48,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "on",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 48,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "previous",
+        "kind": "orig",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 46,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "previous",
+        "kind": "orig",
+        "rep": 2,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 46,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "previous",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "proved",
+        "order_cover": 1,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 46,
+        "nodes": 12,
+        "reason": "proved"
+      },
+      {
+        "case_id": "se-16",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 17,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-16",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 2,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 17,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-16",
+        "group": "local",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 22,
+        "nodes": 4,
+        "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "se-03",
+        "group": "on",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-03",
+        "group": "on",
+        "kind": "orig",
+        "rep": 2,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-03",
+        "group": "on",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-03",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 5,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-03",
+        "group": "default",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "disproved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 20,
+        "nodes": 1,
+        "reason": "disproved"
+      },
+      {
+        "case_id": "se-22",
+        "group": "on",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-22",
+        "group": "on",
+        "kind": "orig",
+        "rep": 2,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-22",
+        "group": "on",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 4,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-22",
+        "group": "ablation",
+        "kind": "orig",
+        "rep": 1,
+        "status": "unknown",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": null,
+        "candidates": 96,
+        "nodes": 5,
+        "reason": "witness_budget"
+      },
+      {
+        "case_id": "se-22",
+        "group": "default",
+        "kind": "renamed",
+        "rep": 1,
+        "status": "disproved",
+        "order_cover": 0,
+        "verify_in_producing_tree_ok": true,
+        "candidates": 20,
+        "nodes": 1,
+        "reason": "disproved"
+      }
+    ]
+  },
+  "per_case": [
+    {
+      "case_id": "se-01",
+      "layer": "i",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: y^2=(a^2+b^2+3)^2 & y*a>0",
+      "given": [
+        "a!=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.098,
+        "off": 0.089,
+        "local": 0.087,
+        "ablation": 0.081,
+        "on": 0.118,
+        "previous": 0.08
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 20,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-02",
+      "layer": "i",
+      "truth": true,
+      "domain": "natural",
+      "goal": "exists y: (a+b-2*y)*(a+b-2*y-1)=0",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.091,
+        "off": 0.08,
+        "local": 0.079,
+        "ablation": 0.132,
+        "on": 0.213,
+        "previous": 0.115
+      },
+      "candidates": {
+        "default": 22,
+        "off": 22,
+        "local": 24,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-03",
+      "layer": "iii",
+      "truth": false,
+      "domain": "real",
+      "goal": "exists y: (y-b)^2+a*(y-b)+a^2+1=0",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "local": "DISPROVED",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.101,
+        "off": 0.079,
+        "local": 0.08,
+        "ablation": 0.089,
+        "on": 0.099,
+        "previous": 0.073
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 22,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-04",
+      "layer": "iii",
+      "truth": false,
+      "domain": "natural",
+      "goal": "exists y: y>a+b & y<a+b+1",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.092,
+        "off": 0.071,
+        "local": 0.081,
+        "ablation": 0.139,
+        "on": 0.16,
+        "previous": 0.105
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 26,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-05",
+      "layer": "ii",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists u: exists v: u+v=a*b+a & u-v=a*b-a",
+      "given": [
+        "a>=b"
+      ],
+      "status": {
+        "default": "PROVED",
+        "off": "PROVED",
+        "local": "PROVED",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "wall_s": {
+        "default": 0.085,
+        "off": 0.076,
+        "local": 0.079,
+        "ablation": 0.074,
+        "on": 0.077,
+        "previous": 0.063
+      },
+      "candidates": {
+        "default": 2,
+        "off": 2,
+        "local": 2,
+        "ablation": 2,
+        "on": 2,
+        "previous": 2
+      }
+    },
+    {
+      "case_id": "se-06",
+      "layer": "ii",
+      "truth": true,
+      "domain": "integer",
+      "goal": "exists y: 5|(a*y-b)",
+      "given": [
+        "5|(a^4-1)",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 5.072,
+        "off": 5.067,
+        "local": 5.066,
+        "ablation": 5.066,
+        "on": 5.075,
+        "previous": 5.058
+      },
+      "candidates": {
+        "default": 26,
+        "off": 26,
+        "local": 27,
+        "ablation": 27,
+        "on": 27,
+        "previous": 27
+      }
+    },
+    {
+      "case_id": "se-07",
+      "layer": "i",
+      "truth": true,
+      "domain": "integer",
+      "goal": "exists y: (y-a)*(y-a-1)*(y-a-2)=0 & 3|(y-b)",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.089,
+        "off": 0.087,
+        "local": 0.089,
+        "ablation": 0.085,
+        "on": 0.091,
+        "previous": 0.07
+      },
+      "candidates": {
+        "default": 21,
+        "off": 21,
+        "local": 23,
+        "ablation": 23,
+        "on": 23,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-08",
+      "layer": "ii",
+      "truth": true,
+      "domain": "positive",
+      "goal": "exists y: y>a & y<b & 2|(y-a)",
+      "given": [
+        "b>=a+3"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.135,
+        "off": 0.138,
+        "local": 0.145,
+        "ablation": 0.138,
+        "on": 0.141,
+        "previous": 0.269
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 24,
+        "ablation": 24,
+        "on": 24,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-09",
+      "layer": "ii",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: y>a+b & y<a^2+b",
+      "given": [
+        "a>1",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "PROVED",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.097,
+        "off": 0.082,
+        "local": 0.073,
+        "ablation": 0.068,
+        "on": 0.071,
+        "previous": 0.063
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 21,
+        "ablation": 21,
+        "on": 21,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-10",
+      "layer": "ii",
+      "truth": true,
+      "domain": "integer",
+      "goal": "exists y: (a^2+1)*y=a^2*b^2+a^3+b^2+a",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "PROVED",
+        "off": "PROVED",
+        "local": "PROVED",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "wall_s": {
+        "default": 0.08,
+        "off": 0.085,
+        "local": 0.077,
+        "ablation": 0.07,
+        "on": 0.075,
+        "previous": 0.058
+      },
+      "candidates": {
+        "default": 21,
+        "off": 21,
+        "local": 23,
+        "ablation": 23,
+        "on": 23,
+        "previous": 21
+      }
+    },
+    {
+      "case_id": "se-11",
+      "layer": "i",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: (y-a)*(y-b)=0 & y>=a & y>=b",
+      "given": [
+        "a!=b"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "wall_s": {
+        "default": 0.085,
+        "off": 0.082,
+        "local": 0.084,
+        "ablation": 0.083,
+        "on": 0.076,
+        "previous": 0.062
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 22,
+        "ablation": 96,
+        "on": 41,
+        "previous": 39
+      }
+    },
+    {
+      "case_id": "se-12",
+      "layer": "ii",
+      "truth": true,
+      "domain": "integer",
+      "goal": "exists y: y^2=a^4+2*a^3*b+3*a^2*b^2+2*a*b^3+b^4 & y>=0",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.096,
+        "off": 0.085,
+        "local": 0.088,
+        "ablation": 0.082,
+        "on": 0.097,
+        "previous": 0.066
+      },
+      "candidates": {
+        "default": 21,
+        "off": 21,
+        "local": 23,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-13",
+      "layer": "i",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: y^2=a*b & y*a>0",
+      "given": [
+        "a*b>0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.09,
+        "off": 0.075,
+        "local": 0.081,
+        "ablation": 0.077,
+        "on": 0.083,
+        "previous": 0.064
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 20,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-14",
+      "layer": "ii",
+      "truth": true,
+      "domain": "natural",
+      "goal": "exists u: exists v: u+v=a^2+b^2 & u*v=a^2*b^2",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.096,
+        "off": 0.089,
+        "local": 0.098,
+        "ablation": 0.087,
+        "on": 0.106,
+        "previous": 0.104
+      },
+      "candidates": {
+        "default": 96,
+        "off": 96,
+        "local": 96,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-15",
+      "layer": "ii",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: 2*y=a+b & y>=a & y<=b",
+      "given": [
+        "a<=b"
+      ],
+      "status": {
+        "default": "PROVED",
+        "off": "PROVED",
+        "local": "PROVED",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "wall_s": {
+        "default": 0.073,
+        "off": 0.073,
+        "local": 0.078,
+        "ablation": 0.072,
+        "on": 0.07,
+        "previous": 0.068
+      },
+      "candidates": {
+        "default": 1,
+        "off": 1,
+        "local": 1,
+        "ablation": 1,
+        "on": 1,
+        "previous": 1
+      }
+    },
+    {
+      "case_id": "se-16",
+      "layer": "i",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: (y-b)*(y-b-1)=0 & (y-b-a)*(y-b-a+1)>=0",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "wall_s": {
+        "default": 0.097,
+        "off": 0.09,
+        "local": 0.1,
+        "ablation": 0.109,
+        "on": 0.16,
+        "previous": 0.178
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 22,
+        "ablation": 96,
+        "on": 48,
+        "previous": 46
+      }
+    },
+    {
+      "case_id": "se-17",
+      "layer": "iii",
+      "truth": false,
+      "domain": "integer",
+      "goal": "exists u: exists v: u^2+v^2=a+b",
+      "given": [
+        "4|(a+b-3)"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.319,
+        "off": 0.349,
+        "local": 0.418,
+        "ablation": 0.42,
+        "on": 0.363,
+        "previous": 0.676
+      },
+      "candidates": {
+        "default": 96,
+        "off": 96,
+        "local": 96,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-18",
+      "layer": "iii",
+      "truth": false,
+      "domain": "real",
+      "goal": "exists y: y>a & y<b",
+      "given": [
+        "a=b"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.08,
+        "off": 0.076,
+        "local": 0.08,
+        "ablation": 0.097,
+        "on": 0.082,
+        "previous": 0.065
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 24,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-19",
+      "layer": "i",
+      "truth": true,
+      "domain": "real",
+      "goal": "exists y: (a-b)*((a-b)*y-1)=0",
+      "given": [
+        "a>=b"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.087,
+        "off": 0.08,
+        "local": 0.082,
+        "ablation": 0.1,
+        "on": 0.083,
+        "previous": 0.071
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 20,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-20",
+      "layer": "iii",
+      "truth": false,
+      "domain": "real",
+      "goal": "exists u: exists v: u>=v+a^2+1 & v>=u+b^2+1",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.078,
+        "off": 0.072,
+        "local": 0.078,
+        "ablation": 0.08,
+        "on": 0.072,
+        "previous": 0.068
+      },
+      "candidates": {
+        "default": 96,
+        "off": 96,
+        "local": 96,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-21",
+      "layer": "i",
+      "truth": true,
+      "domain": "integer",
+      "goal": "exists y: (y-b)^2=1 & 4|(y-b-a)",
+      "given": [
+        "2|(a-1)",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.156,
+        "off": 0.162,
+        "local": 0.171,
+        "ablation": 0.177,
+        "on": 0.164,
+        "previous": 0.572
+      },
+      "candidates": {
+        "default": 70,
+        "off": 70,
+        "local": 74,
+        "ablation": 74,
+        "on": 74,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-22",
+      "layer": "iii",
+      "truth": false,
+      "domain": "real",
+      "goal": "exists y: y^2=a-b-1",
+      "given": [
+        "a<=b"
+      ],
+      "status": {
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "local": "DISPROVED",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.072,
+        "off": 0.077,
+        "local": 0.071,
+        "ablation": 0.082,
+        "on": 0.081,
+        "previous": 0.064
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 20,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    },
+    {
+      "case_id": "se-23",
+      "layer": "iii",
+      "truth": false,
+      "domain": "integer",
+      "goal": "exists y: 2*y=a+b",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.081,
+        "off": 0.086,
+        "local": 0.082,
+        "ablation": 0.082,
+        "on": 0.097,
+        "previous": 0.066
+      },
+      "candidates": {
+        "default": 21,
+        "off": 21,
+        "local": 24,
+        "ablation": 96,
+        "on": 96,
+        "previous": 21
+      }
+    },
+    {
+      "case_id": "se-24",
+      "layer": "iii",
+      "truth": false,
+      "domain": "integer",
+      "goal": "exists y: y^2=a^2+b^2+2",
+      "given": [
+        "a>=0",
+        "b>=0"
+      ],
+      "status": {
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "local": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "previous": "UNKNOWN"
+      },
+      "wall_s": {
+        "default": 0.082,
+        "off": 0.081,
+        "local": 0.081,
+        "ablation": 0.08,
+        "on": 0.082,
+        "previous": 0.072
+      },
+      "candidates": {
+        "default": 20,
+        "off": 20,
+        "local": 22,
+        "ablation": 96,
+        "on": 96,
+        "previous": 96
+      }
+    }
+  ],
+  "verdict": {
+    "on_vs_default_off": "3 proved gains (se-09 local witness; se-11, se-16 order_cover classification), 2 disproved losses (se-03, se-22), net resolved 6 vs 5, zero errors vs key.",
+    "classification_second_generation_increment_over_previous": 0,
+    "local_witness_second_generation_increment_over_previous": [
+      "se-09"
+    ],
+    "default_capability_recommendation": "Do not adopt classification alone as default on this evidence: its two wins pre-date the second generation and compose-enabled groups lose both baseline disproofs; the only second-generation increment is a local witness (also present in local/ablation). If adopted, gate compose to avoid witness-budget exhaustion on negative/disproof cases.",
+    "uncertainty": "se-06 times out at 5s in every group (unresolved within budget, not a disproof). order_cover certificates are rejected by the baseline kernel and pass only in the two trees containing that rule (identical qcheck.py), so they are not baseline-kernel independent. All other certs pass the baseline kernel."
+  }
+}

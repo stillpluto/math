@@ -1,0 +1,12 @@
+{
+  "goal": "exists y: (y-b)^2+a*(y-b)+a^2+1=0",
+  "given": "a>=0\nb>=0",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "0",
+      "b": "0"
+    }
+  }
+}

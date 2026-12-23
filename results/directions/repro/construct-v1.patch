@@ -1,0 +1,1991 @@
+--- /dev/null
++++ b/descent/qconstruct.py
+@@ -0,0 +1,790 @@
++"""联合合成参数见证与可重放依据（通用、小型、可证伪）。
++
++科学问题：qjoint 主要靠等式求多项式见证，普通枚举再逐个试序条件。
++本模块对连续 ``Exists`` 链与正文 ``And`` 原子做一次同时求解：
++
++- 每个存在量须对存在变量仿射（每个单项至多含一个存在因子，参数
++  多项式可作系数），见证写成由参数支撑导出的有限单项式基底的
++  有理线性组合，系数未知且在各条件间共享；
++- 每条条件代入后引入独立的证明系数，只允许组合 ``gamma`` 中实际
++  有的等式（自由系数，分正负两列）、``>=``/``>`` 序事实（非负系数）、
++  域事实（自然/正整数）、参数平方（非负系数）与非负常数偏移；
++  ``constructive_products`` 时另允许附加平方列：以单项式
++  （含参数乘积单项式）为底的平方（其本身就是 atom 组合中的平方项，
++  无新内核规则，不称一般乘积事实）；
++- 每条条件一个块，块键内嵌条件序号（识别块）：见证列同时出现在
++  所有相关块中（共享），证据列只出现在本块（独立），
++  全部并成一个精确非负锥 ``lemma_cone.solve_cone`` 求解；
++- 严格目标一次齐次求解：统一引入 ``t=1+s>=1``，每块恒等式
++  ``A z=b`` 改为 ``A z'-b s=b``（见证与证明系数同步放缩），每个
++  严格条件加独立标记行“严格来源系数和 - r_i = 1, r_i>=0”；
++  解出后全体除回 ``t``。标记行只参与求解，绝不进入证书；
++- 整数类域拒绝无整除依据的分数见证，自然/正整数域见证须有
++  域证明（明显非负/正除外，可由调用方注入既有域证明函数）。
++
++成功只返回经 ``qcheck._Verifier`` 在真实 ``gamma/params`` 上下文
++复核过的 ``body_proof``（``and_intro``/``atom`` 组合或恒等）与见证
++组；调用方再包 ``exists_intro`` 并对原题独立重放。任何形状、规模、
++在线性、整性、域、严格性或核验关口失败都返回 ``None`` 并经可选
++``stats`` dict 报有限原因（拒绝原因不作任何否定结论）。不求数值
++样点，不用浮点作证，不增加内核权限。
++"""
++from __future__ import annotations
++
++import time
++from fractions import Fraction
++from math import isfinite
++from itertools import combinations_with_replacement
++from string import ascii_letters
++
++from .lemma_cone import solve_cone
++from .qcheck import _Verifier
++from .qformula import Atom, And, poly_to_json, poly_vars, subst
++from .statement import DOMAINS, add, mul, power, replace, scale
++
++__all__ = [
++    "synthesize", "synthesize_for_witness", "flatten_atoms",
++    "MAX_PARAMS", "MAX_EXIST_VARS", "MAX_CONDITIONS", "MAX_BASIS",
++    "MAX_COLUMNS", "MAX_ROWS", "MAX_CONE_CALLS", "MAX_PIVOTS_PER_CALL",
++    "MAX_TOTAL_CONE_CALLS", "MAX_TOTAL_PIVOTS", "MAX_SQUARE_BASES",
++]
++
++MAX_PARAMS = 5
++MAX_EXIST_VARS = 3
++MAX_CONDITIONS = 6
++MAX_BASIS = 12
++MAX_SQUARE_BASES = 18     # 平方底自适应截断（按优先级，真实支撑优先）
++MAX_COLUMNS = 96          # 实际参与（非零列）的硬顶
++MAX_ROWS = 192            # 实际参与行（块×单项式+标记行）的硬顶
++MAX_CONE_CALLS = 1        # 每条合成恰一次齐次锥求解（无逐项强制重试）
++MAX_PIVOTS_PER_CALL = 192
++MAX_TOTAL_CONE_CALLS = 16   # 全题共享（调用方 _Prover 持有并计量）
++MAX_TOTAL_PIVOTS = 1536     # 全题共享 pivot 硬顶（调用方按剩余量传入）
++_MAX_TERMS = 64
++_MAX_COEFF_ABS = 10 ** 6
++_LOCAL_SLICE = 1.0        # 每次合成的局部截止（秒），另受调用方截止约束
++_ASCII_SET = frozenset(ascii_letters)
++
++
++class _Reject(Exception):
++    def __init__(self, reason):
++        super().__init__(reason)
++        self.reason = reason
++
++
++def _clean(p):
++    out = {}
++    for k, v in p.items():
++        fv = Fraction(v)
++        if fv:
++            out[k] = fv
++    return out
++
++
++def _clean_fixed_witness(w):
++    """固定见证入参校验：dict、排序 ASCII 单项式键、有理系数。
++
++    浮点系数、bool、未排序/非 ASCII 键明确抛错，不静默折叠。
++    """
++    if not isinstance(w, dict):
++        raise TypeError('固定见证须为多项式 dict')
++    out = {}
++    for k, v in w.items():
++        if not isinstance(k, str) or list(k) != sorted(k) or \
++                not set(k) <= _ASCII_SET:
++            raise ValueError('固定见证单项式键须为排序的 ASCII 字母串')
++        if type(v) is bool or isinstance(v, float) or \
++                not isinstance(v, (int, Fraction, str)):
++            raise TypeError('固定见证系数须为 int/Fraction/有理数字符串')
++        try:
++            fv = Fraction(v)
++        except (ValueError, ZeroDivisionError):
++            raise ValueError('固定见证系数不是有理数') from None
++        if fv:
++            out[k] = fv
++    return out
++
++
++def _exc_reason(exc):
++    """内部异常的有限原因名（只记录，异常本身照常上抛）。"""
++    name = type(exc).__name__
++    if name == '_Timeout':
++        return 'timeout'
++    if name == '_SubtreeBudget':
++        return 'quantifier_budget'
++    if name == '_Budget':
++        s = str(exc)
++        return s if s in ('node_budget', 'witness_budget',
++                          'exists_budget') else 'node_budget'
++    if name == 'RecursionError':
++        return 'recursion_error'
++    return f'internal_error:{name}'
++
++
++def _mono_poly(m):
++    return {m: Fraction(1)} if m else {'': Fraction(1)}
++
++
++def _bkey(cond_idx, mono):
++    return f"{cond_idx}\x00{mono}"
++
++
++def _mkey(cond_idx):
++    """严格条件标记行键（只参与锥求解，绝不进入证书）。"""
++    return f"mark\x00{cond_idx}"
++
++
++def flatten_atoms(body):
++    """正文须为 ``=``/``>=``/``>`` 原子的 And 合取（或单原子）；否则 None。"""
++    out = []
++
++    def walk(f):
++        if isinstance(f, And):
++            return walk(f.left) and walk(f.right)
++        if isinstance(f, Atom) and f.op in ('=', '>=', '>') and f.modulus == 0:
++            out.append(f)
++            return True
++        return False
++
++    return list(out) if walk(body) else None
++
++
++def _build_body_proof(body, leaves):
++    it = iter(leaves)
++
++    def rec(f):
++        if isinstance(f, And):
++            return {'rule': 'and_intro', 'left': rec(f.left), 'right': rec(f.right)}
++        return next(it)
++
++    return rec(body)
++
++
++def _domain_specs(domain, params):
++    specs = []
++    if domain == 'natural':
++        for v in params:
++            specs.append({'kind': 'domain', 'var': v, 'poly': _mono_poly(v),
++                          'strict': False, 'label': f'domain:{v}'})
++    elif domain == 'positive':
++        for v in params:
++            specs.append({'kind': 'domain', 'var': v, 'poly': _mono_poly(v),
++                          'strict': True, 'label': f'domain:{v}'})
++            specs.append({'kind': 'domain1', 'var': v,
++                          'poly': add(_mono_poly(v), {'': Fraction(1)}, -1),
++                          'strict': False, 'label': f'domain1:{v}'})
++    return specs
++
++
++def _add_square_label(mono):
++    """附加平方列标签：区分变量重复（aa）与交叉（ab）。"""
++    kind = 'cross' if len(set(mono)) > 1 else 'repeat'
++    return f'add_square:{mono}:{kind}'
++
++
++def _add_square_candidates(params, rests):
++    """附加平方候选（有序）：真实支撑余项单项式、参数二次单项式。"""
++    out, seen = [], set()
++    for r in sorted(rests):
++        if len(r) >= 2:
++            m = _mono_poly(r)
++            key = tuple(sorted(m.items()))
++            if key not in seen:
++                seen.add(key)
++                out.append((_add_square_label(r), m, True))
++    for a, b in combinations_with_replacement(params, 2):
++        mname = ''.join(sorted(a + b))
++        m = _mono_poly(mname)
++        key = tuple(sorted(m.items()))
++        if key not in seen:
++            seen.add(key)
++            out.append((_add_square_label(mname), m, True))
++    return out
++
++
++def _square_bases(params, rests, products):
++    """平方底列表：(label, base_poly, is_add_square)，总量截断。
++
++    同一有序基本工具池恒居首：参数单项式、(v±1)；附加平方候选仅在
++    基本池之后填充剩余 MAX_SQUARE_BASES 槽位（4/5 参数时不再挤掉
++    本应两臂共有的 v±1 列）。实际列/行容量在 _run 内按联合形状
++    试建决定，超限保守回退（仍保留基本池）。
++    """
++    out, seen = [], set()
++
++    def push(label, base, is_add):
++        if len(out) >= MAX_SQUARE_BASES:
++            return
++        base = _clean(base)
++        key = tuple(sorted(base.items()))
++        if base and key not in seen:
++            seen.add(key)
++            out.append((label, base, is_add))
++
++    for v in params:
++        push(v, _mono_poly(v), False)
++    for v in params:
++        push(f'{v}+1', add(_mono_poly(v), {'': Fraction(1)}), False)
++        push(f'{v}-1', add(_mono_poly(v), {'': Fraction(1)}, -1), False)
++    if products:
++        for label, base, _ in _add_square_candidates(params, rests):
++            push(label, base, True)
++    return out
++
++
++def _finish_stats(stats, reason, state, extra=None):
++    if isinstance(stats, dict):
++        stats.clear()
++        stats.update({
++            'reason': reason,
++            'cone_calls': state.get('cone_calls', 0),
++            'pivots': state.get('pivots', 0),
++            'columns': state.get('columns', 0),
++            'rows': state.get('rows', 0),
++            'basis': state.get('basis', 0),
++            'conditions': state.get('conditions', 0),
++            'ops': dict(state.get('ops', {})),
++            'square_basic_labels': list(state.get('square_basic_labels', [])),
++            'square_basic_count': int(state.get('square_basic_count', 0)),
++            'square_add_labels': list(state.get('square_add_labels', [])),
++            'square_add_considered': int(
++                state.get('square_add_considered', 0)),
++            'square_add_skipped_capacity': int(
++                state.get('square_add_skipped_capacity', 0)),
++        })
++        if extra:
++            stats.update(extra)
++
++
++def _obvious_domain(term, domain):
++    if domain == 'natural':
++        return all(v >= 0 for v in term.values())
++    if domain == 'positive':
++        return bool(term) and all(v >= 0 for v in term.values()) and \
++            any(v > 0 for v in term.values())
++    return True
++
++
++def _run(gamma, params, exist_vars, body, domain, deadline, *, products,
++         domain_proof_fn, fixed_witnesses, stats, pivot_budget=None):
++    # 非法入参（变量名/重复/捕获参数集、非有限 deadline、开关类型）
++    # 明确抛错，不无声折叠成 UNKNOWN；形状/规模/求解拒绝才走 _Reject。
++    if type(products) is not bool:
++        raise TypeError('products 应为 bool')
++    if domain not in DOMAINS:
++        raise ValueError('未知变量范围')
++    if domain_proof_fn is not None and not callable(domain_proof_fn):
++        raise TypeError('domain_proof_fn 应为可调用对象或 None')
++    if deadline is not None:
++        if type(deadline) is bool or not isinstance(deadline, (int, float)):
++            raise TypeError('deadline 应为有限数值或 None')
++        if not isfinite(float(deadline)):
++            raise ValueError('deadline 须有限')
++    if pivot_budget is not None and \
++            (type(pivot_budget) is not int or pivot_budget < 0):
++        raise ValueError('pivot_budget 应为非负整数或 None')
++    try:
++        gamma = tuple(gamma)
++        params = tuple(params)
++        exist_vars = tuple(exist_vars)
++    except TypeError:
++        raise TypeError('gamma/params/exist_vars 应为可迭代序列') from None
++    if not all(isinstance(v, str) and len(v) == 1 and v in _ASCII_SET
++               for v in params + exist_vars) or \
++            len(set(exist_vars)) != len(exist_vars) or \
++            len(set(params)) != len(params) or \
++            set(params) & set(exist_vars):
++        raise ValueError('变量非法：须为互不重复、参数与存在量不交的单个 ASCII 字母')
++    _fixed_probe = None
++    if fixed_witnesses is not None:
++        try:
++            _fixed_probe = tuple(fixed_witnesses)
++        except TypeError:
++            raise TypeError('fixed_witnesses 应为可迭代序列') from None
++        if len(_fixed_probe) != len(exist_vars):
++            raise ValueError('固定见证个数与存在量不一致')
++    state = {'cone_calls': 0, 'pivots': 0, 'columns': 0, 'rows': 0,
++             'basis': 0, 'conditions': 0, 'ops': {},
++             'square_basic_labels': [], 'square_basic_count': 0,
++             'square_add_labels': [], 'square_add_considered': 0,
++             'square_add_skipped_capacity': 0}
++    start = time.monotonic()
++    try:
++        slice_deadline = start + _LOCAL_SLICE if deadline is None else \
++            min(float(deadline), start + _LOCAL_SLICE)
++        if not (1 <= len(exist_vars) <= MAX_EXIST_VARS) or \
++                len(params) > MAX_PARAMS:
++            raise _Reject('unsupported_shape')
++        if time.monotonic() > slice_deadline:
++            raise _Reject('deadline')
++        atoms = flatten_atoms(body)
++        if atoms is None:
++            raise _Reject('unsupported_shape')
++        if len(atoms) > MAX_CONDITIONS or sum(len(a.p) for a in atoms) > _MAX_TERMS:
++            raise _Reject('too_large:input')
++        state['conditions'] = len(atoms)
++        for a in atoms:
++            state['ops'][a.op] = state['ops'].get(a.op, 0) + 1
++        eset = set(exist_vars)
++        allowed = set(params) | eset
++        fixed = None
++        if fixed_witnesses is not None:
++            # 复用预备阶段已物化的元组：入参为一次性迭代器时不二次消费
++            fixed = tuple(_clean_fixed_witness(w) for w in _fixed_probe)
++            if any(not set(poly_vars(w)) <= set(params) for w in fixed):
++                raise ValueError('固定见证含有参数作用域外变量')
++
++        # ---- 条件提取：仿射于存在量 ----
++        conds = []
++        rests = set()
++        for a in atoms:
++            if not set(poly_vars(a.p)) <= allowed:
++                raise _Reject('out_of_scope')
++            if any(abs(c) > _MAX_COEFF_ABS for c in a.p.values()):
++                raise _Reject('coeff_too_large')
++            p0, aff = {}, [dict() for _ in exist_vars]
++            for mn, c in a.p.items():
++                c = Fraction(c)
++                degs = [mn.count(v) for v in exist_vars]
++                tot = sum(degs)
++                if tot > 1:
++                    raise _Reject('non_affine')
++                if tot == 0:
++                    p0[mn] = p0.get(mn, Fraction(0)) + c
++                    rests.add(mn)
++                else:
++                    k = next(i for i, d in enumerate(degs) if d)
++                    rest = ''.join(ch for ch in mn if ch not in eset)
++                    aff[k][rest] = aff[k].get(rest, Fraction(0)) + c
++                    rests.add(rest)
++            conds.append({'atom': a, 'op': a.op,
++                          'P0': {k: v for k, v in p0.items() if v},
++                          'A': [{k: v for k, v in d.items() if v} for d in aff]})
++
++        # ---- 见证基底：参数支撑导出的单项式 ----
++        basis, seen_basis = [], set()
++
++        def add_basis(m):
++            if m not in seen_basis:
++                seen_basis.add(m)
++                basis.append(m)
++
++        # 核心基底始终保留（常数/参数/真实余项支撑）；全二次单项式
++        # 仅在核心未超限且尚有空间时有限增广，变量多时不再必超限。
++        add_basis('')
++        for v in params:
++            add_basis(v)
++        for m in sorted(rests, key=lambda x: (len(x), x)):
++            add_basis(m)
++        if len(basis) > MAX_BASIS:
++            raise _Reject('too_large:basis')
++        for a1, b1 in combinations_with_replacement(params, 2):
++            if len(basis) >= MAX_BASIS:
++                break
++            add_basis(''.join(sorted(a1 + b1)))
++        state['basis'] = len(basis)
++
++        # ---- gamma 证据事实 ----
++        eq_refs, ineq_refs = [], []
++        for idx, g in enumerate(gamma):
++            if not isinstance(g, Atom) or g.modulus != 0:
++                continue
++            if not set(poly_vars(g.p)) <= set(params):
++                continue
++            if g.op == '=':
++                eq_refs.append((idx, _clean(g.p)))
++            elif g.op in ('>=', '>'):
++                ineq_refs.append((idx, _clean(g.p), g.op))
++        domain_specs = _domain_specs(domain, params)
++        # ---- 平方池选择：基本池恒定居首，附加候选按联合形状实际容量 ----
++        # 试建一律用联合形状（fixed_mode=None，含见证列与严格标记行）
++        # 决定附加平方去留，故同一道题联合/固定两臂所用平方池一致；
++        # 固定臂实际列更少也不额外多留附加列（保守）。超列/行上限时
++        # 逐个去掉最末附加候选，基本池保留；附加列耗尽后联合形状
++        # 仍超限则两臂按同一联合形状共同拒绝本机制（试建行/列与
++        # 真实拒绝原因记入 stats），由调用方回落原求证路径。
++        basic_bases = _square_bases(params, rests, False)
++        adds_all = _add_square_candidates(params, rests) if products else []
++        _slots = max(0, MAX_SQUARE_BASES - len(basic_bases))
++        candidate_bases = list(basic_bases) + list(adds_all[:_slots])
++        skipped_cap = len(adds_all) - min(len(adds_all), _slots)
++        state['square_add_considered'] = len(adds_all)
++
++        def build_with(square_bases, fixed_mode):
++            specs_per_cond = []
++            for cond in conds:
++                specs = []
++                for idx, poly in eq_refs:
++                    specs.append({'kind': 'eq', 'ref': idx, 'poly': poly,
++                                  'strict': False, 'label': f'eq:{idx}'})
++                if cond['op'] in ('>=', '>'):
++                    for idx, poly, op in ineq_refs:
++                        specs.append({'kind': 'ineq', 'ref': idx, 'poly': poly,
++                                      'strict': op == '>',
++                                      'label': f'ineq:{idx}:{op}'})
++                    specs.extend(dict(s) for s in domain_specs)
++                    for label, base, is_add in square_bases:
++                        specs.append({
++                            'kind': 'add_square' if is_add else 'square',
++                            'base': base, 'poly': power(base, 2),
++                            'strict': False,
++                            'label': label if is_add else f'square:{label}'})
++                    specs.append({'kind': 'offset', 'poly': {'': Fraction(1)},
++                                  'strict': True, 'label': 'offset'})
++                specs_per_cond.append(specs)
++
++            col_polys, wit_cols, spec_cols = [], {}, []
++            target = {}
++
++            def new_col():
++                col_polys.append({})
++                return len(col_polys) - 1
++
++            def put(col_idx, cond_idx, mono, val):
++                if val:
++                    k = _bkey(cond_idx, mono)
++                    nv = col_polys[col_idx].get(k, Fraction(0)) + val
++                    if nv:
++                        col_polys[col_idx][k] = nv
++                    elif k in col_polys[col_idx]:
++                        del col_polys[col_idx][k]
++
++            if fixed_mode is None:
++                for ci, cond in enumerate(conds):
++                    for mn, c in cond['P0'].items():
++                        target[_bkey(ci, mn)] = \
++                            target.get(_bkey(ci, mn), Fraction(0)) - c
++                target = {k: v for k, v in target.items() if v}
++                for k_idx in range(len(exist_vars)):
++                    for b_idx, m in enumerate(basis):
++                        pos, neg = new_col(), new_col()
++                        for ci, cond in enumerate(conds):
++                            ak = mul(cond['A'][k_idx], _mono_poly(m)) \
++                                if cond['A'][k_idx] else {}
++                            for mn, c in ak.items():
++                                put(pos, ci, mn, c)
++                                put(neg, ci, mn, -c)
++                        wit_cols[(k_idx, b_idx)] = (pos, neg)
++            else:
++                for ci, cond in enumerate(conds):
++                    sub = dict(cond['atom'].p)
++                    try:
++                        for var, w in zip(exist_vars, fixed_mode):
++                            sub = replace(sub, var, w)
++                    except (ValueError, TypeError, RecursionError):
++                        raise _Reject('too_large:input') from None
++                    for mn, c in sub.items():
++                        if c:
++                            target[_bkey(ci, mn)] = \
++                                target.get(_bkey(ci, mn), Fraction(0)) + c
++                target = {k: v for k, v in target.items() if v}
++
++            for ci, specs in enumerate(specs_per_cond):
++                cols_here = []
++                for spec in specs:
++                    if spec['kind'] == 'eq':
++                        pos, neg = new_col(), new_col()
++                        sign = -1 if fixed_mode is None else 1
++                        for mn, c in spec['poly'].items():
++                            put(pos, ci, mn, sign * c)
++                            put(neg, ci, mn, -sign * c)
++                        cols_here.append((pos, neg))
++                    else:
++                        col = new_col()
++                        sign = -1 if fixed_mode is None else 1
++                        for mn, c in spec['poly'].items():
++                            put(col, ci, mn, sign * c)
++                        if spec.get('strict') and conds[ci]['op'] == '>':
++                            mk = _mkey(ci)
++                            col_polys[col][mk] = \
++                                col_polys[col].get(mk, Fraction(0)) + 1
++                        cols_here.append((col,))
++                spec_cols.append(cols_here)
++
++            strict_here = [ci for ci, c in enumerate(conds) if c['op'] == '>']
++            scale_idx = None
++            if strict_here:
++                scale_idx = new_col()
++                for key, coeff in list(target.items()):
++                    cidx_str, mono = key.split('\x00', 1)
++                    put(scale_idx, int(cidx_str), mono, -coeff)
++                for ci in strict_here:
++                    rcol = new_col()
++                    col_polys[rcol][_mkey(ci)] = Fraction(-1)
++                    target[_mkey(ci)] = target.get(_mkey(ci), Fraction(0)) + 1
++            return specs_per_cond, col_polys, wit_cols, spec_cols, target, scale_idx
++
++        def shape_of(built):
++            _, cps, _, _, tgt, _si = built
++            rws = set(tgt)
++            nz = 0
++            for c in cps:
++                rws.update(c)
++                if c:
++                    nz += 1
++            return nz, len(rws)
++
++        while True:
++            _trial = build_with(candidate_bases, None)
++            _tnz, _trows = shape_of(_trial)
++            if (_tnz <= MAX_COLUMNS and _trows <= MAX_ROWS) or \
++                    not any(is_add for _l, _b, is_add in candidate_bases):
++                break
++            candidate_bases.pop()
++            skipped_cap += 1
++        state['square_basic_labels'] = \
++            [lbl for lbl, _b, is_add in candidate_bases if not is_add]
++        state['square_basic_count'] = len(state['square_basic_labels'])
++        state['square_add_labels'] = \
++            [lbl for lbl, _b, is_add in candidate_bases if is_add]
++        state['square_add_skipped_capacity'] = skipped_cap
++        if _tnz > MAX_COLUMNS or _trows > MAX_ROWS:
++            # 共同容量拒绝：附加列已耗尽而联合形状（_trial）仍超限；
++            # 两臂同拒本机制（记录试建尺寸/真实原因），不因固定臂
++            # 实际矩阵更小而单臂命中。实际形状仍在下方正式检查。
++            state['columns'] = _tnz
++            state['rows'] = _trows
++            raise _Reject('too_large:columns'
++                          if _tnz > MAX_COLUMNS else 'too_large:rows')
++
++        specs_per_cond, col_polys, wit_cols, spec_cols, target, scale_idx = \
++            build_with(candidate_bases, fixed)
++        strict_conds = [ci for ci, c in enumerate(conds) if c['op'] == '>']
++
++        rows = set(target)
++        nonzero_cols = 0
++        max_coeff = Fraction(0)
++        for col in col_polys:
++            rows.update(col)
++            if col:
++                nonzero_cols += 1
++            for v in col.values():
++                max_coeff = max(max_coeff, abs(v))
++        for v in target.values():
++            max_coeff = max(max_coeff, abs(v))
++        state['columns'] = nonzero_cols
++        state['rows'] = len(rows)
++        if nonzero_cols > MAX_COLUMNS:
++            raise _Reject('too_large:columns')
++        if len(rows) > MAX_ROWS:
++            raise _Reject('too_large:rows')
++        if max_coeff > _MAX_COEFF_ABS:
++            raise _Reject('coeff_too_large')
++
++        # 一次精确锥求解（含全部标记行）；无逐项强制、无重试吞错。
++        if time.monotonic() > slice_deadline:
++            raise _Reject('deadline')
++        eff_pivots = MAX_PIVOTS_PER_CALL if pivot_budget is None else \
++            min(MAX_PIVOTS_PER_CALL, pivot_budget)
++        if pivot_budget is not None and pivot_budget <= 0:
++            raise _Reject('pivot_budget_total')
++        diag = {}
++        state['cone_calls'] += 1
++        sol = solve_cone(target, col_polys, deadline=slice_deadline,
++                         max_pivots=eff_pivots, diag=diag)
++        try:
++            state['pivots'] += int(diag.get('pivots', 0))
++        except (TypeError, ValueError):
++            pass
++        if sol is None:
++            raise _Reject('cone_' + str(diag.get('reason', 'other')))
++        # 齐次缩放回除：t=1+s>=1（无严格条件时 t=1，scale_idx=None）
++        scale_t = Fraction(1) if scale_idx is None else 1 + sol[scale_idx]
++        if scale_t <= 0:
++            raise _Reject('strict_missing')
++
++        def extract(sol):
++            if fixed is None:
++                wits = []
++                for k_idx in range(len(exist_vars)):
++                    w = {}
++                    for b_idx, m in enumerate(basis):
++                        pos, neg = wit_cols[(k_idx, b_idx)]
++                        v = (sol[pos] - sol[neg]) / scale_t
++                        if v:
++                            w[m] = v
++                    wits.append(w)
++            else:
++                # 固定见证臂：见证真实固定值不变，只回除证据系数
++                wits = [dict(w) for w in fixed]
++            ev = []
++            for ci, specs in enumerate(specs_per_cond):
++                row = []
++                for spec, cols in zip(specs, spec_cols[ci]):
++                    if spec['kind'] == 'eq':
++                        row.append((sol[cols[0]] - sol[cols[1]]) / scale_t)
++                    else:
++                        row.append(sol[cols[0]] / scale_t)
++                ev.append(row)
++            return wits, ev
++
++        wits, ev = extract(sol)
++        for ci in strict_conds:
++            if not any(s['strict'] and ev[ci][j] > 0
++                       for j, s in enumerate(specs_per_cond[ci])):
++                raise _Reject('strict_missing')
++
++        # ---- 见证整性/域 ----
++        integer_refs, domain_proofs = [], []
++        for w in wits:
++            if any(abs(v) > _MAX_COEFF_ABS for v in w.values()):
++                raise _Reject('coeff_too_large')
++            ref = None
++            fractional = domain != 'real' and \
++                any(v.denominator != 1 for v in w.values())
++            if fractional:
++                for idx, g in enumerate(gamma):
++                    if isinstance(g, Atom) and g.op == '|' and g.modulus and \
++                            scale(w, g.modulus) == g.p:
++                        ref = idx
++                        break
++                if ref is None:
++                    raise _Reject('fractional_witness')
++            integer_refs.append(ref)
++            proof = None
++            if domain_proof_fn is not None:
++                ok, proof = domain_proof_fn(w)
++            else:
++                ok, proof = _obvious_domain(w, domain), None
++            if not ok:
++                raise _Reject('witness_domain')
++            domain_proofs.append(proof)
++
++        # ---- 逐条件证据节点与精确回代 ----
++        leaf_nodes, facts_used, strict_sources = [], [], []
++        add_squares_used = squares_used = 0
++        all_identity = True
++        for ci, cond in enumerate(conds):
++            sub = dict(cond['atom'].p)
++            try:
++                for var, w in zip(exist_vars, wits):
++                    sub = replace(sub, var, w)
++            except (ValueError, TypeError, RecursionError):
++                raise _Reject('too_large:input') from None
++            sub = _clean(sub)
++            decomp, terms, sqs, offset = {}, [], [], Fraction(0)
++            leaf_facts, leaf_strict = [], []
++            leaf_add_squares = leaf_squares = 0
++            for spec, coeff in zip(specs_per_cond[ci], ev[ci]):
++                if not coeff:
++                    continue
++                if spec['kind'] != 'eq' and coeff < 0:
++                    raise _Reject('decomposition_mismatch')
++                if spec['kind'] == 'offset':
++                    offset += coeff
++                elif spec['kind'] in ('eq', 'ineq'):
++                    terms.append({'ref': spec['ref'], 'coeff': str(coeff)})
++                elif spec['kind'] in ('domain', 'domain1'):
++                    terms.append({spec['kind']: spec['var'], 'coeff': str(coeff)})
++                else:
++                    sqs.append({'poly': poly_to_json(spec['base']),
++                                'coeff': str(coeff)})
++                    leaf_squares += 1
++                    if spec['kind'] == 'add_square':
++                        leaf_add_squares += 1
++                if spec['label'] not in leaf_facts:
++                    leaf_facts.append(spec['label'])
++                if spec['strict'] and spec['label'] not in leaf_strict:
++                    leaf_strict.append(spec['label'])
++                for mn, c in spec['poly'].items():
++                    decomp[mn] = decomp.get(mn, Fraction(0)) + coeff * c
++            decomp = {k: v for k, v in decomp.items() if v}
++            if decomp != sub:
++                raise _Reject('decomposition_mismatch')
++            if not sub:
++                if cond['op'] == '>':
++                    raise _Reject('strict_missing')
++                # 恒等叶子不使用任何组合事实，不计入“真正用到”
++                leaf_nodes.append({'rule': 'atom',
++                                   'evidence': {'method': 'identity'}})
++                continue
++            all_identity = False
++            squares_used += leaf_squares
++            add_squares_used += leaf_add_squares
++            for lab in leaf_facts:
++                if lab not in facts_used:
++                    facts_used.append(lab)
++            for lab in leaf_strict:
++                if lab not in strict_sources:
++                    strict_sources.append(lab)
++            if len(terms) > 32 or len(sqs) > 32:
++                raise _Reject('evidence_too_large')
++            if cond['op'] == '=' and (sqs or offset or
++                                      any(specs_per_cond[ci][j]['kind'] != 'eq'
++                                          for j, c in enumerate(ev[ci]) if c)):
++                raise _Reject('decomposition_mismatch')
++            leaf_nodes.append({'rule': 'atom', 'evidence': {
++                'method': 'combination', 'terms': terms, 'squares': sqs,
++                'offset': str(offset)}})
++
++        body_proof = _build_body_proof(body, leaf_nodes)
++        sub_body = body
++        try:
++            for var, w in zip(exist_vars, wits):
++                sub_body = subst(sub_body, var, w)
++        except (ValueError, TypeError, RecursionError):
++            raise _Reject('verifier_rejected') from None
++        try:
++            _Verifier(domain, qrep=False).verify_node(body_proof, gamma, params, sub_body)
++        except ValueError:
++            raise _Reject('verifier_rejected') from None
++
++        result = {
++            'witnesses': tuple(wits),
++            'integer_refs': tuple(integer_refs),
++            'domain_proofs': tuple(domain_proofs),
++            'body_proof': body_proof,
++            'facts_used': list(facts_used),
++            'strict_sources': list(strict_sources),
++            'evidence_kind': 'identity' if all_identity else 'combination',
++            'add_squares_used': add_squares_used,
++            'squares_used': squares_used,
++        }
++        _finish_stats(stats, 'success', state, {
++            'witnesses': [poly_to_json(w) for w in wits],
++            'facts_used': list(facts_used),
++            'strict_sources': list(strict_sources),
++            'evidence_kind': result['evidence_kind'],
++            'add_squares_used': add_squares_used,
++            'squares_used': squares_used,
++        })
++        return result
++    except _Reject as rej:
++        _finish_stats(stats, rej.reason, state)
++        return None
++    except BaseException as exc:
++        # 预算/超时/内部异常照常上抛；仅把已消耗的锥调用与 pivot
++        # 及真实类别记入 stats，供调用方准确计量（不吞没、不改判）。
++        # _finish_stats 本身若因 stats 非 dict 跳过则无副作用。
++        try:
++            _finish_stats(stats, _exc_reason(exc), state)
++        except Exception:
++            pass
++        raise
++
++
++def synthesize(gamma, params, exist_vars, body, domain, deadline=None, *,
++               products=True, domain_proof_fn=None, stats=None,
++               pivot_budget=None):
++    """联合合成一组见证（见模块说明）；失败返回 None，原因写入 stats。
++
++    非法变量、非有限 deadline、开关类型错误明确抛 TypeError/ValueError；
++    见证整性与域检查始终执行（无跳检开关）。
++    """
++    return _run(gamma, params, exist_vars, body, domain, deadline,
++                products=products, domain_proof_fn=domain_proof_fn,
++                fixed_witnesses=None, stats=stats, pivot_budget=pivot_budget)
++
++
++def synthesize_for_witness(gamma, params, exist_vars, body, domain, witnesses,
++                           deadline=None, *, products=True,
++                           domain_proof_fn=None, stats=None, pivot_budget=None):
++    """见证固定时只联立证据系数（消融臂：见证限于逐步原候选池路径）。
++
++    见证真实固定值不缩放；严格条件同走齐次标记行（只缩放证据系数）。
++    整性与域检查与联合合成完全相同，不设跳检开关。
++    """
++    return _run(gamma, params, exist_vars, body, domain, deadline,
++                products=products, domain_proof_fn=domain_proof_fn,
++                fixed_witnesses=witnesses, stats=stats,
++                pivot_budget=pivot_budget)
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -7,0 +8 @@ from __future__ import annotations
++import copy
+@@ -21 +22 @@ from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
+-from . import qcheck
++from . import qcheck, qconstruct
+@@ -82 +83,3 @@ class _Prover:
+-                 exists_budget=None, quantifier_budget=None, descent_rules=None):
++                 exists_budget=None, quantifier_budget=None, descent_rules=None,
++                 constructive=False, constructive_joint=True,
++                 constructive_products=True):
+@@ -115,0 +119,40 @@ class _Prover:
++        # 联合合成（默认关闭）：开关由 prove() 严格校验为 bool。
++        self.constructive = constructive
++        self.constructive_joint = constructive_joint
++        self.constructive_products = constructive_products
++        self.constructive_stats = {
++            'enabled': constructive if type(constructive) is bool else False,
++            'joint': constructive_joint
++            if type(constructive_joint) is bool else True,
++            'products': constructive_products
++            if type(constructive_products) is bool else True,
++            'attempts': 0, 'cone_calls': 0, 'pivots': 0, 'rejected': 0,
++            'reasons': {}, 'columns': 0, 'rows': 0, 'basis': 0,
++            'conditions': 0, 'ops': {}, 'local_successes': 0, 'proved': 0,
++            'intersected_successes': 0, 'discarded_successes': 0,
++            'final_verified': False, 'closure_verified': False,
++            'used_witnesses': [], 'facts_used': [], 'strict_sources': [],
++            'in_pool': None, 'evidence_kind': None, 'evidence_kinds': [],
++            'mode': None, 'modes': [], 'sources': [],
++            'add_square_columns_used': 0, 'squares_used': 0,
++            'path_tries': 0, 'prefilter_rejects': {},
++            # columns/rows/basis/conditions 为末次合成形状，peak_* 为峰值
++            'peak_columns': 0, 'peak_rows': 0, 'peak_basis': 0,
++            'peak_conditions': 0,
++            'success_records_retained': 0, 'success_records_dropped': 0,
++            'success_records_truncated': False,
++            'square_basic_labels': [], 'square_basic_count': 0,
++            'square_add_labels': [], 'square_add_considered': 0,
++            'square_add_skipped_capacity': 0, 'fixed_tuples_reached': 0}
++        self._constructive_cache = {}
++        # 消融固定整组见证的轻量收集帧（仅消融臂启用）：每条活动
++        # Exists 链一帧，prefix 随原候选循环逐步追加/回退；最内层
++        # 候选通过前筛时整组元组即完整（不预展开笛卡尔积、不提示旧解）。
++        self._abl_frames = []
++        # 每条局部成功保留其真实证明节点对象的强引用（有限上限）：
++        # 只有该对象身份出现在已核验终局证书中才计 used/final。
++        self._constructive_successes = []
++        self._constructive_ablation_state = {}
++        self._constructive_precheck_seen = set()
++        # 全题共享锥预算的累计截止（两臂共用，不按回调重置放大）
++        self._constructive_deadline = min(deadline, time.monotonic() + 2.0)
+@@ -915,0 +959,339 @@ class _Prover:
++    # ---------- 联合合成见证（constructive，默认关闭） ----------
++    def _constructive_snapshot(self):
++        snap = copy.deepcopy(self.constructive_stats)
++        # 未经终局身份交集确认的局部成功一律不进 used/final。丢弃数
++        # 按当前保留记录计（被截断淘汰的另由 dropped/truncated 记，
++        # 不混入 discarded）；终局交集后由 prove() 改写这两个计数。
++        retained = len(self._constructive_successes)
++        snap['success_records_retained'] = retained
++        snap['discarded_successes'] = max(
++            0, retained - snap.get('intersected_successes', 0))
++        return snap
++
++    def _record_constructive_reject(self, reason):
++        s = self.constructive_stats
++        s['rejected'] += 1
++        s['reasons'][reason] = s['reasons'].get(reason, 0) + 1
++
++    @staticmethod
++    def _budget_reason(exc):
++        """预算/超时/量词异常到有限原因名的精确映射（不吞没）。"""
++        if isinstance(exc, _SubtreeBudget):
++            return 'quantifier_budget'
++        if isinstance(exc, _Timeout):
++            return 'timeout'
++        if isinstance(exc, _Budget):
++            s = str(exc)
++            return s if s in ('node_budget', 'witness_budget',
++                              'exists_budget') else 'node_budget'
++        return type(exc).__name__
++
++    def _tick_recorded(self):
++        """昂贵操作前 _tick；预算异常先准确记入 constructive 再上抛。"""
++        try:
++            self._tick()
++        except (_SubtreeBudget, _Timeout, _Budget) as err:
++            self._record_constructive_reject(self._budget_reason(err))
++            raise
++
++    def _merge_constructive(self, attempt, success_info=None, node=None):
++        """只累计尝试/成本与局部分离计数；used/final 须留待终局身份交集。
++
++        success_info 仅存入 node 对象的强引用记录中，不在此写 used_*。
++        """
++        s = self.constructive_stats
++        attempt = attempt or {}
++        s['attempts'] += 1
++        s['cone_calls'] += int(attempt.get('cone_calls', 0) or 0)
++        s['pivots'] += int(attempt.get('pivots', 0) or 0)
++        for key in ('columns', 'rows', 'basis', 'conditions'):
++            # columns/rows/basis/conditions/ops 为末次合成形状
++            s[key] = int(attempt.get(key, 0) or 0)
++            s['peak_' + key] = max(int(s.get('peak_' + key, 0) or 0), s[key])
++        if isinstance(attempt.get('ops'), dict):
++            s['ops'] = {str(k): int(v) for k, v in attempt['ops'].items()}
++        # 平方池为末次合成形状（与 columns/rows 同口径）
++        s['square_basic_labels'] = list(attempt.get('square_basic_labels') or [])
++        s['square_basic_count'] = int(attempt.get('square_basic_count', 0) or 0)
++        s['square_add_labels'] = list(attempt.get('square_add_labels') or [])
++        s['square_add_considered'] = int(
++            attempt.get('square_add_considered', 0) or 0)
++        s['square_add_skipped_capacity'] = int(
++            attempt.get('square_add_skipped_capacity', 0) or 0)
++        if success_info is not None:
++            s['local_successes'] += 1
++            if node is not None:
++                self._constructive_successes.append(
++                    {'node': node, 'info': copy.deepcopy(success_info)})
++                if len(self._constructive_successes) > 32:
++                    # 有限强引用上限：淘汰时留可追溯 dropped/truncated，
++                    # 不无界保留（截断后终局交集可能少计，见报告）。
++                    self._constructive_successes.pop(0)
++                    s['success_records_dropped'] = \
++                        int(s.get('success_records_dropped', 0) or 0) + 1
++                    s['success_records_truncated'] = True
++                s['success_records_retained'] = len(self._constructive_successes)
++        else:
++            reason = str(attempt.get('reason') or 'unknown')
++            if reason == 'success':
++                reason = 'unknown'
++            s['rejected'] += 1
++            s['reasons'][reason] = s['reasons'].get(reason, 0) + 1
++
++    def _constructive_gate(self):
++        """全题共享锥预算门：两臂同限，不按回调重置。
++
++        返回 (ok, reason, pivot_budget)；ok 时 pivot_budget 为本次
++        剩余 pivot 份额（另由每调用硬顶截断）。
++        """
++        s = self.constructive_stats
++        if s['cone_calls'] >= qconstruct.MAX_TOTAL_CONE_CALLS:
++            return False, 'cone_budget_total', 0
++        remaining = qconstruct.MAX_TOTAL_PIVOTS - s['pivots']
++        if remaining <= 0:
++            return False, 'pivot_budget_total', 0
++        if time.monotonic() > self._constructive_deadline or \
++                time.monotonic() > self.deadline:
++            return False, 'deadline', 0
++        return True, None, min(qconstruct.MAX_PIVOTS_PER_CALL, remaining)
++
++    def _ablation_path_try(self, reason=None):
++        """消融臂逐步候选路径计量：含前筛失败的尝试与原因。"""
++        if not self.constructive or self.constructive_joint:
++            return
++        s = self.constructive_stats
++        s['path_tries'] += 1
++        if reason:
++            s['prefilter_rejects'][reason] = \
++                s['prefilter_rejects'].get(reason, 0) + 1
++
++    def _constructive_node(self, gamma, params, goal, chain, result):
++        """按 chain 逆序包装 exists_intro 并以 _Verifier(qrep=False) 复核。
++
++        返回 (整链节点, 最内层节点) 或 None（核验拒绝）。固定臂返回
++        最内层节点以符合逐层 _intros 的包装契约（外层循环再各包一层，
++        最内层对象身份仍在终局树中）；联合臂用整链节点。
++        """
++        node = result['body_proof']
++        partial = None
++        for var, w, dproof, iref in zip(
++                reversed(chain), reversed(result['witnesses']),
++                reversed(result['domain_proofs']),
++                reversed(result['integer_refs'])):
++            node = {'rule': 'exists_intro', 'witness': poly_to_json(w),
++                    'proof': node}
++            if iref is not None:
++                node['integer_ref'] = iref
++            if dproof is not None:
++                node['domain_proof'] = dproof
++            if partial is None:
++                partial = node
++        try:
++            qcheck._Verifier(self.domain, self.descent_rules,
++                             qrep=False).verify_node(node, gamma, params, goal)
++        except ValueError:
++            return None
++        return node, (partial if partial is not None else node)
++
++    def _constructive_at_exists(self, gamma, params, goal, chain, body,
++                                local_remaining):
++        """联合臂：在常规见证展开前限额试探一次；返回 (proof, 已用候选数)。
++
++        只统计真实共享的 candidates/witness/exists 预算：试探消耗整组
++        len(chain) 份，且要求剩余局部与全局额度各至少留 1 份给原有
++        回落（显式小预算时直接跳过，不抢原候选）；失败安全回落原搜索，
++        内核拒绝只丢弃本次候选，超时由 _Timeout 照常向上抛。
++        """
++        if not self.constructive or not self.constructive_joint:
++            return None, 0
++        atoms = qconstruct.flatten_atoms(body)
++        if atoms is None:
++            self._record_constructive_reject('unsupported_shape')
++            return None, 0
++        if not any(a.op in ('>=', '>')
++                   and any(v in ''.join(a.p) for v in chain) for a in atoms):
++            self._record_constructive_reject('no_order_atom')
++            return None, 0
++        cost = len(chain)
++        if cost >= local_remaining or self.candidates + cost >= self.witness_budget:
++            # 局部/全局各至少留 1 份给原有回落：显式小预算时不试探，
++            # 避免一次失败试探吃掉原候选唯一的机会。
++            self._record_constructive_reject('budget_reserve')
++            return None, 0
++        if time.monotonic() > self.deadline:
++            self._record_constructive_reject('deadline')
++            return None, 0
++        key = (gamma, params, tuple(chain), body, self.domain,
++               self.constructive_products, 'joint')
++        if key in self._constructive_cache:
++            self.candidates += cost
++            cached = self._constructive_cache[key]
++            attempt = copy.deepcopy(cached[2])
++            attempt['cone_calls'] = 0
++            attempt['pivots'] = 0
++            if cached[0] == 'success':
++                node_copy = copy.deepcopy(cached[1])
++                self._merge_constructive(attempt, cached[3], node=node_copy)
++                return node_copy, cost
++            self._merge_constructive(attempt)
++            return None, cost
++        gate_ok, gate_reason, gate_pivots = self._constructive_gate()
++        if not gate_ok:
++            self._record_constructive_reject(gate_reason)
++            return None, 0
++        self._tick_recorded()
++        self.candidates += cost
++        attempt = {}
++        try:
++            result = qconstruct.synthesize(
++                gamma, params, tuple(chain), body, self.domain,
++                deadline=min(self.deadline, self._constructive_deadline,
++                             time.monotonic() + 0.75),
++                products=self.constructive_products,
++                domain_proof_fn=lambda term: self.domain_proof_for(
++                    gamma, params, term), stats=attempt,
++                pivot_budget=gate_pivots)
++        except (_SubtreeBudget, _Timeout, _Budget):
++            # 成本已由 qconstruct 记入 attempt（精确原因）；计量后上抛
++            self._merge_constructive(attempt)
++            raise
++        if result is None:
++            self._merge_constructive(attempt)
++            self._constructive_cache[key] = (
++                'fail', None, copy.deepcopy(attempt), None)
++            return None, cost
++        built = self._constructive_node(gamma, params, goal, chain, result)
++        if built is None:
++            bad = dict(attempt)
++            bad['reason'] = 'verifier_rejected'
++            self._merge_constructive(bad)
++            self._constructive_cache[key] = (
++                'fail', None, copy.deepcopy(bad), None)
++            return None, cost
++        node, _partial = built
++        if len(chain) == 1:
++            # 昂贵操作（池成员判定）前 _tick；其异常先记成本再上抛，
++            # 不吞没。单量 in_pool 由原候选全集精确判定。
++            try:
++                self._tick()
++                pool_keys = {tuple(sorted(w.items()))
++                             for w in self.witness_candidates(
++                                 goal.body, chain[0], params, gamma)}
++            except (_SubtreeBudget, _Timeout, _Budget) as err:
++                bad = dict(attempt)
++                bad['reason'] = self._budget_reason(err)
++                self._merge_constructive(bad)
++                raise
++            in_pool = tuple(sorted(result['witnesses'][0].items())) in pool_keys
++        else:
++            # 多量不以首见证+简单项机械猜测：旧池可达性未知（None），
++            # 来源记 joint_synthesis，不宣称池外新增。
++            in_pool = None
++        success_info = {
++            'witnesses': [poly_to_json(w) for w in result['witnesses']],
++            'facts_used': list(result['facts_used']),
++            'strict_sources': list(result['strict_sources']),
++            'evidence_kind': result['evidence_kind'],
++            'add_squares_used': int(result['add_squares_used']),
++            'squares_used': int(result['squares_used']),
++            'in_pool': in_pool, 'mode': 'joint', 'source': 'joint_synthesis'}
++        self._merge_constructive(attempt, success_info, node=node)
++        self._constructive_cache[key] = (
++            'success', copy.deepcopy(node), copy.deepcopy(attempt),
++            copy.deepcopy(success_info))
++        return node, cost
++
++    def _constructive_fixed_try(self):
++        """消融臂：在最内层原候选通过全部前筛的时刻试固定整组见证。
++
++        帧收集保证：prefix 恰为原逐步枚举在当前递归路径上各层实际
++        选中的候选（每层来自 witness_candidates 的直接枚举池，组件
++        已由原循环按 witness/exists 预算计数），故整组为逐步实际可达
++        元组；不使用 qjoint/旧路径的解作提示，不预展开笛卡尔积。
++        固定验证走与联合臂同一 gamma/params/原存在链/未代换正文/
++        证明列（_run 内按联合形状选定平方池）/域/截止/硬顶，仅见证
++        经 fixed_witnesses 固定；组件计数不重复计（已在原循环计）。
++        返回最内层 exists_intro 节点（外层 _intros 循环再逐层包装）
++        或 None；成功须经同一 _Verifier(qrep=False) 对原链复核。
++        每 (gamma,params,链,正文) 至多 12 次锥尝试，另受全题共享
++        锥预算/截止约束；失败后原候选循环照常继续（不饿死原路径）。
++        """
++        frame = None
++        for fr in self._abl_frames:
++            pref = fr['prefix']
++            if len(pref) == len(fr['chain']) and \
++                    [v for v, _w in pref] == list(fr['chain']):
++                frame = fr
++                break
++        if frame is None:
++            return None
++        gamma, params = frame['gamma'], frame['params']
++        chain, body, goal0 = frame['chain'], frame['body'], frame['goal']
++        key = (gamma, params, tuple(chain), body, self.domain,
++               self.constructive_products)
++        atoms = qconstruct.flatten_atoms(body)
++        if atoms is None:
++            if key not in self._constructive_precheck_seen:
++                self._constructive_precheck_seen.add(key)
++                self._record_constructive_reject('unsupported_shape')
++            return None
++        if not any(a.op in ('>=', '>')
++                   and any(v in ''.join(a.p) for v in chain) for a in atoms):
++            if (key, 'no_order') not in self._constructive_precheck_seen:
++                self._constructive_precheck_seen.add((key, 'no_order'))
++                self._record_constructive_reject('no_order_atom')
++            return None
++        self.constructive_stats['fixed_tuples_reached'] += 1
++        count = self._constructive_ablation_state.get(key, 0)
++        if count >= 12:
++            if (key, 'cap') not in self._constructive_precheck_seen:
++                self._constructive_precheck_seen.add((key, 'cap'))
++                self._record_constructive_reject('ablation_cap')
++            return None
++        gate_ok, gate_reason, gate_pivots = self._constructive_gate()
++        if not gate_ok:
++            if (key, gate_reason) not in self._constructive_precheck_seen:
++                self._constructive_precheck_seen.add((key, gate_reason))
++                self._record_constructive_reject(gate_reason)
++            return None
++        self._tick_recorded()
++        self._constructive_ablation_state[key] = count + 1
++        attempt = {}
++        try:
++            result = qconstruct.synthesize_for_witness(
++                gamma, params, tuple(chain), body, self.domain,
++                tuple(w for _v, w in frame['prefix']),
++                deadline=min(self.deadline, self._constructive_deadline,
++                             time.monotonic() + 0.75),
++                products=self.constructive_products,
++                domain_proof_fn=lambda term: self.domain_proof_for(
++                    gamma, params, term), stats=attempt,
++                pivot_budget=gate_pivots)
++        except (_SubtreeBudget, _Timeout, _Budget):
++            self._merge_constructive(attempt)
++            raise
++        if result is None:
++            self._merge_constructive(attempt)
++            return None
++        built = self._constructive_node(gamma, params, goal0, chain, result)
++        if built is None:
++            bad = dict(attempt)
++            bad['reason'] = 'verifier_rejected'
++            self._merge_constructive(bad)
++            return None
++        _full, partial = built
++        # in_pool=True 仅指直接逐步枚举池（见 docstring）：组件逐层
++        # 来自 witness_candidates 且通过原前筛到达最内层；qjoint 与
++        # 其它原路径可能另有解不在此口径内（联合臂多量仍记 None）。
++        success_info = {
++            'witnesses': [poly_to_json(w) for w in result['witnesses']],
++            'facts_used': list(result['facts_used']),
++            'strict_sources': list(result['strict_sources']),
++            'evidence_kind': result['evidence_kind'],
++            'add_squares_used': int(result['add_squares_used']),
++            'squares_used': int(result['squares_used']),
++            'in_pool': True, 'mode': 'ablation_pool',
++            'source': 'stepwise_pool'}
++        self._merge_constructive(attempt, success_info, node=partial)
++        return partial
++
+@@ -1463,0 +1846 @@ class _Prover:
++            _abl_frame = None
+@@ -1471,0 +1855,16 @@ class _Prover:
++                if self.constructive and not self.constructive_joint:
++                    _abl_frame = {'gamma': gamma, 'params': params,
++                                  'chain': tuple(chain), 'body': _body,
++                                  'goal': goal, 'prefix': []}
++                    self._abl_frames.append(_abl_frame)
++                # 联合合成臂在常规展开前限额试探一次（默认关闭时此块
++                # 整体跳过，原路径逐字不变）；消融臂在下方原候选循环内
++                # 复用同一次计数，不另开预算。
++                if self.constructive and self.constructive_joint:
++                    cproof, cused = self._constructive_at_exists(
++                        gamma, params, goal, tuple(chain), _body,
++                        self.exists_budget - local)
++                    local += cused
++                    if cproof is not None:
++                        yield cproof
++                        return
+@@ -1479 +1878 @@ class _Prover:
+-                        self.exists_budget)
++                        self.exists_budget - local)
+@@ -1497,0 +1897 @@ class _Prover:
++                        self._ablation_path_try('degree_reject')
+@@ -1503,0 +1904 @@ class _Prover:
++                            self._ablation_path_try('integer_ref')
+@@ -1508,0 +1910 @@ class _Prover:
++                        self._ablation_path_try('identity_fail')
+@@ -1511,0 +1914 @@ class _Prover:
++                        self._ablation_path_try('quick_reject')
+@@ -1514,0 +1918 @@ class _Prover:
++                        self._ablation_path_try('domain_reject')
+@@ -1516,8 +1920,24 @@ class _Prover:
+-                    for p in self.search(gamma, params, inst, depth + 1, path):
+-                        node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
+-                        if ref is not None:
+-                            node['integer_ref'] = ref
+-                        if dproof is not None:
+-                            node['domain_proof'] = dproof
+-                        yield node
+-                        return
++                    self._ablation_path_try()
++                    _pushed = []
++                    if self.constructive and not self.constructive_joint:
++                        _pushed = list(self._abl_frames)
++                        for _fr in _pushed:
++                            _fr['prefix'].append((goal.var, w))
++                    try:
++                        if _pushed:
++                            cnode = self._constructive_fixed_try()
++                            if cnode is not None:
++                                yield cnode
++                                return
++                        for p in self.search(gamma, params, inst, depth + 1, path):
++                            node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
++                            if ref is not None:
++                                node['integer_ref'] = ref
++                            if dproof is not None:
++                                node['domain_proof'] = dproof
++                            yield node
++                            return
++                    finally:
++                        for _fr in _pushed:
++                            if _fr['prefix']:
++                                _fr['prefix'].pop()
+@@ -1541,0 +1962,2 @@ class _Prover:
++                if _abl_frame is not None and _abl_frame in self._abl_frames:
++                    self._abl_frames.remove(_abl_frame)
+@@ -2064 +2486,3 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None,
++          constructive=False, constructive_joint=True,
++          constructive_products=True):
+@@ -2099 +2523,15 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-    legacy env 反例不变。失败只是 UNKNOWN 侧信息。"""
++    legacy env 反例不变。失败只是 UNKNOWN 侧信息。
++
++    constructive 为联合合成参数见证实验（默认彻底关闭）见
++    qconstruct：constructive_joint=False 为消融臂（与联合臂同一
++    gamma/params/原存在链/未代换正文/证明列，仅见证限原逐步枚举
++    实际可达的完整元组并整组固定验证），constructive_products=False
++    不生成
++    附加平方列（以参数单项式为底的平方，非一般乘积事实）。三个
++    开关均须为 bool，且 constructive 与 qrep 不得混用（混用拒绝）。
++    试探共用原 node/witness/exists 预算、全题共享锥调用/pivot/截止
++    与总截止，昂贵操作前 _tick，失败回落原搜索；候选须经
++    qcheck.verify 对原题以 qrep=False 独立核验才可 proved。
++    stats['constructive'] 为有限 JSON 形状、尝试/拒绝、锥消耗、
++    消融路径计量，以及按证明节点对象身份与终局证书交集认定的
++    真正用到的见证/事实（被丢弃的局部成功不计 used/final）。"""
+@@ -2129,0 +2568,25 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'constructive': {
++                 'enabled': constructive if type(constructive) is bool else False,
++                 'joint': constructive_joint
++                 if type(constructive_joint) is bool else True,
++                 'products': constructive_products
++                 if type(constructive_products) is bool else True,
++                 'attempts': 0, 'cone_calls': 0, 'pivots': 0, 'rejected': 0,
++                 'reasons': {}, 'columns': 0, 'rows': 0, 'basis': 0,
++                 'conditions': 0, 'ops': {}, 'local_successes': 0,
++                 'proved': 0, 'intersected_successes': 0,
++                 'discarded_successes': 0, 'final_verified': False,
++                 'closure_verified': False, 'used_witnesses': [],
++                 'facts_used': [], 'strict_sources': [], 'in_pool': None,
++                 'evidence_kind': None, 'evidence_kinds': [],
++                 'mode': None, 'modes': [], 'sources': [],
++                 'add_square_columns_used': 0, 'squares_used': 0,
++                 'path_tries': 0, 'prefilter_rejects': {},
++                 'peak_columns': 0, 'peak_rows': 0, 'peak_basis': 0,
++                 'peak_conditions': 0, 'success_records_retained': 0,
++                 'success_records_dropped': 0,
++                 'success_records_truncated': False,
++                 'square_basic_labels': [], 'square_basic_count': 0,
++                 'square_add_labels': [], 'square_add_considered': 0,
++                 'square_add_skipped_capacity': 0,
++                 'fixed_tuples_reached': 0},
+@@ -2164,0 +2628,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(constructive) is not bool:
++            raise ValueError('constructive 应为 bool')
++        if type(constructive_joint) is not bool:
++            raise ValueError('constructive_joint 应为 bool')
++        if type(constructive_products) is not bool:
++            raise ValueError('constructive_products 应为 bool')
++        if constructive and qrep:
++            raise ValueError('constructive 不与 qrep 混用')
+@@ -2200 +2671,4 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                     exists_budget, quantifier_budget, descent_rules=descent_rules)
++                     exists_budget, quantifier_budget, descent_rules=descent_rules,
++                     constructive=constructive,
++                     constructive_joint=constructive_joint,
++                     constructive_products=constructive_products)
+@@ -2204,0 +2679 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++                      'constructive': prover._constructive_snapshot(),
+@@ -2221,0 +2697,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++            # constructive 开启时 qrep 已被拒绝混用，显式以 False 重放
++            _vqrep = False if constructive else qrep
+@@ -2223 +2700 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                             descent_rules=descent_rules, qrep=qrep) is True:
++                             descent_rules=descent_rules, qrep=_vqrep) is True:
+@@ -2224,0 +2702,49 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++                # 对象身份交集：记录持有强引用，终局树对象 id 集合与
++                # 记录节点身份相交才算真正用到的合成成功；同值不同
++                # 对象、被丢弃分支均不计。所有相交记录分别保留贡献，
++                # 不以任何单一记录覆盖早先贡献。
++                _ids, _stack = set(), [cert['proof']['tree']]
++                while _stack:
++                    _n = _stack.pop()
++                    if isinstance(_n, dict):
++                        _ids.add(id(_n))
++                        _stack.extend(_n.values())
++                    elif isinstance(_n, list):
++                        _stack.extend(_n)
++                _hits = [r for r in getattr(prover, '_constructive_successes', [])
++                         if id(r['node']) in _ids]
++                _cs = stats['constructive']
++                _records = getattr(prover, '_constructive_successes', [])
++                _cs['success_records_retained'] = len(_records)
++                _cs['intersected_successes'] = len(_hits)
++                # 丢弃=保留记录中未交集者；被截断淘汰的另由
++                # dropped/truncated 计数，不混入丢弃数。
++                _cs['discarded_successes'] = max(0, len(_records) - len(_hits))
++                if _hits:
++                    _infos = [r['info'] for r in _hits]
++                    _cs['proved'] = len(_hits)
++                    _cs['final_verified'] = True
++                    _cs['closure_verified'] = True
++                    _cs['used_witnesses'] = [
++                        w for inf in _infos for w in inf.get('witnesses', [])]
++                    for _key in ('facts_used', 'strict_sources'):
++                        _merged = []
++                        for inf in _infos:
++                            for _v in inf.get(_key, []):
++                                if _v not in _merged:
++                                    _merged.append(_v)
++                        _cs[_key] = _merged
++                    _ips = [inf.get('in_pool') for inf in _infos]
++                    _cs['in_pool'] = True if all(v is True for v in _ips) else \
++                        False if all(v is False for v in _ips) else None
++                    _eks = [inf.get('evidence_kind') for inf in _infos]
++                    _cs['evidence_kinds'] = list(_eks)
++                    _cs['evidence_kind'] = _eks[0] if len(set(_eks)) == 1 else 'mixed'
++                    _mds = [inf.get('mode') for inf in _infos]
++                    _cs['modes'] = list(_mds)
++                    _cs['mode'] = _mds[0] if len(set(_mds)) == 1 else 'mixed'
++                    _cs['sources'] = [inf.get('source') for inf in _infos]
++                    _cs['add_square_columns_used'] = sum(
++                        int(inf.get('add_squares_used', 0) or 0) for inf in _infos)
++                    _cs['squares_used'] = sum(
++                        int(inf.get('squares_used', 0) or 0) for inf in _infos)
+--- /dev/null
++++ b/tests/test_qconstruct.py
+@@ -0,0 +1,613 @@
++"""联合合成见证（descent.qconstruct / prove constructive 臂）的回归。
++
++用例全部为本题现场自拟的跨结构小例子：不使用题库、历史证书或
++任何特定题型规则。所有 proved 结论都在测试内再以
++qcheck.verify(..., qrep=False) 对原题独立重放。
++"""
++import copy
++import json
++import time
++import unittest
++
++from descent import qcheck, qconstruct
++from descent.qformula import parse_formula
++from descent.qsearch import prove
++
++A_GOAL = "∃y. y>=a+2*b & y<=a+2*b"
++MULTI_GOAL = ("∃u∃v. u+v>=a+3*b & u+v<=a+3*b & u>=a+2*b & u<=a+2*b "
++              "& v>=b & v<=b")
++PRODUCT_GOAL = "∃y. a*b*y>=a*a*b-a*a*b*b & y>=a & y<=a"
++
++
++def _verify_original(result, goal, given='', domain='real'):
++    return qcheck.verify(goal, result['certificate'], given=given,
++                         domain=domain, qrep=False) is True
++
++
++def _first_exists_witness(node):
++    if isinstance(node, dict):
++        if node.get('rule') == 'exists_intro' and \
++                isinstance(node.get('witness'), dict) and node['witness']:
++            return node['witness']
++        for v in node.values():
++            found = _first_exists_witness(v)
++            if found is not None:
++                return found
++    elif isinstance(node, list):
++        for v in node:
++            found = _first_exists_witness(v)
++            if found is not None:
++                return found
++    return None
++
++
++class TestConstructiveJoint(unittest.TestCase):
++    def test_outside_pool_witness_and_off_compat(self):
++        off = prove(A_GOAL, domain='real', time_budget=3.0)
++        self.assertEqual(off['status'], 'unknown')
++        self.assertFalse(off['stats']['constructive']['enabled'])
++        self.assertEqual(off['stats']['constructive']['attempts'], 0)
++
++        on = prove(A_GOAL, domain='real', time_budget=3.0, constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, A_GOAL))
++        c = on['stats']['constructive']
++        self.assertEqual(c['attempts'], 1)
++        self.assertGreaterEqual(c['cone_calls'], 1)
++        self.assertLessEqual(c['columns'], qconstruct.MAX_COLUMNS)
++        self.assertLessEqual(c['rows'], qconstruct.MAX_ROWS)
++        self.assertFalse(c['in_pool'])
++        self.assertEqual(c['proved'], 1)
++        self.assertTrue(c['final_verified'])
++        self.assertTrue(c['closure_verified'])
++        self.assertEqual(c['mode'], 'joint')
++        self.assertEqual(len(c['used_witnesses']), 1)
++        json.dumps(c)
++        json.dumps(on['stats'])
++
++    def test_multi_witness_joint(self):
++        off = prove(MULTI_GOAL, domain='real', time_budget=4.0)
++        self.assertEqual(off['status'], 'unknown')
++        on = prove(MULTI_GOAL, domain='real', time_budget=4.0,
++                   constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, MULTI_GOAL))
++        c = on['stats']['constructive']
++        self.assertEqual(len(c['used_witnesses']), 2)
++        # 多量旧池可达性未知：不以首见证+简单项猜测，记 None
++        self.assertIsNone(c['in_pool'])
++        self.assertEqual(c['sources'], ['joint_synthesis'])
++        self.assertTrue(c['final_verified'])
++
++    def test_local_without_products_and_add_square_columns(self):
++        on = prove(PRODUCT_GOAL, domain='real', time_budget=4.0,
++                   constructive=True, constructive_products=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, PRODUCT_GOAL))
++        c = on['stats']['constructive']
++        # 统计称附加平方列（交叉型 ab），不夸大为一般乘积事实
++        self.assertGreaterEqual(c['add_square_columns_used'], 1)
++        self.assertTrue(any(f.startswith('add_square:') and f.endswith(':cross')
++                            for f in c['facts_used']))
++
++        local = prove(PRODUCT_GOAL, domain='real', time_budget=4.0,
++                      constructive=True, constructive_products=False)
++        self.assertNotEqual(local['status'], 'proved')
++        self.assertEqual(local['stats']['constructive']['proved'], 0)
++
++    def test_ablation_pool_only(self):
++        # 池外见证 (a+2b) 在消融臂不可得
++        abl = prove(A_GOAL, domain='real', time_budget=3.0,
++                    constructive=True, constructive_joint=False)
++        self.assertNotEqual(abl['status'], 'proved')
++        self.assertEqual(abl['stats']['constructive']['proved'], 0)
++
++        # 池内见证 b 在给定 b>=a 下由同一证据联立闭合
++        goal = "∃y. 2*y>=a+b & y<=b & y>=a"
++        on = prove(goal, given="b>=a", domain='real', time_budget=4.0,
++                   constructive=True, constructive_joint=False)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal, given="b>=a"))
++        c = on['stats']['constructive']
++        self.assertEqual(c['mode'], 'ablation_pool')
++        self.assertEqual(c['sources'], ['stepwise_pool'])
++        self.assertTrue(c['in_pool'])
++        self.assertTrue(c['final_verified'])
++        self.assertIn('ineq:0:>=', c['facts_used'])
++        # 前筛失败的逐步尝试同样计量（quick_reject 前置候选若干）
++        self.assertGreater(c['path_tries'], 0)
++        self.assertGreater(
++            c['prefilter_rejects'].get('quick_reject', 0), 0)
++
++    def test_ablation_multi_var_stepwise_pool(self):
++        # 多量逐步路径：外层 u=a 在正文中代入后，内层以同一证据
++        # 联立闭合 v=a；不跳过多量。
++        goal = "∃u∃v. u>=a & u<=a & v>=a & v<=a"
++        on = prove(goal, domain='real', time_budget=4.0,
++                   constructive=True, constructive_joint=False)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal))
++        c = on['stats']['constructive']
++        self.assertEqual(c['mode'], 'ablation_pool')
++        self.assertTrue(c['in_pool'])
++        self.assertGreaterEqual(c['attempts'], 1)
++        self.assertGreater(c['path_tries'], 0)
++        self.assertNotIn('unsupported_shape', c['reasons'])
++
++    def test_strict_needs_exact_strict_source(self):
++        goal = "∃y. y>a & y<=a+1"
++        on = prove(goal, domain='real', time_budget=3.0, constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal))
++        self.assertTrue(on['stats']['constructive']['strict_sources'])
++        self.assertEqual(on['stats']['constructive']['cone_calls'], 1)
++
++        bad = prove("∃y. y>a & y<a", domain='real', time_budget=3.0,
++                    constructive=True)
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertEqual(bad['stats']['constructive']['proved'], 0)
++        self.assertTrue(bad['stats']['constructive']['reasons'])
++
++    def test_strict_homogeneous_multiple_and_tiny(self):
++        # 多条严格条件一次齐次求解（旧逐项强制=1 在此漏检）
++        goal = "∃y. y>a & y<a+1 & 2*y>2*a+1 & 2*y<2*a+2"
++        on = prove(goal, domain='real', time_budget=4.0, constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal))
++        c = on['stats']['constructive']
++        self.assertEqual(c['attempts'], 1)
++        self.assertEqual(c['cone_calls'], 1)
++        self.assertTrue(c['strict_sources'])
++
++        # 极小有理尺度：等式钉住 y=a+1/1000，严格余量 1/1000
++        tiny = "∃y. 1000*y=1000*a+1 & y>a & y<a+1"
++        on2 = prove(tiny, domain='real', time_budget=4.0, constructive=True)
++        self.assertEqual(on2['status'], 'proved')
++        self.assertTrue(_verify_original(on2, tiny))
++        self.assertEqual(on2['stats']['constructive']['cone_calls'], 1)
++
++    def test_cross_condition_nonidentity_evidence(self):
++        # 真正须非恒等支撑的跨条件例：见证不由双向紧界恒等钉死，
++        # 2*y 条件须用给定序事实 b>=a 的正系数支撑闭合。
++        goal = "∃y. 2*y>=a+5*b & y<=3*b & y>=a+2*b"
++        on = prove(goal, given="b>=a", domain='real', time_budget=4.0,
++                   constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal, given="b>=a"))
++        c = on['stats']['constructive']
++        self.assertEqual(c['evidence_kind'], 'combination')
++        self.assertIn('ineq:0:>=', c['facts_used'])
++        self.assertFalse(c['in_pool'])
++        off = prove(goal, given="b>=a", domain='real', time_budget=3.0)
++        self.assertEqual(off['status'], 'unknown')
++
++    def test_final_attribution_by_node_identity(self):
++        # 被丢弃的左支局部成功（u=v=a）不得冒充右支 z=a 的终局：
++        # 见证同值但对象不同，按身份交集应为 0。
++        goal = ("((∃u∃v. u>=a & u<=a & v>=a & v<=a) "
++                "& (∃w. w>a & w<a)) ∨ (∃z. z=a)")
++        r = prove(goal, domain='real', time_budget=5.0, constructive=True)
++        self.assertEqual(r['status'], 'proved')
++        self.assertTrue(_verify_original(r, goal))
++        c = r['stats']['constructive']
++        self.assertGreaterEqual(c['local_successes'], 1)
++        self.assertEqual(c['intersected_successes'], 0)
++        self.assertGreaterEqual(c['discarded_successes'], 1)
++        self.assertEqual(c['proved'], 0)
++        self.assertFalse(c['final_verified'])
++        self.assertEqual(c['used_witnesses'], [])
++
++        # 同一合取中两处真实成功都保留，不互相覆盖
++        both = "(∃u. u>=a+2*b & u<=a+2*b) & (∃v. v>=b+2*a & v<=b+2*a)"
++        r2 = prove(both, domain='real', time_budget=5.0, constructive=True)
++        self.assertEqual(r2['status'], 'proved')
++        self.assertTrue(_verify_original(r2, both))
++        c2 = r2['stats']['constructive']
++        self.assertEqual(c2['intersected_successes'], 2)
++        self.assertEqual(c2['proved'], 2)
++        self.assertEqual(len(c2['used_witnesses']), 2)
++        self.assertTrue(c2['final_verified'])
++
++    def test_integer_and_domain_rejections(self):
++        frac = prove("∃y. 2*y>=a+b & 2*y<=a+b", domain='integer',
++                     time_budget=3.0, constructive=True)
++        self.assertEqual(frac['status'], 'unknown')
++        self.assertIn('fractional_witness',
++                      frac['stats']['constructive']['reasons'])
++
++        neg = prove("∃y. y>=-a-2*b & y<=-a-2*b", domain='natural',
++                    time_budget=3.0, constructive=True)
++        self.assertEqual(neg['status'], 'unknown')
++        self.assertIn('witness_domain',
++                      neg['stats']['constructive']['reasons'])
++
++        zero = prove("∃y. y>=0 & y<=0", domain='positive',
++                     time_budget=3.0, constructive=True)
++        self.assertEqual(zero['status'], 'unknown')
++        self.assertIn('witness_domain',
++                      zero['stats']['constructive']['reasons'])
++
++    def test_non_affine_and_small_budget_reserve(self):
++        bad = prove("∃y. y*y>=a & y<=a", domain='real', time_budget=3.0,
++                    constructive=True)
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertIn('non_affine', bad['stats']['constructive']['reasons'])
++
++        # exists_budget=1：联合试探须让位，保留原线性候选的唯一名额，
++        # 结论由原路径给出，constructive 不冒充 proved。
++        goal = "∃y. 2*y=a+b & y>=a & y<=b"
++        small = prove(goal, given="b>=a", domain='real', time_budget=3.0,
++                      constructive=True, exists_budget=1)
++        self.assertEqual(small['status'], 'proved')
++        self.assertTrue(_verify_original(small, goal, given="b>=a"))
++        c = small['stats']['constructive']
++        self.assertEqual(c['attempts'], 0)
++        self.assertIn('budget_reserve', c['reasons'])
++        self.assertEqual(c['proved'], 0)
++        self.assertFalse(c['final_verified'])
++
++    def test_rename_and_tamper_rejected(self):
++        renamed = "∃z. z>=c+2*d & z<=c+2*d"
++        on = prove(renamed, domain='real', time_budget=3.0, constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, renamed))
++
++        tampered = copy.deepcopy(on['certificate'])
++        witness = _first_exists_witness(tampered['proof']['tree'])
++        self.assertIsNotNone(witness)
++        key = next(iter(witness))
++        witness[key] = '3' if witness[key] != '3' else '4'
++        with self.assertRaises(ValueError):
++            qcheck.verify(renamed, tampered, domain='real', qrep=False)
++
++    def test_strict_bool_and_qrep_mix(self):
++        for kw in ({'constructive': 1}, {'constructive_joint': 'yes'},
++                   {'constructive_products': 0}):
++            r = prove("∃y. y>=a", domain='real', time_budget=2.0, **kw)
++            self.assertEqual(r['status'], 'unknown')
++            self.assertIn('bool', r['stats']['reason'])
++        mixed = prove("∃y. y>=a", domain='real', time_budget=2.0,
++                      constructive=True, qrep=True)
++        self.assertEqual(mixed['status'], 'unknown')
++        self.assertIn('混用', mixed['stats']['reason'])
++
++    def test_direct_synth_rejects_capture_and_deadline(self):
++        body = parse_formula("∃y. y>=a+z").body
++        stats = {}
++        res = qconstruct.synthesize((), ('a',), ('y',), body, 'real',
++                                    deadline=time.monotonic() + 2.0,
++                                    stats=stats)
++        self.assertIsNone(res)
++        self.assertEqual(stats['reason'], 'out_of_scope')
++
++        stats2 = {}
++        res2 = qconstruct.synthesize(
++            (), ('a',), ('y',), parse_formula("∃y. y>=a & y<=a").body,
++            'real', deadline=time.monotonic() - 1.0, stats=stats2)
++        self.assertIsNone(res2)
++        self.assertEqual(stats2['reason'], 'deadline')
++
++        # 非法变量 / 非有限 deadline 明确抛错，不无声折叠为 UNKNOWN
++        with self.assertRaises(ValueError):
++            qconstruct.synthesize((), ('a', 'a'), ('y',), body, 'real')
++        with self.assertRaises(ValueError):
++            qconstruct.synthesize((), ('a',), ('y',), body, 'real',
++                                  deadline=float('inf'))
++        with self.assertRaises(TypeError):
++            qconstruct.synthesize((), ('a',), ('y',), body, 'real',
++                                  deadline='soon')
++
++    def test_fixed_witness_integer_check_not_skipped(self):
++        # 固定见证臂同样执行整性检查：分数见证在整数域被拒
++        from fractions import Fraction
++        body = parse_formula("∃y. 2*y>=a+b & 2*y<=a+b").body
++        stats = {}
++        res = qconstruct.synthesize_for_witness(
++            (), ('a', 'b'), ('y',), body, 'integer',
++            ({'a': Fraction(1, 2), 'b': Fraction(1, 2)},),
++            deadline=time.monotonic() + 2.0, stats=stats)
++        self.assertIsNone(res)
++        self.assertEqual(stats['reason'], 'fractional_witness')
++
++    def test_direct_api_ascii_fixed_and_iterable(self):
++        from fractions import Fraction
++        body = parse_formula("∃y. y>=a & y<=a").body
++        # 非 ASCII 单字符变量明确抛错（旧行为静默折叠为拒绝词）
++        with self.assertRaises(ValueError):
++            qconstruct.synthesize((), ('é',), ('y',), body, 'real')
++        # 一次性迭代器固定见证：只消费一次，应成功而非误判拒绝
++        def gen():
++            yield {'a': Fraction(1)}
++        st = {}
++        res = qconstruct.synthesize_for_witness(
++            (), ('a',), ('y',), body, 'real', gen(),
++            deadline=time.monotonic() + 2.0, stats=st)
++        self.assertIsNotNone(res)
++        self.assertEqual(st['reason'], 'success')
++        # 未排序单项式键 / 浮点系数明确抛错
++        body2 = parse_formula("∃y. y>=a+b & y<=a+b").body
++        with self.assertRaises(ValueError):
++            qconstruct.synthesize_for_witness(
++                (), ('a', 'b'), ('y',), body2, 'real',
++                ({'ba': Fraction(1)},))
++        with self.assertRaises(TypeError):
++            qconstruct.synthesize_for_witness(
++                (), ('a', 'b'), ('y',), body2, 'real', ({'a': 0.1},))
++
++    def test_internal_error_recorded_and_propagates(self):
++        from descent.qsearch import _Budget, _Prover, _SubtreeBudget, _Timeout
++        # 精确原因映射：超时/量词/节点见证不混记
++        self.assertEqual(_Prover._budget_reason(_Timeout()), 'timeout')
++        self.assertEqual(_Prover._budget_reason(_SubtreeBudget(1)),
++                         'quantifier_budget')
++        self.assertEqual(_Prover._budget_reason(_Budget('witness_budget')),
++                         'witness_budget')
++        self.assertEqual(_Prover._budget_reason(_Budget('node_budget')),
++                         'node_budget')
++
++        def boom(_w):
++            raise RuntimeError('boom')
++        body = parse_formula("∃y. y>=a & y<=a").body
++        st = {}
++        with self.assertRaises(RuntimeError):
++            qconstruct.synthesize((), ('a',), ('y',), body, 'real',
++                                  domain_proof_fn=boom,
++                                  deadline=time.monotonic() + 2.0, stats=st)
++        self.assertEqual(st['reason'], 'internal_error:RuntimeError')
++        self.assertGreaterEqual(st['cone_calls'], 1)
++
++    def test_success_records_truncation_traceable(self):
++        from descent.qsearch import _Prover
++        prover = _Prover('real', time.monotonic() + 10.0)
++        attempt = {'reason': 'success', 'cone_calls': 0, 'pivots': 0,
++                   'columns': 3, 'rows': 2, 'basis': 1, 'conditions': 1,
++                   'ops': {'>=': 1}}
++        info = {'witnesses': [{}], 'facts_used': [], 'strict_sources': [],
++                'evidence_kind': 'identity', 'add_squares_used': 0,
++                'squares_used': 0, 'in_pool': True, 'mode': 'joint',
++                'source': 'joint_synthesis'}
++        for _i in range(33):
++            prover._merge_constructive(attempt, info, node={'rule': 'atom'})
++        snap = prover._constructive_snapshot()
++        self.assertEqual(snap['local_successes'], 33)
++        self.assertEqual(snap['success_records_retained'], 32)
++        self.assertEqual(snap['success_records_dropped'], 1)
++        self.assertTrue(snap['success_records_truncated'])
++        self.assertEqual(snap['peak_columns'], 3)
++
++    def test_multi_ablation_prefix_not_inapplicable(self):
++        # 外层前缀（正文仍为嵌套 Exists）不得误记 unsupported_shape；
++        # 前筛失败经 path_tries/prefilter_rejects 计量，与抵达正文区别。
++        r = prove(MULTI_GOAL, domain='real', time_budget=4.0,
++                  constructive=True, constructive_joint=False)
++        self.assertEqual(r['status'], 'unknown')
++        c = r['stats']['constructive']
++        self.assertNotIn('unsupported_shape', c['reasons'])
++        self.assertGreater(c['path_tries'], 0)
++        self.assertGreater(c['prefilter_rejects'].get('quick_reject', 0), 0)
++
++    def test_four_arms_same_budget(self):
++        # 同总预算四臂：状态与旧口径一致，proved 均独立重放
++        arms = [({}, 'unknown'),
++                ({'constructive': True, 'constructive_joint': False},
++                 'unknown'),
++                ({'constructive': True, 'constructive_products': False},
++                 'proved'),
++                ({'constructive': True}, 'proved')]
++        for kw, expected in arms:
++            r = prove(A_GOAL, domain='real', time_budget=3.0, **kw)
++            self.assertEqual(r['status'], expected, kw)
++            if expected == 'proved':
++                self.assertTrue(_verify_original(r, A_GOAL))
++                self.assertTrue(r['stats']['constructive']['final_verified'])
++
++    def test_many_params_adaptive_basis(self):
++        # 4/5 参数时核心余项基底保留、二次单项式仅填充剩余空间
++        for goal in ("∃y. y>=a+b+c+d & y<=a+b+c+d",
++                     "∃y. y>=a+b+c+d+e & y<=a+b+c+d+e"):
++            r = prove(goal, domain='real', time_budget=4.0, constructive=True)
++            self.assertEqual(r['status'], 'proved')
++            self.assertTrue(_verify_original(r, goal))
++            self.assertLessEqual(r['stats']['constructive']['columns'],
++                                 qconstruct.MAX_COLUMNS)
++
++
++    def test_square_basic_pool_consistent_4_5_params(self):
++        # 同一有序基本池（参数 + v±1）在 products 两臂中一致且居首，
++        # 附加平方仅填充其后；4 参数挤掉 4 列、5 参数挤掉 10 列的
++        # 旧序在此回归（直接池序断言，不经 prove 的内部改名）。
++        for params in (('a', 'b', 'c', 'd'), ('a', 'b', 'c', 'd', 'e')):
++            basic_only = qconstruct._square_bases(params, set(), False)
++            with_adds = qconstruct._square_bases(params, set(), True)
++            self.assertEqual(
++                [lbl for lbl, _b, is_add in with_adds if not is_add],
++                [lbl for lbl, _b, _a in basic_only])
++            self.assertEqual(len(basic_only), 3 * len(params))
++            for v in params:
++                self.assertIn(v + '+1', [lbl for lbl, _b, _a in with_adds])
++                self.assertIn(v + '-1', [lbl for lbl, _b, _a in with_adds])
++            self.assertLessEqual(len(with_adds),
++                                 qconstruct.MAX_SQUARE_BASES)
++            first_add = next((i for i, (_l, _b, is_add)
++                              in enumerate(with_adds) if is_add), len(with_adds))
++            self.assertEqual(first_add, len(basic_only))
++        # prove 层：两臂基本标签一致（内部改名下逐字比较两臂即可），
++        # products 臂因槽位/容量跳过附加候选数 >0，基础臂为 0
++        for goal, n in (("∃y. y>=a+b+c+d & y<=a+b+c+d", 4),
++                        ("∃y. y>=a+b+c+d+e & y<=a+b+c+d+e", 5)):
++            r_off = prove(goal, domain='real', time_budget=4.0,
++                          constructive=True, constructive_products=False)
++            r_on = prove(goal, domain='real', time_budget=4.0,
++                         constructive=True, constructive_products=True)
++            self.assertEqual(r_off['status'], 'proved')
++            self.assertEqual(r_on['status'], 'proved')
++            self.assertTrue(_verify_original(r_off, goal))
++            self.assertTrue(_verify_original(r_on, goal))
++            c_off, c_on = (r_off['stats']['constructive'],
++                           r_on['stats']['constructive'])
++            self.assertEqual(c_off['square_basic_labels'],
++                             c_on['square_basic_labels'])
++            self.assertEqual(c_on['square_basic_count'], 3 * n)
++            self.assertEqual(
++                sum(1 for lbl in c_on['square_basic_labels']
++                    if lbl.endswith('+1') or lbl.endswith('-1')), 2 * n)
++            self.assertEqual(c_off['square_add_skipped_capacity'], 0)
++            self.assertGreater(c_on['square_add_skipped_capacity'], 0)
++            self.assertEqual(
++                len(c_on['square_add_labels'])
++                + c_on['square_add_skipped_capacity'],
++                c_on['square_add_considered'])
++
++    def test_square_capacity_fallback_near_limit(self):
++        # 5 条件 × 4 参数：整块附加平方会顶穿列硬顶，须逐个回退附加
++        # 候选而保留基本池（旧整块加入时该臂会连基础能力一起丢失）。
++        goal = ("∃y. y>=a+b+c+d & y<=a+b+c+d & 2*y>=2*a+2*b+2*c+2*d "
++                "& 2*y<=2*a+2*b+2*c+2*d & 3*y>=3*a+3*b+3*c+3*d")
++        on = prove(goal, domain='real', time_budget=5.0, constructive=True)
++        self.assertEqual(on['status'], 'proved')
++        self.assertTrue(_verify_original(on, goal))
++        c = on['stats']['constructive']
++        self.assertLessEqual(c['columns'], qconstruct.MAX_COLUMNS)
++        self.assertLessEqual(c['rows'], qconstruct.MAX_ROWS)
++        self.assertEqual(c['square_basic_count'], 12)
++        self.assertGreater(c['square_add_skipped_capacity'], 0)
++        self.assertEqual(len(c['square_add_labels'])
++                         + c['square_add_skipped_capacity'],
++                         c['square_add_considered'])
++        local = prove(goal, domain='real', time_budget=5.0, constructive=True,
++                      constructive_products=False)
++        self.assertEqual(local['status'], 'proved')
++        self.assertEqual(local['stats']['constructive']
++                         ['square_basic_labels'],
++                         c['square_basic_labels'])
++        # 固定臂同题末次尝试的平方池与联合臂一致（联合形状选池），
++        # 且锥尝试不放大（每上下文上限 12）
++        abl = prove(goal, domain='real', time_budget=5.0, constructive=True,
++                    constructive_joint=False)
++        self.assertNotEqual(abl['status'], 'proved')
++        ca = abl['stats']['constructive']
++        self.assertEqual(ca['square_basic_labels'], c['square_basic_labels'])
++        self.assertEqual(ca['square_add_labels'], c['square_add_labels'])
++        self.assertEqual(ca['square_add_skipped_capacity'],
++                         c['square_add_skipped_capacity'])
++        self.assertGreater(ca['fixed_tuples_reached'], 0)
++        self.assertLessEqual(ca['attempts'], 12)
++        self.assertLessEqual(ca['cone_calls'],
++                             qconstruct.MAX_TOTAL_CONE_CALLS)
++
++    def test_fixed_whole_tuple_same_pool_and_reachability(self):
++        # 同题两臂平方池一致；固定臂整组见证由逐步枚举实际可达
++        goal = "∃y. 2*y>=a+b & y<=b & y>=a"
++        joint = prove(goal, given="b>=a", domain='real', time_budget=4.0,
++                      constructive=True)
++        abl = prove(goal, given="b>=a", domain='real', time_budget=4.0,
++                    constructive=True, constructive_joint=False)
++        self.assertEqual(joint['status'], 'proved')
++        self.assertEqual(abl['status'], 'proved')
++        self.assertTrue(_verify_original(abl, goal, given="b>=a"))
++        cj, ca = (joint['stats']['constructive'],
++                  abl['stats']['constructive'])
++        self.assertFalse(cj['in_pool'])
++        self.assertTrue(ca['in_pool'])
++        self.assertEqual(ca['mode'], 'ablation_pool')
++        self.assertEqual(len(ca['used_witnesses']), 1)
++        self.assertGreaterEqual(ca['fixed_tuples_reached'], 1)
++        self.assertGreaterEqual(ca['attempts'], 1)
++        self.assertEqual(cj['square_basic_labels'],
++                         ca['square_basic_labels'])
++        self.assertEqual(cj['square_add_labels'], ca['square_add_labels'])
++        self.assertEqual(cj['square_add_skipped_capacity'],
++                         ca['square_add_skipped_capacity'])
++
++        # 多量：固定臂整组可达（逐步收集）时 in_pool 按直接枚举池为
++        # True；联合臂多量不知仍 None（不猜测、不称池外发明）
++        mgoal = "∃u∃v. u>=a & u<=a & v>=a & v<=a"
++        mjoint = prove(mgoal, domain='real', time_budget=4.0,
++                       constructive=True)
++        mabl = prove(mgoal, domain='real', time_budget=4.0, constructive=True,
++                     constructive_joint=False)
++        self.assertEqual(mabl['status'], 'proved')
++        self.assertTrue(_verify_original(mabl, mgoal))
++        cm = mabl['stats']['constructive']
++        self.assertEqual(len(cm['used_witnesses']), 2)
++        self.assertGreaterEqual(cm['fixed_tuples_reached'], 1)
++        self.assertTrue(cm['in_pool'])
++        self.assertIsNone(mjoint['stats']['constructive']['in_pool'])
++
++        # 负向共同抵达：池外单量时消融连完整元组都未通过前筛抵达
++        # （reached=0），unknown 只记有界策略未抵达，不作任何否定
++        neg = prove(A_GOAL, domain='real', time_budget=3.0,
++                    constructive=True, constructive_joint=False)
++        self.assertNotEqual(neg['status'], 'proved')
++        cn = neg['stats']['constructive']
++        self.assertEqual(cn['proved'], 0)
++        self.assertEqual(cn['fixed_tuples_reached'], 0)
++        self.assertEqual(cn['attempts'], 0)
++
++
++    def test_common_capacity_reject_and_near_threshold_control(self):
++        # Astrid 复核边界：四参数负平方下界重复前两项共六条件时，
++        # 联合形状 102 列超硬顶而固定形状仅 78 列；附加列耗尽后
++        # 仍超限须两臂按同一联合形状共同拒绝本机制（记录试建的
++        # 102 列/72 行与 too_large:columns、锥调用 0），随后各自
++        # 回落原普通求证（均 proved 但不归因于任一 constructive 臂）。
++        goal6 = ("∃y. y>=-a*a & y>=-b*b & y>=-c*c & y>=-d*d "
++                 "& y>=-a*a & y>=-b*b")
++        joint = prove(goal6, domain='real', time_budget=3.0,
++                      constructive=True)
++        fixed = prove(goal6, domain='real', time_budget=3.0,
++                      constructive=True, constructive_joint=False)
++        self.assertEqual(joint['status'], 'proved')
++        self.assertEqual(fixed['status'], 'proved')
++        self.assertTrue(_verify_original(joint, goal6))
++        self.assertTrue(_verify_original(fixed, goal6))
++        cj, cf = (joint['stats']['constructive'],
++                  fixed['stats']['constructive'])
++        for c in (cj, cf):
++            self.assertEqual(c['proved'], 0)
++            self.assertFalse(c['final_verified'])
++            self.assertEqual(c['cone_calls'], 0)
++            self.assertEqual(c['columns'], 102)
++            self.assertEqual(c['rows'], 72)
++            self.assertEqual(c['square_basic_count'], 12)
++            self.assertEqual(c['square_add_labels'], [])
++            self.assertGreaterEqual(
++                c['reasons'].get('too_large:columns', 0), 1)
++        self.assertEqual(cj['square_basic_labels'],
++                         cf['square_basic_labels'])
++        self.assertEqual(cj['square_add_skipped_capacity'],
++                         cf['square_add_skipped_capacity'])
++        self.assertGreaterEqual(cf['fixed_tuples_reached'], 1)
++
++        # 正向控制：删去第六条件后联合形状经附加回退恰为 94 列
++        # （近 96 硬顶但在限内），两臂机制均可命中（固定臂实际
++        # 70 列仍正式检查），归因一致而非共同拒绝误伤。
++        goal5 = ("∃y. y>=-a*a & y>=-b*b & y>=-c*c & y>=-d*d "
++                 "& y>=-a*a")
++        joint5 = prove(goal5, domain='real', time_budget=3.0,
++                       constructive=True)
++        fixed5 = prove(goal5, domain='real', time_budget=3.0,
++                       constructive=True, constructive_joint=False)
++        self.assertEqual(joint5['status'], 'proved')
++        self.assertEqual(fixed5['status'], 'proved')
++        self.assertTrue(_verify_original(joint5, goal5))
++        self.assertTrue(_verify_original(fixed5, goal5))
++        cj5, cf5 = (joint5['stats']['constructive'],
++                    fixed5['stats']['constructive'])
++        self.assertEqual(cj5['columns'], 94)
++        self.assertLessEqual(cj5['columns'], qconstruct.MAX_COLUMNS)
++        self.assertLessEqual(cf5['columns'], qconstruct.MAX_COLUMNS)
++        self.assertGreaterEqual(cj5['proved'], 1)
++        self.assertGreaterEqual(cf5['proved'], 1)
++        self.assertTrue(cj5['final_verified'])
++        self.assertTrue(cf5['final_verified'])
++        self.assertGreaterEqual(cf5['fixed_tuples_reached'], 1)
++        self.assertEqual(cj5['square_basic_labels'],
++                         cf5['square_basic_labels'])
++        self.assertEqual(cj5['square_add_labels'], cf5['square_add_labels'])
++        self.assertEqual(cj5['square_add_skipped_capacity'],
++                         cf5['square_add_skipped_capacity'])
++
++
++if __name__ == '__main__':
++    unittest.main()

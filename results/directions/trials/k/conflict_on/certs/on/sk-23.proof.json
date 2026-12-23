@@ -1,0 +1,95 @@
+{
+  "goal": "exists x: x>=a and x<=a+1 and x*x*x>=a*a*a+a and x*x*x<=a*a*a+4*a*a+4*a+2 and x>=1",
+  "given": "a>=1\na<=3",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "1",
+        "a": "1"
+      },
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "combination",
+                "terms": [
+                  {
+                    "ref": 0,
+                    "coeff": "2"
+                  }
+                ],
+                "squares": [
+                  {
+                    "poly": {
+                      "a": "1"
+                    },
+                    "coeff": "3"
+                  }
+                ],
+                "offset": "3"
+              }
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [
+                {
+                  "ref": 0,
+                  "coeff": "1"
+                }
+              ],
+              "squares": [
+                {
+                  "poly": {
+                    "a": "1"
+                  },
+                  "coeff": "1"
+                }
+              ],
+              "offset": "2"
+            }
+          }
+        },
+        "right": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [
+              {
+                "ref": 0,
+                "coeff": "1"
+              }
+            ],
+            "squares": [],
+            "offset": "1"
+          }
+        }
+      }
+    }
+  }
+}

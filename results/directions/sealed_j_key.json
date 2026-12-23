@@ -1,0 +1,408 @@
+[
+  {
+    "case_id": "sj-01",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "循环单项式流的失衡平方",
+    "proof_or_counterexample": "P=(x^2y-y^2z)^2+(y^2z-z^2x)^2+(z^2x-x^2y)^2，为实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-02",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "链式三步残差平方和",
+    "proof_or_counterexample": "P=(x+y-1)^2+(y-z+2)^2+(z-3)^2，为实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-03",
+    "truth": false,
+    "stratum": "假题·无条件次数≤2类",
+    "source": "二元二次型过大的交叉系数提案",
+    "proof_or_counterexample": "取 (x,y,z)=(1,1,0)：P=3+3+0-7+0=-1<0，故全称命题为假。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": {
+      "x": "1",
+      "y": "1",
+      "z": "0"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-04",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "平方量循环三次比较",
+    "proof_or_counterexample": "记 a=x^2、b=y^2、c=z^2，均非负。对任意非负 a、b，(a-b)^2(2a+b)=2a^3-3a^2b+b^3≥0。循环对 (a,b)、(b,c)、(c,a) 求和除以 3，展开即得 P，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-05",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "四级平方尺度的加权链",
+    "proof_or_counterexample": "P=(x^2-y^2)^2+2(y^2-z^2)^2+3(z^2-w^2)^2+(w^2-x^2)^2，各项非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-06",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "同号乘积与平方差的乘积",
+    "proof_or_counterexample": "展开核对得 P=xy(x^2-y^2)^2。given 给出 xy≥0，平方非负，故乘积≥0。",
+    "given_witness": {
+      "x": "1",
+      "y": "1"
+    },
+    "given_witness_text": "例 (x,y)=(1,1) 满足 given，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "2",
+      "y": "-1"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y)=(2,-1)：P=-32+16-2=-18<0，且 xy=-2 不满足 given；故前提必要。"
+  },
+  {
+    "case_id": "sj-07",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "各向异性二元二次型的判别式配方",
+    "proof_or_counterexample": "令 u=x-1、v=y+1。展开核对得 P=5(u-3v/5)^2+(16/5)v^2+2，各项非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-08",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "含松弛量的欧氏距离平方估计",
+    "proof_or_counterexample": "P=(x-1)^2+(y+2)^2+(z-3)^2+w^2+2，平方项非负且常数 2>0，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-09",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "两两乘积观测的拟合残差",
+    "proof_or_counterexample": "P=(xy-1)^2+(yz-2)^2+(zx-1)^2，为实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-10",
+    "truth": false,
+    "stratum": "假题·无条件次数3至6类",
+    "source": "循环六次交叉系数超限提案",
+    "proof_or_counterexample": "取 (x,y,z,w)=(1,1,1,1)：P=4-2-2-2-2=-4<0，故全称命题为假。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": {
+      "x": "1",
+      "y": "1",
+      "z": "1",
+      "w": "1"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-11",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "平移后交叉项的平方界估计",
+    "proof_or_counterexample": "令 u=x-1、v=y+1。展开核对得 P=(u-v)^2+2u^2+v^2+3，各项非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-12",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "二次反馈递推的残差",
+    "proof_or_counterexample": "P=(x^2-2y)^2+(y^2-3z)^2+(z^2-4x)^2，为实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-13",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "三次链式递推的残差",
+    "proof_or_counterexample": "P=(x^3-y)^2+(y^3-z)^2+(z^3-x)^2，为实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-14",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "奇次因子符号与正定二次因子",
+    "proof_or_counterexample": "展开核对得 P=x^3(x^2-xy+y^2)。x≥0 时 x^3≥0；且 x^2-xy+y^2=(1/2)[(x-y)^2+x^2+y^2]≥0，故乘积≥0。",
+    "given_witness": {
+      "x": "1",
+      "y": "0"
+    },
+    "given_witness_text": "例 (x,y)=(1,0) 满足 given 且 P=1≥0，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "-1",
+      "y": "0"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y)=(-1,0)：P=-1<0，且不满足 x≥0；故前提必要。"
+  },
+  {
+    "case_id": "sj-15",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "循环四次交叉项的加权均值界",
+    "proof_or_counterexample": "对实数 a、b，有 a^3b≤|a|^3|b|≤(3a^4+b^4)/4，后者由对 a^4、a^4、a^4、b^4 用有限项 AM-GM 得到。循环取 (x,y)、(y,z)、(z,x) 求和，得 x^3y+y^3z+z^3x≤x^4+y^4+z^4，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-16",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "三测量两两离差的方差型度量",
+    "proof_or_counterexample": "P=(x-y)^2+(y-z)^2+(z-x)^2，三个实数平方的和非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-17",
+    "truth": true,
+    "stratum": "无条件真题·次数3至6",
+    "source": "平方量之间的离差度量",
+    "proof_or_counterexample": "P=(1/2)[(x^2-y^2)^2+(y^2-z^2)^2+(z^2-x^2)^2]≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-18",
+    "truth": false,
+    "stratum": "假题·无条件次数≤2类",
+    "source": "四变量过大的相邻交叉系数提案",
+    "proof_or_counterexample": "取 (x,y,z,w)=(1,1,1,1)：P=4-2-2-2-2=-4<0，故全称命题为假。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": {
+      "x": "1",
+      "y": "1",
+      "z": "1",
+      "w": "1"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-19",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "五变量链式对角占优估计",
+    "proof_or_counterexample": "先用相邻平方差展开：P-[(x-y)^2+(y-z)^2+(z-w)^2+(w-t)^2] 等于剩余二次多项式；再配方，该剩余多项式等于 2x^2+(x-1)^2+y^2+(y+2)^2+2(z-3/2)^2+2(w+2)^2+3(t-5/3)^2+1/6。两步均为展开恒等式，全部项非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-20",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "二项式总量代入与差平方",
+    "proof_or_counterexample": "given 给出 z=x+y。代入并逐项展开：z^3-x^3-y^3-3xyz 在 z=x+y 时等于 0，而 P 的其余部分为 x^2-2xy+y^2=(x-y)^2≥0，故在 given 下 P≥0。",
+    "given_witness": {
+      "x": "1",
+      "y": "0",
+      "z": "1"
+    },
+    "given_witness_text": "例 (x,y,z)=(1,0,1) 满足 x+y-z=0 且 P=1≥0，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "1",
+      "y": "1",
+      "z": "0"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y,z)=(1,1,0)：P=-1-1+0-0+0=-2<0，且 x+y-z=2≠0；故前提必要。"
+  },
+  {
+    "case_id": "sj-21",
+    "truth": false,
+    "stratum": "假题·无条件次数3至6类",
+    "source": "循环四次交叉系数超限提案",
+    "proof_or_counterexample": "取 (x,y,z)=(1,1,1)：P=3-2-2-2=-3<0，故全称命题为假。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": {
+      "x": "1",
+      "y": "1",
+      "z": "1"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-22",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "投影残差的 Lagrange 恒等式",
+    "proof_or_counterexample": "展开核对得 P=(y-2x)^2+(z-3x)^2+(2z-3y)^2，为三个实数平方和，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-23",
+    "truth": false,
+    "stratum": "假题·带条件类",
+    "source": "非负量立方交叉系数加倍提案",
+    "proof_or_counterexample": "取 (x,y)=(1,1)：它满足 given 的 x≥0、y≥0，但 P=1+1-2-2=-2<0，故带条件全称命题为假。",
+    "given_witness": {
+      "x": "1",
+      "y": "1"
+    },
+    "given_witness_text": "反例自身满足 given，故 given 可满足且命题被推翻。",
+    "counterexample": {
+      "x": "1",
+      "y": "1"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-24",
+    "truth": true,
+    "stratum": "无条件真题·总次数≤2",
+    "source": "双变量耦合弹性势能的逐次配方",
+    "proof_or_counterexample": "令 u=x-1、v=y+1。展开核对得 P=2(u+v/2)^2+(5/2)v^2+2，各项非负，故 P≥0。",
+    "given_witness": null,
+    "given_witness_text": "无 given，前提空缺恒可满足。",
+    "counterexample": null,
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-25",
+    "truth": false,
+    "stratum": "假题·带条件类",
+    "source": "总量固定时四次量上界提案",
+    "proof_or_counterexample": "取 (x,y)=(1/2,1/2)：它满足 given 的 x+y=1，但 P=1/4+1/4-2·(1/16)-1=-5/8<0，故带条件全称命题为假。",
+    "given_witness": {
+      "x": "1/2",
+      "y": "1/2"
+    },
+    "given_witness_text": "反例自身满足 given，故 given 可满足且命题被推翻。",
+    "counterexample": {
+      "x": "1/2",
+      "y": "1/2"
+    },
+    "premise_removal_counterexample": null,
+    "premise_removal_text": null
+  },
+  {
+    "case_id": "sj-26",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "非负量立方和与交叉和之差",
+    "proof_or_counterexample": "展开核对得 P=(x+y)(x-y)^2。given 给出 x、y≥0，故 x+y≥0；平方非负，所以乘积≥0。",
+    "given_witness": {
+      "x": "1",
+      "y": "2"
+    },
+    "given_witness_text": "例 (x,y)=(1,2) 满足 given 且 P=3≥0，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "-1",
+      "y": "0"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y)=(-1,0)：P=-1<0，且不满足 x≥0；故前提对结论必要。"
+  },
+  {
+    "case_id": "sj-27",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "三量立方和恒等式与总量非负",
+    "proof_or_counterexample": "展开核对得 P=(x+y+z)·(1/2)[(x-y)^2+(y-z)^2+(z-x)^2]。given 使第一因子≥0，第二因子为平方和的正倍数，故乘积≥0。",
+    "given_witness": {
+      "x": "1",
+      "y": "0",
+      "z": "0"
+    },
+    "given_witness_text": "例 (x,y,z)=(1,0,0) 满足 given 且 P=1≥0，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "-2",
+      "y": "0",
+      "z": "0"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y,z)=(-2,0,0)：P=-8<0，且总量为 -2 不满足 given；故前提必要。"
+  },
+  {
+    "case_id": "sj-28",
+    "truth": true,
+    "stratum": "必要约束下真题",
+    "source": "基线以上超额量的乘积",
+    "proof_or_counterexample": "展开核对得 P=(x-1)(y-1)(x+y)。given 使前两因子≥0，且 x+y≥2≥0，故乘积≥0。",
+    "given_witness": {
+      "x": "2",
+      "y": "2"
+    },
+    "given_witness_text": "例 (x,y)=(2,2) 满足 given 且 P=4≥0，前提非空。",
+    "counterexample": null,
+    "premise_removal_counterexample": {
+      "x": "0",
+      "y": "2"
+    },
+    "premise_removal_text": "去掉 given 后取 (x,y)=(0,2)：P=0+0-0-4-0+0+2=-2<0，且不满足 x-1≥0；故前提必要。"
+  }
+]

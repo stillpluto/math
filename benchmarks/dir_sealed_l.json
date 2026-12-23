@@ -1,0 +1,296 @@
+[
+  {
+    "case_id": "sl-01",
+    "goal": "exists w: w*w=4*m+2",
+    "given": [
+      "m>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-02",
+    "goal": "exists w: exists k: w=a*k & k>=2 & w>=2*a & w<=a*a",
+    "given": [
+      "a>=2"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-03",
+    "goal": "forall x: forall y: (x<=y) => x*x*x<=y*y*y",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-04",
+    "goal": "exists w: w*w>=n & (w-1)*(w-1)<n",
+    "given": [
+      "n>=1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-05",
+    "goal": "2*a+3*b>=5*m",
+    "given": [
+      "a>=m",
+      "b>=m"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sl-06",
+    "goal": "forall x: (x>=a) => exists y: y>=x & y<=x+x+a & (forall z: (z<=x) => z<=y)",
+    "given": [
+      "a>=0"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-07",
+    "goal": "a+b>=5",
+    "given": [
+      "a*a+b*b>=25"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-08",
+    "goal": "exists u: ((a<u)&(u<b)) or ((b<u)&(u<c))",
+    "given": [
+      "a+1<b",
+      "b+1<c"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-09",
+    "goal": "forall x: (x>=a) => exists y: y>=a*x & y<=x*x+x & y>=x*x",
+    "given": [
+      "a>=2"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-10",
+    "goal": "exists u: forall x: (x>=a) => u>=x",
+    "given": [
+      "a>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-11",
+    "goal": "forall x: exists y: y>=0 & y*y=x*x & (y=x or y=-x)",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-12",
+    "goal": "exists u: exists v: u+v=2*m & u-v=2*n & v>=0",
+    "given": [
+      "m>=n"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-13",
+    "goal": "exists q: exists r: n=a*q+r & r<a & q>=1",
+    "given": [
+      "a>=1",
+      "n>=a"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-14",
+    "goal": "forall x: ((x<=a) or (x>=b)) => (x-a)*(x-b)>=0",
+    "given": [
+      "a<=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sl-15",
+    "goal": "exists w: 3*w=2*a+b & w>=a & w<=b & w-a<=b-w",
+    "given": [
+      "a<=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sl-16",
+    "goal": "exists u: exists v: a+u+v=c & u<=b-a & v<=c-b",
+    "given": [
+      "a<=b",
+      "b<=c"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-17",
+    "goal": "(b+c-a)*(c+a-b)*(a+b-c)>0",
+    "given": [
+      "a<b+c",
+      "b<a+c",
+      "c<a+b"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sl-18",
+    "goal": "exists w: a*a<w*w & w*w<(a+1)*(a+1)",
+    "given": [
+      "a>=1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-19",
+    "goal": "exists u: u>=b & u<=2*b-a & (forall x: ((a<=x)&(x<=b)) => x<=u)",
+    "given": [
+      "a<=b"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-20",
+    "goal": "a*a>=b*b*b",
+    "given": [
+      "a>=b"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sl-21",
+    "goal": "forall x: (exists k: x=k*k) => x>=0",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-22",
+    "goal": "a*a>=b*b",
+    "given": [
+      "a>=b"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sl-23",
+    "goal": "a*b>=25",
+    "given": [
+      "a+b>=10"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sl-24",
+    "goal": "exists x: exists y: x+y=s & x<=a & y<=b",
+    "given": [
+      "a+b<s"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-25",
+    "goal": "a*a+b*b>=2*a*b",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sl-26",
+    "goal": "exists w: a*a<w & w<=a*a+a",
+    "given": [
+      "a>=1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-27",
+    "goal": "a+c>=2*b",
+    "given": [
+      "a<=b",
+      "b<=c"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sl-28",
+    "goal": "exists w: 2*w=a+b & a<=w & w<=b",
+    "given": [
+      "a=2*m",
+      "b=2*m+1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-29",
+    "goal": "exists w: w>=a & w>=b & (w=a or w=b) & w<=a+b",
+    "given": [
+      "a+b>=1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-30",
+    "goal": "a*a*a+b*b*b+c*c*c>=a*a*b+b*b*c+c*c*a",
+    "given": [
+      "a>=b",
+      "b>=c"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-31",
+    "goal": "a*a+b*b>=c*c+d*d",
+    "given": [
+      "a+b=c+d",
+      "a>=c",
+      "a>=d"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-32",
+    "goal": "forall x: (x>=m) => ((x<=m) or (x>=2*m))",
+    "given": [
+      "m>=2"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-33",
+    "goal": "a*c<=b*d",
+    "given": [
+      "a<=b",
+      "c<=d"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-34",
+    "goal": "x*(a+b-x)>=a*b",
+    "given": [
+      "a<=x",
+      "x<=b"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-35",
+    "goal": "forall x: (x>=a) => exists y: y>x & y*y<x*x+2*x+1",
+    "given": [
+      "a>=1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sl-36",
+    "goal": "exists u: forall x: ((0<=x)&(x<=1)) => ((u>x)&(u<x+1))",
+    "given": [],
+    "domain": "integer"
+  }
+]

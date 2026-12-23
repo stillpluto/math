@@ -1,0 +1,97 @@
+# from_sha256=40d305dd5d4cafa2942354cf93854535f4951c205ba75fcde8d314d6b4a46c0e
+# to_sha256=9e45387cdffe6f179c387db818521b71575885098e69eb77103cd4a3b3c9b0f1
+# target=benchmarks/direction_benchmark.py
+--- a/benchmarks/direction_benchmark.py
++++ b/benchmarks/direction_benchmark.py
+@@ -23,7 +23 @@
+-``agenda=True, agenda_feedback=True, agenda_wamgm=True``；
+-``--component separation`` 仅 ``default/off/ablation/on``（依次不传、
+-``separation=False``、``separation=True, separation_feedback=False``、
+-``separation=True, separation_feedback=True``）；
+-``--component discovery`` 同仅四模式（依次不传、``discovery=False``、
+-``discovery=True, discovery_compose=False``、
+-``discovery=True, discovery_compose=True``）
++``agenda=True, agenda_feedback=True, agenda_wamgm=True``
+@@ -81 +75 @@
+-SCHEMA = "direction-benchmark/6"
++SCHEMA = "direction-benchmark/5"
+@@ -249 +243 @@
+-# ---------------- 统计精简（保留 stats 深字段，见 _DEEP_STATS_KEYS） ----------------
++# ---------------- 统计精简（保留 stats.directions/abstractions/splits/synthesis/agenda） ----------------
+@@ -267 +261 @@
+-    """各分量深字段专用深精简：通用
++    """directions/abstractions/splits/synthesis/agenda 专用深精简：通用
+@@ -287,2 +280,0 @@
+-_DEEP_STATS_KEYS = ("directions", "abstractions", "splits", "synthesis",
+-                    "agenda", "separation", "discovery")
+@@ -295 +287 @@
+-    for key in _DEEP_STATS_KEYS:
++    for key in ("directions", "abstractions", "splits", "synthesis", "agenda"):
+@@ -320,5 +311,0 @@
+-
+-
+-def _extract_deep_stats(stats, key):
+-    """通用深字段提取（新分量复用，不逐组件新增专用函数）。"""
+-    return _compact_stats(stats).get(key, []) if isinstance(stats, dict) else []
+@@ -328 +315 @@
+-              "agenda", "separation", "discovery")
++              "agenda")
+@@ -373,10 +359,0 @@
+-    },
+-    "separation": {
+-        "on": {"separation": True, "separation_feedback": True},
+-        "off": {"separation": False},
+-        "ablation": {"separation": True, "separation_feedback": False},
+-    },
+-    "discovery": {
+-        "on": {"discovery": True, "discovery_compose": True},
+-        "off": {"discovery": False},
+-        "ablation": {"discovery": True, "discovery_compose": False},
+@@ -501,2 +477,0 @@
+-                          "separation": compacted.get("separation", []),
+-                          "discovery": compacted.get("discovery", []),
+@@ -676,2 +650,0 @@
+-            "final_separation": (fin.get("separation") or []),
+-            "final_discovery": (fin.get("discovery") or []),
+@@ -800,15 +772,0 @@
+-_ENTRY_REJECTION_PREFIX = "拒绝："
+-
+-
+-def _entry_rejection_reason(stats):
+-    """stats.reason 明确以 '拒绝：' 开头时返回该 reason，否则 None。
+-
+-    仅精确前缀（全角冒号）触发；缺失、非字符串或普通未解原因不触发。"""
+-    if not isinstance(stats, dict):
+-        return None
+-    reason = stats.get("reason")
+-    if isinstance(reason, str) and reason.startswith(_ENTRY_REJECTION_PREFIX):
+-        return reason
+-    return None
+-
+-
+@@ -816,11 +774 @@
+-    """既有分类的唯一接缝 + 测量质量守卫：合法搜索返回 unknown 且
+-    stats.reason 明确以 '拒绝：' 开头（如入口参数类型错误）时单列为
+-    ERROR/entry_rejected，使本批在 problems 中呈现并退出 2，
+-    而非普通 UNKNOWN（底层对广义 '拒绝*' 的 REJECTED 与其余结果
+-    语义不变；历史正常 unknown 不受影响）。"""
+-    status, substatus, cert = _four_transfer().classify_worker_result(result)
+-    if status in ("UNKNOWN", "REJECTED") and isinstance(result, dict):
+-        reason = _entry_rejection_reason(result.get("stats"))
+-        if reason is not None:
+-            return ("ERROR", "entry_rejected:%s" % reason[:300], cert)
+-    return (status, substatus, cert)
++    return _four_transfer().classify_worker_result(result)
+@@ -885,4 +832,0 @@
+-    seg["separation"] = (result or {}).get(
+-        "separation", _extract_deep_stats(seg["stats"], "separation"))
+-    seg["discovery"] = (result or {}).get(
+-        "discovery", _extract_deep_stats(seg["stats"], "discovery"))
+@@ -1004 +948 @@
+-                         "choice、synthesis、agenda、separation 或 discovery")
++                         "choice、synthesis 或 agenda（agenda/agenda_feedback/agenda_wamgm）")
+@@ -1067,4 +1010,0 @@
+-            "separation_param": (component_param_of(args.mode, args.component)
+-                                 if args.component == "separation" else None),
+-            "discovery_param": (component_param_of(args.mode, args.component)
+-                                if args.component == "discovery" else None),

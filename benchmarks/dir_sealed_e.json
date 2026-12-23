@@ -1,0 +1,209 @@
+[
+  {
+    "case_id": "se-01",
+    "goal": "exists y: y^2=(a^2+b^2+3)^2 & y*a>0",
+    "given": [
+      "a!=0",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-02",
+    "goal": "exists y: (a+b-2*y)*(a+b-2*y-1)=0",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "se-03",
+    "goal": "exists y: (y-b)^2+a*(y-b)+a^2+1=0",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-04",
+    "goal": "exists y: y>a+b & y<a+b+1",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "se-05",
+    "goal": "exists u: exists v: u+v=a*b+a & u-v=a*b-a",
+    "given": [
+      "a>=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-06",
+    "goal": "exists y: 5|(a*y-b)",
+    "given": [
+      "5|(a^4-1)",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-07",
+    "goal": "exists y: (y-a)*(y-a-1)*(y-a-2)=0 & 3|(y-b)",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-08",
+    "goal": "exists y: y>a & y<b & 2|(y-a)",
+    "given": [
+      "b>=a+3"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "se-09",
+    "goal": "exists y: y>a+b & y<a^2+b",
+    "given": [
+      "a>1",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-10",
+    "goal": "exists y: (a^2+1)*y=a^2*b^2+a^3+b^2+a",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-11",
+    "goal": "exists y: (y-a)*(y-b)=0 & y>=a & y>=b",
+    "given": [
+      "a!=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-12",
+    "goal": "exists y: y^2=a^4+2*a^3*b+3*a^2*b^2+2*a*b^3+b^4 & y>=0",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-13",
+    "goal": "exists y: y^2=a*b & y*a>0",
+    "given": [
+      "a*b>0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-14",
+    "goal": "exists u: exists v: u+v=a^2+b^2 & u*v=a^2*b^2",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "se-15",
+    "goal": "exists y: 2*y=a+b & y>=a & y<=b",
+    "given": [
+      "a<=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-16",
+    "goal": "exists y: (y-b)*(y-b-1)=0 & (y-b-a)*(y-b-a+1)>=0",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-17",
+    "goal": "exists u: exists v: u^2+v^2=a+b",
+    "given": [
+      "4|(a+b-3)"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-18",
+    "goal": "exists y: y>a & y<b",
+    "given": [
+      "a=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-19",
+    "goal": "exists y: (a-b)*((a-b)*y-1)=0",
+    "given": [
+      "a>=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-20",
+    "goal": "exists u: exists v: u>=v+a^2+1 & v>=u+b^2+1",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-21",
+    "goal": "exists y: (y-b)^2=1 & 4|(y-b-a)",
+    "given": [
+      "2|(a-1)",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-22",
+    "goal": "exists y: y^2=a-b-1",
+    "given": [
+      "a<=b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "se-23",
+    "goal": "exists y: 2*y=a+b",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "se-24",
+    "goal": "exists y: y^2=a^2+b^2+2",
+    "given": [
+      "a>=0",
+      "b>=0"
+    ],
+    "domain": "integer"
+  }
+]

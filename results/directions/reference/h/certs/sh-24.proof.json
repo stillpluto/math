@@ -1,0 +1,34 @@
+{
+  "goal": "-x*y - y*z - z*x >= 0",
+  "given": [
+    "x+y+z=0"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "eliminate",
+    "var": "x",
+    "expr": {
+      "y": "-1",
+      "z": "-1"
+    },
+    "child": {
+      "rule": "sos",
+      "squares": [
+        {
+          "poly": {
+            "z": "1",
+            "y": "1/2"
+          },
+          "weight": "1"
+        },
+        {
+          "poly": {
+            "y": "1"
+          },
+          "weight": "3/4"
+        }
+      ],
+      "multiplier": null
+    }
+  }
+}

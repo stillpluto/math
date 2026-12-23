@@ -1,0 +1,74 @@
+[
+ {
+  "id": "s01",
+  "domain": "integer",
+  "given": "",
+  "goal": "forall a, b, c: a^2 + b^2 + c^2 - a*b - b*c - c*a >= 0"
+ },
+ {
+  "id": "s02",
+  "domain": "real",
+  "given": "",
+  "goal": "forall x, y: 4*x^4 + 9*y^4 - 12*x^2*y^2 + x^2 - 2*x*y + y^2 >= 0"
+ },
+ {
+  "id": "s03",
+  "domain": "integer",
+  "given": "",
+  "goal": "forall a, b, c, d: a^2 + b^2 + c^2 + d^2 - a*b - b*c - c*d - d*a >= 0"
+ },
+ {
+  "id": "s04",
+  "domain": "integer",
+  "given": "a=b+c",
+  "goal": "forall a, b, c: a^2 - 2*a*b + b^2 - c^2 >= 0"
+ },
+ {
+  "id": "s05",
+  "domain": "natural",
+  "given": "",
+  "goal": "forall a, b: a^3 + b^3 - a^2*b - a*b^2 >= 0"
+ },
+ {
+  "id": "s06",
+  "domain": "integer",
+  "given": "",
+  "goal": "forall x, y: x^6 - 2*x^3*y^3 + y^6 + x^4 - 2*x^2*y^2 + y^4 >= 0"
+ },
+ {
+  "id": "s07",
+  "domain": "natural",
+  "given": "",
+  "goal": "forall a, b: a^4 + b^4 + 2*a^2*b^2 - a^3*b - a*b^3 >= 0"
+ },
+ {
+  "id": "s08",
+  "domain": "integer",
+  "given": "",
+  "goal": "forall x, y: x^2 - 2*x*y + y^2 - 1 >= 0"
+ },
+ {
+  "id": "s09",
+  "domain": "real",
+  "given": "",
+  "goal": "forall x: x^2 - 3*x + 2 >= 0"
+ },
+ {
+  "id": "s10",
+  "domain": "real",
+  "given": "",
+  "goal": "forall a, b, c: a^4 + b^4 + c^4 - a^2*b^2 - b^2*c^2 - c^2*a^2 + a^2 + b^2 + c^2 - a*b - b*c - c*a >= 0"
+ },
+ {
+  "id": "s11",
+  "domain": "positive",
+  "given": "",
+  "goal": "forall a, b: 2*a^2 + 2*b^2 - 2*a*b - 2*a - 2*b + 2 >= 0"
+ },
+ {
+  "id": "s12",
+  "domain": "integer",
+  "given": "a=b+c",
+  "goal": "forall a, b, c: a^4 + b^4 - 2*a^2*b^2 - c^2*a^2 - 2*c^2*a*b - c^2*b^2 >= 0"
+ }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "case_id": "sh-01",
+    "goal": "x^4 - x^3*y - x*y^3 + y^4 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-02",
+    "goal": "x^2 + y^2 - x*y - 3 >= 0",
+    "domain": "real",
+    "given": [
+      "x+y=2"
+    ]
+  },
+  {
+    "case_id": "sh-03",
+    "goal": "x^2 - 2*x*y + y^2 - x + y >= 0",
+    "domain": "integer",
+    "given": []
+  },
+  {
+    "case_id": "sh-04",
+    "goal": "x^3 + y^3 + z^3 + 3*x*y*z - x^2*y - x^2*z - y^2*x - y^2*z - z^2*x - z^2*y >= 0",
+    "domain": "real",
+    "given": [
+      "x>=y",
+      "y>=z",
+      "z>=0"
+    ]
+  },
+  {
+    "case_id": "sh-05",
+    "goal": "x^2 - 2*x*y + y^2 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-06",
+    "goal": "x*y - x - y + 1 >= 0",
+    "domain": "positive",
+    "given": []
+  },
+  {
+    "case_id": "sh-07",
+    "goal": "x^2 - 3*x*y + y^2 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-08",
+    "goal": "x^2 - x*y - y^2 >= 0",
+    "domain": "real",
+    "given": [
+      "x=2*y"
+    ]
+  },
+  {
+    "case_id": "sh-09",
+    "goal": "x^3 - x^2 + y^2*z^2 - y*z^2 >= 0",
+    "domain": "natural",
+    "given": []
+  },
+  {
+    "case_id": "sh-10",
+    "goal": "2*x^2 + 2*y^2 - 2*x*y - 2*x + 4*y + 5 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-11",
+    "goal": "x^2 - 2*x + y^2 - 2*y + 1 >= 0",
+    "domain": "positive",
+    "given": []
+  },
+  {
+    "case_id": "sh-12",
+    "goal": "x^2 - x*y + y^2 - 1 >= 0",
+    "domain": "real",
+    "given": [
+      "x+y=2"
+    ]
+  },
+  {
+    "case_id": "sh-13",
+    "goal": "x^6 - x^4*y^2 - x^2*y^4 + y^6 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-14",
+    "goal": "x^2*y^2 - x^2*y - x*y^2 + x*y >= 0",
+    "domain": "integer",
+    "given": []
+  },
+  {
+    "case_id": "sh-15",
+    "goal": "x^2 - y^2 - x + y >= 0",
+    "domain": "real",
+    "given": [
+      "x>=y"
+    ]
+  },
+  {
+    "case_id": "sh-16",
+    "goal": "x^3 - y^3 >= 0",
+    "domain": "real",
+    "given": [
+      "x>=y"
+    ]
+  },
+  {
+    "case_id": "sh-17",
+    "goal": "a^2*d^2 + b^2*c^2 - 2*a*b*c*d >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-18",
+    "goal": "x^2 - x + y^2 - y >= 0",
+    "domain": "integer",
+    "given": []
+  },
+  {
+    "case_id": "sh-19",
+    "goal": "x^3 - x + y^3 - y >= 0",
+    "domain": "integer",
+    "given": []
+  },
+  {
+    "case_id": "sh-20",
+    "goal": "4*x^4 + 4*y^4 - 4*x^2*y^2 - 1 >= 0",
+    "domain": "real",
+    "given": [
+      "x^2+y^2=1"
+    ]
+  },
+  {
+    "case_id": "sh-21",
+    "goal": "x^2 + y^2 + z^2 - x*y - y*z - z*x >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-22",
+    "goal": "x*y*z - x*y - y*z - z*x + x + y + z - 1 >= 0",
+    "domain": "positive",
+    "given": []
+  },
+  {
+    "case_id": "sh-23",
+    "goal": "x^4 + y^4 + z^4 - 2*x^2*y^2 - 2*y^2*z^2 - 2*z^2*x^2 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-24",
+    "goal": "-x*y - y*z - z*x >= 0",
+    "domain": "real",
+    "given": [
+      "x+y+z=0"
+    ]
+  },
+  {
+    "case_id": "sh-25",
+    "goal": "x^4 + y^4 + z^4 - x^2*y^2 - y^2*z^2 - z^2*x^2 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-26",
+    "goal": "x^3 - x^2 + y^3 - y^2 >= 0",
+    "domain": "natural",
+    "given": []
+  },
+  {
+    "case_id": "sh-27",
+    "goal": "x^2 + y^2 - 3 >= 0",
+    "domain": "real",
+    "given": [
+      "x*y=1"
+    ]
+  },
+  {
+    "case_id": "sh-28",
+    "goal": "x^2 + y^2 + z^2 - 3 >= 0",
+    "domain": "real",
+    "given": [
+      "x+y+z=3"
+    ]
+  },
+  {
+    "case_id": "sh-29",
+    "goal": "x^4 + y^4 - x^2*y^2 - 2*x*y + 1 >= 0",
+    "domain": "real",
+    "given": []
+  },
+  {
+    "case_id": "sh-30",
+    "goal": "x*y + y*z + z*x - 2*x - 2*y - 2*z + 3 >= 0",
+    "domain": "positive",
+    "given": []
+  },
+  {
+    "case_id": "sh-31",
+    "goal": "x^3 - 2*x^2 + y^2 - y >= 0",
+    "domain": "natural",
+    "given": []
+  },
+  {
+    "case_id": "sh-32",
+    "goal": "x^2 + y^2 - 2 >= 0",
+    "domain": "real",
+    "given": [
+      "x*y=1"
+    ]
+  }
+]

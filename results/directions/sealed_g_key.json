@@ -1,0 +1,1109 @@
+{
+  "format_version": 1,
+  "set": "sealed_G",
+  "counts": {
+    "total": 20,
+    "true": 14,
+    "false": 6,
+    "domains": {
+      "real": 10,
+      "integer": 6,
+      "natural": 2,
+      "positive": 2
+    },
+    "families": {
+      "linear_elimination": 1,
+      "order_chain_interval": 3,
+      "sign_product_monotonicity": 1,
+      "factorization_identity": 4,
+      "linear_system_unique": 2,
+      "mixed_equation_inequality": 3,
+      "product_monotonicity": 2,
+      "square_nonnegativity": 2,
+      "order_squeeze": 1,
+      "product_equation_bounds": 1
+    }
+  },
+  "cases": [
+    {
+      "case_id": "sg-01",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "linear_elimination",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "5",
+        "b": "2",
+        "c": "3",
+        "d": "0"
+      },
+      "proof": "逐步代换: c=5-b, a=7-b, d=3-c=b-2, 故 a+d=5.",
+      "variant": {
+        "case_id": "sg-01",
+        "rename_map": {
+          "a": "k",
+          "b": "l",
+          "c": "m",
+          "d": "n"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "e*e >= 0",
+          "variable": "e",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-01 (original) <-> sg-01 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "e"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        }
+      }
+    },
+    {
+      "case_id": "sg-02",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "order_chain_interval",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "x": "0",
+        "y": "1",
+        "z": "2",
+        "w": "3"
+      },
+      "proof": "顺序传递 x<y<z<w 给出 x<w, 再由 w<=10 得 x<10.",
+      "variant": {
+        "case_id": "sg-02",
+        "rename_map": {
+          "x": "k",
+          "y": "l",
+          "z": "m",
+          "w": "n"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "given[3]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-02 (original) <-> sg-02 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        }
+      }
+    },
+    {
+      "case_id": "sg-03",
+      "truth": false,
+      "domain": "real",
+      "structure_family": "sign_product_monotonicity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "3",
+        "b": "-2"
+      },
+      "counterexample": {
+        "assignment": {
+          "a": "3",
+          "b": "-2"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 a=3,b=-2 满足前提但 a*b=-6>=-2 不成立; 一般地 a>0 且 b<=-1 蕴含 a*b<=-a<=-2."
+      },
+      "variant": {
+        "case_id": "sg-03",
+        "rename_map": {
+          "a": "k",
+          "b": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-03 (original) <-> sg-03 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-04",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "factorization_identity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "5",
+        "b": "2"
+      },
+      "proof": "因式分解 a*a-b*b=(a-b)*(a+b)=3*7=21.",
+      "variant": {
+        "case_id": "sg-04",
+        "rename_map": {
+          "a": "k",
+          "b": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-04 (original) <-> sg-04 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        }
+      }
+    },
+    {
+      "case_id": "sg-05",
+      "truth": false,
+      "domain": "integer",
+      "structure_family": "linear_system_unique",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "5",
+        "b": "4",
+        "c": "3"
+      },
+      "counterexample": {
+        "assignment": {
+          "a": "5",
+          "b": "4",
+          "c": "3"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 (a,b,c)=(5,4,3) 满足全部前提但 a=6 不成立; 消元由前提实际得 a=5,b=4,c=3."
+      },
+      "variant": {
+        "case_id": "sg-05",
+        "rename_map": {
+          "a": "k",
+          "b": "l",
+          "c": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "d*d >= 0",
+          "variable": "d",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-05 (original) <-> sg-05 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "d"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-06",
+      "truth": true,
+      "domain": "integer",
+      "structure_family": "mixed_equation_inequality",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "p": "3",
+        "a": "1",
+        "b": "2"
+      },
+      "proof": "由 a+b=p 得 b=p-a, 再由 a>=1 得 b<=p-1.",
+      "variant": {
+        "case_id": "sg-06",
+        "rename_map": {
+          "p": "k",
+          "a": "l",
+          "b": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-06 (original) <-> sg-06 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 7,
+          "variant": 7
+        }
+      }
+    },
+    {
+      "case_id": "sg-07",
+      "truth": true,
+      "domain": "integer",
+      "structure_family": "product_monotonicity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "2",
+        "b": "2",
+        "c": "1"
+      },
+      "proof": "b>=a>=2 且 c>=1, 正数乘法单调性给出 a*b*c>=2*2*1=4.",
+      "variant": {
+        "case_id": "sg-07",
+        "rename_map": {
+          "a": "k",
+          "b": "l",
+          "c": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "d*d >= 0",
+          "variable": "d",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-07 (original) <-> sg-07 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "d"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        }
+      }
+    },
+    {
+      "case_id": "sg-08",
+      "truth": false,
+      "domain": "real",
+      "structure_family": "order_chain_interval",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "x": "0",
+        "y": "1",
+        "z": "2"
+      },
+      "counterexample": {
+        "assignment": {
+          "x": "0",
+          "y": "1",
+          "z": "2"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 (x,y,z)=(0,1,2) 满足全部前提但 z>=x+3 即 2>=3 不成立; 前提实际给出 z-x<=2."
+      },
+      "variant": {
+        "case_id": "sg-08",
+        "rename_map": {
+          "x": "k",
+          "y": "l",
+          "z": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "given[3]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-08 (original) <-> sg-08 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-09",
+      "truth": true,
+      "domain": "integer",
+      "structure_family": "order_chain_interval",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "x": "2",
+        "y": "2"
+      },
+      "proof": "y<=x+1<=10 且 y>=x>=2, 两条结论分别用上下界链.",
+      "variant": {
+        "case_id": "sg-09",
+        "rename_map": {
+          "x": "k",
+          "y": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "given[3]": 3,
+          "concl[0]": 2,
+          "concl[1]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-09 (original) <-> sg-09 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 3,
+          "variant": 3
+        }
+      }
+    },
+    {
+      "case_id": "sg-10",
+      "truth": false,
+      "domain": "real",
+      "structure_family": "square_nonnegativity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "6",
+        "b": "4"
+      },
+      "counterexample": {
+        "assignment": {
+          "a": "6",
+          "b": "4"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 (a,b)=(6,4) 满足前提 (a=6,b=4 由两式解出) 但 a*b=24>=25 不成立."
+      },
+      "variant": {
+        "case_id": "sg-10",
+        "rename_map": {
+          "a": "k",
+          "b": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-10 (original) <-> sg-10 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-11",
+      "truth": true,
+      "domain": "natural",
+      "structure_family": "square_nonnegativity",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "s": "4",
+        "a": "2",
+        "b": "2"
+      },
+      "proof": "由 a>=1,b>=1 得 (a-1)*(b-1)>=0, 展开 a*b>=a+b-1=s-1.",
+      "variant": {
+        "case_id": "sg-11",
+        "rename_map": {
+          "s": "k",
+          "a": "l",
+          "b": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "ant[2]": 3,
+          "concl[0]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-11 (original) <-> sg-11 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 9,
+          "variant": 9
+        }
+      }
+    },
+    {
+      "case_id": "sg-12",
+      "truth": true,
+      "domain": "positive",
+      "structure_family": "linear_system_unique",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "5",
+        "b": "4",
+        "c": "3"
+      },
+      "proof": "消元: a=b+1,c=b-1 代入和式得 3*b=12, 故 b=4,a=5,c=3.",
+      "variant": {
+        "case_id": "sg-12",
+        "rename_map": {
+          "a": "k",
+          "b": "l",
+          "c": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3,
+          "concl[1]": 2
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "d*d >= 0",
+          "variable": "d",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-12 (original) <-> sg-12 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "d"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 3,
+          "variant": 3
+        }
+      }
+    },
+    {
+      "case_id": "sg-13",
+      "truth": true,
+      "domain": "natural",
+      "structure_family": "product_monotonicity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "2",
+        "b": "3"
+      },
+      "proof": "非负范围内乘积单调: a*b>=2*3=6 且 a*b<=3*4=12.",
+      "variant": {
+        "case_id": "sg-13",
+        "rename_map": {
+          "a": "k",
+          "b": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "given[3]": 3,
+          "concl[0]": 2,
+          "concl[1]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-13 (original) <-> sg-13 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 3,
+          "variant": 3
+        }
+      }
+    },
+    {
+      "case_id": "sg-14",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "factorization_identity",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "p": "3",
+        "x": "5/2",
+        "y": "1/2"
+      },
+      "proof": "x*x-y*y=(x-y)*(x+y)=2*p>=2>0, 故 x*x>y*y.",
+      "variant": {
+        "case_id": "sg-14",
+        "rename_map": {
+          "p": "k",
+          "x": "l",
+          "y": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-14 (original) <-> sg-14 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 7,
+          "variant": 7
+        }
+      }
+    },
+    {
+      "case_id": "sg-15",
+      "truth": false,
+      "domain": "real",
+      "structure_family": "mixed_equation_inequality",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "p": "-4",
+        "x": "-1",
+        "y": "-3"
+      },
+      "counterexample": {
+        "assignment": {
+          "p": "-4",
+          "x": "-1",
+          "y": "-3"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 p=-4,x=-1,y=-3 满足 p<=0,x+y=p,x>=y, 但 x>=0 不成立."
+      },
+      "variant": {
+        "case_id": "sg-15",
+        "rename_map": {
+          "p": "k",
+          "x": "l",
+          "y": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-15 (original) <-> sg-15 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 7,
+          "variant": 7
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-16",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "order_squeeze",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "x": "2",
+        "y": "3",
+        "z": "4"
+      },
+      "proof": "z>=y+1>=x+2>=3; 又 x<=z-2<=5, 两条结论均由全链推出.",
+      "variant": {
+        "case_id": "sg-16",
+        "rename_map": {
+          "x": "k",
+          "y": "l",
+          "z": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "given[3]": 3,
+          "concl[0]": 2,
+          "concl[1]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "a*a >= 0",
+          "variable": "a",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-16 (original) <-> sg-16 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "a"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 3,
+          "variant": 3
+        }
+      }
+    },
+    {
+      "case_id": "sg-17",
+      "truth": true,
+      "domain": "integer",
+      "structure_family": "mixed_equation_inequality",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "p": "3",
+        "a": "1",
+        "b": "2",
+        "c": "1"
+      },
+      "proof": "由两等式 a=p-b=c; 又 b=p-a 且 a>=1, 故 b<=p-1.",
+      "variant": {
+        "case_id": "sg-17",
+        "rename_map": {
+          "p": "k",
+          "a": "l",
+          "b": "m",
+          "c": "n"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "ant[2]": 3,
+          "concl[0]": 2,
+          "concl[1]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "d*d >= 0",
+          "variable": "d",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-17 (original) <-> sg-17 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "d"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 12,
+          "variant": 12
+        }
+      }
+    },
+    {
+      "case_id": "sg-18",
+      "truth": false,
+      "domain": "positive",
+      "structure_family": "product_equation_bounds",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "2",
+        "b": "6"
+      },
+      "counterexample": {
+        "assignment": {
+          "a": "2",
+          "b": "6"
+        },
+        "premises_hold": true,
+        "goal_holds": false,
+        "explanation": "反例 (a,b)=(2,6) 满足 a*b=12,a>=2,b>=2, 但 a>=4 不成立."
+      },
+      "variant": {
+        "case_id": "sg-18",
+        "rename_map": {
+          "a": "k",
+          "b": "l"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-18 (original) <-> sg-18 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        },
+        "counterexample_falsifies_goal": true
+      }
+    },
+    {
+      "case_id": "sg-19",
+      "truth": true,
+      "domain": "integer",
+      "structure_family": "factorization_identity",
+      "kind": "given_free_params",
+      "premise_witness": {
+        "a": "6",
+        "b": "3",
+        "c": "9"
+      },
+      "proof": "由两式 a=6,b=3,c=a+b=9; a*a-b*b+c*c=(a-b)*(a+b)+c*c=27+81=108.",
+      "variant": {
+        "case_id": "sg-19",
+        "rename_map": {
+          "a": "k",
+          "b": "l",
+          "c": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "given[1]": 3,
+          "given[2]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "d*d >= 0",
+          "variable": "d",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-19 (original) <-> sg-19 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "d"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 1,
+          "variant": 1
+        }
+      }
+    },
+    {
+      "case_id": "sg-20",
+      "truth": true,
+      "domain": "real",
+      "structure_family": "factorization_identity",
+      "kind": "explicit_forall",
+      "premise_witness": {
+        "p": "3",
+        "a": "2",
+        "b": "1"
+      },
+      "proof": "a^3-b^3=(a-b)*(a*a+a*b+b*b); 代入 a+b=p,a-b=1 得 (3*p*p+1)/4, p>=1 时 >=1.",
+      "variant": {
+        "case_id": "sg-20",
+        "rename_map": {
+          "p": "k",
+          "a": "l",
+          "b": "m"
+        },
+        "atom_scales": {
+          "given[0]": 2,
+          "ant[0]": 3,
+          "ant[1]": 2,
+          "concl[0]": 3
+        },
+        "premise_reorder": "given list reversed (original relative order reversed); antecedent conjunction in forall goal reversed when present",
+        "extra_premise": {
+          "text": "c*c >= 0",
+          "variable": "c",
+          "reason": "contains only the new free variable and nv*nv>=0 holds for every admissible value in all domains"
+        },
+        "correspondence": "sg-20 (original) <-> sg-20 (variant)"
+      },
+      "equivalence_verification": {
+        "orig_parse_check_domain_prepare": true,
+        "variant_parse_check_domain_prepare": true,
+        "witness_in_domain": true,
+        "premises_nonempty_at_witness": true,
+        "extra_premise_variables": [
+          "c"
+        ],
+        "canon_equal_after_inverse_rename_and_extra_removal": true,
+        "bound_scope_equal": true,
+        "free_vars_equal_after_extra_removal": true,
+        "positive_small_integer_scale_bijection": true,
+        "goal_node_counts": {
+          "original": 7,
+          "variant": 7
+        }
+      }
+    }
+  ]
+}

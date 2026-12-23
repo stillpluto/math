@@ -1,0 +1,44 @@
+{
+  "format_version": 1,
+  "set": "sealed_G",
+  "files": {
+    "benchmarks/dir_sealed_g.json": {
+      "sha256": "9974481c62d0a008f1fd46a6c93f3de21489c8bd07859f711f26a6ca9f7cacbc",
+      "bytes": 3138
+    },
+    "benchmarks/dir_sealed_g_variant.json": {
+      "sha256": "2289868dd1575a77c0912bd74f5da3b32bb69a80ec2f9707cf9d7dd4074b85e1",
+      "bytes": 4566
+    },
+    "results/directions/sealed_g_key.json": {
+      "sha256": "632781d8fcce318fef4fd6f6e1670281438c42463b574a5eaae7802b7ce9438a",
+      "bytes": 34918
+    }
+  },
+  "generation": {
+    "method": "20 original multi-premise multi-step elementary algebra/order propositions designed independently (explicit forall goals or given free-parameter goals; 4 domains; 14 true / 6 false by construction). Variant per base case by one reproducible generic method: capture-safe bijective single-letter renaming (new letters drawn from a pool disjoint from all original letters of that case), each equation/inequality atom scaled on both sides by a positive small integer alternating 2,3 in fixed traversal order (given, antecedent, conclusion), given-list order reversed and forall-antecedent conjunction reversed, plus one added satisfiable premise containing exactly one fresh free variable (nv*nv>=0). Equivalence rechecked per case: parse/check_domain/prepare on both files, removal of the added premise, inverse renaming, identical canonical form and bound scopes, and a bijective positive-integer scale match between atom multisets. No searcher was run and no case was selected by search results; witness/counterexample values were evaluated exactly with rational arithmetic.",
+    "counts": {
+      "total": 20,
+      "true": 14,
+      "false": 6,
+      "domains": {
+        "real": 10,
+        "integer": 6,
+        "natural": 2,
+        "positive": 2
+      },
+      "families": {
+        "linear_elimination": 1,
+        "order_chain_interval": 3,
+        "sign_product_monotonicity": 1,
+        "factorization_identity": 4,
+        "linear_system_unique": 2,
+        "mixed_equation_inequality": 3,
+        "product_monotonicity": 2,
+        "square_nonnegativity": 2,
+        "order_squeeze": 1,
+        "product_equation_bounds": 1
+      }
+    }
+  }
+}

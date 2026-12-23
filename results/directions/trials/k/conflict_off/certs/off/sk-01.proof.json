@@ -1,0 +1,139 @@
+{
+  "goal": "exists x,y: x+y=a+4 and y-x>=1 and x>=1 and y>=3 and x<y and x*x+y*y>=a*a+2*a+5 and x*x+y*y<=a*a+4*a+13 and x*y>=2*a+3 and x*y<=3*a+5",
+  "given": "a>=2\na<=12",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "2"
+      },
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "2",
+          "a": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "and_intro",
+                "left": {
+                  "rule": "and_intro",
+                  "left": {
+                    "rule": "and_intro",
+                    "left": {
+                      "rule": "and_intro",
+                      "left": {
+                        "rule": "and_intro",
+                        "left": {
+                          "rule": "atom",
+                          "evidence": {
+                            "method": "identity"
+                          }
+                        },
+                        "right": {
+                          "rule": "atom",
+                          "evidence": {
+                            "method": "combination",
+                            "terms": [
+                              {
+                                "ref": 0,
+                                "coeff": "1"
+                              }
+                            ],
+                            "squares": [],
+                            "offset": "1"
+                          }
+                        }
+                      },
+                      "right": {
+                        "rule": "atom",
+                        "evidence": {
+                          "method": "identity"
+                        }
+                      }
+                    },
+                    "right": {
+                      "rule": "atom",
+                      "evidence": {
+                        "method": "combination",
+                        "terms": [
+                          {
+                            "ref": 0,
+                            "coeff": "1"
+                          }
+                        ],
+                        "squares": [],
+                        "offset": "1"
+                      }
+                    }
+                  },
+                  "right": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "combination",
+                      "terms": [
+                        {
+                          "ref": 0,
+                          "coeff": "1"
+                        }
+                      ],
+                      "squares": [],
+                      "offset": "2"
+                    }
+                  }
+                },
+                "right": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "combination",
+                    "terms": [
+                      {
+                        "ref": 0,
+                        "coeff": "2"
+                      }
+                    ],
+                    "squares": [],
+                    "offset": "7"
+                  }
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "identity"
+                }
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [
+                {
+                  "ref": 0,
+                  "coeff": "1"
+                }
+              ],
+              "squares": [],
+              "offset": "3"
+            }
+          }
+        }
+      }
+    }
+  }
+}

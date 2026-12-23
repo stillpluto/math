@@ -1,0 +1,258 @@
+[
+  {
+    "case_id": "sk-01",
+    "truth": true,
+    "layer": "D",
+    "source": "奇偶分类与非线性界",
+    "proof": "任取整数2<=a<=12。若a为偶数取x=2、y=a+2：和为a+4，差a>=2>=1，y>=4>=3，x<y；平方和=4+(a+2)^2=a*a+4a+8，减下界得2a+3>0、至上界差5>0；积2a+4，减下界1、至上界差a+1>0。若a为奇数则a>=3，取x=3、y=a+1：和为a+4，差a-2>=1，y>=4，x<y因a>2；平方和=9+(a+1)^2=a*a+2a+10，减下界5、至上界差2a+3>0；积3a+3，减下界a>0、至上界差2>0。整数必偶或奇，覆盖全体。",
+    "premise_evidence": "整数a=7满足2<=a<=12。"
+  },
+  {
+    "case_id": "sk-02",
+    "truth": true,
+    "layer": "B",
+    "source": "正域二分构造",
+    "proof": "任取1<=a<=5，取x=1、y=a+2。则和为a+3；x>=1、x<=2；y>=3>=2；x<y因1<a+2；y<=a+2取等。见证为正。",
+    "premise_evidence": "a=3满足1<=a<=5且为正。"
+  },
+  {
+    "case_id": "sk-03",
+    "truth": true,
+    "layer": "D",
+    "source": "蕴含真空情形与平方和",
+    "proof": "若蕴含前件(a>=0且a<=5)为假，则蕴含为真。若前件为真，取x=1、y=a+3：和为a+4；y>=3>=2；x<=y；积a+3夹在a+2与a+4间；平方和=1+(a+3)^2=a*a+6a+10，减下界1、至上界差2。两路覆盖。",
+    "premise_evidence": "a=2满足a>=-2且a<=5；前件亦真。"
+  },
+  {
+    "case_id": "sk-04",
+    "truth": false,
+    "layer": "A",
+    "source": "端点区间矛盾",
+    "proof": "取a0=0。若实数x满足全部条件，则x<=a0+3=3且x>=4，得4<=x<=3，即4<=3，矛盾。故在参数a0=0时不存在任何x。",
+    "premise_evidence": "a0=0满足0<=a0<=1，域为实数。"
+  },
+  {
+    "case_id": "sk-05",
+    "truth": false,
+    "layer": "B",
+    "source": "和下界冲突",
+    "proof": "取a0=0。若x、y满足全部条件，则x+y=a0+6=6，但x>=4、y>=4相加得x+y>=8，得8<=6，矛盾。故a0=0时无任何(x,y)。",
+    "premise_evidence": "a0=0满足0<=a0<=3。"
+  },
+  {
+    "case_id": "sk-06",
+    "truth": false,
+    "layer": "C",
+    "source": "平方单调下界冲突",
+    "proof": "取a0=1。若x>=2，则x*x-4=(x-2)(x+2)>=0（两因子均>=0），故x*x>=4。但条件要求x*x<=a0+1=2，得4<=2，矛盾。故a0=1时无任何实数x。",
+    "premise_evidence": "a0=1满足0<=a0<=6。"
+  },
+  {
+    "case_id": "sk-07",
+    "truth": true,
+    "layer": "A",
+    "source": "双参数平移区间",
+    "proof": "任取满足a>=1、b>=a+1、b<=a+2的a,b，取x=a+1。则x>=a；x<=b由b>=a+1；2x-(a+b)=a+2-b>=0；x>=2由a>=1；x<=b+1由a<=b（b>=a+1）。",
+    "premise_evidence": "a=1,b=2满足a>=1、b>=a+1、b<=a+2。"
+  },
+  {
+    "case_id": "sk-08",
+    "truth": false,
+    "layer": "D",
+    "source": "双整除与和奇偶冲突",
+    "proof": "取整数a0=9。若整数x、y满足2|x、2|y，则x=2r、y=2s（整数r、s），和x+y=2(r+s)为偶数，不能等于奇数9。故a0=9时无任何整数(x,y)满足前两条件，其余条件无关。",
+    "premise_evidence": "整数a0=9满足1<=a0<=12。"
+  },
+  {
+    "case_id": "sk-09",
+    "truth": true,
+    "layer": "C",
+    "source": "因子化非线性差",
+    "proof": "任取整数1<=a<=5，取x=a+1。则界成立。计算x*x-a*x=(a+1)^2-a(a+1)=a+1>=a；x*x=a*a+2a+1<=a*a+3a因1<=a。",
+    "premise_evidence": "整数a=2满足1<=a<=5。"
+  },
+  {
+    "case_id": "sk-10",
+    "truth": true,
+    "layer": "C",
+    "source": "平方支配线性界",
+    "proof": "任取2<=a<=7，取x=a。则a<=x<=a+1取下端，x>=2。x*x=a*a>=2a因a*a-2a=a(a-2)>=0；上界差为2a+1>=0。",
+    "premise_evidence": "a=3满足2<=a<=7。"
+  },
+  {
+    "case_id": "sk-11",
+    "truth": true,
+    "layer": "B",
+    "source": "和与间距双参数约束",
+    "proof": "设0<=a<=4、1<=s<=a+2，取x=1、y=a+3。则x+y=a+4，夹在a+4与a+6之间取下端；y-x=a+2>=s（给定）且<=a+3；x>=1；y=a+3<=a+5；x<y因a+3>=3>1。",
+    "premise_evidence": "a=1,s=1满足0<=a<=4、1<=s、s<=a+2。"
+  },
+  {
+    "case_id": "sk-12",
+    "truth": true,
+    "layer": "C",
+    "source": "平方和恒等界",
+    "proof": "任取1<=a<=8，取x=1、y=a+1。则和为a+2；y>=a差1；x<y因a+1>1（a>=1）；x*x+y*y=1+(a+1)^2=a*a+2a+2，上界取等且>=下界（差1）。",
+    "premise_evidence": "a=3满足1<=a<=8。"
+  },
+  {
+    "case_id": "sk-13",
+    "truth": false,
+    "layer": "A",
+    "source": "整数奇偶矛盾",
+    "proof": "取整数a0=5。若整数x满足2x=a0=5，则2x是偶整数而5是奇数，不可能。故a0=5时无整数x，其余条件更无从满足。",
+    "premise_evidence": "整数a0=5满足4<=a0<=8。"
+  },
+  {
+    "case_id": "sk-14",
+    "truth": true,
+    "layer": "B",
+    "source": "全称有序三分",
+    "proof": "任取满足1<=a<=7的a，取x=a、y=a+1、z=a+2。则和为3a+3；三个下界取等；相邻差为1故x<y<z；z=a+2<=a+5。",
+    "premise_evidence": "a=3满足1<=a<=7。"
+  },
+  {
+    "case_id": "sk-15",
+    "truth": false,
+    "layer": "B",
+    "source": "和差奇偶冲突",
+    "proof": "取整数a0=6。若整数x、y满足两等式，相加得2y=(x+y)+(y-x)=a0+1=7。左边是偶整数，右边7是奇数，不可能。故a0=6时无任何整数(x,y)。",
+    "premise_evidence": "整数a0=6满足1<=a0<=9。"
+  },
+  {
+    "case_id": "sk-16",
+    "truth": true,
+    "layer": "D",
+    "source": "模3分类三元整除构造",
+    "proof": "任取整数12<=a<=30，按a mod 3三情形。若a≡0取(2,4,a)：和a+6，3|z，2<4<a，z>=12；平方和a*a+20，减下界6a>=0、至上界差10；积8a，减下界60、至上界差12a。若a≡1取(3,4,a-1)：和a+6，3|(a-1)，3<4<a-1（a>=12），z>=11；平方和9+16+(a-1)^2=a*a-2a+26，减下界4a+6>0、至上界差2a+4>0；积12a-12，减下界4a+48>0、至上界差8a+12>0。若a≡2取(3,5,a-2)：和a+6，3|(a-2)，3<5<a-2，z>=10；平方和9+25+(a-2)^2=a*a-4a+38，减下界2a+18>0、至上界差4a-8>0（a>=12）；积15a-30，减下界7a+30>0、至上界差5a+30>0。各情形x>=2、y>=4、x<=4、y<=5均成立。",
+    "premise_evidence": "整数a=13满足12<=a<=30。"
+  },
+  {
+    "case_id": "sk-17",
+    "truth": true,
+    "layer": "B",
+    "source": "有序三分分配",
+    "proof": "任取6<=b<=12，取x=1、y=2、z=b-3。则和为b；z>=3由b>=6；1<=2；y<=z因2<=b-3由b>=5；z<=b-3取等。",
+    "premise_evidence": "b=8满足6<=b<=12。"
+  },
+  {
+    "case_id": "sk-18",
+    "truth": true,
+    "layer": "A",
+    "source": "线性加权界与分情形见证",
+    "proof": "设1<=a<=3。若a<=2取x=1：2x=2>=a，3x=3<=a+9（右端>=10），且1<=x<=3。若a>=2取x=3/2：2x=3>=a（a<=3），3x=9/2<=a+9（右端>=10），界成立。两情形覆盖全体。",
+    "premise_evidence": "a=2满足1<=a<=3。"
+  },
+  {
+    "case_id": "sk-19",
+    "truth": true,
+    "layer": "B",
+    "source": "整数定差构造",
+    "proof": "任取整数2<=a<=8，取x=a、y=a+2。则y-x=2；x>=a取等且x<=a+2；y<=a+4；x<y因差2>0；y>=4>=3。",
+    "premise_evidence": "整数a=3满足2<=a<=8。"
+  },
+  {
+    "case_id": "sk-20",
+    "truth": true,
+    "layer": "A",
+    "source": "区间交叠界",
+    "proof": "任取满足0<=a<=2的a，取x=2。则x>=a由a<=2；x<=a+3由a>=0得a+3>=3>=2；且2>=2、2<=4成立。",
+    "premise_evidence": "a=1满足0<=a<=2。"
+  },
+  {
+    "case_id": "sk-21",
+    "truth": true,
+    "layer": "C",
+    "source": "二次平移展开",
+    "proof": "设1<=a<=4，取x=a+1。则x>=a、x<=a+2、x>=2>=1。展开x*x=a*a+2a+1：它>=a*a+3因2a>=2（a>=1）；它<=a*a+2a+3因差为2>=0。",
+    "premise_evidence": "a=2满足1<=a<=4。"
+  },
+  {
+    "case_id": "sk-22",
+    "truth": true,
+    "layer": "B",
+    "source": "有序二分分配",
+    "proof": "任取4<=a<=10，取x=2、y=a-2。则和为a；y>=2由a>=4；x<=y因2<=a-2由a>=4；y<=a-1因-2<=-1；下界成立。",
+    "premise_evidence": "a=5满足4<=a<=10。"
+  },
+  {
+    "case_id": "sk-23",
+    "truth": true,
+    "layer": "C",
+    "source": "三次展开界",
+    "proof": "任取1<=a<=3，取x=a+1。则a<=x<=a+1取上端，x>=2>=1。展开x^3=a^3+3a^2+3a+1：减去下界a^3+a得3a^2+2a+1>0；上界减该立方得a^2+a+1>0。",
+    "premise_evidence": "a=2满足1<=a<=3。"
+  },
+  {
+    "case_id": "sk-24",
+    "truth": false,
+    "layer": "D",
+    "source": "平方和最小值冲突",
+    "proof": "取a0=2。设x、y满足x+y=4，则y=4-x，x*x+y*y=x*x+(4-x)^2=2(x-2)^2+8>=8（平方>=0）。但条件要求x*x+y*y<=a0*a0=4，得8<=4，矛盾。故a0=2时无任何实数(x,y)，序条件无关。",
+    "premise_evidence": "a0=2满足1<=a0<=10。"
+  },
+  {
+    "case_id": "sk-25",
+    "truth": true,
+    "layer": "A",
+    "source": "析取覆盖选择",
+    "proof": "任取0<=b<=6。若b<=1取x=1：x>=b，x<=b+4，x<=6，析取取右支。若1<b<=3取x=3：x>=b，3<=b+4，x<=6，析取取左支。若b>3取x=b：x>=b，x<=b+4，x<=6（b<=6），且b>3取左支。三情形覆盖。",
+    "premise_evidence": "b=2满足0<=b<=6。"
+  },
+  {
+    "case_id": "sk-26",
+    "truth": true,
+    "layer": "D",
+    "source": "整除构造与乘积界",
+    "proof": "任取整数2<=a<=9，取x=2a、y=3a。则2|x（商a）、3|y（商a）；x>=a（a>=0），y>=a+2因3a-(a+2)=2a-2>=2，x<y因a>0；和5a<=5a+2；积6a*a取下界且<=下界+4a（a>=0）。",
+    "premise_evidence": "整数a=3满足2<=a<=9。"
+  },
+  {
+    "case_id": "sk-27",
+    "truth": true,
+    "layer": "D",
+    "source": "边长数量关系与积平方和",
+    "proof": "任取4<=a<=10，取x=2、y=a+1。则2x+2y=4+2a+2=2a+6；y>=5>=3；x<y因a+1>2；积2a+2夹在2a与2a+4间差2；平方和=4+(a+1)^2=a*a+2a+5，减下界1、至上界差3。",
+    "premise_evidence": "a=6满足4<=a<=10。"
+  },
+  {
+    "case_id": "sk-28",
+    "truth": true,
+    "layer": "A",
+    "source": "整数区间内点",
+    "proof": "任取整数0<=a<=3，取整数x=a+1。则x-a=1>0，(a+3)-x=2>0，x>=1，且x<=4由a<=3。",
+    "premise_evidence": "整数a=1满足0<=a<=3。"
+  },
+  {
+    "case_id": "sk-29",
+    "truth": true,
+    "layer": "D",
+    "source": "大小分类三元非线性界",
+    "proof": "任取0<=a<=9。若a<=3取(x,y,z)=(1,2,a+3)：和为a+6，z>=3，1<2<a+3；平方和=1+4+(a+3)^2=a*a+6a+14，减下界4a+4>=0、至上界差6；积2a+6，减下界1、至上界差4a+2>=0。若a>3取(2,3,a+1)：和为a+6，z>4>=3，2<3<a+1（a>2）；平方和=4+9+(a+1)^2=a*a+2a+14，减下界4、至上界差4a+6>0；积6a+6，减下界4a+1>0、至上界差2。",
+    "premise_evidence": "a=5满足0<=a<=9。"
+  },
+  {
+    "case_id": "sk-30",
+    "truth": false,
+    "layer": "C",
+    "source": "相邻平方间隔",
+    "proof": "取整数a0=7。任一整数x或x<=2或x>=3。若x<=2又由条件x>=2得x=2，平方为4!=7；若x>=3，则x*x-9=(x-3)(x+3)>=0，平方>=9!=7。两情形穷尽整数，故无整数x使平方为7。",
+    "premise_evidence": "整数a0=7满足1<=a0<=20。"
+  },
+  {
+    "case_id": "sk-31",
+    "truth": true,
+    "layer": "C",
+    "source": "和约束下乘积界",
+    "proof": "任取2<=a<=6，取x=2、y=a。则x+y=a+2；x、y>=1；x<=y由a>=2；x*y=2a，取下界且<=3a因a>=0。",
+    "premise_evidence": "a=3满足2<=a<=6。"
+  },
+  {
+    "case_id": "sk-32",
+    "truth": true,
+    "layer": "A",
+    "source": "分段界选择",
+    "proof": "设1<=a<=4。若a<=2取x=2：x>=a；x<=2a因a>=1；x>=2且x<=5。若a>=2取x=a：x>=a，x<=2a因a>=0，x>=2且x<=5因a<=4。",
+    "premise_evidence": "a=2满足1<=a<=4且为正。"
+  }
+]

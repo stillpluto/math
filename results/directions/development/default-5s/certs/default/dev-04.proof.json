@@ -1,0 +1,28 @@
+{
+  "goal": "x^2+2>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "atom",
+        "evidence": {
+          "method": "combination",
+          "terms": [],
+          "squares": [
+            {
+              "poly": {
+                "a": "1"
+              },
+              "coeff": "1"
+            }
+          ],
+          "offset": "2"
+        }
+      }
+    }
+  }
+}

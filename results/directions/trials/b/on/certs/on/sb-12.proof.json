@@ -1,0 +1,12 @@
+{
+  "goal": "a >= b",
+  "given": "a*a >= b*b & b >= 0",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "-2",
+      "b": "0"
+    }
+  }
+}

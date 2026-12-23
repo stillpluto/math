@@ -1,0 +1,287 @@
+[
+  {
+    "case_id": "sn-01",
+    "goal": "exists x, y: x+y=a & x>y & y>=1 & 2*(x^2+y^2)>=a^2 & 2*(x^2+y^2)<=a^2+b",
+    "given": [
+      "a >= 7",
+      "b >= 4"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-02",
+    "goal": "exists x, y: x+y=a & x-y>=b & x-y<=b+1 & 2 | (x-y+1) & y>=1",
+    "given": [
+      "a >= 6",
+      "b >= 1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-03",
+    "goal": "exists x, y, z: x+y+z=a & z | y & y | x & x>=y & y>=z & z>=1 & x*y>=b",
+    "given": [
+      "a >= 14",
+      "b >= 1",
+      "4 | (a-6)",
+      "b <= 4*a-24"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-04",
+    "goal": "exists x, y, z: x+y+z=a & x+2*y+3*z=b & x>=y & y>=z & z>=1",
+    "given": [
+      "a >= 6",
+      "b >= a"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-05",
+    "goal": "exists x, y, z: x+y+z=a & x>=y & y>=z & z>=1 & x<=3*z & y<=2*z & x*y*z>=b",
+    "given": [
+      "a >= 6",
+      "b >= 1",
+      "36*b <= a^3"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-06",
+    "goal": "exists x, y: x+y=a & 2 | x & 3 | y & x>=y & x<=2*y",
+    "given": [
+      "a >= 36"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-07",
+    "goal": "exists x, y, z: x+y+z=a & x+2*y+3*z=b & x>=1 & y>=1 & z>=1 & x>=z",
+    "given": [
+      "a >= 4",
+      "b >= a+3",
+      "b <= 2*a"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-08",
+    "goal": "exists x, y: x+y=a & x>y & x<=2*y & y>=2",
+    "given": [
+      "a >= 5"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-09",
+    "goal": "exists x, y, z: x+y+z=a & x*y+y*z+z*x>=b & x>=y & y>=z & z>=1",
+    "given": [
+      "a >= 6",
+      "b >= 1",
+      "a^2 >= 9*b"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-10",
+    "goal": "exists x, y: x+y=a & x*y=b & (x-y)^2=c",
+    "given": [
+      "a >= 7",
+      "b >= 1",
+      "c >= 1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-11",
+    "goal": "exists x, y: x+2*y=a & y>=b & y<=2*b & x>=y & x>=1",
+    "given": [
+      "b >= 1",
+      "a >= 3*b+1",
+      "a <= 5*b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-12",
+    "goal": "exists x, y: x+y=a & x>=y & x*y>=b & 4*x*y<=a^2",
+    "given": [
+      "b >= 1",
+      "a >= 2",
+      "4*b <= a^2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-13",
+    "goal": "exists x, y, z: x+y+z=a & x>=y & y>=z & z>=1 & z<=2 & y<=3 & x^2+y^2+z^2>=b",
+    "given": [
+      "a >= 8",
+      "b >= 1",
+      "b <= a^2-6*a+14"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-14",
+    "goal": "exists x, y: x*y=a & x+y=b & x>=y",
+    "given": [
+      "a >= 12",
+      "b >= 4"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-15",
+    "goal": "exists x, y: x+y=a & x>=y+2 & y>=3 & x*y>=b",
+    "given": [
+      "a >= 9",
+      "b >= 1",
+      "8*b <= a^2"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-16",
+    "goal": "exists x, y: x+y=a & x>=y & x<=y+b & y>=b",
+    "given": [
+      "b >= 1",
+      "a >= 3*b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-17",
+    "goal": "exists x, y: x+y=a & y | x & x>=3*y & x<=4*y & y>=3",
+    "given": [
+      "a >= 12"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-18",
+    "goal": "exists x, y: x+y=a & x>=3*y & x<=3*y+2 & y>=1",
+    "given": [
+      "a >= 9"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-19",
+    "goal": "exists x, y, z: x+y+z=a & x*y=b & y>=z & z>=x & z>=1",
+    "given": [
+      "a >= 10",
+      "b >= 4",
+      "2 | b",
+      "b >= a-2",
+      "b <= 2*a-8"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-20",
+    "goal": "exists x, y, z: x+y+z=a & x>=y & y>=z & z>=b & x<=2*z",
+    "given": [
+      "b >= 1",
+      "a >= 4*b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-21",
+    "goal": "exists x, y, z: x+y+z=a & x>=y+1 & y>=z+1 & z>=b & x<=z+c",
+    "given": [
+      "b >= 1",
+      "c >= 1",
+      "a >= 3*b+3",
+      "a <= 3*b+c+1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-22",
+    "goal": "exists x, y, z: x+y+z=a & x>=y+2 & y>=z+2 & z>=1 & x*y>=b",
+    "given": [
+      "a >= 9",
+      "b >= 1",
+      "b <= 3*a-12"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sn-23",
+    "goal": "exists x, y, z: x+y+z=a & x>=y & y>=z & z>=1 & x<=z+b",
+    "given": [
+      "b >= 2",
+      "a >= 3"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-24",
+    "goal": "exists x, y: x+y=a & gcd(x, y)=b & x>=2*y & y>=b",
+    "given": [
+      "b >= 1",
+      "a >= 3*b",
+      "b | a"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-25",
+    "goal": "exists x, y: x+y=a & x*y>=b & (x>=3*y or y>=3*x)",
+    "given": [
+      "a >= 9",
+      "b >= 1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sn-26",
+    "goal": "exists x, y: x+y=a & x-y>=b & x-y<=2*b & y>=1",
+    "given": [
+      "b >= 2",
+      "a >= 4*b"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-27",
+    "goal": "exists x, y, z: x+y+z=a & z | y & y | x & x>y & y>z & y<=2*z & x<=2*y & z>=1",
+    "given": [
+      "a >= 7"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-28",
+    "goal": "exists x, y: x^2-y^2=a & x>y & y>=b & x+y<=a",
+    "given": [
+      "a >= 9",
+      "b >= 1",
+      "2*b+1 <= a",
+      "2 | (a+1)"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sn-29",
+    "goal": "exists x, y: x+y=a & x^2+y^2=b & x>=y",
+    "given": [
+      "a >= 6",
+      "b >= 1"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sn-30",
+    "goal": "exists x, y: x+y=a & x*y>=b & (x>=2*y or y>=2*x)",
+    "given": [
+      "a >= 6",
+      "b >= 1",
+      "27*b <= 2*a^2"
+    ],
+    "domain": "positive"
+  }
+]

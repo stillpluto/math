@@ -1,0 +1,68 @@
+{
+  "goal": "x^4+3*y^4>=4*x*y^3",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "lemma",
+    "lemma_poly": {
+      "xxxx": "1",
+      "yyyy": "1",
+      "xxyy": "-2"
+    },
+    "lemma_op": ">=",
+    "lemma_proof": {
+      "rule": "wamgm",
+      "groups": [
+        {
+          "monos": [
+            "xxxx",
+            "yyyy"
+          ],
+          "weights": [
+            "1/2",
+            "1/2"
+          ],
+          "target": "xxyy",
+          "amount": "2"
+        }
+      ],
+      "remainder_poly": {},
+      "multiplier": null
+    },
+    "child": {
+      "rule": "lemma",
+      "lemma_poly": {
+        "yyyy": "1",
+        "xxyy": "1",
+        "xyyy": "-2"
+      },
+      "lemma_op": ">=",
+      "lemma_proof": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "yy": "1",
+              "xy": "-1"
+            },
+            "weight": "1"
+          }
+        ],
+        "multiplier": null
+      },
+      "child": {
+        "rule": "lemma_combo",
+        "eq_coeffs": [],
+        "ge_coeffs": [
+          "1",
+          "2"
+        ],
+        "remainder_poly": {},
+        "remainder_cert": {
+          "rule": "coeff",
+          "multiplier": null
+        }
+      }
+    }
+  }
+}

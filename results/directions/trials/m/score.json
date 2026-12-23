@@ -1,0 +1,2567 @@
+{
+ "schema": "directions-m-score/2",
+ "assignment": "#152 as revised by #169 per independent review #167 (experiment execution; formal review by Codex pending)",
+ "date": "2026-12-23",
+ "revision_note": "v2 corrects kernel-boundary narrative, per-case branch dependency, feedback failure causes (06/22/21/08), truncation-field meaning, not-triggered composition, skeleton naming/scope, and adds original/rename/scaled diagnostic repeats with enforced hashes. Formal frozen counts unchanged.",
+ "inputs": {
+  "sealed_m_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+  "problems_canon_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5",
+  "key_v2_file_sha256": "af10c5644ae9bb7a19a2f714edaef6c84a7df2b2c0e5db59d4dc573cd5a17659",
+  "key_v1_file_sha256": "c09611b5b578106785e77e149f46a211613fc343502517b9b68c875cd7f3b751",
+  "errata_file_sha256": "4ee676384a6b1e21d714427c9ae4e7c3d0fff68da6771a8bad05abe0949a7907",
+  "errata_vs_v1": "only 3 text fields differ; truth unchanged",
+  "manifest_sha256": "3527890114d8702c42d3881c662e84c303aab00781f9829a72c131b1010c37f3",
+  "measurer_archived_v8_path": "/Users/pluto/math-discovery/benchmarks/direction_benchmark.py",
+  "measurer_archived_v8_sha256": "3e0ff6c243b427ca1278640d7840ac4ccf6afba87432883dc05c47d9e929c5e0",
+  "measurer_note": "judge-tree benchmarks/direction_benchmark.py drifted during parallel work after #152 verification; scoring uses frozen summaries + archived v8 copy, current judge copy not relied upon",
+  "direction_reference_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+  "six_summary_sha256": {
+   "default": "ea8ea5177bc2375f2470446e78bc98c500d4ae72a42629e3b7dba885faef7974",
+   "off": "02bcee8628b621a9618ff1d35b72bd90be1f61e4720fd9eb4524ef428be9fd83",
+   "local": "239e8fe2ddbc3e0e5a38ed8d1757e507159c285683ccdc4d40e99801d92e682c",
+   "on": "d8606bda0decd83939a5221c0bbd8dd985cf42ba38eb451618c4067d08cab07d",
+   "ablation": "3422ce2be8dd7ec27df49ac773dafef687a6a501510e01b94326175c21128ea1",
+   "previous": "81d9c075f3d9670131bd7a20cd69ba3a9b667aaf73835c2406d2df9b46a1e88d"
+  },
+  "reference_summary_sha256": "49da0ffa87ef96cd96ce22bd8620e548ae0cafe009780c106db2fce95461e921",
+  "diagnosis_json_sha256": "b85916a66b329950b2d7dee8e1c6e39254a24ef2e0c1a8ff53c36442d292c0fa",
+  "diagnose_py_sha256": "bdb48fec19e00be443fc2e686fd61f28d7b326d0eca93274c9564bcd90cdaf1f",
+  "kernel_files_discovery_v1_vs_logic_vs_trunk": {
+   "qcheck.py": {
+    "trunk_1_7": "195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9",
+    "discovery_v1": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+    "logic": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+    "discovery_eq_logic": true,
+    "discovery_eq_trunk": false
+   },
+   "whitelist.py": {
+    "trunk_1_7": "c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f",
+    "discovery_v1": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+    "logic": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+    "discovery_eq_logic": true,
+    "discovery_eq_trunk": false
+   },
+   "frozen.py": {
+    "trunk_1_7": "e71ff76739ce218a726070bca29bebcc3723ff9fefdb708ca6ed25edbea6eed8",
+    "discovery_v1": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+    "logic": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48",
+    "discovery_eq_logic": true,
+    "discovery_eq_trunk": false
+   }
+  }
+ },
+ "protocol": {
+  "formal": "single run per case per group; 5s; qrep=False; no best-of (frozen, unchanged)",
+  "diagnostic_revision": "fresh-subprocess replay (own tree + trunk 1.7 cross + discovery-v1 cross); per-node interventions; original/rename/scaled2 variants x2 repeats x2 arms for 6 changed cases (diagnosis.json only, never replaces formal counts)",
+  "hash_enforcement": "diagnose.py now aborts (exit 3, no output) on any expected-hash mismatch: sealed, problems canon, key v2, archived measurer, manifest summaries, reference summary"
+ },
+ "prior_distribution_M": {
+  "n": 30,
+  "truth_true": 21,
+  "truth_false": 9,
+  "by_tier": {
+   "1": {
+    "n": 10,
+    "true": 7,
+    "tier_name": "无条件关系"
+   },
+   "2": {
+    "n": 10,
+    "true": 7,
+    "tier_name": "有实质必要条件的关系"
+   },
+   "3": {
+    "n": 10,
+    "true": 7,
+    "tier_name": "多约束或多联结词综合关系"
+   }
+  },
+  "by_cluster": {
+   "最大公约数与变量整除": 5,
+   "二次型与平方和": 5,
+   "整除、奇偶与同余": 10,
+   "序与单调乘积": 8,
+   "多项式符号与因式分解": 2
+  }
+ },
+ "groups": {
+  "default": {
+   "target_path": "/Users/pluto/math",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 111,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 23,
+    "DISPROVED": 6,
+    "PROVED": 1
+   },
+   "total_elapsed_s": 8.392,
+   "correct_vs_key_v2": 7,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-10",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-29"
+   ],
+   "replay_verified_n": 7,
+   "replay_claimed_n": 7,
+   "cert_sha256_match_n": 7,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 0,
+    "rejected": []
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 7,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 0,
+   "sum_truncated_actions": 0,
+   "logic_status_distribution": {},
+   "not_triggered_unknown_cases": [],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": null,
+   "preregistration": {
+    "mode": "default",
+    "component": "logic",
+    "component_param": "not_passed",
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": null,
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": "not_passed",
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "off": {
+   "target_path": "/Users/pluto/math-dirlogic",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 115,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 20,
+    "DISPROVED": 9,
+    "PROVED": 1
+   },
+   "total_elapsed_s": 8.692,
+   "correct_vs_key_v2": 10,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-02",
+    "sm-04",
+    "sm-10",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-27",
+    "sm-29"
+   ],
+   "replay_verified_n": 10,
+   "replay_claimed_n": 10,
+   "cert_sha256_match_n": 10,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 10,
+    "rejected": []
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 10,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 0,
+   "sum_truncated_actions": 0,
+   "logic_status_distribution": {
+    "disabled": 30
+   },
+   "not_triggered_unknown_cases": [],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": null,
+   "preregistration": {
+    "mode": "off",
+    "component": "logic",
+    "component_param": {
+     "discovery": true,
+     "logic": false
+    },
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": null,
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": {
+     "discovery": true,
+     "logic": false
+    },
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "local": {
+   "target_path": "/Users/pluto/math-dirlogic",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 115,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 20,
+    "DISPROVED": 9,
+    "PROVED": 1
+   },
+   "total_elapsed_s": 9.788,
+   "correct_vs_key_v2": 10,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-02",
+    "sm-04",
+    "sm-10",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-27",
+    "sm-29"
+   ],
+   "replay_verified_n": 10,
+   "replay_claimed_n": 10,
+   "cert_sha256_match_n": 10,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 10,
+    "rejected": []
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 10,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 0,
+   "sum_truncated_actions": 0,
+   "logic_status_distribution": {
+    "not_triggered": 30
+   },
+   "not_triggered_unknown_cases": [
+    "sm-01",
+    "sm-03",
+    "sm-05",
+    "sm-06",
+    "sm-07",
+    "sm-08",
+    "sm-09",
+    "sm-11",
+    "sm-12",
+    "sm-13",
+    "sm-15",
+    "sm-19",
+    "sm-20",
+    "sm-21",
+    "sm-22",
+    "sm-23",
+    "sm-24",
+    "sm-26",
+    "sm-28",
+    "sm-30"
+   ],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": false,
+   "preregistration": {
+    "mode": "local",
+    "component": "logic",
+    "component_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": false
+    },
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": null,
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": false
+    },
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "on": {
+   "target_path": "/Users/pluto/math-dirlogic",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 115,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 17,
+    "DISPROVED": 9,
+    "PROVED": 4
+   },
+   "total_elapsed_s": 23.474,
+   "correct_vs_key_v2": 13,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-02",
+    "sm-04",
+    "sm-05",
+    "sm-08",
+    "sm-10",
+    "sm-12",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-27",
+    "sm-29"
+   ],
+   "replay_verified_n": 13,
+   "replay_claimed_n": 13,
+   "cert_sha256_match_n": 13,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 10,
+    "rejected": [
+     "sm-05",
+     "sm-08",
+     "sm-12"
+    ]
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 13,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 214,
+   "sum_truncated_actions": 36,
+   "logic_status_distribution": {
+    "failed": 8,
+    "explored_unused": 5,
+    "not_triggered": 14,
+    "used_in_final": 3
+   },
+   "not_triggered_unknown_cases": [
+    "sm-03",
+    "sm-09",
+    "sm-11",
+    "sm-13",
+    "sm-20",
+    "sm-24",
+    "sm-26",
+    "sm-28",
+    "sm-30"
+   ],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": true,
+   "preregistration": {
+    "mode": "on",
+    "component": "logic",
+    "component_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": true,
+     "logic_feedback": true
+    },
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": null,
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": true,
+     "logic_feedback": true
+    },
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "ablation": {
+   "target_path": "/Users/pluto/math-dirlogic",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 115,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 14,
+    "DISPROVED": 9,
+    "PROVED": 7
+   },
+   "total_elapsed_s": 21.992,
+   "correct_vs_key_v2": 16,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-02",
+    "sm-04",
+    "sm-05",
+    "sm-06",
+    "sm-08",
+    "sm-10",
+    "sm-12",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-21",
+    "sm-22",
+    "sm-25",
+    "sm-27",
+    "sm-29"
+   ],
+   "replay_verified_n": 16,
+   "replay_claimed_n": 16,
+   "cert_sha256_match_n": 16,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 10,
+    "rejected": [
+     "sm-05",
+     "sm-06",
+     "sm-08",
+     "sm-12",
+     "sm-21",
+     "sm-22"
+    ]
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 16,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 174,
+   "sum_truncated_actions": 29,
+   "logic_status_distribution": {
+    "failed": 5,
+    "explored_unused": 5,
+    "not_triggered": 14,
+    "used_in_final": 6
+   },
+   "not_triggered_unknown_cases": [
+    "sm-03",
+    "sm-09",
+    "sm-11",
+    "sm-13",
+    "sm-20",
+    "sm-24",
+    "sm-26",
+    "sm-28",
+    "sm-30"
+   ],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": true,
+   "preregistration": {
+    "mode": "ablation",
+    "component": "logic",
+    "component_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": true,
+     "logic_feedback": false
+    },
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": null,
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": {
+     "discovery": true,
+     "logic": true,
+     "logic_cases": true,
+     "logic_feedback": false
+    },
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "previous": {
+   "target_path": "/Users/pluto/math-discovery",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "snapshot_files": 114,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 20,
+    "DISPROVED": 9,
+    "PROVED": 1
+   },
+   "total_elapsed_s": 7.265,
+   "correct_vs_key_v2": 10,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-02",
+    "sm-04",
+    "sm-10",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-27",
+    "sm-29"
+   ],
+   "replay_verified_n": 10,
+   "replay_claimed_n": 10,
+   "cert_sha256_match_n": 10,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 10,
+    "rejected": []
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 0,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 0,
+   "sum_truncated_actions": 0,
+   "logic_status_distribution": {},
+   "not_triggered_unknown_cases": [],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": null,
+   "preregistration": {
+    "mode": "on",
+    "component": "discovery",
+    "component_param": {
+     "discovery": true,
+     "discovery_compose": true
+    },
+    "directions_param": null,
+    "abstractions_param": null,
+    "choice_param": null,
+    "synthesis_param": null,
+    "agenda_param": null,
+    "separation_param": null,
+    "discovery_param": {
+     "discovery": true,
+     "discovery_compose": true
+    },
+    "constructive_param": null,
+    "conflict_param": null,
+    "logic_param": null,
+    "entry": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree",
+    "time_budget_s": 5.0,
+    "integer_budgets": {
+     "node_budget": null,
+     "witness_budget": null,
+     "exists_budget": null,
+     "quantifier_budget": null
+    },
+    "process_grace_s": 15.0,
+    "selection": "single run per case; no best-of; no answer metadata passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  },
+  "reference": {
+   "target_path": "/Users/pluto/math",
+   "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_files": 111,
+   "snapshot_mismatches": [],
+   "problem_binding_mismatches": [],
+   "run_errors_timeouts": [],
+   "raw_counts": {
+    "UNKNOWN": 23,
+    "DISPROVED": 6,
+    "PROVED": 1
+   },
+   "total_elapsed_s": 8.403,
+   "correct_vs_key_v2": 7,
+   "wrong_direction_vs_key_v2": 0,
+   "solved_set": [
+    "sm-10",
+    "sm-14",
+    "sm-16",
+    "sm-17",
+    "sm-18",
+    "sm-25",
+    "sm-29"
+   ],
+   "replay_verified_n": 7,
+   "replay_claimed_n": 7,
+   "cert_sha256_match_n": 7,
+   "cross_trunk_1_7_qcheck": {
+    "verified": 0,
+    "rejected": []
+   },
+   "cross_discovery_v1_qcheck": {
+    "verified": 0,
+    "rejected": [],
+    "note": "previous arm target is discovery-v1 itself, so no separate cross run for that arm"
+   },
+   "sum_branch_callbacks": 0,
+   "sum_truncated_actions": 0,
+   "logic_status_distribution": {},
+   "not_triggered_unknown_cases": [],
+   "not_triggered_unknown_all_contain_divisibility_or_gcd": null,
+   "preregistration": {
+    "entry": "descent.unified.prove_unified(goal, \"\\n\".join(given), domain, time_budget=5.0) with library defaults otherwise (no lemma bank/hints; no qrep argument exists on prove_unified, its qsearch route defaults qrep=False) in a fresh subprocess in the target worktree",
+    "verify_entry": "descent.proofcheck.verify(goal, cert, given, domain) in an independent subprocess, plus descent.qcheck.verify(..., qrep=False) iff the certificate proof is kind-shaped (proved/counterexample/roots); both must pass",
+    "time_budget_s": 5.0,
+    "search_process_timeout_s": 20.0,
+    "verify_timeout_s": 30.0,
+    "selection": "single run per case in a fresh search subprocess; no best-of; no answer metadata or hints passed",
+    "sealed_input_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "expect_source_sha256": null,
+    "input_file_sha256": "d46ccfcece436b4640ed61fea732290b950faafada3c8d2e9a1ed7ea6c527056",
+    "problems_sha256": "419f5e3ac81cf53ef9ef8ad5b221eb351723160b5e16da3927b85e91e99cf9f5"
+   }
+  }
+ },
+ "cases": [
+  {
+   "case_id": "sm-01",
+   "truth": true,
+   "tier": 2,
+   "cluster": "最大公约数与变量整除",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-02",
+   "truth": false,
+   "tier": 1,
+   "cluster": "二次型与平方和",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-03",
+   "truth": true,
+   "tier": 3,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-04",
+   "truth": false,
+   "tier": 1,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-05",
+   "truth": true,
+   "tier": 2,
+   "cluster": "二次型与平方和",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-06",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-07",
+   "truth": true,
+   "tier": 1,
+   "cluster": "多项式符号与因式分解",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-08",
+   "truth": true,
+   "tier": 1,
+   "cluster": "多项式符号与因式分解",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-09",
+   "truth": true,
+   "tier": 2,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-10",
+   "truth": false,
+   "tier": 2,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-11",
+   "truth": true,
+   "tier": 1,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-12",
+   "truth": true,
+   "tier": 2,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-13",
+   "truth": true,
+   "tier": 2,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-14",
+   "truth": false,
+   "tier": 2,
+   "cluster": "最大公约数与变量整除",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-15",
+   "truth": true,
+   "tier": 2,
+   "cluster": "二次型与平方和",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-16",
+   "truth": true,
+   "tier": 1,
+   "cluster": "二次型与平方和",
+   "status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "local": "PROVED",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "PROVED"
+   },
+   "reference_status": "PROVED"
+  },
+  {
+   "case_id": "sm-17",
+   "truth": false,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-18",
+   "truth": false,
+   "tier": 1,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-19",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-20",
+   "truth": true,
+   "tier": 1,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-21",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-22",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-23",
+   "truth": true,
+   "tier": 1,
+   "cluster": "二次型与平方和",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-24",
+   "truth": true,
+   "tier": 3,
+   "cluster": "最大公约数与变量整除",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-25",
+   "truth": false,
+   "tier": 3,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-26",
+   "truth": true,
+   "tier": 1,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-27",
+   "truth": false,
+   "tier": 3,
+   "cluster": "最大公约数与变量整除",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-28",
+   "truth": true,
+   "tier": 2,
+   "cluster": "最大公约数与变量整除",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  },
+  {
+   "case_id": "sm-29",
+   "truth": false,
+   "tier": 2,
+   "cluster": "序与单调乘积",
+   "status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "local": "DISPROVED",
+    "on": "DISPROVED",
+    "ablation": "DISPROVED",
+    "previous": "DISPROVED"
+   },
+   "reference_status": "DISPROVED"
+  },
+  {
+   "case_id": "sm-30",
+   "truth": true,
+   "tier": 3,
+   "cluster": "整除、奇偶与同余",
+   "status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "previous": "UNKNOWN"
+   },
+   "reference_status": "UNKNOWN"
+  }
+ ],
+ "contrasts": {
+  "default_to_discovery_arms": {
+   "only_off": [
+    "sm-02",
+    "sm-04",
+    "sm-27"
+   ],
+   "only_default": []
+  },
+  "off_vs_local": {
+   "only_local": [],
+   "only_off": []
+  },
+  "off_vs_previous": {
+   "only_previous": [],
+   "only_off": []
+  },
+  "local_to_fixed_ablation": {
+   "only_ablation": [
+    "sm-05",
+    "sm-06",
+    "sm-08",
+    "sm-12",
+    "sm-21",
+    "sm-22"
+   ],
+   "only_local": []
+  },
+  "local_to_feedback_on": {
+   "only_on": [
+    "sm-05",
+    "sm-08",
+    "sm-12"
+   ],
+   "only_local": []
+  },
+  "fixed_vs_feedback": {
+   "only_ablation": [
+    "sm-06",
+    "sm-21",
+    "sm-22"
+   ],
+   "only_on": []
+  },
+  "previous_to_fixed": {
+   "only_ablation": [
+    "sm-05",
+    "sm-06",
+    "sm-08",
+    "sm-12",
+    "sm-21",
+    "sm-22"
+   ],
+   "only_previous": []
+  },
+  "previous_to_feedback": {
+   "only_on": [
+    "sm-05",
+    "sm-08",
+    "sm-12"
+   ],
+   "only_previous": []
+  },
+  "nested_sets": "default==reference(7) < previous==off==local(10) < on(13) < ablation(16); no losses vs previous in either candidate arm"
+ },
+ "attribution_changed_proved": [
+  {
+   "case_id": "sm-05",
+   "truth": true,
+   "tier": 2,
+   "cluster": "二次型与平方和",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "common_consequent",
+    "strict_branch_arithmetic_dependency": false,
+    "layers": 1,
+    "feedback_detail": "feedback splits on y (trichotomy, pos/zero/neg), positive side then x-y dichotomy; zero side uses equality premise, negative side contradiction; redundant vs fixed but referenced",
+    "review_basis": "independent review #167 certificate section"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 10,
+    "rules": {
+     "and_intro": 2,
+     "assumption": 2,
+     "atom": 2,
+     "or_elim": 1,
+     "or_intro_left": 1,
+     "or_intro_right": 1,
+     "order_cover": 1
+    },
+    "assumption_indices": {
+     "3": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 2,
+      "condition": {
+       "x": "1",
+       "y": "-1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 0,
+    "final_direct_covers": 0
+   },
+   "on_profile": {
+    "n_rule_nodes": 28,
+    "rules": {
+     "and_intro": 3,
+     "assumption": 5,
+     "atom": 7,
+     "false_elim": 3,
+     "or_elim": 5,
+     "or_intro_left": 2,
+     "or_intro_right": 1,
+     "order_cover": 2
+    },
+    "assumption_indices": {
+     "3": 3,
+     "6": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 4,
+      "paid_callbacks": 4,
+      "tree_paid_callbacks": 4,
+      "condition": {
+       "x": "1",
+       "y": "-1"
+      }
+     },
+     {
+      "mode": "trichotomy",
+      "source": "gamma",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 3,
+      "paid_callbacks": 3,
+      "tree_paid_callbacks": 7,
+      "condition": {
+       "y": "1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 1,
+    "final_direct_covers": 0
+   },
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 5,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 1,
+      "condition_zero": 1,
+      "delete_premise": 1,
+      "wrong_option": 2
+     }
+    },
+    "on": {
+     "n": 9,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 2,
+      "condition_zero": 2,
+      "delete_premise": 2,
+      "wrong_option": 3
+     }
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.156
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.148
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.342
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.35
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.148
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.152
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.345
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.344
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.15
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.152
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.372
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 7,
+       "elapsed_s": 0.341
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "x": "a",
+    "y": "b"
+   },
+   "scaled2_checked": true
+  },
+  {
+   "case_id": "sm-06",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "same_direction_multiplier_comparison",
+    "strict_branch_arithmetic_dependency": true,
+    "branch_dependency_scope": "both sides use branch condition and inner nonnegative premise; outer premises a>=2, x>=y unused in residuals",
+    "layers": 1,
+    "feedback_detail": "outer record loses mode (exception record); cannot infer gamma-first from sub-actions; formal stats.nodes=258, quantifier_budget=256 hit once (not a global node cap)",
+    "review_basis": "independent review #167 budget section"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 19,
+    "rules": {
+     "and_elim_left": 1,
+     "and_elim_right": 1,
+     "and_intro": 2,
+     "assumption": 4,
+     "cut": 2,
+     "forall_intro": 2,
+     "imp_intro": 1,
+     "or_elim": 1,
+     "or_intro_left": 1,
+     "or_intro_right": 1,
+     "order_cover": 1,
+     "product_order": 2
+    },
+    "assumption_indices": {
+     "1": 2,
+     "4": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 2,
+      "condition": {
+       "a": "-1",
+       "b": "1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 0,
+    "final_direct_covers": 0
+   },
+   "on_profile": null,
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 5,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 1,
+      "condition_zero": 1,
+      "delete_premise": 1,
+      "wrong_option": 2
+     }
+    },
+    "on": {
+     "n": 0,
+     "all_rejected": true,
+     "by_op": {}
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.202
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.2
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 0.982
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 0.953
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.202
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.201
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 1.028
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 0.972
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.213
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.205
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 1.091
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 12,
+       "elapsed_s": 0.975
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "x": "b",
+    "y": "c",
+    "a": "d"
+   },
+   "scaled2_checked": true
+  },
+  {
+   "case_id": "sm-08",
+   "truth": true,
+   "tier": 1,
+   "cluster": "多项式符号与因式分解",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "segmented_three_choice",
+    "strict_branch_arithmetic_dependency": true,
+    "branch_dependency_scope": "both layers: x-1 split (LL uses branch), negative side x split (LR uses both, R uses second branch)",
+    "layers": 2,
+    "feedback_detail": "NO gamma classification: feedback first tried x^2-x dichotomy unsuccessfully, proved via x-1 dichotomy then x^2-x trichotomy under x<1; its 2 false_elim nodes come from repeated Or splitting, not unreachable sign intervals",
+    "review_basis": "independent review #167 certificate section"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 21,
+    "rules": {
+     "and_intro": 4,
+     "assumption": 4,
+     "atom": 2,
+     "forall_intro": 1,
+     "or_elim": 2,
+     "or_intro_left": 3,
+     "or_intro_right": 2,
+     "order_cover": 2,
+     "product_order": 1
+    },
+    "assumption_indices": {
+     "0": 2,
+     "1": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 3,
+      "paid_callbacks": 3,
+      "tree_paid_callbacks": 3,
+      "condition": {
+       "a": "1"
+      }
+     },
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 5,
+      "condition": {
+       "": "-1",
+       "a": "1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 1,
+    "final_direct_covers": 0
+   },
+   "on_profile": {
+    "n_rule_nodes": 38,
+    "rules": {
+     "and_intro": 6,
+     "assumption": 6,
+     "atom": 3,
+     "false_elim": 2,
+     "forall_intro": 1,
+     "or_elim": 5,
+     "or_intro_left": 4,
+     "or_intro_right": 3,
+     "order_cover": 2,
+     "product_order": 6
+    },
+    "assumption_indices": {
+     "0": 3,
+     "1": 3
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "trichotomy",
+      "source": "goal",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 5,
+      "paid_callbacks": 5,
+      "tree_paid_callbacks": 5,
+      "condition": {
+       "a": "-1",
+       "aa": "1"
+      }
+     },
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 3,
+      "paid_callbacks": 3,
+      "tree_paid_callbacks": 14,
+      "condition": {
+       "": "-1",
+       "a": "1"
+      }
+     }
+    ],
+    "final_case_contributions": 0,
+    "final_dependent_nodes": 0,
+    "final_dependent_conditions": 0,
+    "final_uncertain": 2,
+    "final_direct_covers": 0
+   },
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 11,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 2,
+      "condition_zero": 2,
+      "delete_premise": 2,
+      "wrong_option": 5
+     }
+    },
+    "on": {
+     "n": 13,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 2,
+      "condition_zero": 2,
+      "delete_premise": 2,
+      "wrong_option": 7
+     }
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.161
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.161
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.469
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.495
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.222
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.19
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.46
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.461
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.178
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 5,
+       "elapsed_s": 0.168
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.525
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 14,
+       "elapsed_s": 0.534
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "x": "a"
+   },
+   "scaled2_checked": true
+  },
+  {
+   "case_id": "sm-12",
+   "truth": true,
+   "tier": 2,
+   "cluster": "序与单调乘积",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "PROVED",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "common_consequent",
+    "strict_branch_arithmetic_dependency": false,
+    "layers": 1,
+    "feedback_detail": "feedback splits on y/2-1 (trichotomy, pos/zero/neg), positive side then x-y dichotomy; redundant vs fixed but referenced",
+    "review_basis": "independent review #167"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 14,
+    "rules": {
+     "and_intro": 2,
+     "assumption": 2,
+     "atom": 2,
+     "cut": 2,
+     "or_elim": 1,
+     "or_intro_left": 1,
+     "or_intro_right": 1,
+     "order_cover": 1,
+     "product_order": 2
+    },
+    "assumption_indices": {
+     "2": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 2,
+      "condition": {
+       "x": "1",
+       "y": "-1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 0,
+    "final_direct_covers": 0
+   },
+   "on_profile": {
+    "n_rule_nodes": 34,
+    "rules": {
+     "and_intro": 3,
+     "assumption": 5,
+     "atom": 7,
+     "cut": 3,
+     "false_elim": 3,
+     "or_elim": 5,
+     "or_intro_left": 2,
+     "or_intro_right": 1,
+     "order_cover": 2,
+     "product_order": 3
+    },
+    "assumption_indices": {
+     "2": 3,
+     "5": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 3,
+      "paid_callbacks": 3,
+      "tree_paid_callbacks": 3,
+      "condition": {
+       "x": "1",
+       "y": "-1"
+      }
+     },
+     {
+      "mode": "trichotomy",
+      "source": "gamma",
+      "feedback": true,
+      "reason": "ok",
+      "checked": 3,
+      "paid_callbacks": 3,
+      "tree_paid_callbacks": 6,
+      "condition": {
+       "": "-1",
+       "y": "1/2"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 1,
+    "final_direct_covers": 0
+   },
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 5,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 1,
+      "condition_zero": 1,
+      "delete_premise": 1,
+      "wrong_option": 2
+     }
+    },
+    "on": {
+     "n": 9,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 2,
+      "condition_zero": 2,
+      "delete_premise": 2,
+      "wrong_option": 3
+     }
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.153
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.141
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.263
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.264
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.147
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.141
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.271
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.274
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.147
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.151
+      }
+     ],
+     "on": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.41
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 6,
+       "elapsed_s": 0.269
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "x": "a",
+    "y": "b"
+   },
+   "scaled2_checked": true
+  },
+  {
+   "case_id": "sm-21",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "same_direction_multiplier_comparison",
+    "strict_branch_arithmetic_dependency": true,
+    "branch_dependency_scope": "both products reference branch + premises #1/#2 (review numbering), #0 unused; both branches reachable (witnesses in review)",
+    "layers": 1,
+    "feedback_detail": "outer first takes goal t-x trichotomy; branch_callbacks 6 << cap 32; callback_limit arises from local time slice, not callback cap (diagnostic repeats measured 7 on original/rename, 3 on scaled)",
+    "review_basis": "independent review #167 budget section + revised diagnosis"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 14,
+    "rules": {
+     "and_intro": 3,
+     "assumption": 3,
+     "forall_intro": 1,
+     "imp_intro": 1,
+     "or_elim": 1,
+     "or_intro_left": 1,
+     "or_intro_right": 1,
+     "order_cover": 1,
+     "product_order": 2
+    },
+    "assumption_indices": {
+     "2": 1,
+     "3": 2
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 2,
+      "condition": {
+       "a": "1",
+       "y": "-1"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 0,
+    "final_direct_covers": 0
+   },
+   "on_profile": null,
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 5,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 1,
+      "condition_zero": 1,
+      "delete_premise": 1,
+      "wrong_option": 2
+     }
+    },
+    "on": {
+     "n": 0,
+     "all_rejected": true,
+     "by_op": {}
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.598
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.611
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 7,
+       "elapsed_s": 1.991
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 7,
+       "elapsed_s": 1.984
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.615
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.61
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 7,
+       "elapsed_s": 1.982
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 7,
+       "elapsed_s": 1.989
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.98
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 1.006
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 3,
+       "elapsed_s": 1.997
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 3,
+       "elapsed_s": 1.999
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "t": "a",
+    "x": "b",
+    "y": "c"
+   },
+   "scaled2_checked": true
+  },
+  {
+   "case_id": "sm-22",
+   "truth": true,
+   "tier": 3,
+   "cluster": "序与单调乘积",
+   "formal_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "local": "UNKNOWN",
+    "on": "UNKNOWN",
+    "ablation": "PROVED",
+    "previous": "UNKNOWN"
+   },
+   "mechanism": {
+    "residual_group": "different_lower_bounds_two_sides",
+    "strict_branch_arithmetic_dependency": true,
+    "branch_dependency_scope": "single-side: left residual uses branch-derived t>=5; right residual needs t>=x premise (#2) and x>=2 (#0) plus intermediate evidence, x<=5 unused",
+    "layers": 1,
+    "feedback_detail": "outer record loses mode; cannot infer gamma-first; formal stats.nodes=258, quantifier_budget=256 hit once",
+    "review_basis": "independent review #167"
+   },
+   "ablation_profile": {
+    "n_rule_nodes": 18,
+    "rules": {
+     "and_intro": 3,
+     "assumption": 1,
+     "atom": 4,
+     "cut": 2,
+     "forall_intro": 1,
+     "imp_intro": 1,
+     "or_elim": 1,
+     "or_intro_left": 1,
+     "or_intro_right": 1,
+     "order_cover": 1,
+     "product_order": 2
+    },
+    "assumption_indices": {
+     "2": 1
+    },
+    "proof_kind": "proved",
+    "logic_status": "used_in_final",
+    "logic_final_used": [
+     {
+      "mode": "dichotomy",
+      "source": "goal",
+      "feedback": false,
+      "reason": "ok",
+      "checked": 2,
+      "paid_callbacks": 2,
+      "tree_paid_callbacks": 2,
+      "condition": {
+       "": "-1",
+       "a": "1/5"
+      }
+     }
+    ],
+    "final_case_contributions": 1,
+    "final_dependent_nodes": 1,
+    "final_dependent_conditions": 1,
+    "final_uncertain": 0,
+    "final_direct_covers": 0
+   },
+   "on_profile": null,
+   "interventions_script_per_node": {
+    "ablation": {
+     "n": 5,
+     "all_rejected": true,
+     "by_op": {
+      "delete_right": 1,
+      "condition_zero": 1,
+      "delete_premise": 1,
+      "wrong_option": 2
+     }
+    },
+    "on": {
+     "n": 0,
+     "all_rejected": true,
+     "by_op": {}
+    }
+   },
+   "diagnostic_variants_2repeats_each": {
+    "original": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.163
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.161
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.496
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.502
+      }
+     ]
+    },
+    "rename": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.161
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.159
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.512
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.554
+      }
+     ]
+    },
+    "scaled2": {
+     "ablation": [
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.164
+      },
+      {
+       "status": "proved",
+       "verify": "verified",
+       "branch_callbacks": 2,
+       "elapsed_s": 0.168
+      }
+     ],
+     "on": [
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.507
+      },
+      {
+       "status": "unknown",
+       "verify": null,
+       "branch_callbacks": 8,
+       "elapsed_s": 0.493
+      }
+     ]
+    }
+   },
+   "rename_mapping": {
+    "t": "a",
+    "x": "b"
+   },
+   "scaled2_checked": true
+  }
+ ],
+ "skeleton_dedup": {
+  "method_primary": "shape_perm: min over variable permutations (vars<=5, else skipped), And/Or children sorted, Imp ordered, coefficients/signs ignored, monomials and domain retained (review shape.py method, independently reimplemented in diagnose.py)",
+  "within_m_shape_perm_groups": {
+   "1da811ac51540cdd850f87edaaed74b8e8db364d63dc4b1dbf37592e59e6c79f": [
+    "sm-12",
+    "sm-29"
+   ]
+  },
+  "external_shape_perm_hits": {
+   "dev": {
+    "n": 22,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 7
+   },
+   "sealed-a": {
+    "n": 24,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 9
+   },
+   "sealed-b": {
+    "n": 24,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 0
+   },
+   "sealed-c": {
+    "n": 20,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 7
+   },
+   "sealed-d": {
+    "n": 24,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 24
+   },
+   "sealed-e": {
+    "n": 24,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 0
+   },
+   "sealed-f": {
+    "n": 24,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 24
+   },
+   "sealed-g": {
+    "n": 20,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 4
+   },
+   "sealed-h": {
+    "n": 32,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 21
+   },
+   "sealed-i": {
+    "n": 40,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 27
+   },
+   "sealed-j": {
+    "n": 28,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 21
+   },
+   "sealed-k": {
+    "n": 32,
+    "parse_errors": 0,
+    "shape_perm_hits": [],
+    "given_alpha_sign_hits_n": 5
+   }
+  },
+  "external_skipped_vars_gt5_per_independent_review": "sealed-b:1, sealed-c:2, others 0 (review shapes output); M itself max 4 vars, none skipped",
+  "auxiliary_levels_note": "alpha/exact/alpha_sign/alpha_coeff_abstract/goal/given/conn levels retained in diagnosis.json as auxiliary only; former 'skeleton' level was actually alpha with coeff abstracted and is renamed alpha_coeff_abstract; textual_alpha generated only on parse failure (none here)",
+  "scope_limit": "shape_perm is a template test, NOT an exhaustive algebraic-equivalence test; no claim of wholly new mathematical structures follows from zero hits"
+ },
+ "truncation_fields": {
+  "truncated_actions": "logic action-abort counters (ablation total 29, on total 36); distinct from benchmark compaction truncation_threshold (depth-8 dict clearing in archived measurer), which empties e.g. sm-08 option_key subtrees in summaries",
+  "final_attribution_source": "original certificates in cert_profiles (recovered terminal evidence), not the compacted summary subtrees"
+ },
+ "conclusions": {
+  "counts": "default/reference 7, previous/off/local 10, feedback 13, fixed 16; zero wrong-direction claims; no candidate loses any previous-arm solution",
+  "kernel_boundary_dual": "All 9 new certificates (6 fixed + 3 feedback-arm overlaps are distinct cert texts for 3 shared cases) replay under discovery-v1 kernel (= logic kernel byte-identical qcheck/whitelist/frozen, KERNEL 1.8 with pre-existing order_cover E1). Trunk 1.7 rejects exactly those 9 group-instances (6 ablation + 3 on). Relative to previous, this round's logic searcher adds NO new trusted leaf/rule; the gain over previous is search-side fixed enumeration inside the pre-existing discovery-v1 kernel, in default-off discovery mode (discovery=True, logic cases fixed). Feedback remains postponed (unique gain 0, loses 3 vs fixed).",
+  "trunk_verifiable_net_vs_reference": "+3 counterexamples (already in previous) and +0 proofs",
+  "fixed_gain": "6 PROVED instances, 1 mechanism family (goal-sourced dichotomy order_cover enumeration); sub-groups by residual: common-consequent x2 (05,12), same-direction multiplier x2 (06,21), segmented three-choice x1 (08, two layers), different-lower-bounds x1 (22, single-side dependency). Grouping is not an innovation count.",
+  "strict_branch_dependency": "06,08,21 have branch-dependent residuals (08 both layers); 22 single-side; 05,12 residuals branch-independent (common consequent)",
+  "local_only": "0 gain; logic never triggered in local arm (30/30 not_triggered at arm level - distinct from candidate-arm unknown composition below)",
+  "not_triggered_unknowns_candidate_arms": "the 9 not-triggered UNKNOWNs in each of on/ablation are the same 9 true divisibility/gcd cases, none solved by off (correcting #152 report)",
+  "feedback": "unique gain 0. Causes corrected: 06/22 outer mode lost in exception records (cannot infer gamma-first; nodes=258, quantifier_budget=256 hit once, not a global cap); 21 callback_limit from local time slice (callbacks <<32); 08 feedback proof has NO gamma layer (x-1 dichotomy then x^2-x trichotomy; false_elim from repeated splitting). 05/12 feedback proofs do add redundant trichotomy layers on y (sm-05) and y/2-1 (sm-12) with real references."
+ },
+ "risks": [
+  "order_cover acceptance is a trunk-1.7-vs-1.8 kernel decision for Codex review; relative to previous/discovery-v1 there is no new trusted rule in this round",
+  "single formal run; diagnostic repeats (original/rename/scaled x2) were deterministic in the revised run, but sm-21 feedback callback counts varied (formal 6, diagnostic original/rename 7, scaled 3) showing local-time-slice sensitivity",
+  "M is a designed set with template reuse (shape pair 12/29); rates do not estimate general capability; ablation arms must not be summed"
+ ]
+}

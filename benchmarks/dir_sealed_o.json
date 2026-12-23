@@ -1,0 +1,332 @@
+[
+  {
+    "case_id": "so-18",
+    "goal": "a*b+b*c+c*a>=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a+b+c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-16",
+    "goal": "a^3+b^3+c^3>=a+b+c",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a*b*c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-05",
+    "goal": "x*y>=x+y-1",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "so-12",
+    "goal": "a*c+b*d>=a*d+b*c",
+    "given": [
+      "a<=b",
+      "c<=d"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-11",
+    "goal": "a^3+c^3>=2*b^3",
+    "given": [
+      "b>=0",
+      "a+c=2*b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-29",
+    "goal": "a^3+b^3<=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "a^2+b^2=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-30",
+    "goal": "x^6+y^6+z^6>=3*x^2*y^2*z^2",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-03",
+    "goal": "81*c^4>=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a<=b",
+      "b<=c",
+      "a+b+c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-23",
+    "goal": "(a+b+c)^3>=9*(a^3+b^3+c^3)",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "so-01",
+    "goal": "2*(a^2+b^2+c^2)>=(a+b+c)^2",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a<=b+c",
+      "b<=c+a",
+      "c<=a+b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-26",
+    "goal": "16*x*y*(1-x)*(1-y)<=1",
+    "given": [
+      "x>=0",
+      "x<=1",
+      "y>=0",
+      "y<=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-34",
+    "goal": "(a*b+b*c+c*a)^2>=3*a*b*c*(a+b+c)",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "so-24",
+    "goal": "a*b+b*c+c*a>=a+b+c",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a*b*c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-36",
+    "goal": "a^3+b^3+c^3>=a^2*c+b^2*a+c^2*b",
+    "given": [
+      "a<=b",
+      "b<=c"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-19",
+    "goal": "a*b<=6",
+    "given": [
+      "a+b=5"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "so-14",
+    "goal": "b-a>=b^4-a^4",
+    "given": [
+      "a>=0",
+      "a<=b",
+      "a+b<=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-10",
+    "goal": "a*b>=12",
+    "given": [
+      "a<=b",
+      "a^2+b^2=25"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "so-31",
+    "goal": "a^3+b^3+c^3+3*a*b*c>=a^2*b+a^2*c+b^2*a+b^2*c+c^2*a+c^2*b",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "so-27",
+    "goal": "(x^2+y^2+z^2)^3>=(x^3+y^3+z^3)^2",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-20",
+    "goal": "x^3+y^3>=x*y*(x+y)",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-13",
+    "goal": "a^3+b^3+c^3>=3*a*b*c",
+    "given": [
+      "a+b+c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-09",
+    "goal": "32*(a^6+b^6)>=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "a+b=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-07",
+    "goal": "x^2+y^2>=x*y+x+y",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "so-04",
+    "goal": "p*x^2+q*y^2>=(p*x+q*y)^2",
+    "given": [
+      "p>=0",
+      "q>=0",
+      "p+q=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-32",
+    "goal": "27*a*b*c>=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a<=b",
+      "b<=c",
+      "a+b+c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-08",
+    "goal": "2*(a^2+b^2+c^2)<=1",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a<=b+c",
+      "b<=c+a",
+      "c<=a+b",
+      "a+b+c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-21",
+    "goal": "a^6+b^6+c^6>=a^2+b^2+c^2",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a*b*c=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-25",
+    "goal": "x^2+y^2+z^2>=x*y+y*z+z*x",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-15",
+    "goal": "a*b*c>=(a+b-c)*(b+c-a)*(c+a-b)",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "a<=b+c",
+      "b<=c+a",
+      "c<=a+b"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-28",
+    "goal": "a^2+c^2>=b*(a+c)",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "c>=0",
+      "b^2<=a*c"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-17",
+    "goal": "x^4+3*y^4>=4*x*y^3",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-06",
+    "goal": "a^4+b^4>=a^2+b^2",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "a*b>=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-33",
+    "goal": "x^2+y^2>=x+y",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "so-22",
+    "goal": "(x^2+y^2)*(z^2+w^2)>=(x*z+y*w)^2",
+    "given": [],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-35",
+    "goal": "a*b*c+(1-a)*(1-b)*(1-c)<=1",
+    "given": [
+      "a>=0",
+      "a<=1",
+      "b>=0",
+      "b<=1",
+      "c>=0",
+      "c<=1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "so-02",
+    "goal": "x*y>=z",
+    "given": [
+      "x>=0",
+      "x<=1",
+      "y=x^2",
+      "z=y^2"
+    ],
+    "domain": "real"
+  }
+]

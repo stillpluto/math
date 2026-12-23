@@ -1,0 +1,728 @@
+{
+ "schema": "directions-f-second-score/1",
+ "assignment_seq": 37,
+ "batch": "f",
+ "round": 2,
+ "note": "Independent scoring only; no formal measurement rerun. Diagnostic synthetic entry sanity and structural probes are listed separately and are not scored.",
+ "frozen_summary_sha256_verified": {
+  "f/ablation": true,
+  "f/default": true,
+  "f/local": true,
+  "f/off": true,
+  "f/on": true,
+  "f/previous": true
+ },
+ "input_sha256_verified": "f8931608462a0c6a5ad258fbc3cbae7330b4481833b344016ef19deb0f767838",
+ "key_sha256_verified": "31b0f6c7e632ee3f1f1a549525ec356fdb18af2559435b634518f1db091f4016",
+ "audit_report_present": true,
+ "input": {
+  "n": 24,
+  "problems_sha256_recomputed": "dbe23875bd99466e8b60056ba16e1ef8d787406f04ac8c8d103e552431ddbd2f",
+  "domains": {
+   "integer": 5,
+   "positive": 5,
+   "natural": 8,
+   "real": 6
+  },
+  "given_nonempty_cases": 0,
+  "all_summaries_problems_exact_match_input": true
+ },
+ "key_loaded_after_hash_and_input_checks": true,
+ "key": {
+  "n": 24,
+  "verdict_counts": {
+   "PROVED": 16,
+   "DISPROVED": 8
+  },
+  "domain_x_verdict": {
+   "integer": {
+    "PROVED": 3,
+    "DISPROVED": 2
+   },
+   "natural": {
+    "PROVED": 6,
+    "DISPROVED": 2
+   },
+   "positive": {
+    "DISPROVED": 2,
+    "PROVED": 3
+   },
+   "real": {
+    "PROVED": 4,
+    "DISPROVED": 2
+   }
+  }
+ },
+ "code_versions": {
+  "benchmark_sha256_current": "b70f25de0eea7e58c683ddf4727c2d616dbd65d8bd908823f5303f88b6d32cee",
+  "four_transfer_sha256_current": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+  "judge_tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae"
+ },
+ "groups": {
+  "default": {
+   "target_tree": "/Users/pluto/math",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 111,
+   "component": "synthesis",
+   "mode": "default",
+   "component_param": "not_passed",
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 2.661,
+   "per_case_elapsed_s": {
+    "min": 0.084,
+    "median": 0.104,
+    "max": 0.147,
+    "sum_runs": 2.521
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": null,
+   "synthesis": null,
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  },
+  "previous": {
+   "target_tree": "/Users/pluto/math-dirabstract",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 112,
+   "component": "abstractions",
+   "mode": "on",
+   "component_param": true,
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 8.984,
+   "per_case_elapsed_s": {
+    "min": 0.12,
+    "median": 0.4075,
+    "max": 0.657,
+    "sum_runs": 8.834
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": {
+    "attempted": 18,
+    "truncated_flag": 17,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 17,
+     "exhausted": 1,
+     "inapplicable:domain_real": 6
+    },
+    "candidates": 6,
+    "effective": 0,
+    "used": 0,
+    "solves": 71630,
+    "units_tried_or_filtered": 34803,
+    "u_domain_rejected": 21773,
+    "pool_guided_yielded": 180,
+    "pool_naive_yielded": 34623,
+    "pairs_tried": null,
+    "pairs_pruned": null,
+    "solves_consumed": null,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": null,
+    "used_local_facts": null,
+    "used_facts_nonempty_records": 0
+   },
+   "synthesis": null,
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  },
+  "off": {
+   "target_tree": "/Users/pluto/math-dirsynth",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 113,
+   "component": "synthesis",
+   "mode": "off",
+   "component_param": {
+    "abstractions": false
+   },
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 3.526,
+   "per_case_elapsed_s": {
+    "min": 0.121,
+    "median": 0.137,
+    "max": 0.182,
+    "sum_runs": 3.365
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": {
+    "attempted": 0,
+    "truncated_flag": 0,
+    "reason_counts": {
+     "disabled": 24
+    },
+    "candidates": 0,
+    "effective": 0,
+    "used": 0,
+    "solves": 0,
+    "units_tried_or_filtered": 0,
+    "u_domain_rejected": 0,
+    "pool_guided_yielded": 0,
+    "pool_naive_yielded": 0,
+    "pairs_tried": null,
+    "pairs_pruned": null,
+    "solves_consumed": null,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": null,
+    "used_local_facts": null,
+    "used_facts_nonempty_records": 0
+   },
+   "synthesis": {
+    "attempted": 0,
+    "truncated_flag": 0,
+    "reason_counts": {
+     "disabled": 24
+    },
+    "candidates": 0,
+    "effective": 0,
+    "used": 0,
+    "solves": 0,
+    "units_tried_or_filtered": 0,
+    "u_domain_rejected": null,
+    "pool_guided_yielded": null,
+    "pool_naive_yielded": null,
+    "pairs_tried": 0,
+    "pairs_pruned": 0,
+    "solves_consumed": 0,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": 0,
+    "used_local_facts": 0,
+    "used_facts_nonempty_records": 0
+   },
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  },
+  "local": {
+   "target_tree": "/Users/pluto/math-dirsynth",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 113,
+   "component": "synthesis",
+   "mode": "local",
+   "component_param": {
+    "abstractions": true,
+    "synthesis": false
+   },
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 9.421,
+   "per_case_elapsed_s": {
+    "min": 0.125,
+    "median": 0.414,
+    "max": 0.68,
+    "sum_runs": 9.259
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": {
+    "attempted": 18,
+    "truncated_flag": 17,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 17,
+     "exhausted": 1,
+     "inapplicable:domain_real": 6
+    },
+    "candidates": 6,
+    "effective": 0,
+    "used": 0,
+    "solves": 71630,
+    "units_tried_or_filtered": 34803,
+    "u_domain_rejected": 21773,
+    "pool_guided_yielded": 180,
+    "pool_naive_yielded": 34623,
+    "pairs_tried": null,
+    "pairs_pruned": null,
+    "solves_consumed": null,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": null,
+    "used_local_facts": null,
+    "used_facts_nonempty_records": 0
+   },
+   "synthesis": {
+    "attempted": 0,
+    "truncated_flag": 0,
+    "reason_counts": {
+     "disabled": 24
+    },
+    "candidates": 0,
+    "effective": 0,
+    "used": 0,
+    "solves": 0,
+    "units_tried_or_filtered": 0,
+    "u_domain_rejected": null,
+    "pool_guided_yielded": null,
+    "pool_naive_yielded": null,
+    "pairs_tried": 0,
+    "pairs_pruned": 0,
+    "solves_consumed": 0,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": 0,
+    "used_local_facts": 0,
+    "used_facts_nonempty_records": 0
+   },
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  },
+  "ablation": {
+   "target_tree": "/Users/pluto/math-dirsynth",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 113,
+   "component": "synthesis",
+   "mode": "ablation",
+   "component_param": {
+    "abstractions": true,
+    "synthesis": true,
+    "abstraction_guidance": false
+   },
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 10.104,
+   "per_case_elapsed_s": {
+    "min": 0.117,
+    "median": 0.4475,
+    "max": 0.938,
+    "sum_runs": 9.933
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": {
+    "attempted": 18,
+    "truncated_flag": 18,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 17,
+     "exhausted": 1,
+     "inapplicable:domain_real": 6
+    },
+    "candidates": 0,
+    "effective": 0,
+    "used": 0,
+    "solves": 71965,
+    "units_tried_or_filtered": 53240,
+    "u_domain_rejected": 34314,
+    "pool_guided_yielded": 0,
+    "pool_naive_yielded": 53240,
+    "pairs_tried": null,
+    "pairs_pruned": null,
+    "solves_consumed": null,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": null,
+    "used_local_facts": null,
+    "used_facts_nonempty_records": 0
+   },
+   "synthesis": {
+    "attempted": 18,
+    "truncated_flag": 10,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 10,
+     "exhausted": 7,
+     "inapplicable:domain_real": 6,
+     "exhausted:no_candidate_pair": 1
+    },
+    "candidates": 5,
+    "effective": 0,
+    "used": 0,
+    "solves": 12724,
+    "units_tried_or_filtered": 875,
+    "u_domain_rejected": null,
+    "pool_guided_yielded": null,
+    "pool_naive_yielded": null,
+    "pairs_tried": 708,
+    "pairs_pruned": 165875,
+    "solves_consumed": 8116,
+    "lemma_failures": 10,
+    "verify_failures": 0,
+    "used_composite_facts": 0,
+    "used_local_facts": 0,
+    "used_facts_nonempty_records": 0
+   },
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  },
+  "on": {
+   "target_tree": "/Users/pluto/math-dirsynth",
+   "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+   "descent_combined_sha256_current_match": true,
+   "descent_py_count": 113,
+   "component": "synthesis",
+   "mode": "on",
+   "component_param": {
+    "abstractions": true,
+    "synthesis": true
+   },
+   "time_budget_s": 5.0,
+   "integer_budgets": {
+    "node_budget": null,
+    "witness_budget": null,
+    "exists_budget": null,
+    "quantifier_budget": null
+   },
+   "n": 24,
+   "status_counts": {
+    "UNKNOWN": 24
+   },
+   "by_key_verdict": {
+    "PROVED": {
+     "n_key": 16,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 16
+    },
+    "DISPROVED": {
+     "n_key": 8,
+     "correct_conclusive": 0,
+     "wrong_conclusive": 0,
+     "inconclusive_unknown": 8
+    }
+   },
+   "certificates_present": 0,
+   "certificate_replay": {
+    "eligible": 0,
+    "replayed": 0,
+    "passed": 0,
+    "note": "no formal certificate existed in any record; stats.candidates=0 and candidate_returned=False for all 24"
+   },
+   "total_elapsed_s_summary": 10.206,
+   "per_case_elapsed_s": {
+    "min": 0.119,
+    "median": 0.431,
+    "max": 1.059,
+    "sum_runs": 10.047
+   },
+   "subprocess": {
+    "exit_code_counts": {
+     "0": 24
+    },
+    "timed_out_counts": {
+     "False": 24
+    },
+    "stderr_nonempty_cases": 0
+   },
+   "abstractions": {
+    "attempted": 18,
+    "truncated_flag": 18,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 17,
+     "exhausted": 1,
+     "inapplicable:domain_real": 6
+    },
+    "candidates": 9,
+    "effective": 0,
+    "used": 0,
+    "solves": 71965,
+    "units_tried_or_filtered": 41495,
+    "u_domain_rejected": 26954,
+    "pool_guided_yielded": 360,
+    "pool_naive_yielded": 41135,
+    "pairs_tried": null,
+    "pairs_pruned": null,
+    "solves_consumed": null,
+    "lemma_failures": 0,
+    "verify_failures": 0,
+    "used_composite_facts": null,
+    "used_local_facts": null,
+    "used_facts_nonempty_records": 0
+   },
+   "synthesis": {
+    "attempted": 18,
+    "truncated_flag": 10,
+    "reason_counts": {
+     "truncated:max_solves_or_deadline": 10,
+     "exhausted": 7,
+     "inapplicable:domain_real": 6,
+     "exhausted:no_candidate_pair": 1
+    },
+    "candidates": 5,
+    "effective": 0,
+    "used": 0,
+    "solves": 12724,
+    "units_tried_or_filtered": 895,
+    "u_domain_rejected": null,
+    "pool_guided_yielded": null,
+    "pool_naive_yielded": null,
+    "pairs_tried": 604,
+    "pairs_pruned": 165786,
+    "solves_consumed": 8116,
+    "lemma_failures": 10,
+    "verify_failures": 0,
+    "used_composite_facts": 0,
+    "used_local_facts": 0,
+    "used_facts_nonempty_records": 0
+   },
+   "baseline_routes": {
+    "refute_reason_counts": {
+     "inapplicable:shape": 24
+    },
+    "qrep_reason_counts": {
+     "disabled": 24
+    }
+   }
+  }
+ },
+ "formal_certificate_categories": {
+  "atomic_direct": 0,
+  "multiple_univariate_facts": 0,
+  "single_composite_fact": 0,
+  "multiple_distinct_composite_facts": 0,
+  "note": "all zero because no formal certificate exists; no synthesized universal lemma is used with nonzero coefficient in any formal certificate"
+ },
+ "comparisons": {
+  "gain_cases_any_group_over_any_other": 0,
+  "loss_cases": 0,
+  "wrong_conclusive_cases_any_group": 0,
+  "discordant_status_pairs_on_vs_local": 0,
+  "discordant_status_pairs_on_vs_previous": 0,
+  "discordant_status_pairs_on_vs_default": 0,
+  "conclusion": "no solved-case gain for any control; multi-fact innovation criteria not met (no certificate, no used facts, no replay/serial/rename trigger)"
+ },
+ "multi_fact_innovation_criteria": {
+  "first_generation_unsolved": true,
+  "single_lemma_only_unsolved": true,
+  "two_non_synonym_facts_nonzero_in_same_formal_certificate": false,
+  "baseline_kernel_replay_passed": false,
+  "serial_rerun_twice_and_variable_rename_passed": false,
+  "status": "NOT_ESTABLISHED"
+ },
+ "diagnosis_first_round_all_unknown": {
+  "entry_mismatch": "refuted: 144/144 subprocess exit 0, timed_out=False, empty stderr; all imports inside target tree; switches reflected in records (disabled/guidance); synthetic generic trivial goal proved under all six parameter mappings and baseline qcheck.verify(qrep=False)=True (diagnostic, not scored)",
+  "five_second_wall_deadline_truncation": "refuted as binding cause: max per-case elapsed 1.059s across all groups; truncated records sit at internal linear-solve caps (abstractions solves=4000/4000; synthesis solves_consumed=800 per-call cap)",
+  "candidate_domain_inapplicable": "confirmed for the 6 real-domain cases: abstractions/synthesis reason inapplicable:domain_real, never attempted; 18 discrete-domain cases attempted",
+  "internal_solve_cap_truncation": "confirmed: guided abstractions truncated 17/18 attempted (previous/local), 18/18 truncated-flag in on/ablation; synthesis truncated 10/18 attempted",
+  "needs_more_than_two_distinct_facts": "unresolved: no certificate and no cap-raised normal-entry probe was run (retry instruction: do not repeat formal measurement); cannot distinguish >2 facts from filtered-pool/cap/expressiveness limits",
+  "expressiveness_or_filter_limits_observed": "synthesis filtered pool totals only 875-895 units across 18 attempted cases; pairs_pruned totals ~165.8k; top-support filter and D>4 top-coverage pruning are coded restrictions (qsynthesis.py); u_domain_rejected totals 21.8k-34.3k in abstraction groups",
+  "false_goal_refutation_route": "inapplicable:shape for all 24 in all groups (refute route never attempted), so DISPROVED-truth cases had no applicable counterexample route in this entry shape"
+ },
+ "probe_logs_temp_dir": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/f-second-probe",
+ "remaining_uncertainty": [
+  "whether raising the shared 4000-solve cap (not exposed by the normal prove entry) would change any outcome is untested",
+  "whether some true cases require more than two distinct auxiliary facts, an extra square decomposition, or mixed facts cannot be decided from UNKNOWN records alone",
+  "units_total field is 0 in all abstraction records (never populated in qsearch stats template); units_tried/units_yielded counters were used instead - does not affect statuses"
+ ]
+}

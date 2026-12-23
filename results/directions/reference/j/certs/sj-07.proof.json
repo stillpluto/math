@@ -1,0 +1,32 @@
+{
+  "goal": "5*x^2-6*x*y+5*y^2-16*x+16*y+18>=0",
+  "given": [],
+  "domain": "real",
+  "proof": {
+    "rule": "sos",
+    "squares": [
+      {
+        "poly": {
+          "": "1",
+          "y": "4/9",
+          "x": "-4/9"
+        },
+        "weight": "18"
+      },
+      {
+        "poly": {
+          "y": "1",
+          "x": "5/13"
+        },
+        "weight": "13/9"
+      },
+      {
+        "poly": {
+          "x": "1"
+        },
+        "weight": "16/13"
+      }
+    ],
+    "multiplier": null
+  }
+}

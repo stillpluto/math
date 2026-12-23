@@ -1,0 +1,28 @@
+{
+  "goal": "a^3+c^3>=2*b^3",
+  "given": [
+    "b>=0",
+    "a+c=2*b"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "eliminate",
+    "var": "a",
+    "expr": {
+      "c": "-1",
+      "b": "2"
+    },
+    "child": {
+      "rule": "circuit",
+      "circuits": [
+        {
+          "a": "c",
+          "b": "b",
+          "m": "b",
+          "amount": "6"
+        }
+      ],
+      "multiplier": null
+    }
+  }
+}

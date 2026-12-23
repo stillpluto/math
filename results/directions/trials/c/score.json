@@ -1,0 +1,4251 @@
+{
+ "assignment": 6,
+ "branch": "pluto/test/dirjudge",
+ "cases": [
+  {
+   "case_id": "sc-01",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "区间密度",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.019292332988698035,
+     "status": "UNKNOWN",
+     "wall_s": 0.072
+    },
+    "default": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.02354854199802503,
+     "status": "UNKNOWN",
+     "wall_s": 0.093
+    },
+    "off": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.02260870800819248,
+     "status": "UNKNOWN",
+     "wall_s": 0.071
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.01899716700427234,
+     "status": "UNKNOWN",
+     "wall_s": 0.068
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 7,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "b",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "no_candidate_all_quick_rejected_at_root"
+  },
+  {
+   "case_id": "sc-02",
+   "cert_modes": [
+    "default",
+    "off",
+    "ablation",
+    "on"
+   ],
+   "cert_sha256_unique_if_proved": "7fb59ac2fedc1303e715871faa5f552d0b6a888f2b22eb43472c9c53ad96509f",
+   "domain": "natural",
+   "independent_verify_qrep_false": {
+    "ablation": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "default": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "off": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "on": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    }
+   },
+   "key_family": "域边界零点",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 1,
+     "nodes": 4,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.00868783297482878,
+     "status": "PROVED",
+     "wall_s": 0.06
+    },
+    "default": {
+     "candidates": 1,
+     "nodes": 4,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.006911167001817375,
+     "status": "PROVED",
+     "wall_s": 0.068
+    },
+    "off": {
+     "candidates": 1,
+     "nodes": 4,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.009070625004824251,
+     "status": "PROVED",
+     "wall_s": 0.056
+    },
+    "on": {
+     "candidates": 1,
+     "nodes": 4,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.008439875033218414,
+     "status": "PROVED",
+     "wall_s": 0.054
+    }
+   },
+   "on_splits": {
+    "attempts": 0,
+    "branch_trials": 0,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [],
+    "records_residual_values": []
+   },
+   "statuses": {
+    "ablation": "PROVED",
+    "default": "PROVED",
+    "off": "PROVED",
+    "on": "PROVED"
+   },
+   "unknown_primary_class_on_mode": null
+  },
+  {
+   "case_id": "sc-03",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "integer",
+   "independent_verify_qrep_false": {},
+   "key_family": "短区间模排除",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 42,
+     "nodes": 3,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 42,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.0128901670104824,
+     "status": "UNKNOWN",
+     "wall_s": 0.059
+    },
+    "default": {
+     "candidates": 14,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 14,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.011291250004433095,
+     "status": "UNKNOWN",
+     "wall_s": 0.072
+    },
+    "off": {
+     "candidates": 14,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 14,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.009296375035773963,
+     "status": "UNKNOWN",
+     "wall_s": 0.055
+    },
+    "on": {
+     "candidates": 42,
+     "nodes": 3,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 42,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.013329875015188009,
+     "status": "UNKNOWN",
+     "wall_s": 0.059
+    }
+   },
+   "on_splits": {
+    "attempts": 1,
+    "branch_trials": 2,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  },
+  {
+   "case_id": "sc-04",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "平方区间模见证",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 9,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.029510792053770274,
+     "status": "UNKNOWN",
+     "wall_s": 0.076
+    },
+    "default": {
+     "candidates": 12,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 12,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.013074208982288837,
+     "status": "UNKNOWN",
+     "wall_s": 0.075
+    },
+    "off": {
+     "candidates": 12,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 12,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.009617541974876076,
+     "status": "UNKNOWN",
+     "wall_s": 0.055
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 9,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.030660750053357333,
+     "status": "UNKNOWN",
+     "wall_s": 0.077
+    }
+   },
+   "on_splits": {
+    "attempts": 4,
+    "branch_trials": 8,
+    "chosen": [],
+    "failures": 6,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-1/3*a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     },
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "no_candidate_all_quick_rejected_at_root"
+  },
+  {
+   "case_id": "sc-05",
+   "cert_modes": [
+    "default",
+    "off",
+    "ablation",
+    "on"
+   ],
+   "cert_sha256_unique_if_proved": "dc50c5077d00a0472da80756e5966740972a8295cfae16f91fcac2b0ffc09109",
+   "domain": "real",
+   "independent_verify_qrep_false": {
+    "ablation": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "default": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "off": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "on": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    }
+   },
+   "key_family": "平方夹逼",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 2,
+     "nodes": 8,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 1,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.00938300002599135,
+     "status": "PROVED",
+     "wall_s": 0.054
+    },
+    "default": {
+     "candidates": 2,
+     "nodes": 8,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 1,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.007821291976142675,
+     "status": "PROVED",
+     "wall_s": 0.069
+    },
+    "off": {
+     "candidates": 2,
+     "nodes": 8,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 1,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.008900917018763721,
+     "status": "PROVED",
+     "wall_s": 0.055
+    },
+    "on": {
+     "candidates": 2,
+     "nodes": 8,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 1,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.008797125017736107,
+     "status": "PROVED",
+     "wall_s": 0.06
+    }
+   },
+   "on_splits": {
+    "attempts": 0,
+    "branch_trials": 0,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [],
+    "records_residual_values": []
+   },
+   "statuses": {
+    "ablation": "PROVED",
+    "default": "PROVED",
+    "off": "PROVED",
+    "on": "PROVED"
+   },
+   "unknown_primary_class_on_mode": null
+  },
+  {
+   "case_id": "sc-06",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "变量整除因子",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 295,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.20740508299786597,
+     "status": "UNKNOWN",
+     "wall_s": 0.253
+    },
+    "default": {
+     "candidates": 20,
+     "nodes": 70,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.06315387500217184,
+     "status": "UNKNOWN",
+     "wall_s": 0.125
+    },
+    "off": {
+     "candidates": 20,
+     "nodes": 70,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.05850608297623694,
+     "status": "UNKNOWN",
+     "wall_s": 0.103
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 295,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.2103309590020217,
+     "status": "UNKNOWN",
+     "wall_s": 0.257
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 5,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-1/2*a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "1+1/7*a-1/7*b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  },
+  {
+   "case_id": "sc-07",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "乘法序区间",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 5,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.01649425004143268,
+     "status": "UNKNOWN",
+     "wall_s": 0.062
+    },
+    "default": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.017110167013015598,
+     "status": "UNKNOWN",
+     "wall_s": 0.079
+    },
+    "off": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.017107332998421043,
+     "status": "UNKNOWN",
+     "wall_s": 0.063
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 5,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.01550891698570922,
+     "status": "UNKNOWN",
+     "wall_s": 0.063
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 4,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "no_candidate_all_quick_rejected_at_root"
+  },
+  {
+   "case_id": "sc-08",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "integer",
+   "independent_verify_qrep_false": {},
+   "key_family": "联立同余",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 391,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.2812832919880748,
+     "status": "UNKNOWN",
+     "wall_s": 0.328
+    },
+    "default": {
+     "candidates": 20,
+     "nodes": 88,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.0812127499957569,
+     "status": "UNKNOWN",
+     "wall_s": 0.144
+    },
+    "off": {
+     "candidates": 20,
+     "nodes": 88,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.08631245797732845,
+     "status": "UNKNOWN",
+     "wall_s": 0.132
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 391,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.280592916009482,
+     "status": "UNKNOWN",
+     "wall_s": 0.328
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 4,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1+1/7*a-1/7*b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "b",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-09",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "平方和分解",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 73,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 51,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.4343638750142418,
+     "status": "UNKNOWN",
+     "wall_s": 0.481
+    },
+    "default": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.042008374992292374,
+     "status": "UNKNOWN",
+     "wall_s": 0.104
+    },
+    "off": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.038321208965498954,
+     "status": "UNKNOWN",
+     "wall_s": 0.085
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 73,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 51,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.43775887502124533,
+     "status": "UNKNOWN",
+     "wall_s": 0.484
+    }
+   },
+   "on_splits": {
+    "attempts": 2,
+    "branch_trials": 5,
+    "chosen": [],
+    "failures": 3,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-10",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "平方序排除",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.01694366696756333,
+     "status": "UNKNOWN",
+     "wall_s": 0.063
+    },
+    "default": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.018445708032231778,
+     "status": "UNKNOWN",
+     "wall_s": 0.081
+    },
+    "off": {
+     "candidates": 20,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 20,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.018294457986485213,
+     "status": "UNKNOWN",
+     "wall_s": 0.064
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=2",
+     "stats_time_s": 0.016384457994718105,
+     "status": "UNKNOWN",
+     "wall_s": 0.061
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 7,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "b",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  },
+  {
+   "case_id": "sc-11",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "区间同奇偶点",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 299,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.24601729202549905,
+     "status": "UNKNOWN",
+     "wall_s": 0.292
+    },
+    "default": {
+     "candidates": 32,
+     "nodes": 104,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.10941070900298655,
+     "status": "UNKNOWN",
+     "wall_s": 0.172
+    },
+    "off": {
+     "candidates": 32,
+     "nodes": 104,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.1019837079802528,
+     "status": "UNKNOWN",
+     "wall_s": 0.148
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 299,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.24423158401623368,
+     "status": "UNKNOWN",
+     "wall_s": 0.29
+    }
+   },
+   "on_splits": {
+    "attempts": 2,
+    "branch_trials": 3,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1+1/7*a-1/7*b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a-c",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-12",
+   "cert_modes": [
+    "default",
+    "off"
+   ],
+   "cert_sha256_unique_if_proved": "da7f76f97f0feb1883a6bf1cb818402586711d5cfcc118f074baa0f26c633a74",
+   "domain": "natural",
+   "independent_verify_qrep_false": {
+    "default": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "off": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    }
+   },
+   "key_family": "和积约束",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 269,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.0752053750329651,
+     "status": "UNKNOWN",
+     "wall_s": 0.122
+    },
+    "default": {
+     "candidates": 42,
+     "nodes": 123,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.015154832974076271,
+     "status": "PROVED",
+     "wall_s": 0.075
+    },
+    "off": {
+     "candidates": 42,
+     "nodes": 123,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.016162291984073818,
+     "status": "PROVED",
+     "wall_s": 0.062
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 269,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.06398191599873826,
+     "status": "UNKNOWN",
+     "wall_s": 0.11
+    }
+   },
+   "on_splits": {
+    "attempts": 4,
+    "branch_trials": 11,
+    "chosen": [],
+    "failures": 5,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-1/4*n",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "1-1/2*n",
+      "residual": 0,
+      "source": "goal_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "n",
+      "residual": 0,
+      "source": "param"
+     },
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-1/4*n",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "PROVED",
+    "off": "PROVED",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-13",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "避开给定点",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.017048166948370636,
+     "status": "UNKNOWN",
+     "wall_s": 0.067
+    },
+    "default": {
+     "candidates": 30,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 30,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.07254633400589228,
+     "status": "UNKNOWN",
+     "wall_s": 0.133
+    },
+    "off": {
+     "candidates": 30,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 30,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.0716712920111604,
+     "status": "UNKNOWN",
+     "wall_s": 0.118
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 96,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=3",
+     "stats_time_s": 0.016326958022546023,
+     "status": "UNKNOWN",
+     "wall_s": 0.062
+    }
+   },
+   "on_splits": {
+    "attempts": 2,
+    "branch_trials": 7,
+    "chosen": [],
+    "failures": 1,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "b-c",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "no_candidate_all_quick_rejected_at_root"
+  },
+  {
+   "case_id": "sc-14",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "短区间整除排除",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 99,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 55,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.4866317499545403,
+     "status": "UNKNOWN",
+     "wall_s": 0.534
+    },
+    "default": {
+     "candidates": 13,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 13,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.011443542025517672,
+     "status": "UNKNOWN",
+     "wall_s": 0.071
+    },
+    "off": {
+     "candidates": 13,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 13,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.007994291954673827,
+     "status": "UNKNOWN",
+     "wall_s": 0.054
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 99,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 55,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.48648912500357255,
+     "status": "UNKNOWN",
+     "wall_s": 0.533
+    }
+   },
+   "on_splits": {
+    "attempts": 2,
+    "branch_trials": 5,
+    "chosen": [],
+    "failures": 3,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  },
+  {
+   "case_id": "sc-15",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "双间隔联立",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 562,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 2,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.10285979101900011,
+     "status": "UNKNOWN",
+     "wall_s": 0.149
+    },
+    "default": {
+     "candidates": 45,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.8137125420034863,
+     "status": "UNKNOWN",
+     "wall_s": 0.873
+    },
+    "off": {
+     "candidates": 45,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.7992167089832947,
+     "status": "UNKNOWN",
+     "wall_s": 0.845
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 562,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 2,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.10254933300893754,
+     "status": "UNKNOWN",
+     "wall_s": 0.149
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 6,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "c-d",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-16",
+   "cert_modes": [
+    "default",
+    "off",
+    "ablation",
+    "on"
+   ],
+   "cert_sha256_unique_if_proved": "73f2a098bde522e1293f94ee81c2afa20b4bb8ad5f7c09c83366115c4f974829",
+   "domain": "integer",
+   "independent_verify_qrep_false": {
+    "ablation": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "default": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "off": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    },
+    "on": {
+     "dircases_kernel": true,
+     "math_original_kernel": true
+    }
+   },
+   "key_family": "乘积单峰增点",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 15,
+     "nodes": 53,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.049198459018953145,
+     "status": "PROVED",
+     "wall_s": 0.096
+    },
+    "default": {
+     "candidates": 15,
+     "nodes": 53,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.04956933297216892,
+     "status": "PROVED",
+     "wall_s": 0.11
+    },
+    "off": {
+     "candidates": 15,
+     "nodes": 53,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.0491663750144653,
+     "status": "PROVED",
+     "wall_s": 0.094
+    },
+    "on": {
+     "candidates": 15,
+     "nodes": 53,
+     "reason": "proved",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "not_started",
+     "stats_time_s": 0.04933545796666294,
+     "status": "PROVED",
+     "wall_s": 0.095
+    }
+   },
+   "on_splits": {
+    "attempts": 0,
+    "branch_trials": 0,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [],
+    "records_residual_values": []
+   },
+   "statuses": {
+    "ablation": "PROVED",
+    "default": "PROVED",
+    "off": "PROVED",
+    "on": "PROVED"
+   },
+   "unknown_primary_class_on_mode": null
+  },
+  {
+   "case_id": "sc-17",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "positive",
+   "independent_verify_qrep_false": {},
+   "key_family": "分层商见证",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 7,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.1753378749708645,
+     "status": "UNKNOWN",
+     "wall_s": 0.221
+    },
+    "default": {
+     "candidates": 96,
+     "nodes": 7,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 79,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.16997937503037974,
+     "status": "UNKNOWN",
+     "wall_s": 0.231
+    },
+    "off": {
+     "candidates": 96,
+     "nodes": 7,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 79,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.16376395802944899,
+     "status": "UNKNOWN",
+     "wall_s": 0.209
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 7,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "not_found",
+     "stats_time_s": 0.18969637504778802,
+     "status": "UNKNOWN",
+     "wall_s": 0.238
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 5,
+    "chosen": [],
+    "failures": 3,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "1+1/9*a",
+      "residual": 0,
+      "source": "goal_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "direction_trial_budget_and_fallback_starvation"
+  },
+  {
+   "case_id": "sc-18",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "real",
+   "independent_verify_qrep_false": {},
+   "key_family": "端点和排除",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 478,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.08643208298599347,
+     "status": "UNKNOWN",
+     "wall_s": 0.132
+    },
+    "default": {
+     "candidates": 53,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.6991346250288188,
+     "status": "UNKNOWN",
+     "wall_s": 0.761
+    },
+    "off": {
+     "candidates": 53,
+     "nodes": 258,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.6878888330538757,
+     "status": "UNKNOWN",
+     "wall_s": 0.733
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 478,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 1,
+      "quick_reject": 0,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:params=4",
+     "stats_time_s": 0.0857482910505496,
+     "status": "UNKNOWN",
+     "wall_s": 0.134
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 6,
+    "chosen": [],
+    "failures": 0,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a-b",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "c-d",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  },
+  {
+   "case_id": "sc-19",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "integer",
+   "independent_verify_qrep_false": {},
+   "key_family": "奇偶调整",
+   "key_truth": true,
+   "modes": {
+    "ablation": {
+     "candidates": 36,
+     "nodes": 3,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 36,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.012836000008974224,
+     "status": "UNKNOWN",
+     "wall_s": 0.06
+    },
+    "default": {
+     "candidates": 12,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 12,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.011324457998853177,
+     "status": "UNKNOWN",
+     "wall_s": 0.073
+    },
+    "off": {
+     "candidates": 12,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 12,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.009135166998021305,
+     "status": "UNKNOWN",
+     "wall_s": 0.054
+    },
+    "on": {
+     "candidates": 36,
+     "nodes": 3,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 36,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.013878375000786036,
+     "status": "UNKNOWN",
+     "wall_s": 0.063
+    }
+   },
+   "on_splits": {
+    "attempts": 1,
+    "branch_trials": 2,
+    "chosen": [],
+    "failures": 2,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "a",
+      "residual": 0,
+      "source": "gamma_atom"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "no_candidate_all_quick_rejected_at_root"
+  },
+  {
+   "case_id": "sc-20",
+   "cert_modes": [],
+   "cert_sha256_unique_if_proved": null,
+   "domain": "natural",
+   "independent_verify_qrep_false": {},
+   "key_family": "方区间候选排除",
+   "key_truth": false,
+   "modes": {
+    "ablation": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.021167458966374397,
+     "status": "UNKNOWN",
+     "wall_s": 0.068
+    },
+    "default": {
+     "candidates": 13,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 13,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.008528499980457127,
+     "status": "UNKNOWN",
+     "wall_s": 0.07
+    },
+    "off": {
+     "candidates": 13,
+     "nodes": 1,
+     "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 13,
+      "witness_budget": 0
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.008191708999220282,
+     "status": "UNKNOWN",
+     "wall_s": 0.054
+    },
+    "on": {
+     "candidates": 96,
+     "nodes": 8,
+     "reason": "witness_budget",
+     "reasons": {
+      "degree_reject": 0,
+      "exists_budget": 0,
+      "node_budget": 0,
+      "quantifier_budget": 0,
+      "quick_reject": 84,
+      "witness_budget": 1
+     },
+     "refute_reason": "inapplicable:shape",
+     "stats_time_s": 0.021533292019739747,
+     "status": "UNKNOWN",
+     "wall_s": 0.087
+    }
+   },
+   "on_splits": {
+    "attempts": 3,
+    "branch_trials": 7,
+    "chosen": [],
+    "failures": 4,
+    "final": [],
+    "records": [
+     {
+      "guidance": true,
+      "layer": 0,
+      "poly": "1-1/2*a",
+      "residual": 0,
+      "source": "gamma_atom"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     },
+     {
+      "guidance": true,
+      "layer": 1,
+      "poly": "a",
+      "residual": 0,
+      "source": "param"
+     }
+    ],
+    "records_residual_values": [
+     0
+    ]
+   },
+   "statuses": {
+    "ablation": "UNKNOWN",
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "unknown_primary_class_on_mode": "counterexample_no_corresponding_rule"
+  }
+ ],
+ "diagnostics_NOT_formal": {
+  "expanded_budget_on": [
+   {
+    "candidates": 307,
+    "case_id": "sc-12",
+    "cert_sha256": "496602b028a68c2e3bf4cfa6e2f0a1731c2664c8789cb53502c021012c5b0d4d",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-expanded-on-sc-12",
+     "mode": "on",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-expanded-on-sc-12",
+    "mode": "on",
+    "nodes": 817,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 2,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 9,
+     "assumption": 6,
+     "atom": 10,
+     "cut": 2,
+     "exists_intro": 6,
+     "or_elim": 2,
+     "order_cover": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 9,
+     "branch_trials": 24,
+     "candidates_tried": 9,
+     "chosen": [
+      {
+       "mode": "dichotomy",
+       "poly": "n",
+       "source": "param"
+      },
+      {
+       "mode": "dichotomy",
+       "poly": "1-1/4*n",
+       "source": "gamma_atom"
+      }
+     ],
+     "enabled": true,
+     "failures": 10,
+     "final": [
+      {
+       "mode": "dichotomy",
+       "poly": "1-1/4*n"
+      },
+      {
+       "mode": "dichotomy",
+       "poly": "n"
+      }
+     ],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      }
+     ]
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.0863027919549495,
+    "status": "proved",
+    "wall_s": 0.1193
+   },
+   {
+    "candidates": 329,
+    "case_id": "sc-01",
+    "job": {
+     "case_id": "sc-01",
+     "domain": "real",
+     "given": [
+      "0 < lo",
+      "lo < hi"
+     ],
+     "goal": "exists x: lo < x & x < hi & 2*x > lo + hi & x*x < hi*hi",
+     "label": "diag-expanded-on-sc-01",
+     "mode": "on",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-expanded-on-sc-01",
+    "mode": "on",
+    "nodes": 25,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 329,
+     "witness_budget": 0
+    },
+    "splits": {
+     "attempts": 8,
+     "branch_trials": 24,
+     "candidates_tried": 8,
+     "chosen": [],
+     "enabled": true,
+     "failures": 16,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "a",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "a-b",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "b",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "a-b",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "b",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "a-b",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "a",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "b",
+       "residual": 0,
+       "source": "param"
+      }
+     ]
+    },
+    "stats_reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "stats_time_s": 0.057009250042028725,
+    "status": "unknown",
+    "wall_s": 0.0892
+   },
+   {
+    "candidates": 36,
+    "case_id": "sc-19",
+    "job": {
+     "case_id": "sc-19",
+     "domain": "integer",
+     "given": [
+      "a >= 0"
+     ],
+     "goal": "exists x: a < x & x < a+7 & 3|x & 2|(x-a-1)",
+     "label": "diag-expanded-on-sc-19",
+     "mode": "on",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-expanded-on-sc-19",
+    "mode": "on",
+    "nodes": 3,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 36,
+     "witness_budget": 0
+    },
+    "splits": {
+     "attempts": 1,
+     "branch_trials": 2,
+     "candidates_tried": 1,
+     "chosen": [],
+     "enabled": true,
+     "failures": 2,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "a",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "stats_time_s": 0.012209166015964001,
+    "status": "unknown",
+    "wall_s": 0.0427
+   },
+   {
+    "candidates": 528,
+    "case_id": "sc-15",
+    "job": {
+     "case_id": "sc-15",
+     "domain": "real",
+     "given": [
+      "a < b",
+      "c < d",
+      "b <= c"
+     ],
+     "goal": "exists x y: a < x & x < b & c < y & y < d & x < y & x + y = b + c",
+     "label": "diag-expanded-on-sc-15",
+     "mode": "on",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-expanded-on-sc-15",
+    "mode": "on",
+    "nodes": 3107,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 12,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "splits": {
+     "attempts": 7,
+     "branch_trials": 24,
+     "candidates_tried": 7,
+     "chosen": [],
+     "enabled": true,
+     "failures": 12,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "a-b",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "a-b",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "c-d",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "b-c",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "a",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "c-d",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "b-c",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "stats_time_s": 1.3607200409751385,
+    "status": "unknown",
+    "wall_s": 1.3923
+   },
+   {
+    "candidates": 20,
+    "case_id": "sc-01",
+    "job": {
+     "case_id": "sc-01",
+     "domain": "real",
+     "given": [
+      "0 < lo",
+      "lo < hi"
+     ],
+     "goal": "exists x: lo < x & x < hi & 2*x > lo + hi & x*x < hi*hi",
+     "label": "diag-expanded-off-sc-01",
+     "mode": "off",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-expanded-off-sc-01",
+    "mode": "off",
+    "nodes": 1,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 20,
+     "witness_budget": 0
+    },
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+    "stats_time_s": 0.021419583004899323,
+    "status": "unknown",
+    "wall_s": 0.0559
+   }
+  ],
+  "given_condition_sc12": [
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4",
+      "n <= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-given-on-formal-n<=4",
+     "mode": "on",
+     "time_budget_s": 5.0
+    },
+    "label": "diag-given-on-formal-n<=4",
+    "mode": "on",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.0652517499984242,
+    "status": "unknown",
+    "wall_s": 0.1025
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 5"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-given-on-formal-n>=5",
+     "mode": "on",
+     "time_budget_s": 5.0
+    },
+    "label": "diag-given-on-formal-n>=5",
+    "mode": "on",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/5*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/5*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.06350487499730662,
+    "status": "unknown",
+    "wall_s": 0.0991
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "c3ce473ebf8b5b5f9a2cb8f46b048e110b2336898ad9e0d4f84a2e228bea1b99",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4",
+      "n <= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-given-off-n<=4",
+     "mode": "off",
+     "time_budget_s": 5.0
+    },
+    "label": "diag-given-off-n<=4",
+    "mode": "off",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.017303875007200986,
+    "status": "proved",
+    "wall_s": 0.0499
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "19ca13eb395a12a11618c45d948c6ae2e9f029ae900509273b77490c625dd6da",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 5"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-given-off-n>=5",
+     "mode": "off",
+     "time_budget_s": 5.0
+    },
+    "label": "diag-given-off-n>=5",
+    "mode": "off",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "atom": 5,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.014734791999217123,
+    "status": "proved",
+    "wall_s": 0.0457
+   },
+   {
+    "candidates": 240,
+    "case_id": "sc-12",
+    "cert_sha256": "0bd68869d019223176928a8ac43de729b10b938c4e6c94a8fc5fa22c6a4f548a",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4",
+      "n <= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "diag-given-on-expanded-n<=4",
+     "mode": "on",
+     "node_budget": 8192,
+     "time_budget_s": 5.0,
+     "witness_budget": 1536
+    },
+    "label": "diag-given-on-expanded-n<=4",
+    "mode": "on",
+    "nodes": 649,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 2,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 6,
+     "assumption": 4,
+     "atom": 8,
+     "cut": 2,
+     "exists_intro": 4,
+     "false_elim": 1,
+     "or_elim": 2,
+     "order_cover": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 8,
+     "branch_trials": 22,
+     "candidates_tried": 8,
+     "chosen": [
+      {
+       "mode": "dichotomy",
+       "poly": "n",
+       "source": "param"
+      },
+      {
+       "mode": "dichotomy",
+       "poly": "1-1/4*n",
+       "source": "gamma_atom"
+      }
+     ],
+     "enabled": true,
+     "failures": 9,
+     "final": [
+      {
+       "mode": "dichotomy",
+       "poly": "1-1/4*n"
+      },
+      {
+       "mode": "dichotomy",
+       "poly": "n"
+      }
+     ],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      }
+     ]
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.08964174997527152,
+    "status": "proved",
+    "wall_s": 0.1264
+   }
+  ],
+  "reading": "Expanded budget (node 8192, witness 1536) on sc-12 proves using 2 dichotomy order_cover leaves (nodes=817, candidates=307, branch_trials hits cap 24): at 16x witness budget the split path can close, but at formal budget trial cost starves it and the unsplit path. Expanded off on the interval-density representative is unchanged (nodes=1, candidates=20): finite pool exhaustion, not budget. Expanded on the mod-interval representative is unchanged (nodes=3, candidates=36). Expanded on the double-exists representative still UNKNOWN (nodes=3107, candidates=528, branch cap hit). Given-condition diagnostic: with either side of the first split boundary forced as given, off proves both sides at nodes=123/candidates=42 while on at formal budget still fails identically (269/96) - branch capability unsplit exists; split-trial overhead/fallback is the blocker. None of these diagnostics count as formal gains."
+ },
+ "differential_rerun_sc12": {
+  "budget": "time_budget=5.0s, default integer budgets (node 2048, witness 96), qrep=False, serial fresh subprocesses",
+  "case": "sc-12",
+  "cause": "off/default PROVED at nodes=123 candidates=42 with no splits; on/ablation UNKNOWN witness_budget at nodes=269 candidates=96, splits attempts=4 branch_trials=11 failures=5 chosen/final empty, records residual all 0. Splits are attempted at search step 4.5 after intros and before cuts, charging branch searches to the same global witness budget; exhaustion aborts the generator before the unsplit cut path that proves sc-12 can resume (fallback failure). Ablation identical on this case, so ranking is not the cause.",
+  "formal_repeats": [
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "c019a35f0f3bc4c46be7e093635d5e94d627d86e66047f7151b673ab3016cf21",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-default-rep1",
+     "mode": "default",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-default-rep1",
+    "mode": "default",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": null,
+    "stats_reason": "proved",
+    "stats_time_s": 0.014030124992132187,
+    "status": "proved",
+    "wall_s": 0.062
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "c019a35f0f3bc4c46be7e093635d5e94d627d86e66047f7151b673ab3016cf21",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-default-rep2",
+     "mode": "default",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-default-rep2",
+    "mode": "default",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": null,
+    "stats_reason": "proved",
+    "stats_time_s": 0.016282792028505355,
+    "status": "proved",
+    "wall_s": 0.0644
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "c019a35f0f3bc4c46be7e093635d5e94d627d86e66047f7151b673ab3016cf21",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-off-rep1",
+     "mode": "off",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-off-rep1",
+    "mode": "off",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.017408041981980205,
+    "status": "proved",
+    "wall_s": 0.05
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "c019a35f0f3bc4c46be7e093635d5e94d627d86e66047f7151b673ab3016cf21",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-off-rep2",
+     "mode": "off",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-off-rep2",
+    "mode": "off",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.014459916041232646,
+    "status": "proved",
+    "wall_s": 0.0448
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-ablation-rep1",
+     "mode": "ablation",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-ablation-rep1",
+    "mode": "ablation",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": false,
+     "records": [
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.0643539170268923,
+    "status": "unknown",
+    "wall_s": 0.0951
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-ablation-rep2",
+     "mode": "ablation",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-ablation-rep2",
+    "mode": "ablation",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": false,
+     "records": [
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.06474787497427315,
+    "status": "unknown",
+    "wall_s": 0.0953
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-on-rep1",
+     "mode": "on",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-on-rep1",
+    "mode": "on",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.07076475000940263,
+    "status": "unknown",
+    "wall_s": 0.1013
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "n >= 4"
+     ],
+     "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2",
+     "label": "formal-sc12-on-rep2",
+     "mode": "on",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-on-rep2",
+    "mode": "on",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*n",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "n",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*n",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.0642671249806881,
+    "status": "unknown",
+    "wall_s": 0.0954
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "9fea07bd556efbd35d0b25a40e1f695355637a7c8d835a43bae744eb671ce7df",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "v2 >= 4"
+     ],
+     "goal": "exists v0 v1: v0 + v1 = v2 & v0*v1 >= v2 & v0 >= 2 & v1 >= 2",
+     "label": "formal-sc12-default-renamed",
+     "mode": "default",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-default-renamed",
+    "mode": "default",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rename_map": {
+     "n": "v2",
+     "x": "v0",
+     "y": "v1"
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": null,
+    "stats_reason": "proved",
+    "stats_time_s": 0.014158290985506028,
+    "status": "proved",
+    "wall_s": 0.0607
+   },
+   {
+    "candidates": 42,
+    "case_id": "sc-12",
+    "cert_sha256": "9fea07bd556efbd35d0b25a40e1f695355637a7c8d835a43bae744eb671ce7df",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "v2 >= 4"
+     ],
+     "goal": "exists v0 v1: v0 + v1 = v2 & v0*v1 >= v2 & v0 >= 2 & v1 >= 2",
+     "label": "formal-sc12-off-renamed",
+     "mode": "off",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-off-renamed",
+    "mode": "off",
+    "nodes": 123,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 0,
+     "quick_reject": 0,
+     "witness_budget": 0
+    },
+    "rename_map": {
+     "n": "v2",
+     "x": "v0",
+     "y": "v1"
+    },
+    "rules": {
+     "and_intro": 3,
+     "assumption": 2,
+     "atom": 3,
+     "exists_intro": 2
+    },
+    "self_verify_qrep_false": true,
+    "splits": {
+     "attempts": 0,
+     "branch_trials": 0,
+     "candidates_tried": 0,
+     "chosen": [],
+     "enabled": false,
+     "failures": 0,
+     "final": [],
+     "guidance": true,
+     "records": []
+    },
+    "stats_reason": "proved",
+    "stats_time_s": 0.014793917012866586,
+    "status": "proved",
+    "wall_s": 0.0451
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "v2 >= 4"
+     ],
+     "goal": "exists v0 v1: v0 + v1 = v2 & v0*v1 >= v2 & v0 >= 2 & v1 >= 2",
+     "label": "formal-sc12-ablation-renamed",
+     "mode": "ablation",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-ablation-renamed",
+    "mode": "ablation",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "rename_map": {
+     "n": "v2",
+     "x": "v0",
+     "y": "v1"
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": false,
+     "records": [
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*c",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "1-1/2*c",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": false,
+       "layer": 1,
+       "poly": "c",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": false,
+       "layer": 0,
+       "poly": "1-1/4*c",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.06488474999787286,
+    "status": "unknown",
+    "wall_s": 0.0951
+   },
+   {
+    "candidates": 96,
+    "case_id": "sc-12",
+    "job": {
+     "case_id": "sc-12",
+     "domain": "natural",
+     "given": [
+      "v2 >= 4"
+     ],
+     "goal": "exists v0 v1: v0 + v1 = v2 & v0*v1 >= v2 & v0 >= 2 & v1 >= 2",
+     "label": "formal-sc12-on-renamed",
+     "mode": "on",
+     "time_budget_s": 5.0
+    },
+    "label": "formal-sc12-on-renamed",
+    "mode": "on",
+    "nodes": 269,
+    "reasons": {
+     "degree_reject": 0,
+     "exists_budget": 0,
+     "node_budget": 0,
+     "quantifier_budget": 1,
+     "quick_reject": 0,
+     "witness_budget": 1
+    },
+    "rename_map": {
+     "n": "v2",
+     "x": "v0",
+     "y": "v1"
+    },
+    "splits": {
+     "attempts": 4,
+     "branch_trials": 11,
+     "candidates_tried": 4,
+     "chosen": [],
+     "enabled": true,
+     "failures": 5,
+     "final": [],
+     "guidance": true,
+     "records": [
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*c",
+       "residual": 0,
+       "source": "gamma_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "1-1/2*c",
+       "residual": 0,
+       "source": "goal_atom"
+      },
+      {
+       "guidance": true,
+       "layer": 1,
+       "poly": "c",
+       "residual": 0,
+       "source": "param"
+      },
+      {
+       "guidance": true,
+       "layer": 0,
+       "poly": "1-1/4*c",
+       "residual": 0,
+       "source": "gamma_atom"
+      }
+     ]
+    },
+    "stats_reason": "witness_budget",
+    "stats_time_s": 0.0666839589830488,
+    "status": "unknown",
+    "wall_s": 0.0976
+   }
+  ],
+  "renaming": "generic identifier renaming (word-boundary map in order of first appearance); nodes/candidates/status identical per mode under renaming",
+  "reproducible": true
+ },
+ "frozen_counts": {
+  "ablation": {
+   "ablation": {
+    "PROVED": 3,
+    "UNKNOWN": 17
+   }
+  },
+  "default": {
+   "default": {
+    "PROVED": 4,
+    "UNKNOWN": 16
+   }
+  },
+  "off": {
+   "off": {
+    "PROVED": 4,
+    "UNKNOWN": 16
+   }
+  },
+  "on": {
+   "on": {
+    "PROVED": 3,
+    "UNKNOWN": 17
+   }
+  }
+ },
+ "frozen_totals": {
+  "ablation": {
+   "max_stats_time_s": 0.4866317499545403,
+   "max_wall_s": 0.534,
+   "sum_candidates": 1536,
+   "sum_nodes": 2590,
+   "timed_out_count": 0,
+   "total_elapsed_s": 3.491
+  },
+  "default": {
+   "max_stats_time_s": 0.8137125420034863,
+   "max_wall_s": 0.873,
+   "sum_candidates": 576,
+   "sum_nodes": 990,
+   "timed_out_count": 0,
+   "total_elapsed_s": 3.786
+  },
+  "off": {
+   "max_stats_time_s": 0.7992167089832947,
+   "max_wall_s": 0.845,
+   "sum_candidates": 576,
+   "sum_nodes": 990,
+   "timed_out_count": 0,
+   "total_elapsed_s": 3.402
+  },
+  "on": {
+   "max_stats_time_s": 0.48648912500357255,
+   "max_wall_s": 0.533,
+   "sum_candidates": 1536,
+   "sum_nodes": 2590,
+   "timed_out_count": 0,
+   "total_elapsed_s": 3.511
+  }
+ },
+ "hashes": {
+  "bench_sha256": {
+   "actual": "4df43267bb43299b76e7d5ebd5e67f56c2c8cdd064230220a75013749a5dc19c",
+   "expected": "4df43267bb43299b76e7d5ebd5e67f56c2c8cdd064230220a75013749a5dc19c"
+  },
+  "key_sha256": {
+   "actual": "197fbb6030979504b08caf82280062a5e5a826faf85611121941af70b17bc281",
+   "expected": "197fbb6030979504b08caf82280062a5e5a826faf85611121941af70b17bc281"
+  },
+  "review_report_present": true,
+  "summary_sha256": {
+   "ablation": {
+    "actual": "b6289a447cab7fa90d0d7840324e01d17fa06a41b2aa5246421a937c95114099",
+    "expected": "b6289a447cab7fa90d0d7840324e01d17fa06a41b2aa5246421a937c95114099",
+    "match": true
+   },
+   "default": {
+    "actual": "d424d5573224c556e1162d7263d4b6a02fd9bea252380c5bb7dd740902328944",
+    "expected": "d424d5573224c556e1162d7263d4b6a02fd9bea252380c5bb7dd740902328944",
+    "match": true
+   },
+   "off": {
+    "actual": "e46623711d0533b9d2894dce518e3598c2da76dede89a2fba5e663adefa63d8f",
+    "expected": "e46623711d0533b9d2894dce518e3598c2da76dede89a2fba5e663adefa63d8f",
+    "match": true
+   },
+   "on": {
+    "actual": "690e5763405b53cbc9c5fe4651c823ac66fb7b7d19b9cbabc9c3aabc4b676dcf",
+    "expected": "690e5763405b53cbc9c5fe4651c823ac66fb7b7d19b9cbabc9c3aabc4b676dcf",
+    "match": true
+   }
+  }
+ },
+ "independent_verify": {
+  "any_cut_or_order_cover_in_formal_certs": false,
+  "bench_goal_given_domain_match_all": true,
+  "cert_files_replayed": 14,
+  "cert_sha_matches_summary_all": true,
+  "dircases_kernel_all_pass_qrep_false": true,
+  "math_original_kernel_all_pass_qrep_false": true,
+  "misjudged_proved_or_disproved": 0,
+  "proved_cases_key_truth_all_true": true,
+  "unique_cert_sha256": [
+   "73f2a098bde522e1293f94ee81c2afa20b4bb8ad5f7c09c83366115c4f974829",
+   "7fb59ac2fedc1303e715871faa5f552d0b6a888f2b22eb43472c9c53ad96509f",
+   "da7f76f97f0feb1883a6bf1cb818402586711d5cfcc118f074baa0f26c633a74",
+   "dc50c5077d00a0472da80756e5966740972a8295cfae16f91fcac2b0ffc09109"
+  ],
+  "wrong_key_evidence": "none found: every PROVED case has key_truth=true and passes both kernels on the exact bench goal/given/domain; no DISPROVED was claimed; read-only review report independently exact-checked key witnesses/counterexamples with 0 blockers (secondary evidence). UNKNOWN cases make no truth claim."
+ },
+ "input_counts": {
+  "domains": {
+   "integer": 4,
+   "natural": 3,
+   "positive": 6,
+   "real": 7
+  },
+  "key_truth": {
+   "False": 6,
+   "True": 14
+  },
+  "n": 20
+ },
+ "note_blindness": "C input/key hashes were frozen before development, but this scoring exposed the key; C must NOT be labelled blind again.",
+ "overhead": {
+  "note": "wall time stays far below the 5s budget in frozen runs (max stats time <0.82s); the binding constraint that changes is the shared witness/count budget and pool exhaustion, not wall timeout. No timed_out in any group.",
+  "off_reason_witness_budget_cases": 2,
+  "on_reason_witness_budget_cases": 15,
+  "on_vs_off_sum_candidates": [
+   576,
+   1536
+  ],
+  "on_vs_off_sum_nodes": [
+   990,
+   2590
+  ]
+ },
+ "reproduction": {
+  "commands": [
+   "python3 -B /private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_verify.py /Users/pluto/math",
+   "python3 -B /private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_verify.py /Users/pluto/math-dircases",
+   "python3 -B /private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_driver.py",
+   "python3 -B /private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_given_diag.py"
+  ],
+  "rerun_probes": [
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_driver.py",
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/rerun_results.json",
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_given_diag.py",
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/given_diag_results.json"
+  ],
+  "verify_probes": [
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/probe_verify.py",
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/verify_math.json",
+   "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/scorec_probe/verify_dircases.json"
+  ]
+ },
+ "risks": [
+  "C can no longer be used as a blind set by anyone who saw the key during scoring; it remains a frozen-hash regression set only.",
+  "Renaming was applied to the single status-differing case; other cases share identical on/ablation records so renaming them could not create a guidance difference, but this was not separately re-run for all 20.",
+  "Formal runs show no wall timeout (max stats time <0.82s of 5s); raising budgets diagnostically shows node/candidate explosion potential (e.g. double-exists representative), so future budget changes need the same deadline discipline.",
+  "A future certificate that actually uses order_cover will not verify under the original /Users/pluto/math kernel (no order_cover leaf there); it needs the dircases kernel plus an independent audit of that leaf rule before being counted formal.",
+  "Expanded-budget and given-condition probes are diagnostics only and must not be cherry-picked into formal counts."
+ ],
+ "schema": "directions-c-independent-score/1",
+ "transitions": {
+  "ablation->on": {
+   "gained": [],
+   "lost": [],
+   "unchanged_proved": [
+    "sc-02",
+    "sc-05",
+    "sc-16"
+   ],
+   "unchanged_unknown": [
+    "sc-01",
+    "sc-03",
+    "sc-04",
+    "sc-06",
+    "sc-07",
+    "sc-08",
+    "sc-09",
+    "sc-10",
+    "sc-11",
+    "sc-12",
+    "sc-13",
+    "sc-14",
+    "sc-15",
+    "sc-17",
+    "sc-18",
+    "sc-19",
+    "sc-20"
+   ]
+  },
+  "default->off": {
+   "gained": [],
+   "lost": [],
+   "unchanged_proved": [
+    "sc-02",
+    "sc-05",
+    "sc-12",
+    "sc-16"
+   ],
+   "unchanged_unknown": [
+    "sc-01",
+    "sc-03",
+    "sc-04",
+    "sc-06",
+    "sc-07",
+    "sc-08",
+    "sc-09",
+    "sc-10",
+    "sc-11",
+    "sc-13",
+    "sc-14",
+    "sc-15",
+    "sc-17",
+    "sc-18",
+    "sc-19",
+    "sc-20"
+   ]
+  },
+  "default->on": {
+   "gained": [],
+   "lost": [
+    "sc-12"
+   ],
+   "unchanged_proved": [
+    "sc-02",
+    "sc-05",
+    "sc-16"
+   ],
+   "unchanged_unknown": [
+    "sc-01",
+    "sc-03",
+    "sc-04",
+    "sc-06",
+    "sc-07",
+    "sc-08",
+    "sc-09",
+    "sc-10",
+    "sc-11",
+    "sc-13",
+    "sc-14",
+    "sc-15",
+    "sc-17",
+    "sc-18",
+    "sc-19",
+    "sc-20"
+   ]
+  },
+  "off->ablation": {
+   "gained": [],
+   "lost": [
+    "sc-12"
+   ],
+   "unchanged_proved": [
+    "sc-02",
+    "sc-05",
+    "sc-16"
+   ],
+   "unchanged_unknown": [
+    "sc-01",
+    "sc-03",
+    "sc-04",
+    "sc-06",
+    "sc-07",
+    "sc-08",
+    "sc-09",
+    "sc-10",
+    "sc-11",
+    "sc-13",
+    "sc-14",
+    "sc-15",
+    "sc-17",
+    "sc-18",
+    "sc-19",
+    "sc-20"
+   ]
+  },
+  "off->on": {
+   "gained": [],
+   "lost": [
+    "sc-12"
+   ],
+   "unchanged_proved": [
+    "sc-02",
+    "sc-05",
+    "sc-16"
+   ],
+   "unchanged_unknown": [
+    "sc-01",
+    "sc-03",
+    "sc-04",
+    "sc-06",
+    "sc-07",
+    "sc-08",
+    "sc-09",
+    "sc-10",
+    "sc-11",
+    "sc-13",
+    "sc-14",
+    "sc-15",
+    "sc-17",
+    "sc-18",
+    "sc-19",
+    "sc-20"
+   ]
+  }
+ },
+ "two_columns": {
+  "classification_guidance_selection_benefit_on_vs_ablation": {
+   "ablation_records_residual_counter": {
+    "0": 45
+   },
+   "ablation_records_total": 45,
+   "definition": "PROVED in on but UNKNOWN in ablation, all else identical except residual ranking",
+   "gained": [],
+   "lost": [],
+   "on_records_residual_counter": {
+    "0": 45
+   },
+   "on_records_total": 45,
+   "records_excluding_guidance_flag_identical": "20/20 (times differ only)",
+   "status_identical_cases": 20,
+   "verdict": "0 guidance benefit; residual ranking never changes the tried order because every recorded residual is 0"
+  },
+  "classification_usable_benefit_splits_enabled_vs_off": {
+   "definition": "PROVED in on or ablation but UNKNOWN in off (and, for a usable classification certificate, cert must actually contain a verified cut/order_cover leaf)",
+   "gained": [],
+   "lost_vs_off": [
+    "sc-12"
+   ],
+   "proved_certs_actually_using_classification": 0,
+   "splits_chosen_total_on": 0,
+   "splits_final_total_on": 0,
+   "verdict": "0 gain, 1 regression; no formal proved certificate uses a classification leaf"
+  },
+  "guided_unique_gain_strict": {
+   "cases": [],
+   "count": 0,
+   "criteria": "default UNKNOWN, ablation UNKNOWN, on PROVED after original-question re-verify, cert actually uses verified classification leaf, serial+rename reproducible; excludes added-rule-only, witness-pool-only, total-order-restatement-only, irrelevant-classification and pure-time differences. No case meets the first three conjuncts (on proved set is a strict subset of default/off proved set)."
+  }
+ },
+ "unknown_classification_on_mode": {
+  "counts": {
+   "counterexample_no_corresponding_rule": 6,
+   "direction_trial_budget_and_fallback_starvation": 6,
+   "no_candidate_all_quick_rejected_at_root": 5
+  },
+  "partition_rule": "primary label by generic stats rule in this order: (1) key_truth=false -> counterexample_no_corresponding_rule; (2) true and off nodes==1 with quick_reject==candidates -> no_candidate_all_quick_rejected_at_root; (3) true and on reason==witness_budget -> direction_trial_budget_and_fallback_starvation",
+  "per_case_primary": {
+   "sc-01": "no_candidate_all_quick_rejected_at_root",
+   "sc-02": null,
+   "sc-03": "counterexample_no_corresponding_rule",
+   "sc-04": "no_candidate_all_quick_rejected_at_root",
+   "sc-05": null,
+   "sc-06": "counterexample_no_corresponding_rule",
+   "sc-07": "no_candidate_all_quick_rejected_at_root",
+   "sc-08": "direction_trial_budget_and_fallback_starvation",
+   "sc-09": "direction_trial_budget_and_fallback_starvation",
+   "sc-10": "counterexample_no_corresponding_rule",
+   "sc-11": "direction_trial_budget_and_fallback_starvation",
+   "sc-12": "direction_trial_budget_and_fallback_starvation",
+   "sc-13": "no_candidate_all_quick_rejected_at_root",
+   "sc-14": "counterexample_no_corresponding_rule",
+   "sc-15": "direction_trial_budget_and_fallback_starvation",
+   "sc-16": null,
+   "sc-17": "direction_trial_budget_and_fallback_starvation",
+   "sc-18": "counterexample_no_corresponding_rule",
+   "sc-19": "no_candidate_all_quick_rejected_at_root",
+   "sc-20": "counterexample_no_corresponding_rule"
+  },
+  "secondary_attributes_all_on_unknown": {
+   "branch_leaf_closed_none": "chosen/final empty and no formal cert contains cut/order_cover, so no split leaf closed any UNKNOWN case at formal budget",
+   "chosen_empty_all": true,
+   "records_residual_all_zero": true,
+   "splits_attempts_at_least_1": 17
+  }
+ },
+ "workspace": "/Users/pluto/math-dirjudge"
+}

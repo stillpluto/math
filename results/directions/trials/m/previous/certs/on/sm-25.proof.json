@@ -1,0 +1,12 @@
+{
+  "goal": "forall n: (((2|n) and (3|n)) => (((3|m) and (6|(m+n))) or ((!(3|m)) and (!(2|(m+n))))))",
+  "given": "2|m",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "m": "-2",
+      "n": "0"
+    }
+  }
+}

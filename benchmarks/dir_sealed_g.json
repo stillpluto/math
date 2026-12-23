@@ -1,0 +1,192 @@
+[
+  {
+    "case_id": "sg-01",
+    "goal": "a+d = 5",
+    "given": [
+      "a+b = 7",
+      "b+c = 5",
+      "c+d = 3"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-02",
+    "goal": "x < 10",
+    "given": [
+      "x < y",
+      "y < z",
+      "z < w",
+      "w <= 10"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-03",
+    "goal": "a*b >= -2",
+    "given": [
+      "a >= 2",
+      "b <= -1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-04",
+    "goal": "a*a-b*b = 21",
+    "given": [
+      "a-b = 3",
+      "a+b = 7"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-05",
+    "goal": "a = 6",
+    "given": [
+      "a+b+c = 12",
+      "a-b = 1",
+      "b-c = 1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-06",
+    "goal": "forall a,b: (a+b = p & a >= 1 => b <= p-1)",
+    "given": [
+      "p >= 2"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-07",
+    "goal": "a*b*c >= 4",
+    "given": [
+      "a >= 2",
+      "b >= a",
+      "c >= 1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-08",
+    "goal": "z >= x+3",
+    "given": [
+      "x >= 0",
+      "x <= y",
+      "y <= z",
+      "z <= x+2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-09",
+    "goal": "(y <= 10 & y >= 2)",
+    "given": [
+      "x >= 2",
+      "x <= 9",
+      "y >= x",
+      "y <= x+1"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-10",
+    "goal": "a*b >= 25",
+    "given": [
+      "a+b = 10",
+      "a-b = 2"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-11",
+    "goal": "forall a,b: (a+b = s & a >= 1 & b >= 1 => a*b >= s-1)",
+    "given": [
+      "s >= 2"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sg-12",
+    "goal": "(a = 5 & c = 3)",
+    "given": [
+      "a+b+c = 12",
+      "a-b = 1",
+      "b-c = 1"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sg-13",
+    "goal": "(a*b >= 6 & a*b <= 12)",
+    "given": [
+      "a >= 2",
+      "a <= 3",
+      "b >= 3",
+      "b <= 4"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sg-14",
+    "goal": "forall x,y: (x+y = p & x-y = 2 => x*x > y*y)",
+    "given": [
+      "p >= 1"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-15",
+    "goal": "forall x,y: (x+y = p & x >= y => x >= 0)",
+    "given": [
+      "p <= 0"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-16",
+    "goal": "(z >= 3 & x <= 5)",
+    "given": [
+      "x >= 1",
+      "y >= x+1",
+      "z >= y+1",
+      "z <= 7"
+    ],
+    "domain": "real"
+  },
+  {
+    "case_id": "sg-17",
+    "goal": "forall a,b,c: (a+b = p & b+c = p & a >= 1 => (a = c & b <= p-1))",
+    "given": [
+      "p >= 3"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-18",
+    "goal": "a >= 4",
+    "given": [
+      "a*b = 12",
+      "a >= 2",
+      "b >= 2"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sg-19",
+    "goal": "a*a-b*b+c*c = 108",
+    "given": [
+      "a+b = 9",
+      "a-b = 3",
+      "c = a+b"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sg-20",
+    "goal": "forall a,b: (a+b = p & a-b = 1 => a^3-b^3 >= 1)",
+    "given": [
+      "p >= 1"
+    ],
+    "domain": "real"
+  }
+]

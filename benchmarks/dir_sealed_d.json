@@ -1,0 +1,146 @@
+[
+  {
+    "case_id": "sd-01",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: c^4 + a^2 + b^2 - c^2 - a + b >= 0"
+  },
+  {
+    "case_id": "sd-02",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^4 + a^2*c^2 + 2*a^2*b - a^2 + b^2 - b >= 0"
+  },
+  {
+    "case_id": "sd-03",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: a^3*b + b^3 - a*b - b^2 + c^2 >= 0"
+  },
+  {
+    "case_id": "sd-04",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b: a^2*b^2 + a^2 - 2*a*b - b^2 >= 0"
+  },
+  {
+    "case_id": "sd-05",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b: a^5 + a^2*b^2 + b^4 - a^2 - b^2 >= 0"
+  },
+  {
+    "case_id": "sd-06",
+    "domain": "real",
+    "given": [],
+    "goal": "forall a, b, c: 2*a^2 + 2*a*b + 2*a*c + 6*b^2 - 6*b*c + 6*c^2 >= 0"
+  },
+  {
+    "case_id": "sd-07",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^2*c^2 + a^2 - 5*a*b + 4*b^2 >= 0"
+  },
+  {
+    "case_id": "sd-08",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b: a^6 - a^4 + a^2*b^2 + b^2 - b >= 0"
+  },
+  {
+    "case_id": "sd-09",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^2 - a*b + b^2 - b*c + c^2 - a >= 0"
+  },
+  {
+    "case_id": "sd-10",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^2 + 2*a*b - 2*a*c + 2*b^2 - 4*b*c + 2*c^2 - a - b + c >= 0"
+  },
+  {
+    "case_id": "sd-11",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^2*c^2 + a^3 - a^2 + b^2 - b >= 0"
+  },
+  {
+    "case_id": "sd-12",
+    "domain": "positive",
+    "given": [],
+    "goal": "forall a, b: a^2*b^2 + 2*a^3 - 3*a^2*b + b^3 >= 0"
+  },
+  {
+    "case_id": "sd-13",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b: a^2*b^2 + 4*a^2 - 5*a*b + b^2 >= 0"
+  },
+  {
+    "case_id": "sd-14",
+    "domain": "positive",
+    "given": [],
+    "goal": "forall a, b, c: -a*b*c + a^2 - 2*a*b + 2*b^2 >= 0"
+  },
+  {
+    "case_id": "sd-15",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: a^2*b^2*c^2 + a^4 - a^3*b - a*b^3 + b^4 >= 0"
+  },
+  {
+    "case_id": "sd-16",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: a*b*c^2 + a^3 - a^2*b - a*b^2 + b^3 >= 0"
+  },
+  {
+    "case_id": "sd-17",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: -a^2*b^2 + a*b*c + a^2 + b^2 >= 0"
+  },
+  {
+    "case_id": "sd-18",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: a^4 + a^2*c^2 - 2*a^3 + b^2 >= 0"
+  },
+  {
+    "case_id": "sd-19",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b: a^4 + a^2*b^2 - 3*a^2 + b^2 + 2 >= 0"
+  },
+  {
+    "case_id": "sd-20",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b: a^2 - a*b + b^2 - a >= 0"
+  },
+  {
+    "case_id": "sd-21",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b, c: a^4 - 3*a^2*b^2 + b^4 + b^2*c^2 >= 0"
+  },
+  {
+    "case_id": "sd-22",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall a, b, c: a*b*c + a^2 - a*b - a*c + b^2 - b*c + c^2 >= 0"
+  },
+  {
+    "case_id": "sd-23",
+    "domain": "real",
+    "given": [],
+    "goal": "forall a, b, c: a^4 - 2*a^3*b + 4*a^2*b^2 - 2*a*b^3 + b^4 + b^2*c^2 >= 0"
+  },
+  {
+    "case_id": "sd-24",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall a, b: a^4 - 5*a^2 + b^2 + 3 >= 0"
+  }
+]

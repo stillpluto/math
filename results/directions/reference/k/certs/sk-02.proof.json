@@ -1,0 +1,88 @@
+{
+  "goal": "exists x,y: x+y=a+3 and x>=1 and y>=2 and x<y and y<=a+2 and x<=2",
+  "given": "a>=1\na<=5",
+  "domain": "positive",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "": "1"
+      },
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "2",
+          "a": "1"
+        },
+        "proof": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "and_intro",
+              "left": {
+                "rule": "and_intro",
+                "left": {
+                  "rule": "and_intro",
+                  "left": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "identity"
+                    }
+                  },
+                  "right": {
+                    "rule": "atom",
+                    "evidence": {
+                      "method": "identity"
+                    }
+                  }
+                },
+                "right": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "combination",
+                    "terms": [
+                      {
+                        "ref": 0,
+                        "coeff": "1"
+                      }
+                    ],
+                    "squares": [],
+                    "offset": "1"
+                  }
+                }
+              },
+              "right": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "combination",
+                  "terms": [
+                    {
+                      "ref": 0,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "2"
+                }
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          }
+        }
+      }
+    }
+  }
+}

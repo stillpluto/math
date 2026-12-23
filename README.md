@@ -2,6 +2,14 @@
 
 在网页上输入整道题，或分栏填写条件和结论。程序会搜索可以组合的初等推理，逐步核验证明，或给出满足条件却推翻结论的反例。网页和命令行共用同一个内核。
 
+## 当前状态摘要
+
+- 默认搜索的 `discovery` 与预设表示法 `qrep` 均为关。量化题或普通多项式题可用显式实验开关 `--discover`：同一自动入口装入经复核的乘积/组合中间事实、运行时分类与见证、嵌套必要条件检查（`qproject`）和多前提冲突否证（`qconflict`），用户无须预选中间式或证明路线。`--discover` 与 `--experimental-qrep` 互斥。详见[自动发现实验入口](#自动发现实验入口--discover显式开关)。
+- 关掉 `--discover` 也不等于旧基线逐项不变：量化搜索的默认反例枚举与回退已含与发现模式分开记账的独立改善，复现须以当前冻结树为准，见[方向实验重放索引](reports/directions-replay.md)。
+- 当前可信内核以 [descent/frozen.py](descent/frozen.py) 为准（`nt-kernel/quantified-1.8.1`）。相对 1.7 唯一新增可信叶子是 `order_cover`：同一非零多项式的比例倍序原子符号并集覆盖正、零、负时析取成立，只证覆盖、不宣称互斥；证书仅含规则名，覆盖由核验端从原题重算。隔离研究中的整除覆盖未接入可信内核。
+- 普通代数入口的组合（circuit）搜索已修复残差更新符号错误，并补协作式截止检查；独立核验器 `descent/proofcheck.py` 未改，搜索与核验职责分开，计数与时限口径见[里程碑报告](reports/discovery-milestone.md)。
+- L、P 两组保持未测；不同批次、不同原型的数字不相加。收尾公开验收复现 I/K/N 三组共 102 条（38 证、16 否、48 未决，非未决 54/54 重放通过），属公开验收、不是新盲测，见[发布候选里程碑复测](reports/directions-milestone-check.md)。第十题原串在默认入口与 `--discover` 下均为 `UNKNOWN`（`witness_budget`，未写证书），未启用预设路线。研究状态与保留决定见 [STATE.md](STATE.md)。
+
 ## 打开工作台
 
 在 macOS 上双击 [启动证明搜索器.command](启动证明搜索器.command)。也可以在仓库根目录运行下面的命令。需要 Python 3.10 或更高版本，无须安装第三方依赖。
@@ -95,10 +103,15 @@ python3 -m descent verify "$goal" /tmp/pair.json --given "$given" --domain posit
 
 ### 默认搜索与表示法实验
 
-默认搜索不会调用预设的二次型表示路线，也不会读取历史证明。要复现实验，
+默认搜索不会调用预设的二次型表示路线，也不会读取历史证明。与之相对，
+`--discover` 是另一个显式实验开关（运行时自动选择中间事实），两者互斥，见下节。
+要复现预设表示法实验，
 给 `prove` 加 `--experimental-qrep`，或在 Python 中显式调用
 `qsearch.prove(..., qrep=True)`。实验生成的证明单独标记。`verify`
 仍可直接核验历史证书。见[第 10 题复测与适用范围](reports/default-search.md)。
+收尾复验中，第十题原串在默认入口与 `--discover` 下均为 `UNKNOWN`
+（`witness_budget`，未写证书），未启用预设路线，也未据此调整搜索器，
+见[发布候选里程碑复测](reports/directions-milestone-check.md)。
 
 一元整系数多项式的非负证明可以单独使用。下面把已核验引理中的 `t`
 换为 `n²−n`。系数按常数项到最高次项排列，程序会证明代入项属于自然数域，
@@ -112,6 +125,70 @@ goal = 'forall n. exists x. x=n^2-n+1'
 cert = qsearch.instantiate(lemma, goal, [0, -1, 1], domain='natural')
 assert qcheck.verify(goal, cert, domain='natural', qrep=False)
 ```
+
+### 自动发现实验入口（`--discover`，显式开关）
+
+给量化题或普通多项式题加 `--discover`，即以 `discovery=True, qrep=False`
+进入同一自动入口。程序在运行时自己选择中间事实、分类多项式与分支见证，
+用户无须预选中间式或证明路线；找到的结果一律按原题、前提与变量范围
+经独立核验器重放。输出中真正进入终局证书的中间关系和分类见证会
+直接打印，便于对照。默认（不加开关）时 `discovery` 与 `qrep` 均关；
+`--discover` 与 `--experimental-qrep` 同时给出会被拒绝，它也不读取
+旧定理库，不支持旧入口的搜索选项（沿用量化入口的限制）。
+
+```sh
+python3 -m descent prove 's*s>=t*t' --given 's>=t' --given 't>=0' --discover --proof /tmp/discover-proof.json
+python3 -m descent verify 's*s>=t*t' /tmp/discover-proof.json --given 's>=t' --given 't>=0' --discover
+```
+
+普通代数题用 `--discover` 生成证书后，复验时带上同一个开关。Python 接口：
+
+```python
+from descent import qcheck, qsearch
+
+result = qsearch.prove('s*s>=t*t', 's>=t\nt>=0', domain='real',
+                       discovery=True, qrep=False)
+qcheck.verify('s*s>=t*t', result['certificate'], given='s>=t\nt>=0',
+              domain='real', qrep=False)
+```
+
+核验器按给定的原题、前提与变量范围，逐步检查证书是否符合允许的推理规则；
+`verify --discover` 只调用独立核验（`qcheck`，`qrep=False`），不载入任何搜索模块。
+
+同一入口装入的机制如下，各自仍受既有预算与核验约束：
+
+- **乘积/组合中间事实**：原子失败后在局部子时限内尝试组合证据
+  （`descent/qcombine.py`），程序从前提与目标的项中挑选实际用到的中间关系；
+  只有进入终局证书的行动才记为发现，探索过但未使用的不计。
+- **运行时分类与见证**：常规见证未解时按多项式符号作二分/三分分类
+  （`descent/qbranch.py`），逐支搜索见证；分类节点先经独立重放，
+  最终仍由原题整体核验按同一口径复验。
+- **嵌套必要条件检查（`qproject`）**：仅对调用方已确认可行的赋值
+  （逐个前提地面为真）检查内层必要条件（仿射系统一致性、代回与上下界），
+  矛盾只排除该候选，不作否证。没有任何确认赋值时永不剪枝、保留旧搜索；
+  它不生成证书、不新增可信规则。见[调度报告](reports/direction-scheduling.md)。
+- **多前提冲突否证（`qconflict`）**：普通证明与旧反例/回退均失败后，
+  在总截止与 2 秒子截止的较小者内尝试由多条前提联立推出矛盾构造反例；
+  候选须经原题重放并按证书实际使用的条件归因，显式小预算时不运行。
+  见[第二版集成报告](reports/direction-integration-v2.md)。
+
+缓存与计数口径：原子缓存只有一个。基础搜索成功或完整失败是确定结论、
+可直接复用；基础失败后才试发现层，发现层因子树预算中断时记为待补试
+（暂挂），外层帧退出后可恢复补试，分类局部时限截断的结果不写入缓存；
+全局节点/时间耗尽记确定失败。原子行动与分类行动的子时限取局部切片、
+共享发现时间剩余与总截止三者之小；冲突反证单独按
+`min(总截止, 本次开始+2秒)`。协作截止在检查点复查，并非严格墙钟保证：
+在检查点检出的迟到候选丢弃、已付计数不退款，在途单步仍受既有容量上限约束。
+`qproject` 的节点数按实际 `_tick` 差记账（含中断时已扣节点），分类的
+见证计数只计真正进入搜索的已付尝试。已知退化：每个已计费候选在
+`qproject` 检查中消耗 1 个原节点，极窄的节点/量词预算下仍可能丢失
+旧路径能证的题（有实测记录），不得称调度无损。
+
+关闭 `--discover` 只关闭发现模式，不等于回到旧基线逐项相同。
+`qrep` 由另一个独立显式开关（`--experimental-qrep`）开启，两者默认关闭且互斥。
+默认反例枚举/回退含独立改善，与发现增益分开记账，
+见[方向实验重放索引](reports/directions-replay.md)。各批次同额证书结果
+与保留决定见[里程碑报告](reports/discovery-milestone.md)与 [STATE.md](STATE.md)。
 
 ## 怎样自己找证明
 

@@ -1,0 +1,240 @@
+[
+  {
+    "case_id": "sa-01",
+    "family": "squares_quadratic_forms",
+    "truth": true,
+    "premise_witness": {
+      "a": 1,
+      "b": 1
+    },
+    "argument": "由 a>=1、b>=1，式子等于 (x+y)^2+(a-1)*x^2+(b-1)*y^2；三项均为平方或非负系数乘平方，故非负。"
+  },
+  {
+    "case_id": "sa-02",
+    "family": "order_bounds_monotonicity",
+    "truth": false,
+    "counterexample": {
+      "a": 2,
+      "x": 2
+    },
+    "argument": "取 a=2、x=2：前提 0<=2<=2 成立，但结论 2*2<=2 不成立。"
+  },
+  {
+    "case_id": "sa-03",
+    "family": "polynomial_equalities_factors",
+    "truth": true,
+    "premise_witness": {
+      "u": 2,
+      "v": 0
+    },
+    "argument": "由 u=v+2 得 u-v=2；左式为 (u-v)*s+(u-v)*t=2*s+2*t。"
+  },
+  {
+    "case_id": "sa-04",
+    "family": "squares_quadratic_forms",
+    "truth": false,
+    "counterexample": {
+      "a": 2,
+      "x": 0,
+      "y": 1
+    },
+    "argument": "取 a=2、x=0、y=1：左式为 0+1=1，右式为 0+2=2，1>=2 不成立；a>=1 成立。"
+  },
+  {
+    "case_id": "sa-05",
+    "family": "divisibility",
+    "truth": true,
+    "premise_witness": {
+      "a": 3
+    },
+    "argument": "3|a 且 3|x 时写 a=3*m、x=3*n，则 a+x=3*(m+n)，故 3|(a+x)。"
+  },
+  {
+    "case_id": "sa-06",
+    "family": "existence_witnesses",
+    "truth": true,
+    "premise_witness": {
+      "a": 1,
+      "b": 2
+    },
+    "argument": "取 z=a+b（在见证赋值处 z=3）；展开 (a+b)^2=a*a+2*a*b+b*b。"
+  },
+  {
+    "case_id": "sa-07",
+    "family": "divisibility",
+    "truth": false,
+    "counterexample": {
+      "a": 2,
+      "x": 2
+    },
+    "argument": "取 a=2、x=2：2|a 且 2|x 成立，但 a+x=4 不被 3 整除。"
+  },
+  {
+    "case_id": "sa-08",
+    "family": "order_bounds_monotonicity",
+    "truth": true,
+    "premise_witness": {
+      "a": 0,
+      "b": 1,
+      "c": 2
+    },
+    "argument": "a<=b<=c 且 x>=0 时逐项乘以非负数 x 不变序：a*x<=b*x<=c*x。"
+  },
+  {
+    "case_id": "sa-09",
+    "family": "compound_logic_cases",
+    "truth": true,
+    "premise_witness": {
+      "a": 0,
+      "b": 1
+    },
+    "argument": "由 a<=b：若 x>=b 则 x>=b>=a；若 x<=a 则 x<=a<=b；两支同时成立。"
+  },
+  {
+    "case_id": "sa-10",
+    "family": "existence_witnesses",
+    "truth": false,
+    "counterexample": {
+      "a": 0
+    },
+    "argument": "取 a=0 满足前提；对任意实数 z，z*z+a=z*z>=0，不可能小于 0，故不存在见证 z。"
+  },
+  {
+    "case_id": "sa-11",
+    "family": "squares_quadratic_forms",
+    "truth": true,
+    "premise_witness": {
+      "a": 4,
+      "b": 1
+    },
+    "argument": "a*(a*x^2+2*b*x+1)=(a*x+b)^2+a-b*b。右式为平方与由 b*b<=a 得的非负项之和，故非负；又 a>=1>0，若原式为负乘 a 后仍为负，矛盾。"
+  },
+  {
+    "case_id": "sa-12",
+    "family": "polynomial_equalities_factors",
+    "truth": false,
+    "counterexample": {
+      "a": 2,
+      "b": 2,
+      "x": 1,
+      "y": 0
+    },
+    "argument": "取 a=b=2、x=1、y=0：a=b 成立，但左式 2*1-2*0=2，右式 1-0=1，2=1 不成立。"
+  },
+  {
+    "case_id": "sa-13",
+    "family": "product_signs",
+    "truth": true,
+    "premise_witness": {
+      "a": 1,
+      "b": 1
+    },
+    "argument": "a>=0、x>=0、y>=0 时乘积 a*x*y>=0，故 a*x*y+b>=b。"
+  },
+  {
+    "case_id": "sa-14",
+    "family": "product_signs",
+    "truth": true,
+    "premise_witness": {
+      "a": 4,
+      "b": 2
+    },
+    "argument": "a=b*b>=0，而 x>=0，故 a*x>=0。"
+  },
+  {
+    "case_id": "sa-15",
+    "family": "divisibility",
+    "truth": true,
+    "premise_witness": {
+      "a": 2
+    },
+    "argument": "2|a 时写 a=2*m，则对任意整数 x 有 a*x=2*(m*x)，故 2|(a*x)。"
+  },
+  {
+    "case_id": "sa-16",
+    "family": "compound_logic_cases",
+    "truth": false,
+    "counterexample": {
+      "a": 1,
+      "x": 0
+    },
+    "argument": "取 a=1、x=0：x>=a 不成立但 x<=0 成立，前提析取为真；结论 x>=1 不成立。"
+  },
+  {
+    "case_id": "sa-17",
+    "family": "polynomial_equalities_factors",
+    "truth": true,
+    "premise_witness": {
+      "a": 1
+    },
+    "argument": "恒等式 (x-y)*(x^2+x*y+y^2)=x^3-y^3 展开可验，两边同乘 a 得结论。"
+  },
+  {
+    "case_id": "sa-18",
+    "family": "squares_quadratic_forms",
+    "truth": false,
+    "counterexample": {
+      "a": 1,
+      "b": 10,
+      "x": 1
+    },
+    "argument": "取 a=1、b=10、x=1：前提 a>=1、b>=1 成立，但 1*1-10*1+1=-8>=0 不成立。"
+  },
+  {
+    "case_id": "sa-19",
+    "family": "order_bounds_monotonicity",
+    "truth": true,
+    "premise_witness": {
+      "a": 1,
+      "b": 2
+    },
+    "argument": "0<=x<=a<=b 给出 b-x>=0 与 b+x>=0，故 b*b-x*x=(b-x)*(b+x)>=0，即 x*x<=b*b。"
+  },
+  {
+    "case_id": "sa-20",
+    "family": "polynomial_equalities_factors",
+    "truth": false,
+    "counterexample": {
+      "a": 2,
+      "x": 1
+    },
+    "argument": "取 a=2、x=1：前提 x>=1 成立，但 (2+1)^2=9，而 2^2+1^2=4+1=5，两者不相等。"
+  },
+  {
+    "case_id": "sa-21",
+    "family": "existence_witnesses",
+    "truth": true,
+    "premise_witness": {
+      "a": 1,
+      "b": 2
+    },
+    "argument": "取 z=a+b+1（在见证赋值处 z=4）；因 a+1>=0、b+1>=0，有 z>=b、z>=a，且 z<=a+b+1 等号成立。"
+  },
+  {
+    "case_id": "sa-22",
+    "family": "polynomial_equalities_factors",
+    "truth": true,
+    "premise_witness": {
+      "a": 1
+    },
+    "argument": "(x+y+z)^2=x^2+y^2+z^2+2*x*y+2*x*z+2*y*z 展开可验，两边同乘 a 得结论。"
+  },
+  {
+    "case_id": "sa-23",
+    "family": "compound_logic_cases",
+    "truth": true,
+    "premise_witness": {
+      "a": 1
+    },
+    "argument": "若 x*x>=a*a 左支成立；否则 x*x<a*a。若 x>a>=0 或 x<-a，则相应非负量平方不小于 a*a，矛盾。故 -a<x<a，右支 x<=a 且 x>=-a 成立。"
+  },
+  {
+    "case_id": "sa-24",
+    "family": "compound_logic_cases",
+    "truth": true,
+    "premise_witness": {
+      "a": 2
+    },
+    "argument": "x*x=a*x 等价于 x*(x-a)=0；实数乘积为零时必有因子为零，故 x=0 或 x=a。"
+  }
+]

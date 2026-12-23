@@ -1,0 +1,15 @@
+{
+  "goal": "x*y <= x + y",
+  "given": [
+    "x >= 2",
+    "y >= 2"
+  ],
+  "domain": "positive",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "x": "2",
+      "y": "3"
+    }
+  }
+}

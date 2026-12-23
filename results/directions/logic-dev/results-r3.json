@@ -1,0 +1,3922 @@
+{
+ "rows": [
+  {
+   "candidates": 0,
+   "case": "direct_cover_weak",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0508,
+   "given": "",
+   "goal": "u-v>=0 or v-u>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 15,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_weak",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0121,
+   "given": "",
+   "goal": "u-v>=0 or v-u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1",
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1",
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1",
+       "b": "-1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000205,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_weak",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0066,
+   "given": "",
+   "goal": "u-v>=0 or v-u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1",
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1",
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1",
+       "b": "-1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000163,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_weak",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0063,
+   "given": "",
+   "goal": "u-v>=0 or v-u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1",
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1",
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1",
+       "b": "-1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000162,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "2"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-3"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "2"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000101,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0013,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "2"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-3"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "2"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 9.7e-05,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_scale",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0013,
+   "given": "",
+   "goal": "2*u>=0 or -3*u>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "2"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-3"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "2"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 9.7e-05,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0087,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0072,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000113,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0073,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.00012,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_extra_premise",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0072,
+   "given": "z>=0",
+   "goal": "x>=0 or -x>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000118,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 20,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_product",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0343,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 15,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_product",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0243,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "-1",
+          "cd": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "1",
+          "cd": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "ac": "-1",
+       "cd": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000199,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_product",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0249,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "-1",
+          "cd": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "1",
+          "cd": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "ac": "-1",
+       "cd": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000195,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "direct_cover_product",
+   "discovery": true,
+   "domain": "integer",
+   "elapsed_s": 0.0249,
+   "given": "c>=0",
+   "goal": "a*c>=b*c or b*c>=a*c",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 1,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "-1",
+          "cd": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "ac": "1",
+          "cd": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "ac": "-1",
+       "cd": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000266,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 21,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "noncover_dichotomy",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0087,
+   "given": "",
+   "goal": "x>=0 or -x>=0 or y>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 22,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "noncover_dichotomy",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0086,
+   "given": "",
+   "goal": "x>=0 or -x>=0 or y>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 22,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "noncover_dichotomy",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0124,
+   "given": "",
+   "goal": "x>=0 or -x>=0 or y>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 1,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left",
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.004052,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 40,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "noncover_dichotomy",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0128,
+   "given": "",
+   "goal": "x>=0 or -x>=0 or y>=0",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 1,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left",
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.004322,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 40,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "trichotomy_zero",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0089,
+   "given": "y>=0",
+   "goal": "(x>0 and y>=0) or (x=0 and y>=0) or (-x>0 and y>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 22,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "trichotomy_zero",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0086,
+   "given": "y>=0",
+   "goal": "(x>0 and y>=0) or (x=0 and y>=0) or (-x>0 and y>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 22,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "trichotomy_zero",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1497,
+   "given": "y>=0",
+   "goal": "(x>0 and y>=0) or (x=0 and y>=0) or (-x>0 and y>=0)",
+   "logic": {
+    "branch_callbacks": 13,
+    "case_actions": 4,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 3,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "branch_not_closed",
+      "source": null,
+      "ticks": 4,
+      "tree_paid_callbacks": 1
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "neg": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "y": "1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       },
+       "pos": {
+        "rule": "or_elim"
+       },
+       "zero": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 4,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "trichotomy",
+      "paid_callbacks": 4,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 8,
+      "tree_paid_callbacks": 4
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "neg": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "y": "1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       },
+       "pos": {
+        "rule": "or_elim"
+       },
+       "zero": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 4,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "trichotomy",
+      "paid_callbacks": 4,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 8,
+      "tree_paid_callbacks": 4
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "neg": {
+        "contradiction": true,
+        "rule": "false_elim"
+       },
+       "pos": {
+        "rule": "or_elim"
+       },
+       "zero": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 4,
+      "condition": {
+       "y": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "trichotomy",
+      "paid_callbacks": 4,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 9,
+      "tree_paid_callbacks": 13
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.14122,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 233,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "trichotomy_zero",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.021,
+   "given": "y>=0",
+   "goal": "(x>0 and y>=0) or (x=0 and y>=0) or (-x>0 and y>=0)",
+   "logic": {
+    "branch_callbacks": 3,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 1,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "neg": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "y": "1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       },
+       "pos": {
+        "rule": "or_elim"
+       },
+       "zero": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 3,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "trichotomy",
+      "paid_callbacks": 3,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 7,
+      "tree_paid_callbacks": 3
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.013064,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 67,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "known_condition",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0079,
+   "given": "w>=0",
+   "goal": "(w>=0 and x>=0) or (w>=0 and -x>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 18,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "known_condition",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0079,
+   "given": "w>=0",
+   "goal": "(w>=0 and x>=0) or (w>=0 and -x>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 18,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "known_condition",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0502,
+   "given": "w>=0",
+   "goal": "(w>=0 and x>=0) or (w>=0 and -x>0)",
+   "logic": {
+    "branch_callbacks": 7,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 2,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 1,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "neg": {
+        "contradiction": true,
+        "rule": "false_elim"
+       },
+       "pos": {
+        "rule": "or_elim"
+       },
+       "zero": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 3,
+      "condition": {
+       "w": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "trichotomy",
+      "paid_callbacks": 3,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 7,
+      "tree_paid_callbacks": 7
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.041725,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 106,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "known_condition",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0128,
+   "given": "w>=0",
+   "goal": "(w>=0 and x>=0) or (w>=0 and -x>0)",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 1,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "w": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.004942,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 40,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0017,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0014,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0026,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 1,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "aa": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "aa": "1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001088,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 37,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "and_inside_or",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0026,
+   "given": "",
+   "goal": "(x>=0 and x*x>=0) or (-x>0 and x*x>=0)",
+   "logic": {
+    "branch_callbacks": 2,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 1,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 1,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "aa": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "aa": "1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001139,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 37,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0061,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 16,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0109,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 2,
+    "final_local_used": 2,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 2,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000218,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 41,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0114,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 2,
+    "final_local_used": 2,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 2,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000226,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 41,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "or_inside_and",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0114,
+   "given": "",
+   "goal": "(x>=0 or -x>=0) and (y>=0 or -y>=0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 2,
+    "final_local_used": 2,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 2,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "a": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "direct_cover",
+      "branches": {
+       "leaf0": {
+        "option": "left",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "1"
+         }
+        },
+        "option_path": [
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "leaf1": {
+        "option": "right",
+        "option_key": {
+         "kind": "atom",
+         "modulus": 0,
+         "op": ">=",
+         "poly": {
+          "b": "-1"
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 2,
+      "reason": "direct_cover",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 2
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.000239,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 41,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0069,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 23,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0075,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 23,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0475,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 2,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 1,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "b": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "b": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "b": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "b": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 6
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.040704,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 153,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "two_level_quadrants",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0483,
+   "given": "",
+   "goal": "(x>=0 and y>=0) or (x>=0 and -y>0) or (-x>0 and y>=0) or (-x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 2,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 1,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "b": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "a": "1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "b": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "b": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "a": "-1"
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "b": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "b": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 5,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "a": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 6,
+      "tree_paid_callbacks": 6
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.04176,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 153,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.104,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 41,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1052,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 41,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 1.6954,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 4,
+    "case_actions": 4,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "callback_limit",
+      "source": null,
+      "ticks": 6,
+      "tree_paid_callbacks": 1
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "callback_limit",
+      "source": null,
+      "ticks": 6,
+      "tree_paid_callbacks": 1
+     },
+     {
+      "attempted_condition_keys": [
+       {
+        "bb": "1"
+       }
+      ],
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "budget_abort",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 1
+     },
+     {
+      "attempted_condition_keys": [
+       {
+        "aa": "1"
+       }
+      ],
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "budget_abort",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 4
+     }
+    ],
+    "status": "failed",
+    "time": 1.585529,
+    "truncated_actions": 4
+   },
+   "mode": "ablation",
+   "nodes": 258,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "decoy_feedback",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.1585,
+   "given": "",
+   "goal": "(w*w>=0 and z*z>=0 and x>=0 and y>=0) or (w*w>=0 and z*z>=0 and x>=0 and -y>0) or (w*w>=0 and z*z>=0 and -x>0 and y>=0) or (w*w>=0 and z*z>=0 and -x>0 and -y>0)",
+   "logic": {
+    "branch_callbacks": 6,
+    "case_actions": 3,
+    "errors": 0,
+    "final_case_contributions": 2,
+    "final_dependent_conditions": 1,
+    "final_dependent_nodes": 2,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 1,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "left",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "and",
+          "left": {
+           "kind": "and",
+           "left": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "aa": "1"
+            }
+           },
+           "right": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "bb": "1"
+            }
+           }
+          },
+          "right": {
+           "kind": "atom",
+           "modulus": 0,
+           "op": ">=",
+           "poly": {
+            "c": "1"
+           }
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "d": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "left"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "and",
+          "left": {
+           "kind": "and",
+           "left": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "aa": "1"
+            }
+           },
+           "right": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "bb": "1"
+            }
+           }
+          },
+          "right": {
+           "kind": "atom",
+           "modulus": 0,
+           "op": ">=",
+           "poly": {
+            "c": "1"
+           }
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "d": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "d": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 7,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "divergent",
+      "branches": {
+       "ge": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "and",
+          "left": {
+           "kind": "and",
+           "left": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "aa": "1"
+            }
+           },
+           "right": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "bb": "1"
+            }
+           }
+          },
+          "right": {
+           "kind": "atom",
+           "modulus": 0,
+           "op": ">",
+           "poly": {
+            "c": "-1"
+           }
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">=",
+          "poly": {
+           "d": "1"
+          }
+         }
+        },
+        "option_path": [
+         "left",
+         "right"
+        ],
+        "rule": "or_intro_left"
+       },
+       "lt": {
+        "option": "right",
+        "option_key": {
+         "kind": "and",
+         "left": {
+          "kind": "and",
+          "left": {
+           "kind": "and",
+           "left": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "aa": "1"
+            }
+           },
+           "right": {
+            "kind": "atom",
+            "modulus": 0,
+            "op": ">=",
+            "poly": {
+             "bb": "1"
+            }
+           }
+          },
+          "right": {
+           "kind": "atom",
+           "modulus": 0,
+           "op": ">",
+           "poly": {
+            "c": "-1"
+           }
+          }
+         },
+         "right": {
+          "kind": "atom",
+          "modulus": 0,
+          "op": ">",
+          "poly": {
+           "d": "-1"
+          }
+         }
+        },
+        "option_path": [
+         "right"
+        ],
+        "rule": "or_intro_right"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "d": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 7,
+      "tree_paid_callbacks": 2
+     },
+     {
+      "attempted_condition_keys": null,
+      "attribution": "uncertain",
+      "branches": {
+       "ge": {
+        "rule": "or_elim"
+       },
+       "lt": {
+        "rule": "or_elim"
+       }
+      },
+      "checked": 2,
+      "condition": {
+       "c": "1"
+      },
+      "kind": "logic_cases",
+      "mode": "dichotomy",
+      "paid_callbacks": 2,
+      "reason": "ok",
+      "source": "goal",
+      "ticks": 8,
+      "tree_paid_callbacks": 6
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.134284,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 249,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 14,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0012,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 14,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0074,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 3,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 3,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 3,
+      "reason": "branch_not_closed",
+      "source": null,
+      "ticks": 7,
+      "tree_paid_callbacks": 3
+     }
+    ],
+    "status": "explored_unused",
+    "time": 0.006061,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 69,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "false_disjunction",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0071,
+   "given": "",
+   "goal": "x>0 or -x>0",
+   "logic": {
+    "branch_callbacks": 3,
+    "case_actions": 1,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 3,
+      "condition": null,
+      "kind": "logic_cases",
+      "mode": null,
+      "paid_callbacks": 3,
+      "reason": "branch_not_closed",
+      "source": null,
+      "ticks": 7,
+      "tree_paid_callbacks": 3
+     }
+    ],
+    "status": "explored_unused",
+    "time": 0.00582,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 69,
+   "reason": "disproved",
+   "status": "disproved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0007,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0007,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "local",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0006,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "ablation",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "true_by_square",
+   "discovery": true,
+   "domain": "real",
+   "elapsed_s": 0.0007,
+   "given": "",
+   "goal": "(a-b)*(a-b)>=0 or (b-a)*(a-b)>=0",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "not_triggered",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "on",
+   "nodes": 4,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  },
+  {
+   "candidates": 0,
+   "case": "local_direct_nodisc",
+   "discovery": false,
+   "domain": "real",
+   "elapsed_s": 0.012,
+   "given": "a>=b\nb>=0",
+   "goal": "(a*a>=b*b) or (b>=a)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 0,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 0,
+    "records": [],
+    "status": "disabled",
+    "time": 0.0,
+    "truncated_actions": 0
+   },
+   "mode": "off_nodisc",
+   "nodes": 3,
+   "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "status": "unknown",
+   "verified": null
+  },
+  {
+   "candidates": 0,
+   "case": "local_direct_nodisc",
+   "discovery": false,
+   "domain": "real",
+   "elapsed_s": 0.0137,
+   "given": "a>=b\nb>=0",
+   "goal": "(a*a>=b*b) or (b>=a)",
+   "logic": {
+    "branch_callbacks": 0,
+    "case_actions": 0,
+    "errors": 0,
+    "final_case_contributions": 0,
+    "final_dependent_conditions": 0,
+    "final_dependent_nodes": 0,
+    "final_direct_covers": 0,
+    "final_local_used": 1,
+    "final_uncertain": 0,
+    "gated": 0,
+    "local_actions": 1,
+    "records": [
+     {
+      "attempted_condition_keys": null,
+      "attribution": null,
+      "branches": {},
+      "checked": 1,
+      "condition": null,
+      "kind": "logic_local",
+      "mode": null,
+      "paid_callbacks": 1,
+      "reason": "ok",
+      "source": null,
+      "ticks": null,
+      "tree_paid_callbacks": 0
+     }
+    ],
+    "status": "used_in_final",
+    "time": 0.001973,
+    "truncated_actions": 0
+   },
+   "mode": "local_nodisc",
+   "nodes": 13,
+   "reason": "proved",
+   "status": "proved",
+   "verified": true
+  }
+ ]
+}

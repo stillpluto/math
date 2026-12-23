@@ -1,0 +1,858 @@
+--- a/descent/frozen.py
++++ b/descent/frozen.py
+@@ -8,0 +9,11 @@ qcheck 可对当前作用域中的整系数一元多项式直接重放已登记
++解冻（序覆盖 order_cover）：qcheck 新增 E1 叶子规则 order_cover，
++证书仅含 rule；核验端从当前目标 Or 的 2 或 3 个 Atom 叶重算：各叶
++须为同一非零多项式 P 的非零有理倍（方向按倍数翻转符号集）、关系
++只取 =/>=/> 且无模数、变量在作用域内，符号并集恰覆盖正/零/负
++（严格互补二分、标准三分及重叠叶均可，只证覆盖不宣称互斥）。
++数学根据为有序环全序三歧性，与既有 case_split/order_cases 同级。
++其余分支证明沿用 or_elim/atom/exists_intro 等既有规则。本次仅
++qcheck.py 与 whitelist.py 变更并同步其哈希，KERNEL_VERSION 升至
++nt-kernel/quantified-1.8；依据见 reports/direction-splits.md 与
++tests/test_qsplit*.py。搜索侧 qsplit/qsearch 分裂提议不入可信闭包。
++
+@@ -119 +130 @@ INTERFACE_VERSION = 'planner-session/1.1'
+-KERNEL_VERSION = 'nt-kernel/quantified-1.7'
++KERNEL_VERSION = 'nt-kernel/quantified-1.8'
+@@ -188 +199 @@ KERNEL_HASHES = {
+-    'descent/whitelist.py': 'c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f',
++    'descent/whitelist.py': 'a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447',
+@@ -194 +205 @@ KERNEL_HASHES = {
+-    'descent/qcheck.py': '195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9',
++    'descent/qcheck.py': 'e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8',
+--- a/descent/qcheck.py
++++ b/descent/qcheck.py
+@@ -577,0 +578,39 @@ class _Verifier:
++    def _r_order_cover(self, node, gamma, params, goal, depth):
++        """order_cover（E1）：实数全序给出的覆盖析取，证书只含 rule。
++
++        目标须为 2 或 3 个 Atom 叶的 Or；每叶多项式须为同一非零多项式
++        P 的非零有理倍（方向由倍数符号决定），关系只取 =/>=/> 且无模数，
++        自由变量须在当前作用域内。符号集按倍数方向翻转后并集必须恰为
++        {负, 零, 正}：允许严格互补二分（P>=0 ∨ -P>0 等）与标准三分，
++        也允许彼此重叠的叶（如 P>=0 ∨ -P>=0）——本规则只证覆盖，
++        不宣称各支互斥。覆盖公式完全由目标叶决定，证书无自报字段可篡改；
++        分支的证明仍由 or_elim 等既有规则在扩展上下文中重放。
++        """
++        _req(set(node) == {'rule'}, 'order_cover 字段不合法')
++
++        def leaves(f):
++            if isinstance(f, Or):
++                return leaves(f.left) + leaves(f.right)
++            return [f]
++
++        _req(isinstance(goal, Or), 'order_cover 目标必须是析取')
++        ls = leaves(goal)
++        _req(len(ls) in (2, 3), 'order_cover 叶数必须为 2 或 3')
++        base = None
++        signs = set()
++        for leaf in ls:
++            _req(isinstance(leaf, Atom) and leaf.op in ('=', '>=', '>')
++                 and leaf.modulus == 0 and bool(leaf.p),
++                 'order_cover 叶必须是无模数的非零序原子')
++            _req(set(poly_vars(leaf.p)) <= set(params), 'order_cover 含作用域外变量')
++            if base is None:
++                base = leaf.p
++            k = _ratio(leaf.p, base)
++            _req(k is not None and k != 0, 'order_cover 各叶须为同一多项式的比例倍')
++            s = _sign_set(leaf.op)
++            if k < 0:
++                s = _flip_set(s)
++            signs |= s
++        _req(signs == {'neg', 'zero', 'pos'}, 'order_cover 符号并集未覆盖正/零/负')
++        return True
++
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -82 +82,2 @@ class _Prover:
+-                 exists_budget=None, quantifier_budget=None, descent_rules=None):
++                 exists_budget=None, quantifier_budget=None, descent_rules=None,
++                 order_splits=False, split_guidance=True):
+@@ -115,0 +117,14 @@ class _Prover:
++        # 序分裂实验（默认关闭）：开关与引导只影响候选排序和是否尝试，
++        # 分支搜索仍走原有节点/见证/子树预算，不另行放大。
++        self.order_splits = bool(order_splits)
++        self.split_guidance = bool(split_guidance)
++        self.splits_stats = {'enabled': self.order_splits,
++                             'guidance': self.split_guidance,
++                             'attempts': 0, 'candidates_tried': 0,
++                             'branch_trials': 0, 'failures': 0,
++                             'chosen': [], 'final': [], 'records': []}
++        # 当前分类分支作用域内的叶原子对象 id 集：只有实际由本次
++        # 分裂引入、且 _proof_for_cover 尚在消费该分支搜索时才登记，
++        # 退出即摘除。普通前提（given/根层 gamma）永不登记，见证池
++        # 增补只认此集，主流程无分类部分与关闭时一致。
++        self._split_atom_ids = set()
+@@ -845,0 +861,14 @@ class _Prover:
++        if self.order_splits:
++            # 仅当前分类分支实际引入的叶原子（对象同一性登记在
++            # _split_atom_ids）才增补为见证候选（含负向）：如 1-x 支下
++            # 见证 1-x 未必在简单项池中。根层/given 的普通序前提不增补，
++            # 分支退出即摘除，主流程无分类部分与关闭时候选池完全一致。
++            for g0 in gamma:
++                if id(g0) not in self._split_atom_ids:
++                    continue
++                if isinstance(g0, Atom) and g0.op in ('>=', '>', '=') and g0.modulus == 0:
++                    if self._term_usable(g0.p, params):
++                        extra.append(dict(g0.p))
++                    neg = scale(g0.p, -1)
++                    if self._term_usable(neg, params):
++                        extra.append(neg)
+@@ -1246 +1275,6 @@ class _Prover:
+-        # 4.5) fresh 型行约化事实（普通引入失败后）
++        # 4.5) 序分裂（实验开关）：普通引入失败后才尝试，避免对已有
++        # 平凡见证/析取无谓分裂；分支内同多项式不再重复分裂。
++        if self.order_splits:
++            yield from self._order_splits(gamma, params, goal, depth, path)
++
++        # 4.6) fresh 型行约化事实（普通引入失败后）
+@@ -1278,0 +1313,120 @@ class _Prover:
++    # ---------- 序分裂（实验开关，默认关闭） ----------
++    def _proof_for_cover(self, ctx_gamma, params, goal, cover, cover_idx, depth, path):
++        """在 ctx_gamma（cover 位于 cover_idx）下对 cover 做 or_elim 展开。
++
++        叶支以与证书验证时完全相同的扩展上下文搜索，故返回的子证明
++        索引可直接嵌套；任一叶无证明即返回 None（分支不闭合）。
++        计数口径：``branch_trials`` 只数真实叶（Atom 支）的一次搜索，
++        嵌套 Or 中间节点不计数；每次叶搜索前严格检查全局上限，
++        达上限即中止该模式（不越界执行），返回 None。
++        """
++        from . import qsplit as _qs
++        proofs = []
++        for side in ('left', 'right'):
++            sub = getattr(cover, side)
++            sub_ctx = ctx_gamma + (sub,)
++            # 分支搜索中跳过对刚引入的 cover 公式本身的 or_elim 重消，
++            # 等同旧诊断中“分支假设”上下文，避免 cover 在 gamma 中
++            # 被反复展开耗尽子树预算；其余 gamma 析取前提照常可用。
++            subpath = path | {('elim', cover_idx)}
++            if isinstance(sub, Or):
++                proof = self._proof_for_cover(sub_ctx, params, goal, sub,
++                                              len(ctx_gamma), depth + 1, subpath)
++            else:
++                if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                    return None
++                self.splits_stats['branch_trials'] += 1
++                self._split_atom_ids.add(id(sub))
++                try:
++                    proof = next(self.search(sub_ctx, params, goal, depth + 1, subpath), None)
++                finally:
++                    self._split_atom_ids.discard(id(sub))
++            if proof is None:
++                return None
++            proofs.append(proof)
++        return {'rule': 'or_elim', 'formula': formula_to_json(cover),
++                'premise': {'rule': 'assumption', 'index': cover_idx},
++                'left': proofs[0], 'right': proofs[1]}
++
++    def _order_splits(self, gamma, params, goal, depth, path):
++        """自主提出并试错序分裂：候选见 qsplit.propose_candidates。
++
++        引导模式按残余排序，无引导模式按生成序；候选数、分支试错
++        上限与嵌套层数两模式相同。覆盖公式经 cut 引入、order_cover
++        叶子证明、or_elim 展开；全部支须由原有搜索在支上下文闭合
++        才产出节点，最终由 prove() 对原题统一重放。
++        计数：一次“尝试(attempt)”=某搜索节点上对一个候选的评估
++        （含其二分与三分两模式）；``records[].layer`` 为该节点已在
++        祖先路径上的分裂层数，与嵌套层内的独立尝试相区分；
++        ``branch_trials`` 只数真实叶搜索，严格不越上限。
++        """
++        from . import qsplit as _qs
++        # 仅在 ∃/∨ 目标上分裂：Or 的支原子与前面引入的子目标重合，
++        # 在原子子目标上重复分裂只增试错统计；单原子目标的分类需求
++        # 会在最近的 ∃/∨ 祖先层处理，嵌套的合取分量由引入后到达。
++        if depth > 24 or not isinstance(goal, (Exists, Or)):
++            return
++        if isinstance(goal, Or):
++            # 祖先 Or 经 or_intro 拆出的子 Or 已由祖先层统一处理，
++            # 在此重复分裂只消耗试错预算。
++            for tok in path:
++                if isinstance(tok, tuple) and len(tok) == 3 and isinstance(tok[1], Or) \
++                        and tok[1] != goal:
++                    stack = list(children(tok[1]))
++                    while stack:
++                        node = stack.pop()
++                        if node == goal:
++                            return
++                        stack.extend(children(node))
++        split_depth = sum(1 for t in path
++                          if isinstance(t, tuple) and t and t[0] == 'ordersplit')
++        if split_depth >= _qs.MAX_SPLIT_DEPTH:
++            return
++        witnesses = None
++        domain_satisfied = None
++        if isinstance(goal, Exists):
++            witnesses = self.witness_candidates(goal.body, goal.var, params, gamma)
++            if self.domain in ('natural', 'positive'):
++                domain_satisfied = (
++                    lambda w, _g=gamma, _p=params: self.domain_proof_for(_g, _p, w)[0])
++        cands, trivial = _qs.propose_candidates(
++            gamma, params, goal, witnesses=witnesses, guidance=self.split_guidance,
++            domain=self.domain, domain_satisfied=domain_satisfied)
++        if trivial or not cands:
++            return
++        used_polys = {t[1] for t in path
++                      if isinstance(t, tuple) and len(t) >= 2 and t[0] == 'ordersplit'}
++        # 先滤掉祖先层已用过的分裂子（当前上下文不可用），再对去重、
++        # 可用后的列表取上限，常数已在 propose 阶段统一滤除。
++        cands = [c for c in cands if _qs.poly_key(c['poly']) not in used_polys]
++        for cand in cands[:_qs.MAX_CANDIDATES_PER_NODE]:
++            if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                return
++            self.splits_stats['attempts'] += 1
++            self.splits_stats['candidates_tried'] += 1
++            self.splits_stats['records'].append(
++                {'poly': _qs.poly_text(cand['poly']), 'source': cand['source'],
++                 'residual': cand['residual'], 'guidance': self.split_guidance,
++                 'layer': split_depth})
++            p = cand['poly']
++            for mode, cover in (('dichotomy', _qs.dichotomy_cover(p)),
++                                ('trichotomy', _qs.trichotomy_cover(p))):
++                if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                    return
++                token = ('ordersplit', _qs.poly_key(p), mode)
++                if token in path:
++                    continue
++                subpath = path | {token}
++                ctx = gamma + (cover,)
++                then = self._proof_for_cover(ctx, params, goal, cover,
++                                             len(gamma), depth + 1, subpath)
++                if then is None:
++                    self.splits_stats['failures'] += 1
++                    continue
++                self.splits_stats['chosen'].append(
++                    {'poly': _qs.poly_text(p), 'mode': mode,
++                     'source': cand['source']})
++                yield {'rule': 'cut', 'formula': formula_to_json(cover),
++                       'proof': {'rule': 'order_cover'}, 'then': then}
++                return
++
+@@ -2064 +2218,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None,
++          order_splits=False, split_guidance=True):
+@@ -2091,0 +2247,6 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    order_splits（默认关）与 split_guidance（默认开、仅在分裂启用时
++    生效）：开启后搜索可自主提出序分裂候选并试错，覆盖公式由 qcheck
++    的 order_cover 叶子规则重算，其余沿用既有规则；False 保持原行为。
++    split_guidance=False 为无引导对照：同一候选池与上限，只差排序。
++    统计记在 stats['splits']，不放大任何既有预算。
++
+@@ -2129,0 +2291,3 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'splits': {'enabled': False, 'guidance': True, 'attempts': 0,
++                        'candidates_tried': 0, 'branch_trials': 0,
++                        'failures': 0, 'chosen': [], 'final': [], 'records': []},
+@@ -2164,0 +2329,6 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(order_splits) is not bool:
++            raise ValueError('order_splits 应为 bool')
++        if type(split_guidance) is not bool:
++            raise ValueError('split_guidance 应为 bool')
++        stats['splits'].update({'enabled': order_splits,
++                                'guidance': split_guidance})
+@@ -2200 +2370,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                     exists_budget, quantifier_budget, descent_rules=descent_rules)
++                     exists_budget, quantifier_budget, descent_rules=descent_rules,
++                     order_splits=order_splits, split_guidance=split_guidance)
+@@ -2205 +2376,37 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                      'reasons': dict(prover.budget_reasons)})
++                      'reasons': dict(prover.budget_reasons),
++                      'splits': {**prover.splits_stats,
++                                 'chosen': list(prover.splits_stats['chosen']),
++                                 'final': list(prover.splits_stats.get('final', [])),
++                                 'records': list(prover.splits_stats['records'])}})
++
++    def _final_splits(cert):
++        """从已重放成功的证书树提取实际用到的 order_cover 切分（去重保序）。"""
++        from .qformula import formula_from_json
++        from . import qsplit as _qs
++        out, seen = [], set()
++
++        def walk(x):
++            if isinstance(x, dict):
++                if x.get('rule') == 'cut' and isinstance(x.get('proof'), dict) \
++                        and x['proof'].get('rule') == 'order_cover' \
++                        and isinstance(x.get('formula'), dict):
++                    try:
++                        f = formula_from_json(x['formula'])
++                        leaves = _qs.flatten_or(f)
++                        if leaves and isinstance(leaves[0], Atom):
++                            item = {'poly': _qs.poly_text(_qs.canon_poly(leaves[0].p)),
++                                    'mode': 'dichotomy' if len(leaves) == 2 else 'trichotomy'}
++                            key = (item['poly'], item['mode'])
++                            if key not in seen:
++                                seen.add(key)
++                                out.append(item)
++                    except (ValueError, TypeError, KeyError):
++                        pass
++                for v in x.values():
++                    walk(v)
++            elif isinstance(x, list):
++                for v in x:
++                    walk(v)
++
++        walk(cert)
++        return out
+@@ -2224,0 +2432 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++                stats['splits']['final'] = _final_splits(cert)
+--- /dev/null
++++ b/descent/qsplit.py
+@@ -0,0 +1,298 @@
++"""序分裂候选的搜索侧构造（不进入可信闭包）。
++
++本模块只提议候选多项式与覆盖公式形状；覆盖的合法性由 qcheck 的
++``order_cover`` 叶子规则独立重算（同一非零多项式按比例、符号并集覆盖
++正/零/负），搜索侧的提议、排序、采样或成败统计都不构成证明。
++
++候选来源（全部通用语法，不按题型识别）：
++- 已失败的存在见证在代入后留下的单一序义务残余（``residual``）与
++  见证自身的域义务残余（``residual_domain``）；
++- 析取目标各支原子的多项式（``goal_or``）；
++- 前提与目标中的原子多项式、参数单项式和参数两两差（通用回退池）。
++
++分裂子按正有理尺度与符号规范化，避免同一方向的重复提议。规范化
++只影响提议去重：覆盖公式由规范化后的多项式直接构造，核验端再按
++有理比例重算符号。故表达式缩放或变量改名不改变候选集合语义。
++"""
++from __future__ import annotations
++
++from collections import Counter
++from fractions import Fraction
++
++from .qformula import And, Atom, FalseF, Not, Or, atom, bound_vars, children, poly_vars, subst
++from .statement import add, checked, scale
++
++# 搜索侧有界上限：每个搜索节点至多试的候选数、全局分支试错次数、
++# 同一路径上最多嵌套的分裂层数。三处上限在引导/无引导两种模式下相同，
++# 消融对照只差排序，不放大见证或子树预算。
++MAX_CANDIDATES_PER_NODE = 3
++MAX_SPLIT_BRANCH_TRIALS = 24
++MAX_SPLIT_DEPTH = 2
++
++
++def canon_poly(p):
++    """正尺度+符号规范化：首个单项式系数化为 1，其余同除。"""
++    p = {k: Fraction(v) for k, v in p.items() if v}
++    if not p:
++        return {}
++    first = p[sorted(p)[0]]
++    if first < 0:
++        p = {k: -v for k, v in p.items()}
++        first = -first
++    return {k: v / first for k, v in p.items()}
++
++
++def poly_key(p):
++    return tuple(sorted(p.items()))
++
++
++def poly_text(p):
++    """仅供 stats 记录的多项式文本（不参与证明）。"""
++    p = {k: Fraction(v) for k, v in p.items() if v}
++    if not p:
++        return '0'
++    out = ''
++    for i, k in enumerate(sorted(p, key=lambda k: (len(k), k))):
++        c = p[k]
++        mon = '*'.join(list(k))
++        ac = abs(c)
++        core = mon if ac == 1 and mon else (str(ac) + ('*' + mon if mon else ''))
++        out += ('-' + core if c < 0 else ('+' + core if i else core))
++    return out
++
++
++def dichotomy_cover(p):
++    """二分覆盖公式：``p>=0 ∨ -p>0``（符号并集为正/零/负）。"""
++    return Or(atom(p, '>='), atom(scale(p, -1), '>'))
++
++
++def trichotomy_cover(p):
++    """标准三分覆盖公式：``p>0 ∨ p=0 ∨ -p>0``。"""
++    return Or(Or(atom(p, '>'), atom(p, '=')), atom(scale(p, -1), '>'))
++
++
++def flatten_or(f):
++    if isinstance(f, Or):
++        return flatten_or(f.left) + flatten_or(f.right)
++    return [f]
++
++
++def collect_atoms(f, out):
++    if isinstance(f, Atom):
++        out.append(f)
++    for c in children(f):
++        collect_atoms(c, out)
++
++
++def _const_atom_true(a):
++    if a.p:
++        return False
++    return a.op in ('=', '>=')
++
++
++def identically_true(f):
++    """无假设下恒真的子式（零多项式原子、合取/析取的组合）。"""
++    if isinstance(f, Atom):
++        return _const_atom_true(f)
++    if isinstance(f, FalseF):
++        return False
++    if isinstance(f, Not):
++        return isinstance(f.sub, Atom) and not _const_atom_true(f.sub) and not f.sub.p
++    if isinstance(f, And):
++        return identically_true(f.left) and identically_true(f.right)
++    if isinstance(f, Or):
++        return identically_true(f.left) or identically_true(f.right)
++    return False
++
++
++def _flatten_and(f, out):
++    if isinstance(f, And):
++        _flatten_and(f.left, out)
++        _flatten_and(f.right, out)
++    else:
++        out.append(f)
++
++
++def _failed_atoms(inst, gamma):
++    """代入实例中未被恒真或 gamma 满足的义务列表。
++
++    元素为 Atom（可识别的失败原子义务）或 ``None`` 哨兵：蕴含、否定、
++    量词、谓词、假公式等本函数未识别的联结词分量一律以哨兵计入，
++    使调用方不得把“无原子残余”误判为见证已成立（trivial）。
++    """
++    comps = []
++    _flatten_and(inst, comps)
++    failed = []
++    for c in comps:
++        if identically_true(c) or c in gamma:
++            continue
++        if isinstance(c, Atom):
++            failed.append(c)
++            continue
++        if isinstance(c, Or):
++            leaves = flatten_or(c)
++            if any(identically_true(leaf) or leaf in gamma for leaf in leaves):
++                continue
++            for leaf in leaves:
++                if isinstance(leaf, Atom):
++                    if leaf not in gamma:
++                        failed.append(leaf)
++                else:
++                    failed.append(None)
++            continue
++        failed.append(None)
++    return failed
++
++
++def _domain_obvious(w, domain):
++    """见证项在该域下是否显然合法（无须域证明）。"""
++    if domain == 'natural':
++        return all(v >= 0 for v in w.values())
++    if domain == 'positive':
++        return bool(w) and all(v >= 0 for v in w.values()) \
++            and any(v > 0 for v in w.values())
++    return True
++
++
++def residual_candidates(body, var, params, gamma, witnesses,
++                        domain='real', domain_satisfied=None):
++    """从见证池的近失实例收集分裂子残余。
++
++    返回 (原子残余计数, 是否存在全满足见证, 域残余计数)。见证成立
++    须同时满足：无失败义务（含未识别联结词哨兵）、见证的域义务已由
++    ``domain_satisfied`` 回调（或域显然性）判真。只统计全部未满足
++    义务（原子序义务与域义务去重后）恰指向同一非恒、作用域内多项式
++    的见证；等式残余不给序信息，常数义务不产生候选。域义务残余
++    单独计数（``residual_domain``），如自然数域见证 ``x-1`` 本身的
++    非负义务——以其符号分裂产生候选，不以有限取值代替覆盖。
++    """
++    counts = Counter()
++    domain_counts = Counter()
++    trivial = False
++    params_set = set(params)
++
++    def usable(p):
++        return bool(p) and bool(set(poly_vars(p))) \
++            and set(poly_vars(p)) <= params_set
++
++    for w in witnesses:
++        inst = subst(body, var, w)
++        failed = _failed_atoms(inst, gamma)
++        if domain_satisfied is not None:
++            dom_ok = bool(domain_satisfied(w))
++        else:
++            dom_ok = _domain_obvious(w, domain)
++        if not failed and dom_ok:
++            trivial = True
++            continue
++        if any(f is None for f in failed):
++            continue
++        polys = set()
++        blocked = False
++        for a in failed:
++            if a.op not in ('>=', '>') or not usable(a.p):
++                blocked = True
++                break
++            polys.add(poly_key(canon_poly(a.p)))
++        if blocked:
++            continue
++        if not dom_ok:
++            if not usable(w):
++                continue
++            polys.add(poly_key(canon_poly(w)))
++        if len(polys) == 1:
++            key = next(iter(polys))
++            if not failed:
++                domain_counts[key] += 1
++            else:
++                counts[key] += 1
++    return counts, trivial, domain_counts
++
++
++def _generic_candidates(gamma, params, goal):
++    """通用候选池（生成序即无引导模式的试错序）。"""
++    out, seen = [], {}
++    params_set = set(params)
++    bound = set(bound_vars(goal))
++
++    def push(poly, source):
++        if not poly or set(poly_vars(poly)) - params_set:
++            return
++        if set(poly_vars(poly)) & bound:
++            return
++        cp = canon_poly(checked(dict(poly)))
++        if not cp or not set(poly_vars(cp)):
++            return
++        key = poly_key(cp)
++        if key not in seen:
++            seen[key] = len(out)
++            out.append({'poly': cp, 'source': source, 'gen': len(out), 'residual': 0})
++
++    if isinstance(goal, Or):
++        for leaf in flatten_or(goal):
++            if isinstance(leaf, Atom):
++                push(leaf.p, 'goal_or')
++    for g in gamma:
++        if isinstance(g, Atom) and g.op in ('>=', '>', '='):
++            push(g.p, 'gamma_atom')
++    atoms = []
++    collect_atoms(goal, atoms)
++    for a in atoms:
++        if a.op in ('>=', '>', '='):
++            push(a.p, 'goal_atom')
++    for v in params:
++        from .statement import mono
++        push(mono(v), 'param')
++    plist = list(params)
++    for i in range(len(plist)):
++        for j in range(len(plist)):
++            if i != j:
++                from .statement import mono
++                push(add(mono(plist[i]), mono(plist[j]), -1), 'pair_diff')
++    return out, seen
++
++
++def propose_candidates(gamma, params, goal, witnesses=None, guidance=True,
++                       domain='real', domain_satisfied=None):
++    """返回 (候选列表, 存在平凡见证)。
++
++    ``guidance=True`` 按残余次数降序（同分保持生成序）；``False`` 保持
++    生成序。两种模式的候选池、上限调用方一致，区别仅在排序。所有
++    来源的残余先统一滤去常数多项式并按规范形去重，调用方再对
++    去重、可用后的列表取上限，常数不会争抢名额。
++    """
++    gamma = tuple(gamma)
++    params = tuple(params)
++    out, seen = _generic_candidates(gamma, params, goal)
++    trivial = False
++    residual = Counter()
++    domain_residual = Counter()
++    if witnesses is not None and hasattr(goal, 'body') and hasattr(goal, 'var'):
++        residual, trivial, domain_residual = residual_candidates(
++            goal.body, goal.var, params, gamma, witnesses,
++            domain=domain, domain_satisfied=domain_satisfied)
++    if isinstance(goal, Or):
++        for leaf in flatten_or(goal):
++            if isinstance(leaf, Atom) and leaf.p and poly_vars(leaf.p) \
++                    and not (set(poly_vars(leaf.p)) - set(params)):
++                residual[poly_key(canon_poly(leaf.p))] += 1
++
++    def merge(counter, source):
++        for key, n in counter.items():
++            poly = dict(key)
++            if not poly_vars(poly):
++                continue
++            if key in seen:
++                out[seen[key]]['residual'] += n
++            else:
++                seen[key] = len(out)
++                out.append({'poly': poly, 'source': source,
++                            'gen': len(out), 'residual': n})
++
++    merge(residual, 'residual')
++    merge(domain_residual, 'residual_domain')
++    if guidance:
++        out.sort(key=lambda c: (-c['residual'], c['gen']))
++    else:
++        out.sort(key=lambda c: c['gen'])
++    return out, trivial
+--- a/descent/whitelist.py
++++ b/descent/whitelist.py
+@@ -25,0 +26 @@ RULES = {
++    'order_cover': ('E1', '有序环全序：同一非零多项式 P 的每个值必为正、零或负，故其比例倍序原子的符号并集覆盖三者时析取成立（二分严格互补或标准三分均可，叶可重叠，只证覆盖不宣称互斥）；证书仅含 rule，覆盖公式由目标叶在核验端重算'),
+--- /dev/null
++++ b/tests/test_qsplit.py
+@@ -0,0 +1,253 @@
++"""order_cover 叶子规则与序分裂搜索的定向测试。
++
++覆盖：严格互补二分/标准三分/重叠叶/缩放/翻向的正例，漏零、非比例、
++零多项式、整除叶、额外字段、域外变量、四叶与错结构的拒绝；
++off/guided/unguided 三模式、整数/自然域、改名缩放、零边界、
++方向翻转、假命题不冒充，篡改证书与预算、历史兼容。
++"""
++import copy
++import os
++import time
++import unittest
++from fractions import Fraction
++
++from descent import frozen, qcheck, qsearch, qsplit
++from descent.qformula import parse_formula
++from descent.whitelist import RULES
++
++
++def _cover(goal, params=('x',), domain='real'):
++    return qcheck._Verifier(domain, None, False).verify_node(
++        {'rule': 'order_cover'}, (), tuple(params), goal)
++
++
++class OrderCoverRuleTests(unittest.TestCase):
++    def test_binary_and_trichotomy(self):
++        self.assertIs(_cover(parse_formula('x>=0 or -x>0')), True)
++        self.assertIs(_cover(parse_formula('x>0 or x=0 or -x>0')), True)
++        self.assertIs(_cover(parse_formula('x>0 or -x>=0')), True)
++
++    def test_overlap_still_covers(self):
++        self.assertIs(_cover(parse_formula('x>=0 or -x>=0')), True)
++
++    def test_scaled_and_flipped(self):
++        self.assertIs(_cover(parse_formula('2*x>=0 or -3*x>0')), True)
++        self.assertIs(_cover(parse_formula('-x>=0 or x>0')), True)
++        self.assertIs(_cover(parse_formula('-2*x>0 or 3*x=0 or x>0')), True)
++
++    def test_missing_sign_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>0 or -x>0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or x=0'))
++
++    def test_non_proportional_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or -x+y>0'), params=('x', 'y'))
++
++    def test_zero_poly_and_wrong_ops_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('0>=0 or x>=0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x!=0 or x=0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or 2|x'))
++
++    def test_shape_and_fields_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>0 or x=0 or -x>0 or x>=0'))
++        with self.assertRaises(ValueError):
++            qcheck._Verifier('real', None, False).verify_node(
++                {'rule': 'order_cover', 'poly': {}},
++                (), ('x',), parse_formula('x>=0 or -x>0'))
++        with self.assertRaises(ValueError):
++            qcheck._Verifier('real', None, False).verify_node(
++                {'rule': 'order_cover'}, (), ('x',), parse_formula('x>=0'))
++
++    def test_out_of_scope_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('y>=0 or -y>0'), params=('x',))
++
++    def test_whitelist_and_frozen(self):
++        self.assertEqual(RULES['order_cover'][0], 'E1')
++        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8')
++        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++        self.assertEqual(frozen.verify_frozen(root), [])
++
++
++class SplitResidualUnitTests(unittest.TestCase):
++    def test_constant_residual_filtered(self):
++        goal = parse_formula('exists y. y>=1 and y*y=x*x')
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), [{}])
++        self.assertEqual(dict(counts), {})
++        self.assertEqual(dict(dcounts), {})
++        self.assertFalse(trivial)
++
++    def test_natural_domain_residual_and_not_trivial(self):
++        goal = parse_formula('exists y. y*y=(x-1)*(x-1)')
++        witnesses = [{'x': Fraction(1), '': Fraction(-1)},
++                     {'x': Fraction(-1), '': Fraction(1)}]
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), witnesses, domain='natural')
++        self.assertFalse(trivial)
++        self.assertEqual(dict(counts), {})
++        key = (('', Fraction(1)), ('x', Fraction(-1)))
++        self.assertEqual(dcounts[key], 2)
++        cands, trivial2 = qsplit.propose_candidates(
++            (), ('x',), goal, witnesses=witnesses, domain='natural')
++        self.assertFalse(trivial2)
++        self.assertTrue(any(c['source'] == 'residual_domain'
++                            and c['poly'] == {'': Fraction(1), 'x': Fraction(-1)}
++                            for c in cands))
++        self.assertTrue(all(c['poly'] for c in cands))
++
++    def test_unrecognized_connective_not_trivial(self):
++        goal = parse_formula('exists y. y*y=x*x and not(y<0)')
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), [{'x': Fraction(1)}], domain='real')
++        self.assertFalse(trivial)
++        self.assertEqual(dict(counts), {})
++
++    def test_leaf_trial_cap_is_strict(self):
++        prov = qsearch._Prover('real', time.monotonic() + 20, order_splits=True)
++        prov.splits_stats['branch_trials'] = 23
++        cover = qsplit.trichotomy_cover({'x': Fraction(1)})
++        then = prov._proof_for_cover(
++            (cover,), ('x',), parse_formula('x>0'), cover, 0, 0, frozenset())
++        self.assertIsNone(then)
++        self.assertEqual(prov.splits_stats['branch_trials'], 24)
++
++
++class OrderSplitSearchTests(unittest.TestCase):
++    def prove(self, goal, given='', domain='real', **kw):
++        return qsearch.prove(goal, given, domain, 5.0, qrep=False, **kw)
++
++    def assert_guided_proved(self, goal, given='', domain='real', mode=None):
++        r = self.prove(goal, given, domain, order_splits=True, split_guidance=True)
++        self.assertEqual(r['status'], 'proved', r['stats'].get('reason'))
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain=domain, qrep=False), True)
++        sp = r['stats']['splits']
++        self.assertTrue(sp['enabled'] and sp['guidance'])
++        self.assertGreaterEqual(len(sp['final']), 1)
++        if mode:
++            self.assertIn(mode, [f['mode'] for f in sp['final']])
++        return r
++
++    def test_abs_guided_and_default_off(self):
++        goal = 'exists y. y>=0 and y*y=x*x'
++        off = qsearch.prove(goal, '', 'real', 5.0, qrep=False)
++        self.assertEqual(off['status'], 'unknown')
++        self.assertFalse(off['stats']['splits']['enabled'])
++        self.assertEqual(off['stats']['splits']['attempts'], 0)
++        self.assert_guided_proved(goal, mode='dichotomy')
++
++    def test_max_guided_vs_unguided(self):
++        goal = 'exists m. m>=a and m>=b and (m=a or m=b)'
++        self.assert_guided_proved(goal, mode='dichotomy')
++        ung = self.prove(goal, order_splits=True, split_guidance=False)
++        self.assertNotEqual(ung['status'], 'proved')
++        self.assertTrue(ung['stats']['splits']['records'])
++
++    def test_trichotomy_and_zero_boundary(self):
++        self.assert_guided_proved('x>0 or x=0 or -x>0', mode='trichotomy')
++        self.assert_guided_proved('x-1>0 or x-1=0 or 1-x>0', mode='trichotomy')
++
++    def test_flipped_or(self):
++        self.assert_guided_proved('-x>=0 or x>0', mode='trichotomy')
++
++    def test_domains_and_scaling(self):
++        self.assert_guided_proved('exists y. y>=0 and y*y=x*x', domain='integer')
++        self.assert_guided_proved(
++            'exists m. m>=a and m>=b and (m=a or m=b)', domain='natural')
++        self.assert_guided_proved(
++            'exists m. 2*m>=2*u and 2*m>=2*v and (m=u or m=v)')
++
++    def test_false_goal_not_proved(self):
++        r = self.prove('a-b>=0 or a-b=0', order_splits=True, split_guidance=True)
++        self.assertNotEqual(r['status'], 'proved')
++        self.assertEqual(r['stats']['splits']['final'], [])
++
++    def test_tampered_certificate_rejected(self):
++        goal = 'exists y. y>=0 and y*y=x*x'
++        r = self.assert_guided_proved(goal)
++        cert = r['certificate']
++
++        def find_cover(node):
++            if isinstance(node, dict):
++                if node.get('rule') == 'cut' and isinstance(node.get('proof'), dict) \
++                        and node['proof'].get('rule') == 'order_cover':
++                    return node
++                for v in node.values():
++                    hit = find_cover(v)
++                    if hit is not None:
++                        return hit
++            elif isinstance(node, list):
++                for v in node:
++                    hit = find_cover(v)
++                    if hit is not None:
++                        return hit
++            return None
++
++        bad = copy.deepcopy(cert)
++        find_cover(bad)['proof'] = {'rule': 'order_cover', 'poly': {}}
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad, domain='real', qrep=False)
++        bad2 = copy.deepcopy(cert)
++        node = find_cover(bad2)
++        node['formula']['left']['op'] = '>'
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad2, domain='real', qrep=False)
++
++    def test_budget_and_kwarg_validation(self):
++        r = qsearch.prove('exists y. y>=0 and y*y=x*x', '', 'real', 5.0,
++                          qrep=False, order_splits=True, split_guidance=True,
++                          witness_budget=1)
++        self.assertLessEqual(r['stats']['candidates'], 1)
++        bad = qsearch.prove('x>=0', '', 'real', 5.0, qrep=False,
++                            order_splits='yes')
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertIn('splits', bad['stats'])
++
++    def test_root_given_not_expanded_without_classification(self):
++        # 普通 given 前提 1-x>=0 不得在根层扩大见证池：off 未知；
++        # on 必须经真实分类（final 非空）才可证，不得无分类直证。
++        goal = 'exists y. y>=0 and y*y=(x-1)*(x-1)'
++        off = self.prove(goal, given='1-x>=0', order_splits=False)
++        self.assertEqual(off['status'], 'unknown')
++        r = self.assert_guided_proved(goal, given='1-x>=0', mode='dichotomy')
++        self.assertTrue(all(rec.get('layer') == 0
++                            for rec in r['stats']['splits']['records']))
++
++    def test_natural_domain_obligation_uses_split(self):
++        goal = 'exists y. y*y=(x-1)*(x-1)'
++        r = self.assert_guided_proved(goal, domain='natural', mode='dichotomy')
++        self.assertTrue(any(rec['source'] == 'residual_domain'
++                            for rec in r['stats']['splits']['records']))
++        self.assert_guided_proved(
++            'exists y. y>=0 and y*y=(x-1)*(x-1)', domain='natural')
++
++    def test_trivial_witness_skips_splits(self):
++        goal = 'exists y. y*y=x*x and (y=x or y=-x)'
++        r = self.prove(goal, order_splits=True, split_guidance=True)
++        self.assertEqual(r['status'], 'proved')
++        self.assertEqual(r['stats']['splits']['final'], [])
++        self.assertEqual(r['stats']['splits']['attempts'], 0)
++
++    def test_branch_trials_never_exceed_cap(self):
++        for goal in ('a-b>=0 or a-b=0', 'x-1>0 or x-1=0 or 1-x>0'):
++            r = self.prove(goal, order_splits=True, split_guidance=True)
++            self.assertLessEqual(r['stats']['splits']['branch_trials'], 24)
++
++    def test_history_compat_without_splits(self):
++        goal = 'a*a+b*b>=a*b'
++        r = qsearch.prove(goal, '', 'real', 5.0, qrep=False)
++        self.assertEqual(r['status'], 'proved')
++        self.assertIs(qcheck.verify(goal, r['certificate'], domain='real',
++                                     qrep=False), True)
++        self.assertEqual(r['stats']['splits']['final'], [])
++
++
++if __name__ == '__main__':
++    unittest.main()

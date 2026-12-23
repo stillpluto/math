@@ -1,0 +1,172 @@
+{
+  "cases": [
+    {
+      "case_id": "sb-01",
+      "expected": true,
+      "family": "序乘法单调",
+      "argument": "由 c=a*b 且 b>=3>0、a>=2：先乘 b 得 a*b>=2*b，再由 b>=3 得 2*b>=6，故 c>=6。两个下界与乘积定义均不可缺。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-02",
+      "expected": true,
+      "family": "线性代入与序传递",
+      "argument": "t=x+1 且 x>=4 蕴含 t>=5；再由 t<=y 的序传递得 y>=5。辅助量 t 在链中被消去。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-03",
+      "expected": false,
+      "family": "线性代入与序传递",
+      "argument": "前提只给出 a<=b<=5 的上侧链条，不能推出下界。取 a=b=0 满足前提而 a>=5 为假。",
+      "witness": {"a": 0, "b": 0}
+    },
+    {
+      "case_id": "sb-04",
+      "expected": true,
+      "family": "线性方程组消元",
+      "argument": "由 y-z=1 与 x-y=1 得 y=z+1、x=z+2；代入 x+y+z=9 得 3z+3=9，故 z=2。三个方程联合使用。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-05",
+      "expected": true,
+      "family": "对称和积恒等",
+      "argument": "桥恒等式 x^2+y^2=(x+y)^2-2xy 给出 36-10=26。和与积两个前提均不可缺。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-06",
+      "expected": false,
+      "family": "对称和积恒等",
+      "argument": "取 x=y=3 满足 x+y=6、xy=9，但 x^2+y^2=18 不大于 18；等号情形使严格结论为假。",
+      "witness": {"x": 3, "y": 3}
+    },
+    {
+      "case_id": "sb-07",
+      "expected": true,
+      "family": "辅助量消去与夹逼",
+      "argument": "s=a+b 与 a-b=2 相加得 2a=s+2>=12（用 s>=10），故 a>=6。辅助量 s 被消去。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-08",
+      "expected": false,
+      "family": "辅助量消去与夹逼",
+      "argument": "去掉 s 的下界后结论不再成立：a=2、b=0、s=2（自然数）满足两式而 a>=6 为假。",
+      "witness": {"a": 2, "b": 0, "s": 2}
+    },
+    {
+      "case_id": "sb-09",
+      "expected": true,
+      "family": "存在见证构造",
+      "argument": "代入得 m=4(3t+1)+2=12t+6；取见证 k=2t+1 则 6k=12t+6=m。见证由两次代入的系数复合得到。",
+      "witness": "k = 2*t + 1"
+    },
+    {
+      "case_id": "sb-10",
+      "expected": true,
+      "family": "存在见证构造",
+      "argument": "从两个给定存在式取得 u 使 a-b=3u、v 使 b-c=3v；取 k=u+v，则 a-c=(a-b)+(b-c)=3(u+v)=3k。",
+      "witness": "k = u + v，其中 u、v 分别由两个 given 的存在式取得"
+    },
+    {
+      "case_id": "sb-11",
+      "expected": true,
+      "family": "乘积符号推理",
+      "argument": "a^2-b^2=(a-b)(a+b)>=0 且 a+b>0。若 a-b<0 则乘积<0 矛盾，故 a-b>=0。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-12",
+      "expected": false,
+      "family": "乘积符号推理",
+      "argument": "b>=0 不能固定 a 的符号：a=-3、b=1 满足 a^2>=b^2 与 b>=0，但 a>=b 为假。",
+      "witness": {"a": -3, "b": 1}
+    },
+    {
+      "case_id": "sb-13",
+      "expected": true,
+      "family": "因式分支与序排除",
+      "argument": "x^2-7x+10=(x-2)(x-5)=0 给出分支 x=2 或 x=5；x>=4 排除前者得 x=5，再由 y=2x-3 得 y=7。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-14",
+      "expected": true,
+      "family": "对称和积恒等",
+      "argument": "展开 (x+y+z)^2=(x^2+y^2+z^2)+2(xy+yz+zx)，故平方和=49-28=21=w。和与两两积和两前提均不可缺。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-15",
+      "expected": true,
+      "family": "平方恒等与单调",
+      "argument": "恒等式 a^2+b^2=((a+b)^2+(a-b)^2)/2；记 d=a-b>=1>0，由平方单调 d^2>=1，故平方和>=(9+1)/2=5。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-16",
+      "expected": false,
+      "family": "平方恒等与单调",
+      "argument": "取 a=3、b=1（整数）满足和与差前提，但 a^2+b^2=10 不大于 10；下确界在等号处达到。",
+      "witness": {"a": 3, "b": 1}
+    },
+    {
+      "case_id": "sb-17",
+      "expected": true,
+      "family": "跨变量因式分支",
+      "argument": "给定式即 (a-2)(b-3)=0 的展开。a>=3 蕴含 a≠2，故 b=3；于是 c=a+b=a+3>=6。分支排除用到了序前提。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-18",
+      "expected": false,
+      "family": "跨变量因式分支",
+      "argument": "给定式即 (a-1)(b-1)=0。取 a=1、b=0、c=1（自然数）满足前提但 c>=3 为假；另一分支未被排除。",
+      "witness": {"a": 1, "b": 0, "c": 1}
+    },
+    {
+      "case_id": "sb-19",
+      "expected": true,
+      "family": "因式分支与符号",
+      "argument": "(a-b)(a+b)=a^2-b^2=0 给出 a=b 或 a=-b。后者在 a、b 均非负时迫使 a=b=0，仍有 a=b。两个符号前提各不可缺。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-20",
+      "expected": true,
+      "family": "配方平方和桥",
+      "argument": "左端可重写为 (a-2)^2+(b+1)^2；实数平方和为零迫使 a=2、b=-1，故 c=a-b=3。桥是展开式中隐藏的配方非负平方和。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-21",
+      "expected": true,
+      "family": "整数因子对枚举",
+      "argument": "(a-b)(a+b)=15，正整数下 0<a-b<a+b，因子对只能为 (1,15)、(3,5)；上界 a+b<=9 排除第一组，第二组给出 a=4、b=1。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-22",
+      "expected": false,
+      "family": "整数因子对枚举",
+      "argument": "取 a=7、b=5（正整数）：a^2-b^2=24 且 a>b，但 b≠1。缺少上界时另一因子对出现。",
+      "witness": {"a": 7, "b": 5}
+    },
+    {
+      "case_id": "sb-23",
+      "expected": true,
+      "family": "全称平方和下界",
+      "argument": "对任意实数 x，(x-3)^2+(x-5)^2=2(x-4)^2+2>=2，由平方非负。全称结论由恒等重写得到。",
+      "witness": null
+    },
+    {
+      "case_id": "sb-24",
+      "expected": false,
+      "family": "全称平方和下界",
+      "argument": "取 x=4：(4-2)^2+(4-6)^2=8<9，故全称命题为假；x=4 是反例实例化。",
+      "witness": {"x": 4}
+    }
+  ]
+}

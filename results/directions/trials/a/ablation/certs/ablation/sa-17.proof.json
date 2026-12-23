@@ -1,0 +1,22 @@
+{
+  "goal": "forall x: forall y: a*(x - y)*(x^2 + x*y + y^2) = a*x^3 - a*y^3",
+  "given": "a >= 1",
+  "domain": "positive",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "b",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "c",
+        "proof": {
+          "rule": "atom",
+          "evidence": {
+            "method": "identity"
+          }
+        }
+      }
+    }
+  }
+}

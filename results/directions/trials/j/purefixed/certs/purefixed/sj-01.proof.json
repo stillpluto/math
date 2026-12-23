@@ -1,0 +1,51 @@
+{
+  "goal": "2*x^4*y^2-2*x^3*y*z^2-2*x^2*y^3*z+2*x^2*z^4-2*x*y^2*z^3+2*y^4*z^2>=0",
+  "given": "",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "x",
+      "proof": {
+        "rule": "forall_intro",
+        "eigen": "y",
+        "proof": {
+          "rule": "forall_intro",
+          "eigen": "z",
+          "proof": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [],
+              "squares": [
+                {
+                  "poly": {
+                    "xxy": "1",
+                    "xzz": "-1"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "xxy": "1",
+                    "yyz": "-1"
+                  },
+                  "coeff": "1"
+                },
+                {
+                  "poly": {
+                    "xzz": "1",
+                    "yyz": "-1"
+                  },
+                  "coeff": "1"
+                }
+              ],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

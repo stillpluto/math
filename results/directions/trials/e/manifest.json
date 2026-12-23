@@ -1,0 +1,494 @@
+{
+  "schema": "directions-trials-e-manifest/1",
+  "batch": "e",
+  "input": {
+    "path": "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+    "sha256": "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+    "problems_sha256": "981b809e1ad1d4c3d01378b1c2883f9f8b0a01408c52bced96695c45d6f2c2ff",
+    "n": 24
+  },
+  "measurement": {
+    "path": "/Users/pluto/math-dirjudge/benchmarks/direction_benchmark.py",
+    "sha256": "b70f25de0eea7e58c683ddf4727c2d616dbd65d8bd908823f5303f88b6d32cee",
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "time_budget_s": 5,
+    "qrep": false,
+    "order": [
+      "default(main choice/default)",
+      "previous(firstgen splits/on)",
+      "off",
+      "local",
+      "ablation",
+      "on"
+    ]
+  },
+  "baseline": "/Users/pluto/math main@bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "authorized_descent_sha256": {
+    "newgen_/Users/pluto/math-dirchoice": {
+      "qsearch.py": "6abb7acd809c48194335fe913036029a0cd787a7f31df06a009f82f2fa375ec3",
+      "qsplit.py": "6f8ab3d3b3038395d3299fb313f27ce1e456317fc45a193e654e01c9c50c8c98",
+      "qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+      "whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+      "frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48"
+    },
+    "firstgen_/Users/pluto/math-dircases": {
+      "qsearch.py": "ecf02ed8d0789fb78a0252a725ed4bc4bcedae993fd65e03fa404ced4a9dfcdd",
+      "qsplit.py": "f00c0c96fe0bb93d89da191bba6adbdb309ad68094b6450f6854caa2d3529ff6",
+      "qcheck.py": "e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8",
+      "whitelist.py": "a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447",
+      "frozen.py": "271cb16c85045001847fd255a897645b60b6d94534c0319ec739d0e7c0fd8e48"
+    }
+  },
+  "groups": {
+    "default": {
+      "worktree": "/Users/pluto/math",
+      "component": "choice",
+      "mode": "default",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math --time-budget 5 --component choice --mode default --out /Users/pluto/math-dirjudge/results/directions/trials/e/default",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math",
+        "--time-budget",
+        "5",
+        "--component",
+        "choice",
+        "--mode",
+        "default",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/default"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "default": {
+          "UNKNOWN": 19,
+          "DISPROVED": 2,
+          "PROVED": 3
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 7.863,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "summary": {
+        "path": "default/summary.json",
+        "sha256": "55d27b1462a4e78b84875142c87cf236c4950b531a9bf84c5b4ead87ae2a7acb"
+      },
+      "certs": [
+        {
+          "path": "default/certs/default/se-03.proof.json",
+          "sha256": "46a7748e30272855ffe6548705ed7915d52a4e1417502db21acbfb4b0e4412ab"
+        },
+        {
+          "path": "default/certs/default/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "default/certs/default/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "default/certs/default/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        },
+        {
+          "path": "default/certs/default/se-22.proof.json",
+          "sha256": "abc272f245d098917fbb183aef48d2837d20f32e7de2735b71a636f28039d5f2"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 5
+      }
+    },
+    "previous": {
+      "worktree": "/Users/pluto/math-dircases",
+      "component": "splits",
+      "mode": "on",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math-dircases --time-budget 5 --component splits --mode on --out /Users/pluto/math-dirjudge/results/directions/trials/e/previous",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math-dircases",
+        "--time-budget",
+        "5",
+        "--component",
+        "splits",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/previous"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "on": {
+          "UNKNOWN": 19,
+          "PROVED": 5
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 8.667,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "a63b5cce75bccb689349a4691941572a5d45ec1a61d7c5863859343384188e62",
+      "summary": {
+        "path": "previous/summary.json",
+        "sha256": "9340b9f069bcc8fa19c586be056248c6f7ee20ab979bae1cb136ecc3aa772d05"
+      },
+      "certs": [
+        {
+          "path": "previous/certs/on/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "previous/certs/on/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "previous/certs/on/se-11.proof.json",
+          "sha256": "1752bd066194b3fc9c606cbcf1e3ba0b1d92b466068cb722edd48a8b198afa0f"
+        },
+        {
+          "path": "previous/certs/on/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        },
+        {
+          "path": "previous/certs/on/se-16.proof.json",
+          "sha256": "d3c57d68bc6a12733e5de744288097cbc429df51e2bade25d1e4d3a47790078e"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 5
+      }
+    },
+    "off": {
+      "worktree": "/Users/pluto/math-dirchoice",
+      "component": "choice",
+      "mode": "off",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math-dirchoice --time-budget 5 --component choice --mode off --out /Users/pluto/math-dirjudge/results/directions/trials/e/off",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math-dirchoice",
+        "--time-budget",
+        "5",
+        "--component",
+        "choice",
+        "--mode",
+        "off",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/off"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "off": {
+          "UNKNOWN": 19,
+          "DISPROVED": 2,
+          "PROVED": 3
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 7.715,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "summary": {
+        "path": "off/summary.json",
+        "sha256": "02bf1c5cbcf534e57816637ee4ae754bb30eb0340ddde3d0c348cb37604a2a6a"
+      },
+      "certs": [
+        {
+          "path": "off/certs/off/se-03.proof.json",
+          "sha256": "46a7748e30272855ffe6548705ed7915d52a4e1417502db21acbfb4b0e4412ab"
+        },
+        {
+          "path": "off/certs/off/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "off/certs/off/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "off/certs/off/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        },
+        {
+          "path": "off/certs/off/se-22.proof.json",
+          "sha256": "abc272f245d098917fbb183aef48d2837d20f32e7de2735b71a636f28039d5f2"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 5
+      }
+    },
+    "local": {
+      "worktree": "/Users/pluto/math-dirchoice",
+      "component": "choice",
+      "mode": "local",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math-dirchoice --time-budget 5 --component choice --mode local --out /Users/pluto/math-dirjudge/results/directions/trials/e/local",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math-dirchoice",
+        "--time-budget",
+        "5",
+        "--component",
+        "choice",
+        "--mode",
+        "local",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/local"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "local": {
+          "UNKNOWN": 18,
+          "DISPROVED": 2,
+          "PROVED": 4
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 7.88,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "summary": {
+        "path": "local/summary.json",
+        "sha256": "5a0a5b70487b5d189e4131dbf7fd77c3e10d6fc233e85e55060d11884bbab532"
+      },
+      "certs": [
+        {
+          "path": "local/certs/local/se-03.proof.json",
+          "sha256": "46a7748e30272855ffe6548705ed7915d52a4e1417502db21acbfb4b0e4412ab"
+        },
+        {
+          "path": "local/certs/local/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "local/certs/local/se-09.proof.json",
+          "sha256": "6e49b63446581b4fda63e5c65469432283dd1ada20526273ff3e0b1ec4a2b580"
+        },
+        {
+          "path": "local/certs/local/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "local/certs/local/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        },
+        {
+          "path": "local/certs/local/se-22.proof.json",
+          "sha256": "abc272f245d098917fbb183aef48d2837d20f32e7de2735b71a636f28039d5f2"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 6
+      }
+    },
+    "ablation": {
+      "worktree": "/Users/pluto/math-dirchoice",
+      "component": "choice",
+      "mode": "ablation",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math-dirchoice --time-budget 5 --component choice --mode ablation --out /Users/pluto/math-dirjudge/results/directions/trials/e/ablation",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math-dirchoice",
+        "--time-budget",
+        "5",
+        "--component",
+        "choice",
+        "--mode",
+        "ablation",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/ablation"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "ablation": {
+          "UNKNOWN": 20,
+          "PROVED": 4
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 7.89,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "summary": {
+        "path": "ablation/summary.json",
+        "sha256": "2b4a122e62e5964cd2c67ee6efdc4f4ec6f6f758fe84f2b6f409637d3b22c5d0"
+      },
+      "certs": [
+        {
+          "path": "ablation/certs/ablation/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "ablation/certs/ablation/se-09.proof.json",
+          "sha256": "6e49b63446581b4fda63e5c65469432283dd1ada20526273ff3e0b1ec4a2b580"
+        },
+        {
+          "path": "ablation/certs/ablation/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "ablation/certs/ablation/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 4
+      }
+    },
+    "on": {
+      "worktree": "/Users/pluto/math-dirchoice",
+      "component": "choice",
+      "mode": "on",
+      "exact_command": "PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0 python3 -B -m benchmarks.direction_benchmark --cases /Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json --expect-input-sha256 b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310 --worktree /Users/pluto/math-dirchoice --time-budget 5 --component choice --mode on --out /Users/pluto/math-dirjudge/results/directions/trials/e/on",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirunseen/benchmarks/dir_sealed_e.json",
+        "--expect-input-sha256",
+        "b7ec1d321b977d12c7439e59a0278d0187826bb4acf252d967a6fa1155dad310",
+        "--worktree",
+        "/Users/pluto/math-dirchoice",
+        "--time-budget",
+        "5",
+        "--component",
+        "choice",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/e/on"
+      ],
+      "process_exit_code": 0,
+      "counts": {
+        "on": {
+          "UNKNOWN": 18,
+          "PROVED": 6
+        }
+      },
+      "problems": [],
+      "total_elapsed_s": 8.24,
+      "n": 24,
+      "n_entries": 24,
+      "n_valid": 24,
+      "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "combined_sha256": "716e9a172784f088522e92c23e2fa0377372fa0844a2e1d50510969e0daa470a",
+      "summary": {
+        "path": "on/summary.json",
+        "sha256": "32bf3a57b9e3ee359f469f922b5e4568519bcaf5eacba1f20b5f26956f54fa7c"
+      },
+      "certs": [
+        {
+          "path": "on/certs/on/se-05.proof.json",
+          "sha256": "6b88f7c0478516cf458a2d5d16bb422468f364371622ca4aab60a04f92c6d61f"
+        },
+        {
+          "path": "on/certs/on/se-09.proof.json",
+          "sha256": "6e49b63446581b4fda63e5c65469432283dd1ada20526273ff3e0b1ec4a2b580"
+        },
+        {
+          "path": "on/certs/on/se-10.proof.json",
+          "sha256": "dac551aaceaa880960d14efaa3b9e7a249e2c9b1783749f7168cc39b61969d4b"
+        },
+        {
+          "path": "on/certs/on/se-11.proof.json",
+          "sha256": "1752bd066194b3fc9c606cbcf1e3ba0b1d92b466068cb722edd48a8b198afa0f"
+        },
+        {
+          "path": "on/certs/on/se-15.proof.json",
+          "sha256": "570507ca6563d0ad1616e298cd5f4f7d8fe7d9309d02377a491a3eb2107e29b6"
+        },
+        {
+          "path": "on/certs/on/se-16.proof.json",
+          "sha256": "d3c57d68bc6a12733e5de744288097cbc429df51e2bade25d1e4d3a47790078e"
+        }
+      ],
+      "subprocess_exit_codes": {
+        "0": 24
+      },
+      "subprocess_timed_out_count": 0,
+      "verify_exit_codes": {
+        "0": 6
+      }
+    }
+  },
+  "checks": {
+    "all_groups_n24": true,
+    "same_tree_combined_consistent_dirchoice": true,
+    "problems_empty_all": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "goal": "forall x: 2 | (a*x)",
+  "given": "2 | a",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "b",
+      "proof": {
+        "rule": "residue_fact",
+        "poly": {
+          "ab": "1"
+        },
+        "modulus": 2,
+        "residue": 0,
+        "enum_modulus": 2,
+        "vars": [
+          "a",
+          "b"
+        ],
+        "premises": [
+          0
+        ]
+      }
+    }
+  }
+}

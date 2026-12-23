@@ -1,0 +1,255 @@
+{
+  "goal": "exists k. m = 6*k",
+  "given": "m = 4*n + 2 & n = 3*t + 1",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "cut",
+      "formula": {
+        "kind": "atom",
+        "poly": {
+          "": "-2",
+          "m": "1",
+          "n": "-4"
+        },
+        "op": "=",
+        "modulus": 0
+      },
+      "proof": {
+        "rule": "and_elim_left",
+        "formula": {
+          "kind": "and",
+          "left": {
+            "kind": "atom",
+            "poly": {
+              "": "-2",
+              "m": "1",
+              "n": "-4"
+            },
+            "op": "=",
+            "modulus": 0
+          },
+          "right": {
+            "kind": "atom",
+            "poly": {
+              "": "-1",
+              "n": "1",
+              "t": "-3"
+            },
+            "op": "=",
+            "modulus": 0
+          }
+        },
+        "proof": {
+          "rule": "assumption",
+          "index": 0
+        }
+      },
+      "then": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "": "-1",
+            "n": "1",
+            "t": "-3"
+          },
+          "op": "=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "and_elim_right",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "": "-2",
+                "m": "1",
+                "n": "-4"
+              },
+              "op": "=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "-1",
+                "n": "1",
+                "t": "-3"
+              },
+              "op": "=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "assumption",
+            "index": 0
+          }
+        },
+        "then": {
+          "rule": "cut",
+          "formula": {
+            "kind": "atom",
+            "poly": {
+              "m": "1"
+            },
+            "op": "|",
+            "modulus": 6
+          },
+          "proof": {
+            "rule": "residue_fact",
+            "poly": {
+              "m": "1"
+            },
+            "modulus": 6,
+            "residue": 0,
+            "enum_modulus": 6,
+            "vars": [
+              "m",
+              "n",
+              "t"
+            ],
+            "premises": [
+              0,
+              1,
+              2,
+              3
+            ]
+          },
+          "then": {
+            "rule": "cut",
+            "formula": {
+              "kind": "atom",
+              "poly": {
+                "": "-6",
+                "m": "1"
+              },
+              "op": "|",
+              "modulus": 12
+            },
+            "proof": {
+              "rule": "residue_fact",
+              "poly": {
+                "m": "1"
+              },
+              "modulus": 12,
+              "residue": 6,
+              "enum_modulus": 12,
+              "vars": [
+                "m",
+                "n",
+                "t"
+              ],
+              "premises": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "then": {
+              "rule": "cut",
+              "formula": {
+                "kind": "exists",
+                "var": "a",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "a": "-6",
+                    "m": "1"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              },
+              "proof": {
+                "rule": "divides_elim",
+                "ref": 3
+              },
+              "then": {
+                "rule": "exists_elim",
+                "formula": {
+                  "kind": "exists",
+                  "var": "a",
+                  "body": {
+                    "kind": "atom",
+                    "poly": {
+                      "a": "-6",
+                      "m": "1"
+                    },
+                    "op": "=",
+                    "modulus": 0
+                  }
+                },
+                "premise": {
+                  "rule": "assumption",
+                  "index": 5
+                },
+                "eigen": "b",
+                "body": {
+                  "rule": "cut",
+                  "formula": {
+                    "kind": "exists",
+                    "var": "c",
+                    "body": {
+                      "kind": "atom",
+                      "poly": {
+                        "": "-6",
+                        "c": "-12",
+                        "m": "1"
+                      },
+                      "op": "=",
+                      "modulus": 0
+                    }
+                  },
+                  "proof": {
+                    "rule": "divides_elim",
+                    "ref": 4
+                  },
+                  "then": {
+                    "rule": "exists_elim",
+                    "formula": {
+                      "kind": "exists",
+                      "var": "c",
+                      "body": {
+                        "kind": "atom",
+                        "poly": {
+                          "": "-6",
+                          "c": "-12",
+                          "m": "1"
+                        },
+                        "op": "=",
+                        "modulus": 0
+                      }
+                    },
+                    "premise": {
+                      "rule": "assumption",
+                      "index": 7
+                    },
+                    "eigen": "d",
+                    "body": {
+                      "rule": "exists_intro",
+                      "witness": {
+                        "m": "1/6"
+                      },
+                      "proof": {
+                        "rule": "atom",
+                        "evidence": {
+                          "method": "identity"
+                        }
+                      },
+                      "integer_ref": 3
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

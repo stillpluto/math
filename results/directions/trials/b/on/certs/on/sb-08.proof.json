@@ -1,0 +1,13 @@
+{
+  "goal": "a >= 6",
+  "given": "s = a + b & a - b = 2",
+  "domain": "natural",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "2",
+      "b": "0",
+      "s": "2"
+    }
+  }
+}

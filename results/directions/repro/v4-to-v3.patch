@@ -1,0 +1,96 @@
+# from_sha256=9e45387cdffe6f179c387db818521b71575885098e69eb77103cd4a3b3c9b0f1
+# to_sha256=b70f25de0eea7e58c683ddf4727c2d616dbd65d8bd908823f5303f88b6d32cee
+# target=benchmarks/direction_benchmark.py
+--- a/benchmarks/direction_benchmark.py
++++ b/benchmarks/direction_benchmark.py
+@@ -17,9 +17,2 @@
+-``abstraction_guidance=False``；``--component agenda`` 下
+-``default`` 不传、``off`` 传 ``agenda=False``、``purefixed`` 传
+-``agenda=True, agenda_feedback=False, agenda_wamgm=False``、
+-``local`` 传 ``agenda=True, agenda_feedback=True,
+-agenda_wamgm=False``、``ablation`` 传 ``agenda=True,
+-agenda_feedback=False, agenda_wamgm=True``、``on`` 传
+-``agenda=True, agenda_feedback=True, agenda_wamgm=True``
+-（``local`` 仅 choice/synthesis/agenda 支持、``purefixed`` 仅 agenda
+-支持，其余分量拒绝；仅 ``component_param_of`` 单一映射表，供
++``abstraction_guidance=False``（``local`` 仅 choice/synthesis 支持，
++其余分量拒绝；仅 ``component_param_of`` 单一映射表，供
+@@ -75 +68 @@
+-SCHEMA = "direction-benchmark/5"
++SCHEMA = "direction-benchmark/4"
+@@ -83 +76 @@
+-MODES = ("default", "on", "off", "ablation", "local", "purefixed")
++MODES = ("default", "on", "off", "ablation", "local")
+@@ -243 +236 @@
+-# ---------------- 统计精简（保留 stats.directions/abstractions/splits/synthesis/agenda） ----------------
++# ---------------- 统计精简（保留 stats.directions/abstractions/splits/synthesis） ----------------
+@@ -261 +254 @@
+-    """directions/abstractions/splits/synthesis/agenda 专用深精简：通用
++    """directions/abstractions/splits/synthesis 专用深精简：通用
+@@ -287 +280 @@
+-    for key in ("directions", "abstractions", "splits", "synthesis", "agenda"):
++    for key in ("directions", "abstractions", "splits", "synthesis"):
+@@ -310,2 +303,2 @@
+-def _extract_agenda(stats):
+-    return _compact_stats(stats).get("agenda", []) if isinstance(stats, dict) else []
++COMPONENTS = ("directions", "splits", "abstractions", "choice", "synthesis")
++_LOCAL_COMPONENTS = ("choice", "synthesis")
+@@ -313,6 +305,0 @@
+-
+-COMPONENTS = ("directions", "splits", "abstractions", "choice", "synthesis",
+-              "agenda")
+-_LOCAL_COMPONENTS = ("choice", "synthesis", "agenda")
+-_PUREFIXED_COMPONENTS = ("agenda",)
+-
+@@ -351,10 +337,0 @@
+-    "agenda": {
+-        "on": {"agenda": True, "agenda_feedback": True, "agenda_wamgm": True},
+-        "off": {"agenda": False},
+-        "purefixed": {"agenda": True, "agenda_feedback": False,
+-                      "agenda_wamgm": False},
+-        "local": {"agenda": True, "agenda_feedback": True,
+-                  "agenda_wamgm": False},
+-        "ablation": {"agenda": True, "agenda_feedback": False,
+-                     "agenda_wamgm": True},
+-    },
+@@ -367,3 +344,2 @@
+-    mode=local 仅 choice/synthesis/agenda 支持、mode=purefixed 仅 agenda
+-    支持，其余分量拒绝；未知 mode/component（非 default）拒绝，
+-    不作自由透传。"""
++    mode=local 仅 choice/synthesis 支持，其余分量拒绝；
++    未知 mode/component（非 default）拒绝，不作自由透传。"""
+@@ -374,2 +349,0 @@
+-    if mode == "purefixed" and component not in _PUREFIXED_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:purefixed:%s" % (component,))
+@@ -391,3 +365,2 @@
+-    mode=local 仅 choice/synthesis/agenda、mode=purefixed 仅 agenda，
+-    其余分量经映射表拒绝；均 qrep=False，公共整数预算仅在
+-    control 给出时转发。"""
++    mode=local 仅 choice/synthesis，其余分量经映射表拒绝；
++    均 qrep=False，公共整数预算仅在 control 给出时转发。"""
+@@ -428,4 +400,0 @@
+-    if control["mode"] == "purefixed" \
+-            and control.get("component", "directions") not in _PUREFIXED_COMPONENTS:
+-        raise ValueError("mode_component_incompatible:purefixed:%s"
+-                         % (control.get("component", "directions"),))
+@@ -477 +445,0 @@
+-                          "agenda": compacted.get("agenda", []),
+@@ -650 +617,0 @@
+-            "final_agenda": (fin.get("agenda") or []),
+@@ -831,2 +797,0 @@
+-    seg["agenda"] = (result or {}).get(
+-        "agenda", _extract_agenda(seg["stats"]))
+@@ -945 +910 @@
+-                         "local 仅 choice/synthesis/agenda 支持，purefixed 仅 agenda 支持")
++                         "local 仅 choice/synthesis 支持")
+@@ -948 +913 @@
+-                         "choice、synthesis 或 agenda（agenda/agenda_feedback/agenda_wamgm）")
++                         "choice（order_splits+split_compose）或 synthesis（abstractions+synthesis）")
+@@ -962,3 +927 @@
+-        ap.error("--mode local 仅支持 --component choice|synthesis|agenda")
+-    if args.mode == "purefixed" and args.component not in _PUREFIXED_COMPONENTS:
+-        ap.error("--mode purefixed 仅支持 --component agenda")
++        ap.error("--mode local 仅支持 --component choice|synthesis")
+@@ -1009,2 +971,0 @@
+-            "agenda_param": (component_param_of(args.mode, args.component)
+-                             if args.component == "agenda" else None),

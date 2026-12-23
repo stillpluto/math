@@ -1,0 +1,183 @@
+{
+  "assignment_seq": 18,
+  "benchmark": {
+    "path": "/Users/pluto/math-dirbench/benchmarks/direction_benchmark.py",
+    "sha256": "b2a490a032c409a2df587f692b52822dbb5a131ed7d35da7582188230fbeea0e",
+    "sha256_in_summary": "b2a490a032c409a2df587f692b52822dbb5a131ed7d35da7582188230fbeea0e"
+  },
+  "command": [
+    "python3",
+    "-B",
+    "/Users/pluto/math-dirbench/benchmarks/direction_benchmark.py",
+    "--cases",
+    "/Users/pluto/math-dirblind/benchmarks/dir_sealed_a.json",
+    "--expect-input-sha256",
+    "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c",
+    "--worktree",
+    "/Users/pluto/math-directions",
+    "--time-budget",
+    "5",
+    "--component",
+    "directions",
+    "--mode",
+    "on",
+    "--out",
+    "results/directions/trials/a/on"
+  ],
+  "component": "directions",
+  "counts": {
+    "DISPROVED": 6,
+    "PROVED": 10,
+    "UNKNOWN": 8
+  },
+  "entry_recorded_in_summary_preregistration": "descent.qsearch.prove(goal, given, domain, time_budget=<public>, qrep=False[, integer budgets][, component param via prove_kwargs]) in a fresh subprocess in the target worktree",
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "0"
+  },
+  "exit_code": 0,
+  "files_at_manifest_creation_excluding_manifest_itself": [
+    {
+      "path": "certs/on/sa-02.proof.json",
+      "sha256": "26a2e6432ae48f22a331bac71c852d1111467e0ee2440deb54718647decaa728",
+      "size": 200
+    },
+    {
+      "path": "certs/on/sa-03.proof.json",
+      "sha256": "0f7dbd46ff318e0edcfa18a9abf422aacd6e555ea23d432b7c33e750ddf50a4e",
+      "size": 550
+    },
+    {
+      "path": "certs/on/sa-05.proof.json",
+      "sha256": "038dd7d9c87a4e12662283e4eac0527ea48691bc2468d372894ea16f25e5080a",
+      "size": 601
+    },
+    {
+      "path": "certs/on/sa-06.proof.json",
+      "sha256": "298066b60b1595feb5620ec3a5d1aa29da6e1d52ce65c81efdd8f9b53ca173eb",
+      "size": 367
+    },
+    {
+      "path": "certs/on/sa-07.proof.json",
+      "sha256": "2fb9af3947d0c1390bd988b07a08caf4f1ee6b8f5d457ef184caacc8ce7196b1",
+      "size": 190
+    },
+    {
+      "path": "certs/on/sa-08.proof.json",
+      "sha256": "eb556cd021b293c74bc25460f2b208cfe589ef6658332faaf6fd8080602625be",
+      "size": 4982
+    },
+    {
+      "path": "certs/on/sa-09.proof.json",
+      "sha256": "8a9df45c9a70a0e3c3a647aac09523482a19a98b79a2262bed1cb3d373f2d45b",
+      "size": 1253
+    },
+    {
+      "path": "certs/on/sa-10.proof.json",
+      "sha256": "6db146ebe96e871d70443189882bf3c093f704d774ab8f6230f4be79a4804c74",
+      "size": 161
+    },
+    {
+      "path": "certs/on/sa-13.proof.json",
+      "sha256": "fbec1dadd84e2e7ee18590ab770eb58c8a42ec1db32670929b4c51eb2a22d7b2",
+      "size": 6826
+    },
+    {
+      "path": "certs/on/sa-15.proof.json",
+      "sha256": "41e92a4e352dff60f6462f3f9ba92abbd16c1fa5bece92d8f451ba28b774a5a3",
+      "size": 468
+    },
+    {
+      "path": "certs/on/sa-16.proof.json",
+      "sha256": "9a92d5e12237fdd67a4f1467d68d757fb04c657e2264ab30a09bc769c4d453e6",
+      "size": 195
+    },
+    {
+      "path": "certs/on/sa-17.proof.json",
+      "sha256": "c0dfa842d64c4c20bb0e99bf98d7915c430670f21a4f5f158f91cbf885eb892b",
+      "size": 438
+    },
+    {
+      "path": "certs/on/sa-18.proof.json",
+      "sha256": "e0a119789a5de08c502bc8e349b9c3f91b2802667460719c85e923a919e9284d",
+      "size": 210
+    },
+    {
+      "path": "certs/on/sa-20.proof.json",
+      "sha256": "10f872e6fe172678f93939fb0730c6a7055416fc31cc5cfba1324104697f25c1",
+      "size": 200
+    },
+    {
+      "path": "certs/on/sa-21.proof.json",
+      "sha256": "cce8ec9577faebacddbe6ce7b0f18afedb75621c37a2f906bbdd24a0dab5fc3d",
+      "size": 686
+    },
+    {
+      "path": "certs/on/sa-22.proof.json",
+      "sha256": "a91161190212afcf2ced323c645aaabe32d4fae0dd3bbb0399143ff098fe8ec9",
+      "size": 572
+    },
+    {
+      "path": "summary.json",
+      "sha256": "297ac6b561543be7cae9b052681392be119822c4941002e4dc17ee9b1d5b401b",
+      "size": 220016
+    }
+  ],
+  "four_transfer": {
+    "path": "/Users/pluto/math-dirbench/benchmarks/four_transfer.py",
+    "sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "sha256_in_summary": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+  },
+  "group": "a",
+  "group_raw_transitions": {
+    "ablation_to_on": {
+      "UNKNOWN->PROVED": 2
+    },
+    "contradiction_default_to_on_count": 0,
+    "default_to_off": {},
+    "default_to_on": {
+      "UNKNOWN->PROVED": 2
+    },
+    "note": "raw status transitions from benchmark summaries before any key scoring; no key/case content opened by this manifest step",
+    "off_to_ablation": {},
+    "raw_loss_default_to_on_count": 0,
+    "raw_strict_gain_by_on_status": {
+      "PROVED": 2
+    },
+    "raw_strict_gain_count": 2
+  },
+  "input": {
+    "n_entries": 24,
+    "n_valid": 24,
+    "path": "/Users/pluto/math-dirblind/benchmarks/dir_sealed_a.json",
+    "problems_sha256_in_summary": "2669f636cf55ed124b765c1a31d3b219f13866de3659b1eee260aee0645317e2",
+    "sha256_expected": "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c",
+    "sha256_in_summary": "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c",
+    "sha256_recomputed_pre_manifest": "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c"
+  },
+  "judge_worktree": {
+    "branch": "pluto/test/dirjudge",
+    "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+    "path": "/Users/pluto/math-dirjudge"
+  },
+  "mode": "on",
+  "problems_count": 0,
+  "shell_wall_s_approx": 7,
+  "stats_time_gt5_count": 0,
+  "stats_time_s_max": 0.7746376669965684,
+  "substatus_counts": {
+    "prove+qcheck_verify_qrepFalse": 10,
+    "prove+qcheck_verify_qrepFalse_counterexample": 6,
+    "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）": 8
+  },
+  "summary_total_elapsed_s": 6.94,
+  "target": {
+    "descent_py_aggregate_sha256_independent_pre_and_post_runs_same": "9121cf24d467e96c605c7453e6e8cc539f222c0e85eb079d60614fbb96865847",
+    "descent_py_count_independent": 112,
+    "descent_snapshot_combined_sha256_in_summary": "172ca8a8d1195a0eedf0edbb5ae768b6534a0b5a98d8406e76b3d54a611adec3",
+    "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+    "path": "/Users/pluto/math-directions"
+  },
+  "time_budget_s": 5,
+  "verify_entry_recorded_in_summary_preregistration": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target worktree"
+}

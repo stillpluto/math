@@ -1,0 +1,35 @@
+{
+  "goal": "exists z: z >= a and z >= b and z <= a + b + 1",
+  "given": "a >= 0\nb >= 0",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "a": "1",
+        "b": "1"
+      },
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "assumption",
+            "index": 1
+          },
+          "right": {
+            "rule": "assumption",
+            "index": 0
+          }
+        },
+        "right": {
+          "rule": "atom",
+          "evidence": {
+            "method": "identity"
+          }
+        }
+      }
+    }
+  }
+}

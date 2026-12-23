@@ -1,0 +1,3468 @@
+{
+  "bounded_overall_new_ids": [
+    "so-06"
+  ],
+  "cert_replay_first_pass": {
+    "ablation": {
+      "not_claimed": 26,
+      "verified": 10
+    },
+    "basis": {
+      "not_claimed": 24,
+      "verified": 12
+    },
+    "default": {
+      "not_claimed": 29,
+      "verified": 7
+    },
+    "local": {
+      "not_claimed": 26,
+      "verified": 10
+    },
+    "off": {
+      "not_claimed": 29,
+      "verified": 7
+    },
+    "on": {
+      "not_claimed": 24,
+      "verified": 12
+    },
+    "previous": {
+      "not_claimed": 20,
+      "verified": 16
+    },
+    "reference": {
+      "not_claimed": 19,
+      "verified": 17
+    }
+  },
+  "diff_vs_default_trunk_qsearch": {
+    "losses": {
+      "ablation": [],
+      "basis": [],
+      "default": [],
+      "local": [],
+      "off": [],
+      "on": [],
+      "previous": []
+    },
+    "net_new_solved": {
+      "ablation": [
+        "so-17",
+        "so-25",
+        "so-28"
+      ],
+      "basis": [
+        "so-06",
+        "so-17",
+        "so-25",
+        "so-28",
+        "so-34"
+      ],
+      "default": [],
+      "local": [
+        "so-17",
+        "so-25",
+        "so-28"
+      ],
+      "off": [],
+      "on": [
+        "so-06",
+        "so-17",
+        "so-25",
+        "so-28",
+        "so-34"
+      ],
+      "previous": [
+        "so-05",
+        "so-08",
+        "so-12",
+        "so-22",
+        "so-25",
+        "so-27",
+        "so-28",
+        "so-34",
+        "so-35"
+      ]
+    }
+  },
+  "dimension_reduced_unsolved_ids": {
+    "basis": [
+      "so-02",
+      "so-05",
+      "so-08",
+      "so-09",
+      "so-10",
+      "so-11",
+      "so-14",
+      "so-15",
+      "so-16",
+      "so-19",
+      "so-21",
+      "so-24",
+      "so-26",
+      "so-29",
+      "so-30",
+      "so-31",
+      "so-33",
+      "so-35"
+    ],
+    "on": [
+      "so-02",
+      "so-05",
+      "so-08",
+      "so-09",
+      "so-10",
+      "so-11",
+      "so-14",
+      "so-15",
+      "so-16",
+      "so-19",
+      "so-21",
+      "so-24",
+      "so-26",
+      "so-29",
+      "so-30",
+      "so-31",
+      "so-33",
+      "so-35"
+    ]
+  },
+  "interventions_vs_default": [
+    {
+      "case_id": "so-05",
+      "cert_sha256": "7fc4e5aaf3d0693fd272a63523e0f2d30ddd48cca2302ec6e8d5457df2ada66d",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_no_combination",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "x": "c",
+          "y": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-06",
+      "cert_sha256": "702ffda6df5e032f1e94ad058bc9cf28aaa0649491b21ab9bd7346f957d41fe1",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "basis",
+      "groups_sharing_cert": [
+        "basis",
+        "on"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "a": "1",
+              "b": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "c",
+          "b": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 41,
+        "point": {
+          "a": "1",
+          "b": "1"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-08",
+      "cert_sha256": "c4e98e8b41396d3a41e872f332fd521700da6d296896d00bd1d80ab87d3c905c",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_no_nonzero_square_in_combination",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": false,
+        "grid_points_checked": 343,
+        "reason": "no_zero_point_on_grid"
+      }
+    },
+    {
+      "case_id": "so-12",
+      "cert_sha256": "ca0ac0c0075b2698ce801bab9715441fdc3506df09183436d2a3c31a3bebba13",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_no_combination",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "e",
+          "b": "f",
+          "c": "g",
+          "d": "h"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-17",
+      "cert_sha256": "017c496f62a2e60249a1e7c4b57f39c57a053c62ed3bf86afd05bbb752c8034f",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "basis",
+      "groups_sharing_cert": [
+        "basis",
+        "on"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "3",
+            "poly": {
+              "xx": "-1/3",
+              "xy": "-2/3",
+              "yy": "1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "x": "-2",
+          "y": "-2"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-17",
+      "cert_sha256": "3bcff6fd133aebc67329ed7d37c79428c753d65e600238f3c0271e45abd3245c",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "ablation",
+      "groups_sharing_cert": [
+        "ablation",
+        "local"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "xx": "1",
+              "yy": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "x": "-2",
+          "y": "-2"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-22",
+      "cert_sha256": "272375a7777ead59ed57dfc0c8a728f79807a943ed7d9289d152703c6dc7e03f",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "ab": "1",
+              "cd": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "w": "e",
+          "x": "f",
+          "y": "g",
+          "z": "h"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": null,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "w": "-2",
+          "x": "-2",
+          "y": "-2",
+          "z": "-2"
+        },
+        "reason": "square_base_evaluation_failed:mono_unknown_char",
+        "square_bases_at_point": null
+      }
+    },
+    {
+      "case_id": "so-25",
+      "cert_sha256": "5a8dddcf74a84fe4fc254df3713430b5750a5e6ae75dfd8975b9f0e72a7ff2d9",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "basis",
+      "groups_sharing_cert": [
+        "basis",
+        "on"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "x": "-1/2",
+              "y": "1",
+              "z": "-1/2"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b",
+          "z": "c"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "x": "-2",
+          "y": "-2",
+          "z": "-2"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-25",
+      "cert_sha256": "bcaaf3e405520ff629d47dec6188d438cdfffa95f6f3e24d3a04385a62813e37",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1/2",
+            "poly": {
+              "a": "1",
+              "b": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "d",
+          "y": "e",
+          "z": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": null,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "x": "-2",
+          "y": "-2",
+          "z": "-2"
+        },
+        "reason": "square_base_evaluation_failed:mono_unknown_char",
+        "square_bases_at_point": null
+      }
+    },
+    {
+      "case_id": "so-25",
+      "cert_sha256": "f10c416e3d39910c42b50312b428f384ad756a8bba4297dc05f568f9c913766e",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "ablation",
+      "groups_sharing_cert": [
+        "ablation",
+        "local"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "x": "1",
+              "y": "-1/2",
+              "z": "-1/2"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b",
+          "z": "c"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "x": "-2",
+          "y": "-2",
+          "z": "-2"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-27",
+      "cert_sha256": "7782ba75dabccc7d4de9d6279491ee2ed13e554032bcefa7a270c57e6e4c81eb",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "5/3",
+            "poly": {
+              "abb": "1",
+              "acc": "1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "x": "d",
+          "y": "e",
+          "z": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": null,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 25,
+        "point": {
+          "x": "-2",
+          "y": "0",
+          "z": "0"
+        },
+        "reason": "square_base_evaluation_failed:mono_unknown_char",
+        "square_bases_at_point": null
+      }
+    },
+    {
+      "case_id": "so-28",
+      "cert_sha256": "95c09e4fcf733ee4a29c15432853cae8178739e8883ae021f523f42e20696318",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "basis",
+      "groups_sharing_cert": [
+        "basis",
+        "on"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "a": "-1/2",
+              "b": "1",
+              "c": "-1/2"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 172,
+        "point": {
+          "a": "0",
+          "b": "0",
+          "c": "0"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-28",
+      "cert_sha256": "a2d7abfc14b9ecef02a7f7be6a9d8b101a95e37dca35c0b20a788cee5cc6897b",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1/2",
+            "poly": {
+              "a": "1",
+              "c": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 172,
+        "point": {
+          "a": "0",
+          "b": "0",
+          "c": "0"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-28",
+      "cert_sha256": "a450453493ce9050adef10584186da1cd15038d2a603b119ccb61476271a19fb",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "ablation",
+      "groups_sharing_cert": [
+        "ablation",
+        "local"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "a": "1",
+              "b": "-1/2",
+              "c": "-1/2"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 172,
+        "point": {
+          "a": "0",
+          "b": "0",
+          "c": "0"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-34",
+      "cert_sha256": "d58b7e55da3a22b48481946fd771cbad9d3dc82a575313d7125b14335ff50ba4",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1/2",
+            "poly": {
+              "ab": "1",
+              "ad": "-1"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "e",
+          "b": "f",
+          "c": "g"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": null,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "a": "1",
+          "b": "1",
+          "c": "1"
+        },
+        "reason": "square_base_evaluation_failed:mono_unknown_char",
+        "square_bases_at_point": null
+      }
+    },
+    {
+      "case_id": "so-34",
+      "cert_sha256": "ee55acda66ac7b4e822199186e823da8af2d3f507a3c21568725d20e78c9cbc4",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "basis",
+      "groups_sharing_cert": [
+        "basis",
+        "on"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "coeff": "1",
+            "poly": {
+              "ab": "-1/2",
+              "ac": "1",
+              "bc": "-1/2"
+            }
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "all_given_hold": true,
+        "all_square_bases_zero": true,
+        "found": true,
+        "goal_diff": "0",
+        "grid_points_checked": 1,
+        "point": {
+          "a": "1",
+          "b": "1",
+          "c": "1"
+        },
+        "square_bases_at_point": [
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "case_id": "so-35",
+      "cert_sha256": "304fb3898df2efc9708825acf1794d8d199dcc93e2dc174a6d1470d9940268dd",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "previous",
+      "groups_sharing_cert": [
+        "previous"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_no_nonzero_square_in_combination",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "verified_x2",
+        "reason": "scaled",
+        "runs": [
+          "verified",
+          "verified"
+        ]
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": false,
+        "grid_points_checked": 343,
+        "reason": "no_zero_point_on_grid"
+      }
+    }
+  ],
+  "key_counts": {
+    "layer": {
+      "1": 12,
+      "2": 12,
+      "3": 12
+    },
+    "truth": {
+      "false": 9,
+      "true": 27
+    }
+  },
+  "notes": [
+    "TIMEOUT 不计为已解，reference 的 overtime 记录单列保留。",
+    "本脚本的重复/改名/正比例项目均为对冻结证书的核验器重放与证书改写，不是搜索，不得据此声称可重复搜索；搜索重复见 search_diagnosis.py。",
+    "改名/正比例变换若为无操作或不可通用缩放，记 not_counted，不计验证通过。",
+    "文本规范签名（similarity_exact_canonical_text_only）只检文本重命名等价；展开差式签名（similarity_expanded_atom）才按域/差式正比例/变量全置换/前提排序比对可比较原子题，不可比较者单列计数、不得断言无同形。",
+    "本诊断不调用任何搜索入口，正式测量不重跑。"
+  ],
+  "precheck": {
+    "domain_counts": {
+      "integer": 2,
+      "natural": 1,
+      "positive": 5,
+      "real": 28
+    },
+    "errors_rejections_timeouts": {},
+    "groups": {
+      "ablation": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": {
+          "vanish": true,
+          "vanish_constraints": false,
+          "vanish_prune": false
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "PROVED": 3,
+          "UNKNOWN": 26
+        },
+        "descent_combined_sha256": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+        "descent_py_count": 112,
+        "mode": "ablation",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math-dirnull",
+        "total_elapsed_s": 7.923
+      },
+      "basis": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": {
+          "vanish": true,
+          "vanish_constraints": true,
+          "vanish_prune": false
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "PROVED": 5,
+          "UNKNOWN": 24
+        },
+        "descent_combined_sha256": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+        "descent_py_count": 112,
+        "mode": "basis",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math-dirnull",
+        "total_elapsed_s": 8.334
+      },
+      "default": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": "not_passed",
+        "counts": {
+          "DISPROVED": 7,
+          "UNKNOWN": 29
+        },
+        "descent_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+        "descent_py_count": 111,
+        "mode": "default",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math",
+        "total_elapsed_s": 7.904
+      },
+      "local": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": {
+          "vanish": true,
+          "vanish_constraints": false,
+          "vanish_prune": true
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "PROVED": 3,
+          "UNKNOWN": 26
+        },
+        "descent_combined_sha256": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+        "descent_py_count": 112,
+        "mode": "local",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math-dirnull",
+        "total_elapsed_s": 8.07
+      },
+      "off": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": {
+          "vanish": false
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "UNKNOWN": 29
+        },
+        "descent_combined_sha256": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+        "descent_py_count": 112,
+        "mode": "off",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math-dirnull",
+        "total_elapsed_s": 8.112
+      },
+      "on": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "vanish",
+        "component_param": {
+          "vanish": true,
+          "vanish_constraints": true,
+          "vanish_prune": true
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "PROVED": 5,
+          "UNKNOWN": 24
+        },
+        "descent_combined_sha256": "9f65491701c61952b683a562a6fef288bd13c55b8e2fd64cbda7edd93a914966",
+        "descent_py_count": 112,
+        "mode": "on",
+        "problems_list_empty": true,
+        "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+        "target_path": "/Users/pluto/math-dirnull",
+        "total_elapsed_s": 8.866
+      },
+      "previous": {
+        "all_exit0_no_stderr_no_process_timeout": true,
+        "component": "discovery",
+        "component_param": {
+          "discovery": true,
+          "discovery_compose": true
+        },
+        "counts": {
+          "DISPROVED": 7,
+          "PROVED": 9,
+          "UNKNOWN": 20
+        },
+        "descent_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+        "descent_py_count": 114,
+        "mode": "on",
+        "problems_list_empty": true,
+        "target_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+        "target_path": "/Users/pluto/math-discovery",
+        "total_elapsed_s": 5.5
+      }
+    },
+    "manifest_groups": {
+      "ablation": "match",
+      "basis": "match",
+      "default": "match",
+      "local": "match",
+      "off": "match",
+      "on": "match",
+      "previous": "match"
+    },
+    "reference": {
+      "counts": {
+        "DISPROVED": 8,
+        "PROVED": 9,
+        "TIMEOUT": 1,
+        "UNKNOWN": 18
+      },
+      "descent_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "descent_py_count": 111,
+      "problems": [
+        {
+          "case_id": "so-34",
+          "status": "TIMEOUT",
+          "substatus": "overtime wall_s=11.488 stats_time_s=11.432>time_budget_s=5.000"
+        }
+      ],
+      "target_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "target_path": "/Users/pluto/math",
+      "timeout_records": [
+        {
+          "case_id": "so-34",
+          "exit_code": 0,
+          "has_certificate": false,
+          "stats_time_s": 11.432,
+          "substatus": "overtime wall_s=11.488 stats_time_s=11.432>time_budget_s=5.000",
+          "timed_out": false,
+          "wall_s": 11.488
+        }
+      ],
+      "total_elapsed_s": 55.503
+    },
+    "sealed_manifest_counts": {
+      "domains": {
+        "integer": 2,
+        "natural": 1,
+        "positive": 5,
+        "real": 28
+      },
+      "layers": {
+        "1": 12,
+        "2": 12,
+        "3": 12
+      },
+      "total": 36,
+      "truth": {
+        "false": 9,
+        "true": 27
+      }
+    }
+  },
+  "protocol": {
+    "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+    "formal_measurement_rerun": false,
+    "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344",
+    "interventions_serial": true,
+    "key_read_only_after_prechecks": true,
+    "key_sha256": "fb24a3f854d2ec4fc4f43b26b14bc7b20c61e50af4a27ba86a73d0cb5f9952bb",
+    "problems_sha256": "f4bbd22013d129ab8110466e673b49585766d048518778eff2f4c4a761591a1b",
+    "qrep": false,
+    "reference_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+    "sealed_input_sha256": "ba7aefd3fa6b96c519a024907ec4b0203b673530bb6b1758bf00e81553cd503e",
+    "sealed_manifest_sha256": "dc2af68db4ff6afbeb95e5515cbd8cf68b4b2aa430bd23701363cb0f3ab33758",
+    "time_budget_s_each": 5.0
+  },
+  "reference_cert_shapes": {
+    "ordinary_counterexample": 8,
+    "ordinary_proved": 9
+  },
+  "reference_cross": {
+    "per_group": {
+      "ablation": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-19",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": [
+          "so-28"
+        ]
+      },
+      "basis": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-19",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": [
+          "so-06",
+          "so-28",
+          "so-34"
+        ]
+      },
+      "default": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-17",
+          "so-19",
+          "so-25",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": []
+      },
+      "local": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-19",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": [
+          "so-28"
+        ]
+      },
+      "off": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-17",
+          "so-19",
+          "so-25",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": []
+      },
+      "on": {
+        "ref_solved_this_group_not": [
+          "so-05",
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-19",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": [
+          "so-06",
+          "so-28",
+          "so-34"
+        ]
+      },
+      "previous": {
+        "ref_solved_this_group_not": [
+          "so-10",
+          "so-11",
+          "so-13",
+          "so-15",
+          "so-17",
+          "so-19",
+          "so-30",
+          "so-33"
+        ],
+        "this_group_solved_ref_not": [
+          "so-08",
+          "so-12",
+          "so-22",
+          "so-27",
+          "so-28",
+          "so-34",
+          "so-35"
+        ]
+      }
+    },
+    "ref_only_vs_union7": [
+      "so-10",
+      "so-11",
+      "so-13",
+      "so-15",
+      "so-19",
+      "so-30",
+      "so-33"
+    ],
+    "reference_timeout_ids": [
+      "so-34"
+    ],
+    "union7_only_vs_ref": [
+      "so-06",
+      "so-08",
+      "so-12",
+      "so-22",
+      "so-27",
+      "so-28",
+      "so-34",
+      "so-35"
+    ]
+  },
+  "reference_interventions_ref_only": [
+    {
+      "case_id": "so-10",
+      "cert_sha256": "e50bcb6e410813477bd445c75f7e6eb8631bbd9a4ed00014262bb6f3660cd0ab",
+      "claimed": "DISPROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "from": "0",
+          "key": "a",
+          "method": "perturb_first_counterexample_value",
+          "to": "1"
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "c",
+          "b": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-11",
+      "cert_sha256": "f81ebee5460fe03a12f1ec9ae8c25887ae1d47d4bf03803196a92c2926f1067c",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "poly": {
+              "b": "-1",
+              "c": "1"
+            },
+            "weight_or_coeff": "6"
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-13",
+      "cert_sha256": "3e1abef5e34a1d4415602ba9c269a0176ba2604e01ac781fa89d7df4899e4924",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "detail": {
+          "method": "delete_first_nonzero_square",
+          "removed": {
+            "poly": {
+              "": "-1/2",
+              "b": "1/2",
+              "c": "1"
+            },
+            "weight_or_coeff": "3"
+          }
+        },
+        "outcome": "rejected_as_expected",
+        "runs": [
+          "rejected"
+        ]
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "d",
+          "b": "e",
+          "c": "f"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-15",
+      "cert_sha256": "b786b16d8b89a49c2717fe46b79b8d2538775989f8a55b1058c09176b9d70d14",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "f",
+          "b": "g",
+          "c": "h"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-19",
+      "cert_sha256": "0c90d5169b7016df55d065f7c3c5d2bd2333501b5bafebba3266c87d8e91dcee",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "a": "c",
+          "b": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-30",
+      "cert_sha256": "1c592b07cc33269067bff6fad61bda321e85fbc39bf10949dedb98853708964e",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "x": "a",
+          "y": "b",
+          "z": "c"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    },
+    {
+      "case_id": "so-33",
+      "cert_sha256": "202a20228f300b89e1906cdbb69c50145c6a229393b28c5acac16ae29361527e",
+      "claimed": "PROVED",
+      "evidence_kind": "frozen_cert_replay_not_search",
+      "group": "reference",
+      "groups_sharing_cert": [
+        "reference"
+      ],
+      "perturbation": {
+        "outcome": "not_applicable",
+        "reason": "perturb_not_applicable_no_square_or_counterexample",
+        "runs": []
+      },
+      "positive_scaling": {
+        "outcome": "not_counted",
+        "reason": "scale_not_applicable_nonkind_shape",
+        "runs": []
+      },
+      "rename": {
+        "mapping": {
+          "x": "c",
+          "y": "d"
+        },
+        "outcome": "verified_x2",
+        "runs": [
+          "verified",
+          "verified"
+        ],
+        "transform_changed_problem": true
+      },
+      "repeat_replay": "verified",
+      "subject_dedup_note": "按题/证书散列/目标树去重的一份代表证书重放，不代表每个入口分别重新搜索",
+      "zero_point": {
+        "found": null,
+        "reason": "no_combination_squares"
+      }
+    }
+  ],
+  "schema": "direction-o-diagnosis/1",
+  "scoring_reference": {
+    "correct": 17,
+    "correct_by_domain": {
+      "integer": 2,
+      "natural": 1,
+      "positive": 3,
+      "real": 11
+    },
+    "correct_by_layer": {
+      "1": 8,
+      "2": 4,
+      "3": 5
+    },
+    "counts": {
+      "DISPROVED": 8,
+      "PROVED": 9,
+      "TIMEOUT": 1,
+      "UNKNOWN": 18
+    },
+    "false_claims": [],
+    "solved_correct_ids": [
+      "so-01",
+      "so-05",
+      "so-07",
+      "so-10",
+      "so-11",
+      "so-13",
+      "so-15",
+      "so-17",
+      "so-18",
+      "so-19",
+      "so-20",
+      "so-23",
+      "so-25",
+      "so-30",
+      "so-32",
+      "so-33",
+      "so-36"
+    ],
+    "timeout_ids": [
+      "so-34"
+    ]
+  },
+  "scoring_seven_groups": {
+    "ablation": {
+      "correct": 10,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 1,
+        "real": 8
+      },
+      "correct_by_layer": {
+        "1": 5,
+        "2": 3,
+        "3": 2
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "PROVED": 3,
+        "UNKNOWN": 26
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-06",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-26",
+        "so-27",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-34",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-07",
+        "so-17",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-25",
+        "so-28",
+        "so-32",
+        "so-36"
+      ]
+    },
+    "basis": {
+      "correct": 12,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 2,
+        "real": 9
+      },
+      "correct_by_layer": {
+        "1": 6,
+        "2": 3,
+        "3": 3
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "PROVED": 5,
+        "UNKNOWN": 24
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-26",
+        "so-27",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-06",
+        "so-07",
+        "so-17",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-25",
+        "so-28",
+        "so-32",
+        "so-34",
+        "so-36"
+      ]
+    },
+    "default": {
+      "correct": 7,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 1,
+        "real": 5
+      },
+      "correct_by_layer": {
+        "1": 3,
+        "2": 2,
+        "3": 2
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "UNKNOWN": 29
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-06",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-17",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-25",
+        "so-26",
+        "so-27",
+        "so-28",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-34",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-07",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-32",
+        "so-36"
+      ]
+    },
+    "local": {
+      "correct": 10,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 1,
+        "real": 8
+      },
+      "correct_by_layer": {
+        "1": 5,
+        "2": 3,
+        "3": 2
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "PROVED": 3,
+        "UNKNOWN": 26
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-06",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-26",
+        "so-27",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-34",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-07",
+        "so-17",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-25",
+        "so-28",
+        "so-32",
+        "so-36"
+      ]
+    },
+    "off": {
+      "correct": 7,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 1,
+        "real": 5
+      },
+      "correct_by_layer": {
+        "1": 3,
+        "2": 2,
+        "3": 2
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "UNKNOWN": 29
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-06",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-17",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-25",
+        "so-26",
+        "so-27",
+        "so-28",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-34",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-07",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-32",
+        "so-36"
+      ]
+    },
+    "on": {
+      "correct": 12,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 2,
+        "real": 9
+      },
+      "correct_by_layer": {
+        "1": 6,
+        "2": 3,
+        "3": 3
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "PROVED": 5,
+        "UNKNOWN": 24
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-05",
+        "so-08",
+        "so-09",
+        "so-11",
+        "so-12",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-19",
+        "so-21",
+        "so-22",
+        "so-26",
+        "so-27",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33",
+        "so-35"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-06",
+        "so-07",
+        "so-17",
+        "so-18",
+        "so-20",
+        "so-23",
+        "so-25",
+        "so-28",
+        "so-32",
+        "so-34",
+        "so-36"
+      ]
+    },
+    "previous": {
+      "correct": 16,
+      "correct_by_domain": {
+        "integer": 1,
+        "positive": 3,
+        "real": 12
+      },
+      "correct_by_layer": {
+        "1": 8,
+        "2": 4,
+        "3": 4
+      },
+      "counts": {
+        "DISPROVED": 7,
+        "PROVED": 9,
+        "UNKNOWN": 20
+      },
+      "false_claims": [],
+      "missed_false_unknown": [
+        "so-10",
+        "so-24"
+      ],
+      "missed_true_unknown": [
+        "so-02",
+        "so-03",
+        "so-04",
+        "so-06",
+        "so-09",
+        "so-11",
+        "so-13",
+        "so-14",
+        "so-15",
+        "so-16",
+        "so-17",
+        "so-19",
+        "so-21",
+        "so-26",
+        "so-29",
+        "so-30",
+        "so-31",
+        "so-33"
+      ],
+      "solved_correct_ids": [
+        "so-01",
+        "so-05",
+        "so-07",
+        "so-08",
+        "so-12",
+        "so-18",
+        "so-20",
+        "so-22",
+        "so-23",
+        "so-25",
+        "so-27",
+        "so-28",
+        "so-32",
+        "so-34",
+        "so-35",
+        "so-36"
+      ]
+    }
+  },
+  "signature_example_case_id": "so-06",
+  "signature_example_problem": {
+    "case_id": "so-06",
+    "domain": "real",
+    "given": [
+      "a>=0",
+      "b>=0",
+      "a*b>=1"
+    ],
+    "goal": "a^4+b^4>=a^2+b^2"
+  },
+  "similarity_exact_canonical_text_only": {
+    "matches_by_source": {
+      "development_in_tree": {},
+      "dir_sealed_a.json": {},
+      "dir_sealed_b.json": {},
+      "dir_sealed_c.json": {},
+      "dir_sealed_d.json": {},
+      "dir_sealed_e.json": {},
+      "dir_sealed_f.json": {},
+      "dir_sealed_g.json": {},
+      "dir_sealed_h.json": {},
+      "dir_sealed_i.json": {},
+      "dir_sealed_j.json": {},
+      "dir_sealed_k.json": {},
+      "dir_sealed_m.json": {}
+    },
+    "o_cases_with_any_exact_old_match": [],
+    "within_o_exact_canonical_duplicates": []
+  },
+  "similarity_expanded_atom": {
+    "comparable_counts_by_source": {
+      "development_in_tree": 15,
+      "dir_sealed_a.json": 0,
+      "dir_sealed_b.json": 0,
+      "dir_sealed_c.json": 0,
+      "dir_sealed_d.json": 0,
+      "dir_sealed_e.json": 0,
+      "dir_sealed_f.json": 0,
+      "dir_sealed_g.json": 10,
+      "dir_sealed_h.json": 32,
+      "dir_sealed_i.json": 3,
+      "dir_sealed_j.json": 28,
+      "dir_sealed_k.json": 0,
+      "dir_sealed_m.json": 0
+    },
+    "dirnull_test_target_poly_fixture_matches": [
+      {
+        "line": 58,
+        "matched_o_cases_goal_poly": [
+          "so-25"
+        ],
+        "poly": {
+          "xx": "1",
+          "xy": "-1",
+          "xz": "-1",
+          "yy": "1",
+          "yz": "-1",
+          "zz": "1"
+        },
+        "test_function": "test_three_var_reduction"
+      }
+    ],
+    "matches_by_source": {
+      "development_in_tree": {},
+      "dir_sealed_a.json": {},
+      "dir_sealed_b.json": {},
+      "dir_sealed_c.json": {},
+      "dir_sealed_d.json": {},
+      "dir_sealed_e.json": {},
+      "dir_sealed_f.json": {},
+      "dir_sealed_g.json": {},
+      "dir_sealed_h.json": {
+        "so-05": [
+          "sh-06"
+        ],
+        "so-22": [
+          "sh-17"
+        ],
+        "so-25": [
+          "sh-21"
+        ],
+        "so-33": [
+          "sh-18"
+        ]
+      },
+      "dir_sealed_i.json": {},
+      "dir_sealed_j.json": {
+        "so-25": [
+          "sj-16"
+        ]
+      },
+      "dir_sealed_k.json": {},
+      "dir_sealed_m.json": {}
+    },
+    "method": "trunk qformula compile_context/parse_formula/parse_given; Atom无模; 每原子展开差式正比例归一(除首项系数绝对值); 变量全置换(>5不可比较); 前提排序",
+    "o_cases_with_any_expanded_old_match": [
+      "so-05",
+      "so-22",
+      "so-25",
+      "so-33"
+    ],
+    "o_comparable_count": 36,
+    "o_uncomparable_ids": [],
+    "old_total_entries_a_k_m": 0,
+    "uncomparable_counts_by_source": {
+      "development_in_tree": 7,
+      "dir_sealed_a.json": 24,
+      "dir_sealed_b.json": 24,
+      "dir_sealed_c.json": 20,
+      "dir_sealed_d.json": 24,
+      "dir_sealed_e.json": 24,
+      "dir_sealed_f.json": 24,
+      "dir_sealed_g.json": 10,
+      "dir_sealed_h.json": 0,
+      "dir_sealed_i.json": 37,
+      "dir_sealed_j.json": 0,
+      "dir_sealed_k.json": 32,
+      "dir_sealed_m.json": 30
+    },
+    "within_o_expanded_duplicates": []
+  },
+  "structure_clusters_sealed_manifest": {
+    "so-01": [
+      "三角形边长前提"
+    ],
+    "so-03": [
+      "固定和归一化份额结论"
+    ],
+    "so-05": [
+      "整数类域离散界"
+    ],
+    "so-07": [
+      "整数类域离散界"
+    ],
+    "so-08": [
+      "三角形边长前提"
+    ],
+    "so-09": [
+      "固定和归一化份额结论"
+    ],
+    "so-10": [
+      "整数类域离散界"
+    ],
+    "so-13": [
+      "固定和归一化份额结论"
+    ],
+    "so-15": [
+      "三角形边长前提"
+    ],
+    "so-16": [
+      "乘积归一化幂和结论"
+    ],
+    "so-18": [
+      "固定和归一化份额结论"
+    ],
+    "so-19": [
+      "整数类域离散界"
+    ],
+    "so-21": [
+      "乘积归一化幂和结论"
+    ],
+    "so-23": [
+      "幂和/Hölder 方向主张"
+    ],
+    "so-24": [
+      "乘积归一化幂和结论"
+    ],
+    "so-25": [
+      "二次分散恒等式（原变量与两两乘积变量两种应用）"
+    ],
+    "so-26": [
+      "单位区间量与补量乘积"
+    ],
+    "so-27": [
+      "幂和/Hölder 方向主张"
+    ],
+    "so-29": [
+      "单位平方和归一化（单例）"
+    ],
+    "so-31": [
+      "Schur 对称差（单例）"
+    ],
+    "so-33": [
+      "整数类域离散界"
+    ],
+    "so-34": [
+      "二次分散恒等式（原变量与两两乘积变量两种应用）"
+    ],
+    "so-35": [
+      "单位区间量与补量乘积"
+    ]
+  },
+  "vanish_attribution": [
+    {
+      "actual_reduction": {
+        "ablation": false,
+        "basis": true,
+        "local": false,
+        "on": true
+      },
+      "case_id": "so-06",
+      "overall_new_vs_all_prior_entries": true,
+      "reference_status": "UNKNOWN",
+      "solved_by": {
+        "ablation": "UNKNOWN",
+        "basis": "PROVED",
+        "default": "UNKNOWN",
+        "local": "UNKNOWN",
+        "off": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "UNKNOWN"
+      },
+      "structure_clusters_sealed_manifest": [],
+      "vanish": {
+        "ablation": {
+          "attempts": 64,
+          "base_dim": 6,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": false,
+          "feasible_points": 0,
+          "gram_params_full": 21,
+          "gram_params_reduced": 21,
+          "negative_points": 0,
+          "nullity": 9,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "no_nonneg_solution",
+          "reduced_dim": 6,
+          "sample_evals": 0,
+          "sample_truncated": false,
+          "squares": [],
+          "truncation_reason": "attempts_cap",
+          "zero_points": 0
+        },
+        "basis": {
+          "attempts": 1,
+          "base_dim": 6,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [],
+          "eval_rank": 1,
+          "evidence_nonzero": true,
+          "feasible_points": 15,
+          "gram_params_full": 21,
+          "gram_params_reduced": 15,
+          "negative_points": 0,
+          "nullity": 4,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 5,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "1",
+                "b": "-1"
+              }
+            },
+            {
+              "coeff": "1",
+              "poly": {
+                "": "-1",
+                "aa": "1"
+              }
+            },
+            {
+              "coeff": "1",
+              "poly": {
+                "": "-1",
+                "bb": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 1
+        },
+        "local": {
+          "attempts": 64,
+          "base_dim": 6,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [
+            "ref:0",
+            "ref:1"
+          ],
+          "eval_rank": 0,
+          "evidence_nonzero": false,
+          "feasible_points": 15,
+          "gram_params_full": 21,
+          "gram_params_reduced": 21,
+          "negative_points": 0,
+          "nullity": 7,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "no_nonneg_solution",
+          "reduced_dim": 6,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [],
+          "truncation_reason": "attempts_cap",
+          "zero_points": 1
+        },
+        "on": {
+          "attempts": 1,
+          "base_dim": 6,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [
+            "ref:0",
+            "ref:1",
+            "offset"
+          ],
+          "eval_rank": 1,
+          "evidence_nonzero": true,
+          "feasible_points": 15,
+          "gram_params_full": 21,
+          "gram_params_reduced": 15,
+          "negative_points": 0,
+          "nullity": 3,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 5,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "1",
+                "b": "-1"
+              }
+            },
+            {
+              "coeff": "1",
+              "poly": {
+                "": "-1",
+                "aa": "1"
+              }
+            },
+            {
+              "coeff": "1",
+              "poly": {
+                "": "-1",
+                "bb": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 1
+        }
+      },
+      "within_tool_class": "basis_unique_vs_static_and_prune"
+    },
+    {
+      "actual_reduction": {
+        "ablation": false,
+        "basis": true,
+        "local": false,
+        "on": true
+      },
+      "case_id": "so-17",
+      "overall_new_vs_all_prior_entries": false,
+      "reference_status": "PROVED",
+      "solved_by": {
+        "ablation": "PROVED",
+        "basis": "PROVED",
+        "default": "UNKNOWN",
+        "local": "PROVED",
+        "off": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "UNKNOWN"
+      },
+      "structure_clusters_sealed_manifest": [],
+      "vanish": {
+        "ablation": {
+          "attempts": 37,
+          "base_dim": 6,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 0,
+          "gram_params_full": 21,
+          "gram_params_reduced": 21,
+          "negative_points": 0,
+          "nullity": 6,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 6,
+          "sample_evals": 0,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "xx": "1",
+                "yy": "-1"
+              }
+            },
+            {
+              "coeff": "2",
+              "poly": {
+                "xy": "-1",
+                "yy": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 0
+        },
+        "basis": {
+          "attempts": 1,
+          "base_dim": 6,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [],
+          "eval_rank": 3,
+          "evidence_nonzero": true,
+          "feasible_points": 85,
+          "gram_params_full": 21,
+          "gram_params_reduced": 6,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 3,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "3",
+              "poly": {
+                "xx": "-1/3",
+                "xy": "-2/3",
+                "yy": "1"
+              }
+            },
+            {
+              "coeff": "2/3",
+              "poly": {
+                "xx": "-1",
+                "xy": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 9
+        },
+        "local": {
+          "attempts": 37,
+          "base_dim": 6,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 85,
+          "gram_params_full": 21,
+          "gram_params_reduced": 21,
+          "negative_points": 0,
+          "nullity": 6,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 6,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "xx": "1",
+                "yy": "-1"
+              }
+            },
+            {
+              "coeff": "2",
+              "poly": {
+                "xy": "-1",
+                "yy": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 9
+        },
+        "on": {
+          "attempts": 1,
+          "base_dim": 6,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [
+            "offset"
+          ],
+          "eval_rank": 3,
+          "evidence_nonzero": true,
+          "feasible_points": 85,
+          "gram_params_full": 21,
+          "gram_params_reduced": 6,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 3,
+          "sample_evals": 85,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "3",
+              "poly": {
+                "xx": "-1/3",
+                "xy": "-2/3",
+                "yy": "1"
+              }
+            },
+            {
+              "coeff": "2/3",
+              "poly": {
+                "xx": "-1",
+                "xy": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 9
+        }
+      },
+      "within_tool_class": "static_ablation_already"
+    },
+    {
+      "actual_reduction": {
+        "ablation": false,
+        "basis": true,
+        "local": false,
+        "on": true
+      },
+      "case_id": "so-25",
+      "overall_new_vs_all_prior_entries": false,
+      "reference_status": "PROVED",
+      "solved_by": {
+        "ablation": "PROVED",
+        "basis": "PROVED",
+        "default": "UNKNOWN",
+        "local": "PROVED",
+        "off": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "structure_clusters_sealed_manifest": [
+        "二次分散恒等式（原变量与两两乘积变量两种应用）"
+      ],
+      "vanish": {
+        "ablation": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 0,
+          "gram_params_full": 10,
+          "gram_params_reduced": 10,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 4,
+          "sample_evals": 0,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "x": "1",
+                "y": "-1/2",
+                "z": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "y": "1",
+                "z": "-1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 0
+        },
+        "basis": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [],
+          "eval_rank": 2,
+          "evidence_nonzero": true,
+          "feasible_points": 240,
+          "gram_params_full": 10,
+          "gram_params_reduced": 3,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 2,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "x": "-1/2",
+                "y": "1",
+                "z": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "x": "-1",
+                "z": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 5
+        },
+        "local": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 240,
+          "gram_params_full": 10,
+          "gram_params_reduced": 10,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 4,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "x": "1",
+                "y": "-1/2",
+                "z": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "y": "1",
+                "z": "-1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 5
+        },
+        "on": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [
+            "offset"
+          ],
+          "eval_rank": 2,
+          "evidence_nonzero": true,
+          "feasible_points": 240,
+          "gram_params_full": 10,
+          "gram_params_reduced": 3,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 2,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "x": "-1/2",
+                "y": "1",
+                "z": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "x": "-1",
+                "z": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 5
+        }
+      },
+      "within_tool_class": "static_ablation_already"
+    },
+    {
+      "actual_reduction": {
+        "ablation": false,
+        "basis": true,
+        "local": false,
+        "on": true
+      },
+      "case_id": "so-28",
+      "overall_new_vs_all_prior_entries": false,
+      "reference_status": "UNKNOWN",
+      "solved_by": {
+        "ablation": "PROVED",
+        "basis": "PROVED",
+        "default": "UNKNOWN",
+        "local": "PROVED",
+        "off": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "structure_clusters_sealed_manifest": [],
+      "vanish": {
+        "ablation": {
+          "attempts": 24,
+          "base_dim": 4,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 0,
+          "gram_params_full": 10,
+          "gram_params_reduced": 10,
+          "negative_points": 0,
+          "nullity": 4,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 4,
+          "sample_evals": 0,
+          "sample_truncated": false,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "1",
+                "b": "-1/2",
+                "c": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "b": "1",
+                "c": "-1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 0
+        },
+        "basis": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [],
+          "eval_rank": 2,
+          "evidence_nonzero": true,
+          "feasible_points": 19,
+          "gram_params_full": 10,
+          "gram_params_reduced": 3,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 2,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "-1/2",
+                "b": "1",
+                "c": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "a": "-1",
+                "c": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 3
+        },
+        "local": {
+          "attempts": 6,
+          "base_dim": 4,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [
+            "ref:0",
+            "ref:1",
+            "ref:2"
+          ],
+          "eval_rank": 0,
+          "evidence_nonzero": true,
+          "feasible_points": 19,
+          "gram_params_full": 10,
+          "gram_params_reduced": 10,
+          "negative_points": 0,
+          "nullity": 1,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 4,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "1",
+                "b": "-1/2",
+                "c": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "b": "1",
+                "c": "-1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 3
+        },
+        "on": {
+          "attempts": 1,
+          "base_dim": 4,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [
+            "ref:0",
+            "ref:1",
+            "ref:2",
+            "offset"
+          ],
+          "eval_rank": 2,
+          "evidence_nonzero": true,
+          "feasible_points": 19,
+          "gram_params_full": 10,
+          "gram_params_reduced": 3,
+          "negative_points": 0,
+          "nullity": 0,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 2,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "a": "-1/2",
+                "b": "1",
+                "c": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "a": "-1",
+                "c": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 3
+        }
+      },
+      "within_tool_class": "static_ablation_already"
+    },
+    {
+      "actual_reduction": {
+        "ablation": false,
+        "basis": true,
+        "local": false,
+        "on": true
+      },
+      "case_id": "so-34",
+      "overall_new_vs_all_prior_entries": false,
+      "reference_status": "TIMEOUT",
+      "solved_by": {
+        "ablation": "UNKNOWN",
+        "basis": "PROVED",
+        "default": "UNKNOWN",
+        "local": "UNKNOWN",
+        "off": "UNKNOWN",
+        "on": "PROVED",
+        "previous": "PROVED"
+      },
+      "structure_clusters_sealed_manifest": [
+        "二次分散恒等式（原变量与两两乘积变量两种应用）"
+      ],
+      "vanish": {
+        "ablation": {
+          "attempts": 64,
+          "base_dim": 10,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [],
+          "eval_rank": 0,
+          "evidence_nonzero": false,
+          "feasible_points": 0,
+          "gram_params_full": 55,
+          "gram_params_reduced": 55,
+          "negative_points": 0,
+          "nullity": 26,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "no_nonneg_solution",
+          "reduced_dim": 10,
+          "sample_evals": 0,
+          "sample_truncated": false,
+          "squares": [],
+          "truncation_reason": "attempts_cap",
+          "zero_points": 0
+        },
+        "basis": {
+          "attempts": 1,
+          "base_dim": 10,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [],
+          "eval_rank": 3,
+          "evidence_nonzero": true,
+          "feasible_points": 213,
+          "gram_params_full": 55,
+          "gram_params_reduced": 28,
+          "negative_points": 0,
+          "nullity": 9,
+          "pool_truncated": false,
+          "prune_enabled": false,
+          "reason": "found",
+          "reduced_dim": 7,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "ab": "-1/2",
+                "ac": "1",
+                "bc": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "ab": "-1",
+                "bc": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 5
+        },
+        "local": {
+          "attempts": 64,
+          "base_dim": 10,
+          "basis_enabled": false,
+          "basis_reduction": false,
+          "eliminated": [
+            "domain:a",
+            "domain1:a",
+            "domain:b",
+            "domain1:b",
+            "domain:c",
+            "domain1:c"
+          ],
+          "eval_rank": 0,
+          "evidence_nonzero": false,
+          "feasible_points": 213,
+          "gram_params_full": 55,
+          "gram_params_reduced": 55,
+          "negative_points": 0,
+          "nullity": 20,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "no_nonneg_solution",
+          "reduced_dim": 10,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [],
+          "truncation_reason": "attempts_cap",
+          "zero_points": 5
+        },
+        "on": {
+          "attempts": 1,
+          "base_dim": 10,
+          "basis_enabled": true,
+          "basis_reduction": true,
+          "eliminated": [
+            "domain:a",
+            "domain1:a",
+            "domain:b",
+            "domain1:b",
+            "domain:c",
+            "domain1:c",
+            "offset"
+          ],
+          "eval_rank": 3,
+          "evidence_nonzero": true,
+          "feasible_points": 213,
+          "gram_params_full": 55,
+          "gram_params_reduced": 28,
+          "negative_points": 0,
+          "nullity": 6,
+          "pool_truncated": false,
+          "prune_enabled": true,
+          "reason": "found",
+          "reduced_dim": 7,
+          "sample_evals": 240,
+          "sample_truncated": true,
+          "squares": [
+            {
+              "coeff": "1",
+              "poly": {
+                "ab": "-1/2",
+                "ac": "1",
+                "bc": "-1/2"
+              }
+            },
+            {
+              "coeff": "3/4",
+              "poly": {
+                "ab": "-1",
+                "bc": "1"
+              }
+            }
+          ],
+          "truncation_reason": null,
+          "zero_points": 5
+        }
+      },
+      "within_tool_class": "basis_unique_vs_static_and_prune"
+    }
+  ],
+  "vanish_extra_counts": {
+    "ablation": {
+      "attempts_cap_cases": 11,
+      "dimension_reduced_cases": 0,
+      "eliminated_nonempty_cases": 0,
+      "pool_truncated_cases": 3,
+      "sample_truncated_cases": 0,
+      "sampled_cases": 0,
+      "with_zero_points_cases": 0
+    },
+    "basis": {
+      "attempts_cap_cases": 2,
+      "dimension_reduced_cases": 23,
+      "eliminated_nonempty_cases": 0,
+      "pool_truncated_cases": 3,
+      "sample_truncated_cases": 16,
+      "sampled_cases": 26,
+      "with_zero_points_cases": 24
+    },
+    "local": {
+      "attempts_cap_cases": 7,
+      "dimension_reduced_cases": 0,
+      "eliminated_nonempty_cases": 19,
+      "pool_truncated_cases": 3,
+      "sample_truncated_cases": 16,
+      "sampled_cases": 26,
+      "with_zero_points_cases": 24
+    },
+    "off": {
+      "attempts_cap_cases": 0,
+      "dimension_reduced_cases": 0,
+      "eliminated_nonempty_cases": 0,
+      "pool_truncated_cases": 0,
+      "sample_truncated_cases": 0,
+      "sampled_cases": 0,
+      "with_zero_points_cases": 0
+    },
+    "on": {
+      "attempts_cap_cases": 1,
+      "dimension_reduced_cases": 23,
+      "eliminated_nonempty_cases": 23,
+      "pool_truncated_cases": 3,
+      "sample_truncated_cases": 16,
+      "sampled_cases": 26,
+      "with_zero_points_cases": 24
+    }
+  },
+  "vanish_reason_counts": {
+    "ablation": {
+      "found": 3,
+      "inapplicable:params_gate": 3,
+      "inapplicable:pool_truncated_missing_half": 1,
+      "no_nonneg_solution": 16,
+      "no_solution": 6,
+      "not_started": 7
+    },
+    "basis": {
+      "found": 5,
+      "inapplicable:params_gate": 3,
+      "inapplicable:pool_truncated_missing_half": 1,
+      "no_nonneg_solution": 5,
+      "no_solution": 15,
+      "not_started": 7
+    },
+    "local": {
+      "found": 3,
+      "inapplicable:params_gate": 3,
+      "inapplicable:pool_truncated_missing_half": 1,
+      "no_nonneg_solution": 16,
+      "no_solution": 6,
+      "not_started": 7
+    },
+    "off": {
+      "disabled": 29,
+      "not_started": 7
+    },
+    "on": {
+      "found": 5,
+      "inapplicable:params_gate": 3,
+      "inapplicable:pool_truncated_missing_half": 1,
+      "no_nonneg_solution": 4,
+      "no_solution": 16,
+      "not_started": 7
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "goal": "a^3+c^3>=2*b^3",
+  "given": [
+    "b>=0",
+    "a+c=2*b"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "eliminate",
+    "var": "a",
+    "expr": {
+      "c": "-1",
+      "b": "2"
+    },
+    "child": {
+      "rule": "product",
+      "factor": {
+        "b": "1"
+      },
+      "quotient": {
+        "cc": "6",
+        "bc": "-12",
+        "bb": "6"
+      },
+      "factor_cert": {
+        "rule": "coeff",
+        "multiplier": null
+      },
+      "child": {
+        "rule": "sos",
+        "squares": [
+          {
+            "poly": {
+              "c": "1",
+              "b": "-1"
+            },
+            "weight": "6"
+          }
+        ],
+        "multiplier": null
+      }
+    }
+  }
+}

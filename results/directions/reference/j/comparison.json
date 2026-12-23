@@ -1,0 +1,1369 @@
+{
+  "schema": "directions-j-reference-comparison/1",
+  "assignment_seq": 83,
+  "group": "J",
+  "verdict": {
+    "reference_counts": {
+      "UNKNOWN": 7,
+      "PROVED": 15,
+      "DISPROVED": 6
+    },
+    "reference_proved": [
+      "sj-02",
+      "sj-04",
+      "sj-05",
+      "sj-07",
+      "sj-08",
+      "sj-09",
+      "sj-11",
+      "sj-13",
+      "sj-16",
+      "sj-17",
+      "sj-19",
+      "sj-20",
+      "sj-22",
+      "sj-24",
+      "sj-26"
+    ],
+    "reference_disproved": [
+      "sj-03",
+      "sj-10",
+      "sj-18",
+      "sj-21",
+      "sj-23",
+      "sj-25"
+    ],
+    "feedback_specific_gain_proved": 0,
+    "reference_only_vs_all_J_arms_proved": [
+      "sj-04",
+      "sj-26"
+    ],
+    "purefixed_only_vs_reference_proved": [
+      "sj-01",
+      "sj-12",
+      "sj-15"
+    ],
+    "on_only_vs_reference_proved": [
+      "sj-01",
+      "sj-12"
+    ],
+    "on_only_cases_are_shared_base_round0": true,
+    "separation_gain_over_off_already_in_reference": [
+      "sj-13",
+      "sj-16",
+      "sj-17",
+      "sj-22"
+    ],
+    "separation_gain_over_off_not_in_reference": [
+      "sj-01",
+      "sj-12"
+    ],
+    "union_reference_purefixed_proved": [
+      "sj-01",
+      "sj-02",
+      "sj-04",
+      "sj-05",
+      "sj-07",
+      "sj-08",
+      "sj-09",
+      "sj-11",
+      "sj-12",
+      "sj-13",
+      "sj-15",
+      "sj-16",
+      "sj-17",
+      "sj-19",
+      "sj-20",
+      "sj-22",
+      "sj-24",
+      "sj-26"
+    ],
+    "union_reference_purefixed_n_proved": 18,
+    "true_never_proved_by_reference_or_any_J": [
+      "sj-06",
+      "sj-14",
+      "sj-27",
+      "sj-28"
+    ],
+    "conclusion": "旧普通统一入口已覆盖分离共享池增量的4/6与purefixed增量的12/15（不含共同基础题口径见per_arm）；纯参考独有2题、purefixed纯独有3题互补。反馈环仍零独有，不保留；保留purefixed固定池与统一入口普通路线，separation共享池在有purefixed时边际为0。"
+  },
+  "inputs": {
+    "reference_summary": {
+      "path": "results/directions/reference/j/summary.json",
+      "expected_sha256": "e9100e8f7f00705f44bd3256155046b07a6abf1c50379f63f915a8bfae45dc53",
+      "actual_sha256": "e9100e8f7f00705f44bd3256155046b07a6abf1c50379f63f915a8bfae45dc53"
+    },
+    "direction_reference_code": {
+      "path": "benchmarks/direction_reference.py",
+      "expected_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+      "actual_sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1"
+    },
+    "sealed_sha256": "ad74547b0a5d8b3673ac0551e7180721ffb1744befd95a822ae5daf27b806165",
+    "key_sha256": "dd0e130bd8713af1452ace5ba592f10731aef2b66d6ccfdb9ce229c1040a024e",
+    "j_score_sha256": "ee0c8ccc171a22b21d08f80a6be5462d4439a3717f796fd6d812bd952396621c",
+    "target": {
+      "path": "/Users/pluto/math",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae"
+    },
+    "preregistration": {
+      "entry": "descent.unified.prove_unified(goal, \"\\n\".join(given), domain, time_budget=5.0) with library defaults otherwise (no lemma bank/hints; no qrep argument exists on prove_unified, its qsearch route defaults qrep=False) in a fresh subprocess in the target worktree",
+      "verify_entry": "descent.proofcheck.verify(goal, cert, given, domain) in an independent subprocess, plus descent.qcheck.verify(..., qrep=False) iff the certificate proof is kind-shaped (proved/counterexample/roots); both must pass",
+      "time_budget_s": 5.0,
+      "search_process_timeout_s": 20.0,
+      "verify_timeout_s": 30.0,
+      "selection": "single run per case in a fresh search subprocess; no best-of; no answer metadata or hints passed",
+      "sealed_input_sha256": "ad74547b0a5d8b3673ac0551e7180721ffb1744befd95a822ae5daf27b806165",
+      "expect_source_sha256": null,
+      "input_file_sha256": "ad74547b0a5d8b3673ac0551e7180721ffb1744befd95a822ae5daf27b806165",
+      "problems_sha256": "aa389ab7b9f28ef7706caa763f4e731eff1967b57a1f36a204518a582ac448c4"
+    }
+  },
+  "precheck": {
+    "source_snapshot_n_files": 111,
+    "source_snapshot_mismatches_vs_main": 0,
+    "problem_binding_matches_per_record": 28,
+    "certificate_file_hash_matches_claimed": 21,
+    "certificate_goal_given_domain_matches_sealed": 21,
+    "certificate_given_format": "list identical to sealed given (proofcheck ordinary shape)",
+    "problems_field_empty": true,
+    "run_nonzero_exit_or_process_timeout": 0,
+    "note_sj01_unknown_stats_elapsed_equals_budget": "stats elapsed 5.0s = time budget exhausted; process timed_out=false (20s process cap not hit)"
+  },
+  "replay": {
+    "verifier": "main descent.proofcheck.verify(sealed_goal, cert, joined_sealed_given, sealed_domain) fresh subprocess per certificate",
+    "claimed_certificates": 21,
+    "passed": 21,
+    "failed": []
+  },
+  "per_arm_vs_reference": {
+    "default": {
+      "proved": [
+        "sj-24"
+      ],
+      "disproved": [
+        "sj-03",
+        "sj-10",
+        "sj-18",
+        "sj-21",
+        "sj-23",
+        "sj-25"
+      ],
+      "intersection_proved_with_reference": [
+        "sj-24"
+      ],
+      "arm_only_proved_vs_reference": [],
+      "reference_only_proved_vs_arm": [
+        "sj-02",
+        "sj-04",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-19",
+        "sj-20",
+        "sj-22",
+        "sj-26"
+      ],
+      "disproved_identical_to_reference": true,
+      "total_elapsed_s": 6.222
+    },
+    "off": {
+      "proved": [
+        "sj-24"
+      ],
+      "disproved": [
+        "sj-03",
+        "sj-10",
+        "sj-18",
+        "sj-21",
+        "sj-23",
+        "sj-25"
+      ],
+      "intersection_proved_with_reference": [
+        "sj-24"
+      ],
+      "arm_only_proved_vs_reference": [],
+      "reference_only_proved_vs_arm": [
+        "sj-02",
+        "sj-04",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-19",
+        "sj-20",
+        "sj-22",
+        "sj-26"
+      ],
+      "disproved_identical_to_reference": true,
+      "total_elapsed_s": 6.073
+    },
+    "ablation": {
+      "proved": [
+        "sj-01",
+        "sj-12",
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-22",
+        "sj-24"
+      ],
+      "disproved": [
+        "sj-03",
+        "sj-10",
+        "sj-18",
+        "sj-21",
+        "sj-23",
+        "sj-25"
+      ],
+      "intersection_proved_with_reference": [
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-22",
+        "sj-24"
+      ],
+      "arm_only_proved_vs_reference": [
+        "sj-01",
+        "sj-12"
+      ],
+      "reference_only_proved_vs_arm": [
+        "sj-02",
+        "sj-04",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-19",
+        "sj-20",
+        "sj-26"
+      ],
+      "disproved_identical_to_reference": true,
+      "total_elapsed_s": 7.13
+    },
+    "on": {
+      "proved": [
+        "sj-01",
+        "sj-12",
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-22",
+        "sj-24"
+      ],
+      "disproved": [
+        "sj-03",
+        "sj-10",
+        "sj-18",
+        "sj-21",
+        "sj-23",
+        "sj-25"
+      ],
+      "intersection_proved_with_reference": [
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-22",
+        "sj-24"
+      ],
+      "arm_only_proved_vs_reference": [
+        "sj-01",
+        "sj-12"
+      ],
+      "reference_only_proved_vs_arm": [
+        "sj-02",
+        "sj-04",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-19",
+        "sj-20",
+        "sj-26"
+      ],
+      "disproved_identical_to_reference": true,
+      "total_elapsed_s": 7.589
+    },
+    "purefixed": {
+      "proved": [
+        "sj-01",
+        "sj-02",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-12",
+        "sj-13",
+        "sj-15",
+        "sj-16",
+        "sj-17",
+        "sj-19",
+        "sj-20",
+        "sj-22",
+        "sj-24"
+      ],
+      "disproved": [
+        "sj-03",
+        "sj-10",
+        "sj-18",
+        "sj-21",
+        "sj-23",
+        "sj-25"
+      ],
+      "intersection_proved_with_reference": [
+        "sj-02",
+        "sj-05",
+        "sj-07",
+        "sj-08",
+        "sj-09",
+        "sj-11",
+        "sj-13",
+        "sj-16",
+        "sj-17",
+        "sj-19",
+        "sj-20",
+        "sj-22",
+        "sj-24"
+      ],
+      "arm_only_proved_vs_reference": [
+        "sj-01",
+        "sj-12",
+        "sj-15"
+      ],
+      "reference_only_proved_vs_arm": [
+        "sj-04",
+        "sj-26"
+      ],
+      "disproved_identical_to_reference": true,
+      "total_elapsed_s": 6.793
+    }
+  },
+  "reference_cost": {
+    "total_elapsed_s": 23.25,
+    "max_case_elapsed_s": 5.064,
+    "tactics_attempted_counts": {
+      "phase5": 28,
+      "lemma_discovery": 8,
+      "wamgm": 2
+    },
+    "proved_tactic_counts": {
+      "phase5": 12,
+      "wamgm": 2,
+      "lemma_combo": 1
+    }
+  },
+  "strata": {
+    "假题·带条件类": {
+      "n": 2,
+      "n_true": 0,
+      "reference": {
+        "DISPROVED": 2
+      },
+      "by_J_arm": {
+        "default": {
+          "DISPROVED": 2
+        },
+        "off": {
+          "DISPROVED": 2
+        },
+        "ablation": {
+          "DISPROVED": 2
+        },
+        "on": {
+          "DISPROVED": 2
+        },
+        "purefixed": {
+          "DISPROVED": 2
+        }
+      }
+    },
+    "假题·无条件次数3至6类": {
+      "n": 2,
+      "n_true": 0,
+      "reference": {
+        "DISPROVED": 2
+      },
+      "by_J_arm": {
+        "default": {
+          "DISPROVED": 2
+        },
+        "off": {
+          "DISPROVED": 2
+        },
+        "ablation": {
+          "DISPROVED": 2
+        },
+        "on": {
+          "DISPROVED": 2
+        },
+        "purefixed": {
+          "DISPROVED": 2
+        }
+      }
+    },
+    "假题·无条件次数≤2类": {
+      "n": 2,
+      "n_true": 0,
+      "reference": {
+        "DISPROVED": 2
+      },
+      "by_J_arm": {
+        "default": {
+          "DISPROVED": 2
+        },
+        "off": {
+          "DISPROVED": 2
+        },
+        "ablation": {
+          "DISPROVED": 2
+        },
+        "on": {
+          "DISPROVED": 2
+        },
+        "purefixed": {
+          "DISPROVED": 2
+        }
+      }
+    },
+    "必要约束下真题": {
+      "n": 6,
+      "n_true": 6,
+      "reference": {
+        "UNKNOWN": 4,
+        "PROVED": 2
+      },
+      "by_J_arm": {
+        "default": {
+          "UNKNOWN": 6
+        },
+        "off": {
+          "UNKNOWN": 6
+        },
+        "ablation": {
+          "UNKNOWN": 6
+        },
+        "on": {
+          "UNKNOWN": 6
+        },
+        "purefixed": {
+          "UNKNOWN": 5,
+          "PROVED": 1
+        }
+      }
+    },
+    "无条件真题·总次数≤2": {
+      "n": 8,
+      "n_true": 8,
+      "reference": {
+        "PROVED": 8
+      },
+      "by_J_arm": {
+        "default": {
+          "UNKNOWN": 7,
+          "PROVED": 1
+        },
+        "off": {
+          "UNKNOWN": 7,
+          "PROVED": 1
+        },
+        "ablation": {
+          "UNKNOWN": 5,
+          "PROVED": 3
+        },
+        "on": {
+          "UNKNOWN": 5,
+          "PROVED": 3
+        },
+        "purefixed": {
+          "PROVED": 8
+        }
+      }
+    },
+    "无条件真题·次数3至6": {
+      "n": 8,
+      "n_true": 8,
+      "reference": {
+        "UNKNOWN": 3,
+        "PROVED": 5
+      },
+      "by_J_arm": {
+        "default": {
+          "UNKNOWN": 8
+        },
+        "off": {
+          "UNKNOWN": 8
+        },
+        "ablation": {
+          "PROVED": 4,
+          "UNKNOWN": 4
+        },
+        "on": {
+          "PROVED": 4,
+          "UNKNOWN": 4
+        },
+        "purefixed": {
+          "PROVED": 7,
+          "UNKNOWN": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "sj-01",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 5.064,
+        "stats_elapsed_s": 5.0
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": true,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-02",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "f6d83d3f50595958c2af6a0257bdf21bda0375655360574807d19b8a93d56f9d",
+        "elapsed_s": 0.105,
+        "stats_elapsed_s": 0.01
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-03",
+      "truth": false,
+      "stratum": "假题·无条件次数≤2类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "bf49c2beac1f7714295353059a30d6fc8bbbdadd31331b421ae4c0809d476973",
+        "elapsed_s": 0.068,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-04",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": "wamgm",
+        "tactics_attempted": [
+          "phase5",
+          "wamgm"
+        ],
+        "certificate_rule": "wamgm",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "ba8fcd3f167f864fb097d2002d3c9d8b63bbbe638d02c2a9283acda0a8420946",
+        "elapsed_s": 1.066,
+        "stats_elapsed_s": 1.003
+      },
+      "proved_by_reference_only_vs_all_J_arms": true,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "no_negative_direction"
+    },
+    {
+      "case_id": "sj-05",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "wamgm",
+        "tactics_attempted": [
+          "phase5",
+          "wamgm"
+        ],
+        "certificate_rule": "wamgm",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "81cf8d6f9d2bcfba752e5c5743f8ff3d0e716616a51b1ab65cec74d9dec256f8",
+        "elapsed_s": 2.152,
+        "stats_elapsed_s": 2.085
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-06",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 1.31,
+        "stats_elapsed_s": 1.247
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-07",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "03a7d7529a49f854762ac057984db15bc4e1d110f0964845af87c0578a51bea1",
+        "elapsed_s": 0.167,
+        "stats_elapsed_s": 0.003
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-08",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "92a73444217ad31afde02dab4667b42307a41ac2a67edf3e59058d068dc3b421",
+        "elapsed_s": 0.136,
+        "stats_elapsed_s": 0.072
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-09",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "4855c90bf5105248b03739ef7ea96a66473063e9d712816cb8521c609b4f95c5",
+        "elapsed_s": 0.128,
+        "stats_elapsed_s": 0.068
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-10",
+      "truth": false,
+      "stratum": "假题·无条件次数3至6类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "abc1e9c9defc334f173b8f6e9a164f665315dec3a756560bcc6bb25f0efc829e",
+        "elapsed_s": 0.062,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-11",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "85718c624968c6853223c735684ee8a738b9fc525875f55ddd55da064a58a160",
+        "elapsed_s": 0.06,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-12",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 1.4,
+        "stats_elapsed_s": 1.339
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": true,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-13",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "lemma_combo",
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": "lemma",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "d659db3c66c5a85ed861eb06dcaece7c70c883d6dee4706f5751323c795e14d4",
+        "elapsed_s": 4.283,
+        "stats_elapsed_s": 4.22
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-14",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 1.397,
+        "stats_elapsed_s": 1.337
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-15",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 1.162,
+        "stats_elapsed_s": 1.1
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": true,
+      "on_exit": "no_negative_direction"
+    },
+    {
+      "case_id": "sj-16",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "729ab6f958385c0b06b6c591c4c07d4a273ee9305c613bb5b226ee8754e25566",
+        "elapsed_s": 0.069,
+        "stats_elapsed_s": 0.008
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-17",
+      "truth": true,
+      "stratum": "无条件真题·次数3至6",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "4d89fbd4c030bc205e5b3c44201aea1d7177f610c00d5ff0d1f1809e3807e8e2",
+        "elapsed_s": 0.081,
+        "stats_elapsed_s": 0.017
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-18",
+      "truth": false,
+      "stratum": "假题·无条件次数≤2类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "d0a294d55a482394788dec2fe53609c32d78e4f1b4df3e19639768b4a408f466",
+        "elapsed_s": 0.067,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-19",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "9e7c0b90026b36fd5b841e1e654f3686430d9551be6b27334d63a198e971d60d",
+        "elapsed_s": 0.512,
+        "stats_elapsed_s": 0.434
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-20",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "eliminate",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "f85fec563a8a3979e337b6a5459ec23a68f8a0099d2231705a89ba2445bc9c73",
+        "elapsed_s": 0.084,
+        "stats_elapsed_s": 0.025
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-21",
+      "truth": false,
+      "stratum": "假题·无条件次数3至6类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "b995e6e9b72a6220c165888eb784d1661f9a7a908ea8bc1ef12a361cd6c526b9",
+        "elapsed_s": 0.064,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-22",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "008b4e76990e15957edfd973791b341dcaa9935931821291b6078ad5fc4d83ec",
+        "elapsed_s": 0.069,
+        "stats_elapsed_s": 0.008
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "proved_by_shared_base"
+    },
+    {
+      "case_id": "sj-23",
+      "truth": false,
+      "stratum": "假题·带条件类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "64b55ab974be238a602588c5112b8643a91e3147f611d5369dd9c0d5255f9e58",
+        "elapsed_s": 0.062,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-24",
+      "truth": true,
+      "stratum": "无条件真题·总次数≤2",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "PROVED",
+        "off": "PROVED",
+        "ablation": "PROVED",
+        "on": "PROVED",
+        "purefixed": "PROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "2654e58303e7a517a416e2e1c56299a3b863b50682111ea4f5b911004c9c3af7",
+        "elapsed_s": 0.062,
+        "stats_elapsed_s": 0.002
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-25",
+      "truth": false,
+      "stratum": "假题·带条件类",
+      "status": {
+        "reference_unified": "DISPROVED",
+        "default": "DISPROVED",
+        "off": "DISPROVED",
+        "ablation": "DISPROVED",
+        "on": "DISPROVED",
+        "purefixed": "DISPROVED"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "counterexample",
+        "certificate_shape": "ordinary_counterexample",
+        "certificate_sha256": "dc1431277513fceec67b6ddc63d4362b0122ec7dacdb8a002091b38ebbe2fffa",
+        "elapsed_s": 0.058,
+        "stats_elapsed_s": 0.001
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": ""
+    },
+    {
+      "case_id": "sj-26",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "PROVED",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": "phase5",
+        "tactics_attempted": [
+          "phase5"
+        ],
+        "certificate_rule": "sos",
+        "certificate_shape": "ordinary_proved",
+        "certificate_sha256": "731079f3c40d105bbdf618c4658f0f66d58759bad113c752896f11341ff2e28a",
+        "elapsed_s": 0.063,
+        "stats_elapsed_s": 0.004
+      },
+      "proved_by_reference_only_vs_all_J_arms": true,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    },
+    {
+      "case_id": "sj-27",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 1.535,
+        "stats_elapsed_s": 1.475
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "no_negative_direction"
+    },
+    {
+      "case_id": "sj-28",
+      "truth": true,
+      "stratum": "必要约束下真题",
+      "status": {
+        "reference_unified": "UNKNOWN",
+        "default": "UNKNOWN",
+        "off": "UNKNOWN",
+        "ablation": "UNKNOWN",
+        "on": "UNKNOWN",
+        "purefixed": "UNKNOWN"
+      },
+      "reference": {
+        "tactic": null,
+        "tactics_attempted": [
+          "phase5",
+          "lemma_discovery"
+        ],
+        "certificate_rule": null,
+        "certificate_shape": null,
+        "certificate_sha256": null,
+        "elapsed_s": 0.609,
+        "stats_elapsed_s": 0.538
+      },
+      "proved_by_reference_only_vs_all_J_arms": false,
+      "proved_by_purefixed_only_vs_reference": false,
+      "on_exit": "rounds_exhausted"
+    }
+  ],
+  "attribution": {
+    "already_in_reference_unified": [
+      {
+        "gain": "separation shared-base over off/default (6: sj-01,sj-12,sj-13,sj-16,sj-17,sj-22)",
+        "already_in_reference": [
+          "sj-13",
+          "sj-16",
+          "sj-17",
+          "sj-22"
+        ],
+        "not_in_reference": [
+          "sj-01",
+          "sj-12"
+        ]
+      },
+      {
+        "gain": "purefixed over default (15, excluding common sj-24)",
+        "already_in_reference": [
+          "sj-02",
+          "sj-05",
+          "sj-07",
+          "sj-08",
+          "sj-09",
+          "sj-11",
+          "sj-13",
+          "sj-16",
+          "sj-17",
+          "sj-19",
+          "sj-20",
+          "sj-22"
+        ],
+        "not_in_reference": [
+          "sj-01",
+          "sj-12",
+          "sj-15"
+        ]
+      }
+    ],
+    "reference_unique_capabilities": [
+      {
+        "cases": [
+          "sj-04"
+        ],
+        "route": "wamgm tactic/rule"
+      },
+      {
+        "cases": [
+          "sj-26"
+        ],
+        "route": "phase5 tactic, sos rule"
+      },
+      {
+        "cases": [
+          "sj-02",
+          "sj-05",
+          "sj-07",
+          "sj-08",
+          "sj-09",
+          "sj-11",
+          "sj-19",
+          "sj-20"
+        ],
+        "note": "reference also proves these (05 via wamgm, rest phase5); purefixed proves same set, so not unique vs purefixed, only vs separation arms"
+      }
+    ],
+    "retention_recommendation": [
+      "保留 purefixed(agenda无反馈固定池): 对reference真实独有 sj-01/sj-12/sj-15，总耗时最低",
+      "保留统一入口普通路线(phase5/wamgm/lemma_combo/eliminate): 对全部J臂真实独有 sj-04/sj-26，且已覆盖separation增量4/6",
+      "不保留 separation 反馈环: on≡ablation、dynamic_used=0(见#75)，对reference的2题独有均为round0共享池且purefixed同解",
+      "separation共享基础池在已有purefixed时边际贡献0，不单独保留",
+      "reference∪purefixed=18真题证明+6反例是事后组合统计，非任一单入口成绩"
+    ]
+  },
+  "limitations": [
+    "单次冻结运行，禁止重跑/择优，本比对不复跑搜索",
+    "UNKNOWN不等于证伪；sj-01为预算耗尽型UNKNOWN，其余UNKNOWN多为战术提前终止",
+    "证书格式不同(ordinary proofcheck vs qcheck kind形)，散列不可跨格式比对",
+    "真值分层沿用#75键与匿名审计边界"
+  ]
+}

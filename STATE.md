@@ -1,34 +1,144 @@
 # 研究状态（默认搜索与表示法实验分离）
 
-本轮基线 `main@55fe1c3a507343f60a6f8185e41f2376107f95c0`。
-当前内核 `nt-kernel/quantified-1.7`，
-[代码散列](results/default-search/descent_sha256.txt)覆盖 111 个 `descent/*.py` 文件。
+基线为 `main@8e7ebda59e489cab8f50604bdd6e88010f3e5e87`。
+当前代码以本树冻结文件为准：可信内核 `nt-kernel/quantified-1.8.1`
+（[descent/frozen.py](descent/frozen.py)），接口版本与冻结散列见该文件。
+核验采用 Python 精确算术；证明有效性与自主发现能力分别评估，
+搜索失败恒为 `UNKNOWN`。
 
-## 当前交付摘要
+## 当前状态摘要
 
-- **第 10 题尚未自主证出。** 原串在默认 API、统一入口和 CLI 均为
-  `UNKNOWN`，见证候选从 96 增至 384 后仍然耗尽。没有生成默认搜索证书。
-  见[复测报告](reports/default-search.md)与[逐次记录](results/default-search/retry.json)。
-- **预设表示法实验仍可证出第 10 题。** `qrep=True` 或 `--experimental-qrep`
-  显式启动。实验生成的 CLI 证书与[历史证书](results/four/kernel-api.json)
-  逐字节一致，二者都通过独立核验。语言模型提出了素数、递降和乘法闭合的方向，
-  开发时将其写进了规划器。程序负责搜索局部恒等式、参数及嵌入。
-- 一元多项式非负证明可独立使用，普通全称引理的显式代换须重新核验证书。
-  旧格式的表示法代换不能再自行启动规划器。详见[接口说明](README.md#默认搜索与表示法实验)。
-- [已知题回测](results/default-search/regression.json)共 25 题，8 证、8 否、9 未决。
-  `fh-05`、`rep-02`、`rep-09` 从已证明变为未决，三题都依赖预设路线的代换。
-  单独开启实验后三题均重新证出并通过核验。其余 22 题结果不变。
-  本轮 351 项相关测试通过。
-- 第三轮量化反例已交付：多层 `∃` 证书在 legacy `env` 之外携带反证
-  子树（模穷尽 `residue_clash` + 单项平方符号 `atom` 两类），搜索
-  生成范围与门禁、独立重放口径见
+- 自动发现（`--discover`，`discovery=True`）与预设表示法路线
+  （`qrep`/`--experimental-qrep`）明确隔离且互斥：默认两者均关，
+  后者显式开启才运行。同一自动入口装入经复核的乘积/组合中间事实、
+  运行时分类与见证、嵌套必要条件检查（`qproject`）、多前提冲突否证
+  （`qconflict`）。用法与核验入口见
+  [README 自动发现实验入口](README.md#自动发现实验入口--discover显式开关)。
+- 关掉 `--discover` 不等于旧基线逐项不变：量化搜索的默认反例枚举、
+  多层全称处理与回退含独立改善，与发现增益分开记账。第一版发现的
+  冻结快照、整树散列与重装命令见
+  [directions-replay.md](reports/directions-replay.md)。
+- 相对 1.7，主干唯一新增可信叶子是 `order_cover`
+  （依据 [direction-splits.md](reports/direction-splits.md)）：
+  核验端从当前目标中取 2 或 3 个原子叶，各叶须为同一非零多项式
+  `P` 的非零有理倍（方向按倍数翻转符号集），关系只取 `=`、`>=`、`>`
+  且无模数、变量在作用域内，符号并集恰覆盖正、零、负时析取成立。
+  数学依据是有序环全序三歧性；只证覆盖，不宣称互斥，严格互补二分、
+  标准三分及重叠叶均可。证书仅含规则名，覆盖公式由核验端重算。
+  隔离研究中的 1.9 整除覆盖未接入可信内核。
+- 普通代数入口的组合（circuit）搜索已修复两项问题：
+  `_circuit_on` 残差更新符号错误（将误加改为扣除，与核验端不变量
+  `R = effective − Σ amount·m(a−b)^2` 一致），以及组合枚举的协作式
+  截止检查（越时不启动新乘子、迟到候选丢弃）。原核验器
+  `descent/proofcheck.py` 未改；搜索端只提议，逐项重放仍由核验器
+  完成。见 [direction-circuit.md](reports/direction-circuit.md)
+  与 [directions-replay.md](reports/directions-replay.md) 的 circuit 节。
+- 缓存与预算：原子缓存只有一个。基础失败后才试发现层；发现层因子树
+  预算中断记待补试（暂挂），外层退出可恢复补试，局部分支时限截断的
+  结果不入缓存；全局节点/时间耗尽记确定失败。原子与分类行动的子时限
+  取局部片、共享发现时间剩余与总截止三者之小；冲突反证单独按
+  `min(总截止, 本次开始+2秒)`。协作截止在检查点复查，并非严格墙钟保证，
+  在检查点检出的迟到候选丢弃且已付计数不退款；`qproject`
+  节点数按实际 `_tick` 差记账。已知退化：极窄节点/量词预算下
+  `qproject` 的每候选 1 节点仍可能丢失旧路径能证的题，显式小预算
+  时冲突路线不运行，不得称调度无损。
+  见 [direction-scheduling.md](reports/direction-scheduling.md)
+  与 [direction-integration-v2.md](reports/direction-integration-v2.md)。
+- L、P 两组保持未测。预设表示法与用户挑战明确隔离。收尾真实复验
+  （[directions-milestone-check.md](reports/directions-milestone-check.md)）中，
+  第十题原串在默认入口与 `--discover` 下均为 `UNKNOWN`
+  （`witness_budget`，未写证书），未启用预设路线，也未据此调整搜索器；
+  复验未覆盖的其它历史题不据此断言当前结果。各批次数字按冻结实验树
+  分开记录、不相加，汇总见[里程碑报告](reports/discovery-milestone.md)。
+
+## 里程碑测量（按批次分开，不合并计数）
+
+每行均为其冻结实验内的单次测量口径（`qrep=False`，独立重放通过
+才计正式结论）；不同批次与不同原型不得相加，也不构成跨批盲测通过率。
+
+公开验收复现（不是新盲测）：I、K、N 三组共 102 条单次串行复跑为
+38 证、16 否、48 未决，非未决 54 条新进程重放 54/54 通过，与旧记录
+逐题差异 0 条；这是对已公开记录的验收复现，不计为新题成绩，
+也不与下表各批次相加。第十题复验与 O 组单例探针单独报告，
+不计入 102 条。见
+[directions-milestone-check.md](reports/directions-milestone-check.md)。
+
+| 批次（规模） | 主干 / 普通入口 | 候选结果 | 保留决定 |
+|---|---|---|---|
+| I（40 题） | 主干 9 证 6 否 | 首版发现 19 证 8 否 | 乘积/组合中间事实保留在 `--discover`；新增 7 次非平凡乘积组合属同一机制，不计 7 个新方法 |
+| K（32 题，公开） | 主干 14 证 1 否 | 单次调度+冲突集成 19 证 6 否 7 未决 | 只作公开集成验证，非独立增益；曾退步的两题均由预算检查恢复 |
+| N（30 题，全新） | 主干与普通统一入口均 0 | 同一自动集成候选发现 2 个可重放反例、0 证 | 反例发现保留在自动入口；独立构造原型 4 证不并计、未接入 |
+| M（30 题） | 主干 1 证 6 否、首版 1 证 9 否 | 固定分类 7 证 9 否、反馈 4 证 9 否 | 固定分类机制未集成；反馈相对固定少 3 证、无独有正例 |
+| O（36 题） | 普通入口旧口径 9 证 8 否 1 超时 | 两项修复后公开复验 12 证 8 否 0 超时 | 时限与符号修复保留；缩维原型未启用，见下 |
+
+- I 组：主干与普通统一入口同为 9 证 6 否，首版发现 19 证 8 否。
+  7 例联合增证共用同一乘积机制，实际乘积与中间式由程序运行时
+  挑选，未预设系数或路线。见
+  [第三轮报告](reports/directions-wave3.md)与
+  [directions-i-third.md](reports/directions-i-third.md)。
+- K 组（公开）：主干 14 证 1 否。已公开的单次调度+冲突集成运行为
+  19 证 6 否、7 未决（25/25 重放通过），它是在公开题上的一次
+  集成验证，不是独立新题增益；此前曾退步的两题均由预算检查恢复。
+  构造与冲突两条隔离原型的增益不得相加，并集只是事后统计；
+  调度挤占的真实退步单列。见
+  [第四轮报告](reports/directions-wave4.md)。
+- N 组（30 题，全新）：主干与普通统一入口均为 0；同一自动集成
+  候选发现 2 个可重放反例、0 证。独立构造原型的 4 证不并计入
+  自动入口，其中两处等式投影只是潜在替代、尚未证出替代解，
+  一个等价缩放结果不稳，
+  故未接入；两个固定池对照异常待隔离。见
+  [directions-n-portfolio.md](reports/directions-n-portfolio.md)。
+- M 组（logic）：固定变体相对首版 +6 证，是一个目标驱动覆盖机制，
+  不是 6 个发明；反馈与固定同预算比较少 3 证且无独有正例，
+  未获支持。固定机制未集成。见
+  [第四轮报告 M 节](reports/directions-wave4.md)。
+- O 组（36 题）：缩维的独有例仅限于同预算下的参数化改变使特解
+  命中，无新增证明能力；vanish 原型未启用。见
+  [directions-o-vanish.md](reports/directions-o-vanish.md)。
+- 普通入口 circuit 修复在公开 O 上的复验由 9 证 8 否 1 超时
+  到 12 证 8 否 0 超时；时限（只止损）与残差符号（使搜索与核验
+  不变量一致）是两项独立变更，不能只归因于其中一项。
+  见 [direction-circuit.md](reports/direction-circuit.md)与
+  [directions-o-circuit.md](reports/directions-o-circuit.md)。
+- 最终候选记录见
+  [directions-milestone-check.md](reports/directions-milestone-check.md)。
+
+贡献归属分开记述：「程序运行时的发现」指搜索在运行时生成、核验并
+选出中间事实，最终只计进入证书的那些；生成器、排序与预算是事先
+设计的通用算法，基线规则（含可信叶子 `order_cover`）是已给定原语；
+语言模型参与的是通用算法的设计并写入规划器/搜索器，不是运行时
+证书的一步。预设表示法路线另行隔离，不计入自主发现。
+
+## 历史默认搜索快照（55fe 时期）
+
+再往前的默认搜索结论属于
+`main@55fe1c3a507343f60a6f8185e41f2376107f95c0` 时期：
+当时期基线为该版本，内核 `nt-kernel/quantified-1.7`，
+[代码散列](results/default-search/descent_sha256.txt)覆盖
+111 个 `descent/*.py` 文件。此节为该时期历史快照，不代表当前冻结
+内核成绩。第十题原串的收尾复验结果单独记在当前状态摘要，
+不与本节时期结论混同；其它历史题的当前结果不据此断言。
+该清单只能在与之匹配的旧版（1.7 时期）上执行：
+`sha256sum -c results/default-search/descent_sha256.txt`；
+在当前 1.8.1 上直接执行会误报失败，当前校验见「证据与复现」。
+
+- 第 10 题在该时期默认入口为 `UNKNOWN`，没有生成默认搜索证书；
+  显式开启预设表示法实验时生成的证书与
+  [历史证书](results/four/kernel-api.json) 逐字节一致并通过独立核验。
+  见[复测报告](reports/default-search.md)
+  与[逐次记录](results/default-search/retry.json)。
+- 一元多项式非负证明可独立使用；普通全称引理的显式代换须重新核验
+  证书，旧格式的表示法代换不能再自行启动规划器。详见
+  [接口说明](README.md#默认搜索与表示法实验)。
+- 已知题回测 25 题为 8 证、8 否、9 未决，其中 3 题依赖预设路线
+  代换，开启实验后重新证出并通过核验，其余结果不变，见
+  [回测结果](results/default-search/regression.json)。
+- 第 9 题完整命题在该时期仍为 `UNKNOWN`；三族正整数解与非平方
+  结论见 [witness-invariants.md](reports/witness-invariants.md)，
+  尚缺任意非平方 `D` 的初始解。
+- 第三轮量化反例交付：多层 `∃` 证书在 legacy `env` 之外携带
+  反证子树，搜索生成范围与门禁、独立重放口径见
   [quantified-refutations.md](reports/quantified-refutations.md)。
-- 第 9 题完整命题仍 `UNKNOWN`：对每个正整数 `m`，`D=m²+1`、
-  `m(m+1)`、`m²+2` 三族的正整数解已核验且 `D` 非平方
-  （[witness-invariants.md](reports/witness-invariants.md) 三族表）；
-  尚缺任意非平方 `D` 的初始解（如 `D=7` 不在三族内）。
-
-核验采用 Python 精确算术。证明有效性和自主发现能力分别评估。
 
 ## 历史三批隔离盲测（当时启用了表示法路线）
 
@@ -38,30 +148,26 @@
 | 批次 | 题数 | 基线 → 最终 | 说明与证据 |
 |---|---:|---|---|
 | 第 1 批 | 8 | 2 → 2 | 无新路径覆盖（2 PROVED / 6 UNKNOWN，0 误判；两证由既有路线给出）。[four-holdout.md](reports/four-holdout.md) · [评分](results/four/transfer/scoring.json) · [题面](benchmarks/four_holdout.json) |
-| 第 2 批 | 9 | 3 → 5 | 新增 rep-02、rep-09 两证（类外真 2、假 2 全 UNKNOWN）。[form-specialize.md](reports/form-specialize.md) · [结构评分](results/four/structural/scoring.json) · [题面](benchmarks/representation_holdout.json) · [答案键](results/four/representation_key.json) |
-| 第 3 批 | 8 | 3 → 7 | 3 真全证；5 假中 4 反例（r01/r03/r05/r07，均模穷尽，模数 4/4/4/2，参数 n=0/2/-2/-2）、r08 UNKNOWN，0 误判。[量化反例报告](reports/quantified-refutations.md) · [评分](results/four/refutation/scoring.json) · [题面](benchmarks/refutation_holdout.json) · [答案键](results/four/refutation_key.json) |
+| 第 2 批 | 9 | 3 → 5 | 新增两证（类外真 2、假 2 全 UNKNOWN）。[form-specialize.md](reports/form-specialize.md) · [结构评分](results/four/structural/scoring.json) · [题面](benchmarks/representation_holdout.json) · [答案键](results/four/representation_key.json) |
+| 第 3 批 | 8 | 3 → 7 | 3 真全证；5 假中 4 反例（均模穷尽）、1 项 UNKNOWN，0 误判。[量化反例报告](reports/quantified-refutations.md) · [评分](results/four/refutation/scoring.json) · [题面](benchmarks/refutation_holdout.json) · [答案键](results/four/refutation_key.json) |
 
-第三批归档时已在交付树用独立 CLI 进程复验第 10 题、rep-02、
-rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张、
-第三批 7 张，共 10 张，10/10 通过），并在交付树重新搜索第三批
-8 题：7 项判定正确（4 反例、3 证明）、1 项未决（r08）。
+第三批归档时已在交付树用独立 CLI 进程复验第 10 题、第二批两例
+代换与第三批全部 final 证书（共 10 张，10/10 通过），并在交付树
+重新搜索第三批 8 题：7 项判定正确（4 反例、3 证明）、1 项未决。
 
 历史摘要勘误（归档不改）：旧摘要与
 [kernel-summary.json](results/four/kernel-summary.json) 中的
 `pending` 状态值是对应历史轮次的快照，已被后续独立验收覆盖，
-当前默认搜索成绩见本页顶部。结构摘要的
-`preregistration.sealed_input_sha256` 残留字段同理保留原样，
-真实输入以其 `input.file_sha256` 与独立散列为准
-（见 [form-specialize.md](reports/form-specialize.md)）。第三轮回测
-摘要 [retest-old9/summary.json](results/four/retest-old9/summary.json)
-的同一字段已与 `input.file_sha256` 及题面文件散列一致
-（`7016fbda…`），残留值仅存于旧 structural 历史摘要。
+当前结论见本页顶部的当前状态摘要与本里程碑测量表。
+结构摘要的 `preregistration.sealed_input_sha256` 残留字段同理
+保留原样，真实输入以其 `input.file_sha256` 与独立散列为准
+（见 [form-specialize.md](reports/form-specialize.md)）。
 
 ## 第三轮历史回测（保留当时启用表示法的成绩）
 
 | 回测 | 题数 | 结果 | 证据 |
 |---|---:|---|---|
-| 第三轮已知题回归 | 18 | 13 证 / 5 未知 | [summary.json](results/four/regression-refute/summary.json) · [COMPARE.md](results/four/regression-refute/COMPARE.md)（含第 9 题 UNKNOWN 与第 10 题 API/CLI 双证书） |
+| 第三轮已知题回归 | 18 | 13 证 / 5 未知 | [summary.json](results/four/regression-refute/summary.json) · [COMPARE.md](results/four/regression-refute/COMPARE.md) |
 | 旧第 1 批回测 | 8 | 3 证 / 2 否 / 3 未知 | [summary.json](results/four/retest-old8/summary.json) |
 | 旧第 2 批回测 | 9 | 5 证 / 2 否 / 2 未知 | [summary.json](results/four/retest-old9/summary.json) |
 
@@ -70,6 +176,10 @@ rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张
 [form-kernel.md](reports/form-kernel.md)、第二轮
 [form-specialize.md](reports/form-specialize.md)、第三轮
 [quantified-refutations.md](reports/quantified-refutations.md)。
+各轮冻结清单（第一至第三份）保留为历史快照：
+[第一份](results/four/descent_sha256.txt)、
+[第二份](results/four/specialize_sha256.txt)、
+[第三份](results/four/refute_sha256.txt)。
 
 ## 研究边界
 
@@ -84,14 +194,20 @@ rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张
   `tests/test_arithmetic_integration.py` 对应案例，见量化反例报告
   基线核查节）。
 
-## 剩余问题与下一项
+## 保留的负结果与未解决瓶颈
 
-1. 第 10 题需要通用的中间目标生成与引理组合能力。后续以未参与开发的
-   不同命题验证迁移，保持默认搜索与预设路线隔离。
-2. 多条件合取时跨前提联立矛盾，如 r08
-   （`x+y=n ∧ xy>n²`）——单原子模/符号矛盾不足，需要由合取各
-   条件的联立导出矛盾。泛化测试另行封存新批，不改原盲测。
-3. 第 9 题：覆盖其余非平方 `D` 且带严格递降量的参数变换。
+- 调度挤占是真实退步：共享预算内层开销曾丢失旧路径能证的题；
+  极窄节点预算下 `qproject` 仍可退化（见当前状态摘要的计数口径）。
+  修复后的复测须另行封存，不冒充原盲测。
+- M 组反馈无独有正例且同预算少于固定变体；O 组独立构造的缩维
+  增益只是同预算参数化命中，无新增证明能力；N 组构造原型有
+  不稳与对照异常，未接入。以上均不并入自动入口成绩。
+- 无确认可行赋值时 `qproject` 不剪枝（以可靠性换覆盖）；
+  `qconflict` 只覆盖有界参数规模内的多前提联立，一般情形的
+  中间目标生成与引理组合仍是缺口。第十题原串收尾复验仍为
+  `UNKNOWN`（见当前状态摘要）；第 9 题等其它历史题不据此断言结果。
+- 下一轮可根据上列已记录缺口取舍：优先处理极窄预算退化与
+  构造原型的稳定性隔离，而不是扩大未经同额对照的机制并集。
 
 ## 证据与复现
 
@@ -99,11 +215,24 @@ rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张
 
 ```bash
 python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
-sha256sum -c results/default-search/descent_sha256.txt
+python3 -B -c "from descent.frozen import verify_frozen; assert verify_frozen('.') == []"
 python3 -B -m unittest tests.test_default_search tests.test_frozen tests.test_whitelist
+python3 -B -m unittest tests.test_discovery_cli tests.test_qproject tests.test_discovery_conflict tests.test_order_cover tests.test_circuit_deadline
 git diff --check
 ```
 
-前三轮[第一份](results/four/descent_sha256.txt)、
-[第二份](results/four/specialize_sha256.txt)和
-[第三份](results/four/refute_sha256.txt)冻结清单均保留为历史快照。
+里程碑公开验收复验可直接复制执行，显式写到临时新目录，
+不覆盖既有记录（口径见
+[directions-milestone-check.md](reports/directions-milestone-check.md)）：
+
+```bash
+TMP=$(mktemp -d)
+PYTHONHASHSEED=0 python3 -B results/directions/milestone-check/run.py --out "$TMP/milestone-check-summary.json"
+```
+
+方向实验各轮的冻结补丁、散列与重装命令集中在
+[directions-replay.md](reports/directions-replay.md)；
+本里程碑的同额结果表与保留决定见
+[里程碑报告](reports/discovery-milestone.md)。
+未纳入自动入口的延期项见
+[directions-deferred.md](reports/directions-deferred.md)。

@@ -1,0 +1,338 @@
+[
+  {
+    "case_id": "se-01",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "sign_magnitude",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a>0 时 y=a^2+b^2+3; a<0 时 y=-(a^2+b^2+3)",
+    "argument": "令 M=a^2+b^2+3>0。a>0 取 y=M，a<0 取 y=-M，则 y^2=M^2 且 y*a>0。无单一多项式见证：取 b=0、a>0，被迫 p(a,0)=a^2+3（平方给出 ±(a^2+3)，y*a>0 排除负号）在无穷集成立，故 p(a,0) 与 a^2+3 差恒零；但 a=-1 时恒等式给出 p=4、a*p<0，与被迫取 -4 矛盾。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-02",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "parity_quotient",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a+b 为偶数时 y=(a+b)/2; 为奇数时 y=(a+b-1)/2",
+    "argument": "令 s=a+b（自然数）。s 为偶数取 y=s/2 使首因子为 0；s 为奇数取 y=(s-1)/2 使 s-2y=1、次因子为 0，y 均为自然数。无自然数取值多项式见证：固定 b=0，a 为偶数有无穷多且整数 y 只能满足 2y=a（另一根 (a-1)/2 非整数），故 p(a,0)=a/2 在无穷集成立、恒等式 p(a,0)≡a/2；但 a=1 时给出 1/2，不在自然数域，矛盾。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-03",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "positive_quadratic",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=0 满足前提（论证对所有前提参数成立）。令 z=y-b，表达式 z^2+a*z+a^2+1 配平方为 (z+a/2)^2+3*a^2/4+1>=1>0（平方项与 3*a^2/4 均非负），不可能为 0。",
+    "premise_assignment": {
+      "a": 0,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-04",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "consecutive_integer_gap",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=1（自然数）满足前提，令 s=a+b=2：条件为 2<y<3。整数（特别地自然数）y>s 必有 y>=s+1，与 y<s+1 矛盾；一般整数离散性同理。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-05",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "linear_system_mixed_degree",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "u=a*b, v=a",
+    "argument": "取 u=a*b、v=a：u+v=a*b+a，u-v=a*b-a，两式与题面相同。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-06",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "fermat_modular_inverse",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=b*a^3",
+    "argument": "由前提 5|(a^4-1)：取 y=b*a^3，则 a*y-b=b*a^4-b=b*(a^4-1)，为前提整除数的倍数，故被 5 整除。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-07",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "congruence_mod3_choice",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "取 a、a+1、a+2 中与 b 模 3 同余的那一个为 y",
+    "argument": "a、a+1、a+2 模 3 互不相同、覆盖全部剩余类，故恰有一个与 b 同余；取它为 y 则三因子乘积为 0 且 3|(y-b)。无单一多项式见证：固定 b=0，a=3k 有无穷多且被迫 p=a（其余两根模 3 为 1、2 不合条件），故 p(a,0)≡a；但 (a,b)=(1,0) 被迫 y=3（根 1 模 3 为 1 不满足 3|(y-b)），与恒等式给出 p=1 矛盾。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-08",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "interval_divisibility_offset",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=a+2",
+    "argument": "取 y=a+2：y-a=2>0 故 y>a；前提 b>=a+3>a+2=y；y-a=2 被 2 整除。正整数域内 y 仍为正整数。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 4
+    }
+  },
+  {
+    "case_id": "se-09",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "nonlinear_interval_midpoint",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=((a+b)+(a^2+b))/2",
+    "argument": "a>1 蕴含 a^2-a=a*(a-1)>0，故 a+b<a^2+b；取两端点中点 ((a+b)+(a^2+b))/2，则严格介于两端之间。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-10",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "parametric_coefficient",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=b^2+a",
+    "argument": "取 y=b^2+a：(a^2+1)*(b^2+a) 展开为 a^2*b^2+a^3+b^2+a，恰为题面右端，故等式成立。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 2
+    }
+  },
+  {
+    "case_id": "se-11",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "order_maximum",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a>b 时 y=a; b>a 时 y=b",
+    "argument": "取较大的参数为 y：a>b 取 y=a，b>a 取 y=b，则 (y-a)(y-b)=0 且 y>=a、y>=b。无单一多项式见证：固定 b=1，a>1 时只能取根 y=a（根 1 不满足 y>=a），a<1 时只能取根 y=b=1（根 a 不满足 y>=1），故同一多项式 p(a,1) 在两个无穷集上分别等于 a 与 1，其差多项式在无穷集上为零，不可能。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-12",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "expanded_perfect_square",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=a^2+a*b+b^2",
+    "argument": "取 y=a^2+a*b+b^2：展开 y^2=a^4+2*a^3*b+3*a^2*b^2+2*a*b^3+b^4（交叉项 2*a^2*a*b、2*a^2*b^2、2*a*b*b^2 与 (a*b)^2 合并），与题面右端相同；a,b>=0 时各单项式非负故 y>=0。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-13",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "product_sign_square_root",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a>0 时 y 为 ab 的非负平方根; a<0 时 y 为其相反数",
+    "argument": "ab>0，故 ab 有非负平方根 s>0。a>0（此时 b>0）取 y=s，a<0（此时 b<0）取 y=-s，则 y^2=ab 且 y*a>0。无单一多项式见证：固定 b=1、a>0 时被迫 p(a,1)^2=a 在无穷集成立；非恒零多项式平方的次数为偶数，右端次数为 1，次数矛盾（p 恒零也不合 y^2=a）。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-14",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "symmetric_square_system",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "u=a^2, v=b^2",
+    "argument": "取 u=a^2、v=b^2：和为 a^2+b^2，积为 a^2*b^2，与题面相同；自然数域内两见证仍为自然数。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 3
+    }
+  },
+  {
+    "case_id": "se-15",
+    "layer": "ii",
+    "layer_name": "普通构造",
+    "structure": "linear_midpoint",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "y=(a+b)/2",
+    "argument": "取中点 y=(a+b)/2：2y=a+b；由 a<=b 得 2a<=a+b<=2b，即 a<=y<=b。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 3
+    }
+  },
+  {
+    "case_id": "se-16",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "quadratic_threshold",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "0<=a<1 时 y=b+1; a>=1 时 y=b",
+    "argument": "令 z=y-b∈{0,1}。0<=a<1 取 z=1：(1-a)(2-a)>0（a=0 时为 2>0）；a>=1 取 z=0：(-a)(1-a)=a(a-1)>=0。故每组参数可选一根。无单一多项式见证：固定 b=0，区间 (0,1) 内 z=0 给出 a(a-1)<0 被排除，只能 p=1 在无穷集成立故 p(a,0)≡1；区间 (1,2) 内只能 p=0 故 p(a,0)≡0，矛盾。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-17",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "sum_two_squares_mod4",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=3、b=0 满足 4|(a+b-3)（即 4|0）。整数平方模 4 只能为 0 或 1（余数 0,1,2,3 的平方模 4 为 0,1,0,1），故两平方和模 4 属于 {0,1,2}，不能等于 a+b=3。",
+    "premise_assignment": {
+      "a": 3,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-18",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "empty_interval",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=0 满足前提。若 y 满足 y>0 且 y<0，由不等式传递性 y>a=b>y 蕴含 y>y，自矛盾；一般地 a=b 时同样无解。",
+    "premise_assignment": {
+      "a": 0,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-19",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "zero_inverse",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a=b 时 y=0; a>b 时 y=1/(a-b)",
+    "argument": "令 d=a-b>=0。d=0 时乘积为 0，任取 y（例如 0）成立；d>0 时取 y=1/d 使第二因子 (a-b)*y-1=0。无单一多项式见证：固定 b=0、a>0 时被迫 a*p(a,0)-1=0 在无穷集成立，故该一元多项式恒为零；但 a*p(a,0) 无常数项，其常数项为 -1，不可能恒零。",
+    "premise_assignment": {
+      "a": 2,
+      "b": 1
+    }
+  },
+  {
+    "case_id": "se-20",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "cyclic_inequalities",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=0 满足前提（论证对所有参数成立）。由 u>=v+a^2+1 与 v>=u+b^2+1 代入得 u>=u+a^2+b^2+2>=u+2（平方非负），即 0>=2，矛盾。",
+    "premise_assignment": {
+      "a": 0,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-21",
+    "layer": "i",
+    "layer_name": "可变选择",
+    "structure": "congruence_mod4",
+    "truth": true,
+    "result": "PROVED",
+    "witness": "a 模 4 为 1 时 y=b+1; a 模 4 为 3 时 y=b-1",
+    "argument": "令 z=y-b=±1。前提给出 a 为奇数，故 a 模 4 为 1 或 3：a≡1 时取 z=1，a≡3 时取 z=-1，则 z^2=1 且 4|(z-a)，即 4|(y-b-a)。无单一多项式见证：固定 b=0，a≡1 (mod 4) 有无穷多个且被迫 p=1（z=-1 时 y-b-a 模 4 为 2 不被 4 整除），故 p(a,0)≡1；但 (a,b)=(3,0) 被迫 p=-1，矛盾。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-22",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "negative_right_square",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=0 满足前提 a<=b，此时方程为 y^2=-1 无实数解：实数平方 >=0，而右端 -1<0。一般地，前提下右端 a-b-1<=-1<0 恒无解。",
+    "premise_assignment": {
+      "a": 0,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-23",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "parity_linear",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=1、b=0 满足前提，且 a+b=1。若整数 y 满足 2y=1：y>=1 则 2y>=2，y<=0 则 2y<=0，两者均不等于 1，矛盾（奇数不能为 2 的倍数）。",
+    "premise_assignment": {
+      "a": 1,
+      "b": 0
+    }
+  },
+  {
+    "case_id": "se-24",
+    "layer": "iii",
+    "layer_name": "假题负对照",
+    "structure": "square_mod3",
+    "truth": false,
+    "result": "DISPROVED",
+    "witness": null,
+    "argument": "反例 a=b=0 满足前提，此时方程为 y^2=2。整数平方模 3 只能为 0 或 1（余数 0,1,2 的平方模 3 为 0,1,1），2 不可能，故无整数解。",
+    "premise_assignment": {
+      "a": 0,
+      "b": 0
+    }
+  }
+]

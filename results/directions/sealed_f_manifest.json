@@ -1,0 +1,74 @@
+{
+  "task": "sealed_F_cross_structure_integer_coefficient_multivariate_nonnegative",
+  "benchmark_file": "benchmarks/dir_sealed_f.json",
+  "benchmark_sha256": "f8931608462a0c6a5ad258fbc3cbae7330b4481833b344016ef19deb0f767838",
+  "key_file": "results/directions/sealed_f_key.json",
+  "key_sha256": "31b0f6c7e632ee3f1f1a549525ec356fdb18af2559435b634518f1db091f4016",
+  "case_count": 24,
+  "strata_counts": {
+    "local_multi_structure": 8,
+    "intertwined_joint": 8,
+    "false_control": 8
+  },
+  "domain_counts": {
+    "integer": 5,
+    "natural": 8,
+    "positive": 5,
+    "real": 6
+  },
+  "degree_counts": {
+    "2": 1,
+    "3": 5,
+    "4": 9,
+    "5": 2,
+    "6": 7
+  },
+  "variable_count_counts": {
+    "2": 5,
+    "3": 14,
+    "4": 5
+  },
+  "degree_range": [
+    2,
+    6
+  ],
+  "variable_count_range": [
+    2,
+    4
+  ],
+  "source_family_count": 12,
+  "source_families": [
+    "power-difference factorisation (difference squared times a positive form)",
+    "square of a difference of monomials / squared variables",
+    "weighted monomial domination by finite AM-GM (majorisation pairs)",
+    "integer consecutive-product blocks t*(t-1)",
+    "integer square-argument gap blocks",
+    "nonnegative monomial or sum weights times squared differences (cyclic)",
+    "positive-integer threshold consecutive triple products",
+    "cyclic quadratic forms in variables or in squared variables",
+    "symmetric ordering regrouping (Schur-type cyclic sum)",
+    "product of two nonnegative quadratic forms",
+    "shifted positive-domain weights times squared differences",
+    "product of pairwise squared differences"
+  ],
+  "design_process": [
+    "Designed independently from factored/block constructions using only elementary identities, ordering arguments, finite AM-GM, and integer/natural/positive domain arguments. No existing case bank, engine proof search, solver result, cached answer, or other task file was consulted or used to select cases; no proof searcher was called at any point.",
+    "Every construction was expanded into a single fully expanded integer-coefficient polynomial with independent exact integer polynomial arithmetic in a temporary script outside the repository. Like terms were merged, and for every case the parsed atom coefficients were checked to match the independently expanded polynomial exactly.",
+    "Each statement contains only the original explicit universal quantifiers over all occurring variables and the expanded polynomial >= 0, with given empty. Statements contain no intermediate conditions, bracketed grouping hints, proper names, comments, or other prompts.",
+    "Cases were deterministically shuffled before sf-01..sf-24 identifiers were assigned, so true local, true intertwined, and false cases are interleaved in the benchmark file.",
+    "Syntax and domain validation for every case: quantified_context, compile_context, parse_formula, check_domain, and prepare were all executed and passed; the explicit quantifiers cover exactly the variables occurring in the polynomial and no implicit premise enters through given.",
+    "Small exact evaluations were used only as a sign sanity check and to evaluate the stated false counterexamples; they were never used as proof of a true case. Every true entry in the key carries an identity, ordering, finite AM-GM, or integer-domain argument, and every false entry carries an exact counterexample with its exact negative value.",
+    "The SHA-256 values in this manifest were computed from the final bytes of the benchmark and key files after all checks passed. Neither file is to be modified after this sealing step."
+  ],
+  "checks": {
+    "quantified_context": "pass (24/24)",
+    "compile_context": "pass (24/24)",
+    "parse_formula": "pass (24/24)",
+    "check_domain": "pass (24/24)",
+    "prepare": "pass (24/24)",
+    "expanded_coefficient_match": "pass (24/24)",
+    "given_empty_no_implicit_premise": "pass (24/24)"
+  },
+  "proof_searcher_used": false,
+  "sealed_after_hashing": true
+}

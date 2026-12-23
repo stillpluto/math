@@ -1,0 +1,1500 @@
+{
+ "schema": "directions-i-reference-comparison/1",
+ "assignment_seq": 104,
+ "group": "I",
+ "note": "supplementary comparison only; original I third scoring unchanged; no formal measurement rerun (certificate replay + directed candidate diagnostics in temp only, reference search not rerun)",
+ "inputs": {
+  "reference_summary": {
+   "path": "results/directions/reference/i/summary.json",
+   "sha256": "4fe0b8398eaf87ce66ab6e7ac0cc101665d127605d83bd8c32b2debf8ad021e4",
+   "expected": "4fe0b8398eaf87ce66ab6e7ac0cc101665d127605d83bd8c32b2debf8ad021e4"
+  },
+  "direction_reference_code": {
+   "path": "benchmarks/direction_reference.py",
+   "sha256": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1",
+   "expected": "884515c8440298c4aefc08b1a01829479145da75bc8c4fbb93d7f57a0182b7e1"
+  },
+  "sealed_sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586",
+  "key_sha256": "a0fd8e8747aa4e181f35cb5ff31b2e127784cfd5b9001f7ac8487d26d1c865e8",
+  "problems_sha256_reference": "b50a6d5e92c552229925571b459272d7df2756d9e9423150906ef4c16d324e7f",
+  "problems_sha256_i_frozen": "b50a6d5e92c552229925571b459272d7df2756d9e9423150906ef4c16d324e7f",
+  "target": {
+   "path": "/Users/pluto/math",
+   "head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+   "snapshot_combined": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+   "n_snapshot_files": 111
+  },
+  "preregistration": {
+   "entry": "descent.unified.prove_unified(goal, \"\\n\".join(given), domain, time_budget=5.0) with library defaults otherwise (no lemma bank/hints; no qrep argument exists on prove_unified, its qsearch route defaults qrep=False) in a fresh subprocess in the target worktree",
+   "verify_entry": "descent.proofcheck.verify(goal, cert, given, domain) in an independent subprocess, plus descent.qcheck.verify(..., qrep=False) iff the certificate proof is kind-shaped (proved/counterexample/roots); both must pass",
+   "time_budget_s": 5.0,
+   "search_process_timeout_s": 20.0,
+   "verify_timeout_s": 30.0,
+   "selection": "single run per case in a fresh search subprocess; no best-of; no answer metadata or hints passed",
+   "sealed_input_sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586",
+   "expect_source_sha256": null,
+   "input_file_sha256": "7e928e25f8ab81cae6011f43821c96f0aa6e76c8ab95f9a33f59c16e237d2586",
+   "problems_sha256": "b50a6d5e92c552229925571b459272d7df2756d9e9423150906ef4c16d324e7f"
+  }
+ },
+ "precheck": {
+  "source_snapshot_now_matches": {
+   "n_files": 111,
+   "mismatches": 0,
+   "missing": 0,
+   "note": "identical snapshot list to default qsearch arm; recomputed against /Users/pluto/math"
+  },
+  "record_problem_binding_vs_sealed": "40/40 records goal/given(list)/domain identical to sealed file",
+  "certificate_file_hash_matches_claimed": "15/15",
+  "certificate_goal_given_domain_vs_sealed": "15/15 (14 kind-shaped certs given='\\n'.join(sealed given); si-36 ordinary cert given=sealed list verbatim)",
+  "problems_field_empty": true,
+  "search_exit_nonzero": 0,
+  "process_timeouts": 0,
+  "params": "prove_unified(goal, '\\n'.join(given), domain, time_budget=5.0), library defaults otherwise, no hints; no qrep argument on prove_unified, its qsearch route defaults qrep=False (per frozen preregistration)"
+ },
+ "replay": {
+  "verifier": "main tree fresh subprocess: descent.proofcheck.verify(goal, cert, '\\n'.join(given), domain) for all 15 (returns depth 1 on success / raises on rejection); plus descent.qcheck.verify(..., qrep=False) iff cert proof is kind-shaped",
+  "claimed": 15,
+  "passed": 15,
+  "failed": [],
+  "kind_shaped_qcheck": "14/14 verified",
+  "ordinary_si36": "proofcheck only, verified; qcheck not_required",
+  "detail": {
+   "si-06": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-08": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-10": {
+    "shape": "kind=counterexample",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-11": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-13": {
+    "shape": "kind=counterexample",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-16": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-21": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-23": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-24": {
+    "shape": "kind=counterexample",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-25": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-31": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-34": {
+    "shape": "kind=counterexample",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-35": {
+    "shape": "kind=counterexample",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-36": {
+    "shape": "ordinary",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "not_required",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   },
+   "si-38": {
+    "shape": "kind=proved",
+    "result": {
+     "proofcheck": "verified",
+     "qcheck": "verified",
+     "origin": "/Users/pluto/math/descent/proofcheck.py",
+     "status": "verified"
+    }
+   }
+  }
+ },
+ "reference_counts": {
+  "UNKNOWN": 25,
+  "PROVED": 9,
+  "DISPROVED": 6
+ },
+ "reference_proved": [
+  "si-06",
+  "si-08",
+  "si-11",
+  "si-16",
+  "si-21",
+  "si-23",
+  "si-25",
+  "si-31",
+  "si-38"
+ ],
+ "reference_disproved": [
+  "si-10",
+  "si-13",
+  "si-24",
+  "si-34",
+  "si-35",
+  "si-36"
+ ],
+ "per_arm_vs_reference": {
+  "default": {
+   "arm_PROVED": 9,
+   "intersection_PROVED_with_reference": [
+    "si-06",
+    "si-08",
+    "si-11",
+    "si-16",
+    "si-21",
+    "si-23",
+    "si-25",
+    "si-31",
+    "si-38"
+   ],
+   "arm_only_PROVED_vs_reference": [],
+   "reference_only_PROVED_vs_arm": [],
+   "arm_only_DISPROVED_vs_reference": [],
+   "reference_only_DISPROVED_vs_arm": [],
+   "status_identical_cases_vs_reference": 40
+  },
+  "off": {
+   "arm_PROVED": 9,
+   "intersection_PROVED_with_reference": [
+    "si-06",
+    "si-08",
+    "si-11",
+    "si-16",
+    "si-21",
+    "si-23",
+    "si-25",
+    "si-31",
+    "si-38"
+   ],
+   "arm_only_PROVED_vs_reference": [],
+   "reference_only_PROVED_vs_arm": [],
+   "arm_only_DISPROVED_vs_reference": [
+    "si-09",
+    "si-20"
+   ],
+   "reference_only_DISPROVED_vs_arm": [],
+   "status_identical_cases_vs_reference": 38
+  },
+  "ablation": {
+   "arm_PROVED": 12,
+   "intersection_PROVED_with_reference": [
+    "si-06",
+    "si-08",
+    "si-11",
+    "si-16",
+    "si-21",
+    "si-23",
+    "si-25",
+    "si-31",
+    "si-38"
+   ],
+   "arm_only_PROVED_vs_reference": [
+    "si-02",
+    "si-29",
+    "si-37"
+   ],
+   "reference_only_PROVED_vs_arm": [],
+   "arm_only_DISPROVED_vs_reference": [
+    "si-09",
+    "si-20"
+   ],
+   "reference_only_DISPROVED_vs_arm": [],
+   "status_identical_cases_vs_reference": 35
+  },
+  "on": {
+   "arm_PROVED": 19,
+   "intersection_PROVED_with_reference": [
+    "si-06",
+    "si-08",
+    "si-11",
+    "si-16",
+    "si-21",
+    "si-23",
+    "si-25",
+    "si-31",
+    "si-38"
+   ],
+   "arm_only_PROVED_vs_reference": [
+    "si-02",
+    "si-04",
+    "si-05",
+    "si-07",
+    "si-15",
+    "si-18",
+    "si-28",
+    "si-29",
+    "si-37",
+    "si-40"
+   ],
+   "reference_only_PROVED_vs_arm": [],
+   "arm_only_DISPROVED_vs_reference": [
+    "si-09",
+    "si-20"
+   ],
+   "reference_only_DISPROVED_vs_arm": [],
+   "status_identical_cases_vs_reference": 28
+  }
+ },
+ "reference_vs_default_identity": {
+  "status_identical_cases": 40,
+  "cert_sha_identical_cases_among_determined": "14/15 (all except si-36, where reference uses ordinary rule/values counterexample via phase5 while qsearch uses kind-shaped env counterexample; same case, same DISPROVED outcome)"
+ },
+ "attribution": {
+  "discovery_proved_gains_already_in_reference": [],
+  "discovery_proved_gains_not_in_reference": [
+   "si-02",
+   "si-04",
+   "si-05",
+   "si-07",
+   "si-15",
+   "si-18",
+   "si-28",
+   "si-29",
+   "si-37",
+   "si-40"
+  ],
+  "legacy_off_disproved_gains_not_in_reference": [
+   "si-09",
+   "si-20"
+  ],
+  "reference_unique_vs_all_qsearch_arms": [],
+  "statement": "prove_unified (reference) proves exactly the 9 baseline qsearch cases and disproves exactly the 6 baseline cases; it covers 0/10 discovery proved gains and 0/2 legacy-prefix disproved gains. The candidate tree's gains over reference are therefore real at the entry level, but split: 10 proved = discovery (3 direct + 7 compose, one product_order core), 2 disproved = bundled legacy counterexample prefix change present in all candidate arms including off.",
+  "proved_tactics_reference": {
+   "quantified": 9
+  },
+  "si36_form_difference": "reference si-36: ordinary phase5 counterexample (proof.rule/values) verified by proofcheck only; qsearch arms: kind=counterexample env. Both DISPROVED, both replay-verified in their own shapes."
+ },
+ "cases": [
+  {
+   "case_id": "si-01",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.116,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-02",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.088,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-03",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.127,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-04",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.103,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-05",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.131,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-06",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.076,
+   "reference_cert_sha256": "4b986ff0c6789fb8a70729ff901cc13e9b633b9aed14800c5065101408052124",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-07",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.121,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-08",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.07,
+   "reference_cert_sha256": "3d74514aee94aa4a9dfdb4d02784a282b2124c364b5a5c79cf9928a2e9da6560",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-09",
+   "layer": 3,
+   "truth": false,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.103,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": true
+  },
+  {
+   "case_id": "si-10",
+   "layer": 1,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.092,
+   "reference_cert_sha256": "5ea0db62d073a4b1baa93ddabd733b9a4183a5f1211509f1f4c9199a549d4491",
+   "reference_cert_shape": "kind=counterexample",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-11",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.07,
+   "reference_cert_sha256": "93e77a8fc327dd0f233a30562271d4dfe6db1c969f059fa4e344d7fba7d0f20e",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-12",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.079,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-13",
+   "layer": 5,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.073,
+   "reference_cert_sha256": "a968dd36e248c660b7d17f072213094dd1137f0181fe8eb2356a1f18ddac3c6d",
+   "reference_cert_shape": "kind=counterexample",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-14",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "",
+   "reference_tactic": null,
+   "reference_tactics_attempted": [
+    "phase5",
+    "lemma_discovery"
+   ],
+   "reference_elapsed_s": 1.971,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-15",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.095,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-16",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.072,
+   "reference_cert_sha256": "1c23c5f0ee209cf833514cc1c87a7f1d17f8c97c920f674f42ca0b36f0306458",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-17",
+   "layer": 2,
+   "truth": false,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.105,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-18",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.09,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-19",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.083,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-20",
+   "layer": 3,
+   "truth": false,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.075,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": true
+  },
+  {
+   "case_id": "si-21",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.073,
+   "reference_cert_sha256": "2053bc1a436c12028fc2df0e2cf1c5cf9d38525419101ec72362c5f2c8701c67",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-22",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.074,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-23",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.077,
+   "reference_cert_sha256": "450b8c517be79648525b7b16b85b533e696d43c44961d7f6607768cec7757e0b",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-24",
+   "layer": 1,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.106,
+   "reference_cert_sha256": "d07a50eb905353f52a1c2d8bc385bdd9f64bcdd6f95f93819033547695e25bb3",
+   "reference_cert_shape": "kind=counterexample",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-25",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.071,
+   "reference_cert_sha256": "fc09061e46b010da48ba7f4d0c22b62f60374314522d4304d89580857c565d2d",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-26",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.077,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-27",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.214,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-28",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.093,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-29",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.083,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-30",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.077,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-31",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.072,
+   "reference_cert_sha256": "191cb561d101f98f5376d857e727a53bcfa734234dc13a471a51c305c79c6b1d",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-32",
+   "layer": 4,
+   "truth": false,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.144,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-33",
+   "layer": 4,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.089,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-34",
+   "layer": 2,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.073,
+   "reference_cert_sha256": "8ad025b9fe2ba5f3bfcf51d81b76357f3a70f30cf405e50b8cd15fef4b74655a",
+   "reference_cert_shape": "kind=counterexample",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-35",
+   "layer": 4,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.084,
+   "reference_cert_sha256": "d2f2293ffd7bd3d155b39f5a5913d20de41e5c8f0ddac604c5e58dc3eedaa835",
+   "reference_cert_shape": "kind=counterexample",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-36",
+   "layer": 5,
+   "truth": false,
+   "reference_status": "DISPROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified_counterexample",
+   "reference_tactic": "phase5",
+   "reference_tactics_attempted": [
+    "phase5"
+   ],
+   "reference_elapsed_s": 0.071,
+   "reference_cert_sha256": "2a501c877ef3492b59aa044a2604ecb6598dfdfbad66711e484f23b5daf062ee",
+   "reference_cert_shape": "ordinary_rule_values",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "not_required",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "DISPROVED",
+    "off": "DISPROVED",
+    "ablation": "DISPROVED",
+    "on": "DISPROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-37",
+   "layer": 1,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.101,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-38",
+   "layer": 2,
+   "truth": true,
+   "reference_status": "PROVED",
+   "reference_outcome_vs_key": "CORRECT",
+   "reference_substatus": "proofcheck_verified+qcheck_qrepFalse_verified",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.074,
+   "reference_cert_sha256": "0e8e84d601452cdd491992b243d71b5a92107d85a7314e5713b7a42f04dc40c4",
+   "reference_cert_shape": "kind=proved",
+   "reference_replay": {
+    "proofcheck": "verified",
+    "qcheck": "verified",
+    "origin": "/Users/pluto/math/descent/proofcheck.py",
+    "status": "verified"
+   },
+   "reference_binding_ok": true,
+   "qsearch_status": {
+    "default": "PROVED",
+    "off": "PROVED",
+    "ablation": "PROVED",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-39",
+   "layer": 3,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+   "reference_tactic": "quantified",
+   "reference_tactics_attempted": [
+    "quantified"
+   ],
+   "reference_elapsed_s": 0.09,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "UNKNOWN"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": false,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  },
+  {
+   "case_id": "si-40",
+   "layer": 5,
+   "truth": true,
+   "reference_status": "UNKNOWN",
+   "reference_outcome_vs_key": "UNKNOWN",
+   "reference_substatus": "",
+   "reference_tactic": null,
+   "reference_tactics_attempted": [
+    "phase5",
+    "lemma_discovery"
+   ],
+   "reference_elapsed_s": 0.504,
+   "reference_cert_sha256": null,
+   "reference_cert_shape": null,
+   "reference_replay": null,
+   "reference_binding_ok": null,
+   "qsearch_status": {
+    "default": "UNKNOWN",
+    "off": "UNKNOWN",
+    "ablation": "UNKNOWN",
+    "on": "PROVED"
+   },
+   "proved_by_reference_only_vs_all_qsearch_arms": false,
+   "proved_by_on_only_vs_reference": true,
+   "disproved_by_candidate_arms_only_vs_reference": false
+  }
+ ],
+ "limitations": [
+  "Single frozen reference run; this supplement did not rerun reference search (replay only), so timing/tactic outcomes are as-recorded.",
+  "UNKNOWN in reference (25 cases) is not disproof, including si-14 whose reference stats_time was 1.918s (< 5s budget, tactic exhaustion not process timeout).",
+  "Set algebra is entry-level: reference covering a case does not attribute the candidate certificate to reference (certificates differ except the 14 hash-identical baseline cases).",
+  "Default-mode switching is out of scope here (separate deliberation per assignment); this file only quantifies entry differences."
+ ],
+ "verdict": {
+  "reference_only_proved_vs_all_I_qsearch_arms": [],
+  "on_proved_not_in_reference": [
+   "si-02",
+   "si-04",
+   "si-05",
+   "si-07",
+   "si-15",
+   "si-18",
+   "si-28",
+   "si-29",
+   "si-37",
+   "si-40"
+  ],
+  "candidate_disproved_not_in_reference": [
+   "si-09",
+   "si-20"
+  ],
+  "conclusion": "No reference-unique proved case on I. prove_unified adds nothing over main qsearch default on this set (identical statuses 40/40), and none of the candidate gains (discovery or legacy) is already covered by the ordinary unified entry."
+ }
+}

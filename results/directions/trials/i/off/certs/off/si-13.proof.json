@@ -1,0 +1,71 @@
+{
+  "goal": "exists x, y: x^2 + y^2 = 3",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {},
+    "tree": {
+      "rule": "not_intro",
+      "proof": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "x",
+          "body": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "atom",
+              "poly": {
+                "": "-3",
+                "xx": "1",
+                "yy": "1"
+              },
+              "op": "=",
+              "modulus": 0
+            }
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 0
+        },
+        "eigen": "a",
+        "body": {
+          "rule": "exists_elim",
+          "formula": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "atom",
+              "poly": {
+                "": "-3",
+                "aa": "1",
+                "yy": "1"
+              },
+              "op": "=",
+              "modulus": 0
+            }
+          },
+          "premise": {
+            "rule": "assumption",
+            "index": 1
+          },
+          "eigen": "b",
+          "body": {
+            "rule": "residue_clash",
+            "enum_modulus": 4,
+            "vars": [
+              "a",
+              "b"
+            ],
+            "premises": [
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

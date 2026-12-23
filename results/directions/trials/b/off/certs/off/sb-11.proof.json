@@ -1,0 +1,136 @@
+{
+  "goal": "a >= b",
+  "given": "a + b > 0 & a*a - b*b >= 0",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "cut",
+      "formula": {
+        "kind": "atom",
+        "poly": {
+          "a": "1",
+          "b": "1"
+        },
+        "op": ">",
+        "modulus": 0
+      },
+      "proof": {
+        "rule": "and_elim_left",
+        "formula": {
+          "kind": "and",
+          "left": {
+            "kind": "atom",
+            "poly": {
+              "a": "1",
+              "b": "1"
+            },
+            "op": ">",
+            "modulus": 0
+          },
+          "right": {
+            "kind": "atom",
+            "poly": {
+              "aa": "1",
+              "bb": "-1"
+            },
+            "op": ">=",
+            "modulus": 0
+          }
+        },
+        "proof": {
+          "rule": "assumption",
+          "index": 0
+        }
+      },
+      "then": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "aa": "1",
+            "bb": "-1"
+          },
+          "op": ">=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "and_elim_right",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "a": "1",
+                "b": "1"
+              },
+              "op": ">",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "aa": "1",
+                "bb": "-1"
+              },
+              "op": ">=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "assumption",
+            "index": 0
+          }
+        },
+        "then": {
+          "rule": "product_order",
+          "y": {
+            "a": "1",
+            "b": "1"
+          },
+          "z": {
+            "aa": "1",
+            "bb": "-1"
+          },
+          "product_terms": [],
+          "y_sign": {
+            "poly": {
+              "a": "1",
+              "b": "1"
+            },
+            "op": ">",
+            "evidence": {
+              "kind": "combination",
+              "terms": [
+                {
+                  "ref": 1,
+                  "coeff": "1"
+                }
+              ],
+              "squares": [],
+              "offset": "0"
+            }
+          },
+          "z_sign": {
+            "poly": {
+              "aa": "1",
+              "bb": "-1"
+            },
+            "op": ">=",
+            "evidence": {
+              "kind": "combination",
+              "terms": [
+                {
+                  "ref": 2,
+                  "coeff": "1"
+                }
+              ],
+              "squares": [],
+              "offset": "0"
+            }
+          }
+        }
+      }
+    }
+  }
+}

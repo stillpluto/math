@@ -1,0 +1,967 @@
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -2064 +2064,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None, vanish=False,
++          vanish_constraints=True, vanish_prune=None):
+@@ -2091,0 +2093,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    vanish 为消失约束补救（默认关闭）：旧路径失败且有剩余时间时，
++    至多用剩余时间中 2 秒，从原目标等号样本推断平方底消失关系以
++    缩小同一 Gram 搜索。vanish_constraints 控制平方底子空间缩维，
++    vanish_prune（None 跟随 vanish_constraints）独立控制删去在等号点
++    取正的非负列（自由等式列不删）；两者皆关时只做无采样同工具对照。
++    与 qrep=True 同时显式开启会被拒绝；显式小预算不启动。证书仍按
++    原题与 qrep=False 经 qcheck 重放。
++
+@@ -2129,0 +2139,12 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'vanish': {'attempted': False, 'reason': 'not_started',
++                        'time': 0.0, 'sample_evals': 0,
++                        'feasible_points': 0, 'zero_points': 0,
++                        'negative_points': 0, 'sample_truncated': False,
++                        'base_dim': None, 'eval_rank': 0,
++                        'reduced_dim': None, 'gram_params_full': 0,
++                        'gram_params_reduced': 0, 'attempts': 0,
++                        'truncation_reason': None, 'pool_truncated': False,
++                        'eliminated': [], 'squares': [],
++                        'evidence_nonzero': False, 'sample_skipped': None,
++                        'basis_enabled': False, 'prune_enabled': False,
++                        'offset_merged_into_gram': False},
+@@ -2164,0 +2186,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(vanish) is not bool:
++            raise ValueError('vanish 应为 bool')
++        if type(vanish_constraints) is not bool:
++            raise ValueError('vanish_constraints 应为 bool')
++        if vanish_prune is not None and type(vanish_prune) is not bool:
++            raise ValueError('vanish_prune 应为 bool 或 None')
++        if vanish and qrep:
++            raise ValueError('vanish 与 qrep 不能同时显式开启')
+@@ -2195 +2224 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-        gamma, wrapped, params, _ = prepare(goal_f, given_fs)
++        gamma, wrapped, params, _wrapped_vars = prepare(goal_f, given_fs)
+@@ -2379,0 +2409,67 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    # 消失约束补救：旧路径（原搜索、补救、既有反例）均未闭合且有剩余
++    # 总时间时，对确实适用的全称弱不等式做一个有界动作（至多 2 秒且
++    # 不越总截止）。显式小预算不启动。样本仅缩小搜索，证书仍按原题
++    # 与 qrep=False 交独立核验器重放后才可返回。
++    vn = stats['vanish']
++    if not vanish:
++        vn['reason'] = 'disabled'
++    elif _explicit_small:
++        vn['reason'] = 'explicit_budget_small'
++    elif time.monotonic() >= deadline:
++        vn['reason'] = 'no_time_remaining'
++    elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):
++        vn['reason'] = 'blocked:prior_reason'
++    else:
++        _cur, _eigen = wrapped, []
++        while isinstance(_cur, ForAll):
++            _eigen.append(_cur.var)
++            _cur = _cur.body
++        _gamma_vars = set()
++        for _g in gamma:
++            if isinstance(_g, Atom):
++                _gamma_vars |= set(''.join(_g.p))
++        if not isinstance(_cur, Atom) or _cur.op != '>=' or _cur.modulus:
++            vn['reason'] = 'inapplicable:goal_shape'
++        elif (len(set(_eigen)) != len(_eigen)
++                or set(_eigen) & set(params) or set(_eigen) & _gamma_vars):
++            # 绑定变量与已有自由参数或前提变量同名会遮蔽作用域，保守跳过。
++            vn['reason'] = 'inapplicable:shadowing'
++        else:
++            from . import qvanish
++            _now = time.monotonic()
++            _vdeadline = min(deadline, _now + 2.0)
++            try:
++                _vnode = qvanish.try_vanish(
++                    gamma, tuple(params) + tuple(_eigen), _cur, domain,
++                    _vdeadline, vn, use_constraints=vanish_constraints,
++                    use_prune=(vanish_constraints if vanish_prune is None
++                               else vanish_prune))
++            except TooLarge as _err:
++                vn['attempted'] = True
++                vn['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
++                _vnode = None
++            if _vnode is not None:
++                for _v in reversed(_eigen):
++                    _vnode = {'rule': 'forall_intro', 'eigen': _v,
++                              'proof': _vnode}
++                _vcert = {'goal': goal, 'given': given, 'domain': domain,
++                          'proof': {'kind': 'proved', 'tree': _vnode}}
++                try:
++                    _verified = qcheck.verify(
++                        goal, _vcert, given=given, domain=domain,
++                        descent_rules=descent_rules, qrep=False)
++                except ValueError as _err:
++                    vn['reason'] = f'verify_failed:{_err}'
++                else:
++                    if _verified is True:
++                        vn['reason'] = 'found'
++                        _sync()
++                        stats.update({'time': time.monotonic() - start,
++                                      'reason': 'proved',
++                                      'proof_source': 'vanish'})
++                        return {'status': 'proved', 'certificate': _vcert,
++                                'stats': stats}
++                    vn['reason'] = 'verify_failed:内部核验未通过'
++                if not stats['reason']:
++                    stats['reason'] = '内部核验未通过，放弃该证书（vanish）'
++
+--- /dev/null
++++ b/descent/qvanish.py
+@@ -0,0 +1,592 @@
++"""从目标等号样本反推平方消失约束的搜索阶段（不产生任何可信规则）。
++
++假设：若目标多项式能写成带正权平方底与已知非负项之和，则在任一满足
++全部前提且目标取零的可行点处，每个系数为正的非负项必须取零；特别正权
++平方底在这些点全部消失。于是平方底系数被限制在样本评价行零空间内，
++非负列若在某该点取正值则其系数在任何此形分解中必为零。这些关系仅用于
++缩小搜索空间；最终证书仍须由既有独立核验器针对原题重放。
++
++本模块只做有界尝试：同一单项式底池、同一前提列、同一强列序与同一尝试
++上限下，``use_constraints`` 控制平方底子空间缩维、``use_prune`` 独立控制
++删去在零点取正的非负列（自由等式列不删）；两者皆关时零采样，即无消失
++信息的静态对照。全部生成先过参数数/次数/支撑门控并惰性限额。样本仅来自
++精确有理网格点并逐点核验前提与目标，观察到样本绝不推出恒等式、正性或证伪。
++"""
++from __future__ import annotations
++
++import time
++from fractions import Fraction
++from itertools import combinations, product
++
++from .qformula import Atom, poly_to_json
++from .statement import TooLarge, add, evaluate, mono, power, scale
++
++MAX_PARAMS = 3
++MAX_POOL = 10
++MAX_DEGREE = 6
++MAX_UNIVERSE = 160
++MAX_EVALS = 240
++MAX_ATTEMPTS = 64
++MAX_COEFF_BITS = 256
++GRID = (Fraction(-2), Fraction(-1), Fraction(-1, 2), Fraction(1, 2),
++        Fraction(1), Fraction(2))
++
++
++def _expired(deadline):
++    return deadline is not None and time.monotonic() > deadline
++
++
++def _parametric(rows, rhs, ncols):
++    """精确高斯消元：返回 (特解, 零空间基) 或 None（不一致）。"""
++    aug = [list(r) + [rhs[i]] for i, r in enumerate(rows)]
++    pivots, r = [], 0
++    for c in range(ncols):
++        piv = next((i for i in range(r, len(aug)) if aug[i][c]), None)
++        if piv is None:
++            continue
++        aug[r], aug[piv] = aug[piv], aug[r]
++        pv = aug[r][c]
++        aug[r] = [x / pv for x in aug[r]]
++        for i in range(len(aug)):
++            if i != r and aug[i][c]:
++                fac = aug[i][c]
++                aug[i] = [a - fac * b for a, b in zip(aug[i], aug[r])]
++        pivots.append(c)
++        r += 1
++        if r == len(aug):
++            break
++    for i in range(r, len(aug)):
++        if aug[i][ncols]:
++            return None
++    particular = [Fraction(0)] * ncols
++    for i, c in enumerate(pivots):
++        particular[c] = aug[i][ncols]
++    pivot_set = set(pivots)
++    null_basis = []
++    for f in range(ncols):
++        if f in pivot_set:
++            continue
++        vec = [Fraction(0)] * ncols
++        vec[f] = Fraction(1)
++        for i, c in enumerate(pivots):
++            vec[c] = -aug[i][f]
++        null_basis.append(vec)
++    return particular, null_basis
++
++
++def _ldl_psd(q):
++    """精确 LDL^T：q 半正定时返回 (L, D)，否则 None。"""
++    n = len(q)
++    L = [[Fraction(1) if i == j else Fraction(0) for j in range(n)] for i in range(n)]
++    D = [Fraction(0)] * n
++    for i in range(n):
++        d = q[i][i] - sum(L[i][k] * L[i][k] * D[k] for k in range(i))
++        if d < 0:
++            return None
++        for j in range(i + 1, n):
++            val = q[j][i] - sum(L[j][k] * L[i][k] * D[k] for k in range(i))
++            if d == 0:
++                if val:
++                    return None
++                L[j][i] = Fraction(0)
++            else:
++                L[j][i] = val / d
++        D[i] = d
++    return L, D
++
++
++def _holds_value(op, value):
++    return {'=': value == 0, '!=': value != 0, '>=': value >= 0,
++            '>': value > 0, '<=': value <= 0, '<': value < 0}[op]
++
++
++def _domain_ok(point, domain):
++    vals = point.values()
++    if domain == 'real':
++        return True
++    if any(v.denominator != 1 for v in vals):
++        return False
++    if domain == 'integer':
++        return True
++    if domain == 'natural':
++        return all(v >= 0 for v in vals)
++    if domain == 'positive':
++        return all(v > 0 for v in vals)
++    return False
++
++
++def sample_points(gamma, target, params, domain, deadline, stats):
++    """精确网格采样：返回满足全部前提且目标为零的点列表。
++
++    每个候选点都用有理算术逐项核验；记录可行点、零点与负点计数，
++    与目标为负的可行点仅记数，不据此证伪。
++    """
++    stats.setdefault('sample_evals', 0)
++    stats.setdefault('feasible_points', 0)
++    stats.setdefault('zero_points', 0)
++    stats.setdefault('negative_points', 0)
++    stats.setdefault('sample_truncated', False)
++    stats.setdefault('sample_skipped', None)
++    params = tuple(params)
++    # 先门控后生成：参数数与次数超限直接跳过，绝不物化指数网格。
++    if not (1 <= len(params) <= MAX_PARAMS):
++        stats['sample_skipped'] = 'params_gate'
++        return []
++    _deg = max((len(t) for p in [target] + [g.p for g in gamma] for t in p),
++               default=0)
++    if _deg > MAX_DEGREE:
++        stats['sample_skipped'] = 'degree_gate'
++        return []
++    if domain == 'real':
++        values = [Fraction(0), Fraction(1), Fraction(-1), Fraction(2),
++                  Fraction(-2), Fraction(1, 2), Fraction(-1, 2),
++                  Fraction(3), Fraction(-3)]
++    elif domain == 'natural':
++        values = [Fraction(v) for v in (0, 1, 2, 3, 4, 5)]
++    elif domain == 'positive':
++        values = [Fraction(v) for v in (1, 2, 3, 4, 5, 6)]
++    else:
++        values = [Fraction(v) for v in (0, 1, -1, 2, -2, 3, -3, 4, -4)]
++    def _iter_points():
++        # 惰性产出：导出点在前，随后是参数网格的惰性迭代器（不预物化）。
++        base = [Fraction(0), Fraction(1), Fraction(-1), Fraction(2),
++                Fraction(-2)]
++        for t in base:
++            yield [t] * len(params)
++            for i in range(len(params)):
++                yield [t if j == i else Fraction(0)
++                       for j in range(len(params))]
++            if len(params) >= 2:
++                yield [t, 2 * t] + [Fraction(0)] * (len(params) - 2)
++                yield [2 * t, t] + [Fraction(0)] * (len(params) - 2)
++                yield [t, -t] + [Fraction(0)] * (len(params) - 2)
++        yield from product(values, repeat=len(params))
++
++    zeros, seen = [], set()
++    for vals in _iter_points():
++        if stats['sample_evals'] >= MAX_EVALS or _expired(deadline):
++            stats['sample_truncated'] = True
++            break
++        key = tuple(vals)
++        if key in seen:
++            continue
++        seen.add(key)
++        point = dict(zip(params, vals))
++        stats['sample_evals'] += 1
++        if not _domain_ok(point, domain):
++            continue
++        try:
++            feasible = all(_holds_value(g.op, evaluate(g.p, point)) for g in gamma)
++        except KeyError:
++            return None
++        if not feasible:
++            continue
++        stats['feasible_points'] += 1
++        tv = evaluate(target, point)
++        if tv == 0:
++            stats['zero_points'] += 1
++            zeros.append(point)
++        elif tv < 0:
++            stats['negative_points'] += 1
++    return zeros
++
++
++def _pool(target, gamma, params, stats):
++    """有界底池：常数、参数变量、目标项半项/约数、中点与前提半项。
++
++    平方底次数超过目标与前提次数一半者，其平方项必然超出两类多项式
++    的次数范围，只会制造重复参数化，故保守筛去（常数底除外）。
++    """
++    maxdeg = max((len(t) for t in target), default=0)
++    specdeg = max((len(t) for g in gamma for t in g.p), default=0)
++    limit = max(maxdeg, specdeg) // 2
++    ordered, seen = [], set()
++
++    def offer(m):
++        if m not in seen and (len(m) <= limit or m == ''):
++            seen.add(m)
++            ordered.append(m)
++
++    offer('')
++    for v in params:
++        offer(v)
++
++    def divisors(t):
++        vs = sorted(set(t))
++        ranges = [range(t.count(v) + 1) for v in vs]
++        out = []
++        for fac in product(*ranges) if ranges else [()]:
++            u = ''.join(v * n for v, n in zip(vs, fac))
++            if 2 * len(u) <= maxdeg:
++                out.append(u)
++        return out
++
++    def halves(poly):
++        out = []
++        for t in poly:
++            if t and all(t.count(v) % 2 == 0 for v in set(t)):
++                out.append(''.join(v * (t.count(v) // 2) for v in sorted(set(t))))
++        return out
++
++    for m in halves(target):
++        offer(m)
++    terms = sorted(target)
++    for a, b in combinations(terms, 2):
++        vs = sorted(set(a) | set(b))
++        if all((a.count(v) + b.count(v)) % 2 == 0 for v in vs):
++            offer(''.join(v * ((a.count(v) + b.count(v)) // 2) for v in vs))
++    for t in terms:
++        for m in divisors(t):
++            offer(m)
++    for g in gamma:
++        for m in halves(g.p):
++            offer(m)
++    if len(seen) > MAX_POOL:
++        stats['pool_truncated'] = True
++        ordered = ordered[:MAX_POOL]
++        # 不能丢弃目标半项：池截断到上限后若缺失任一目标半项则保守跳过。
++        if any(h not in seen.intersection(ordered) for h in halves(target)):
++            stats['truncation_reason'] = 'pool_truncated_missing_half'
++            return None
++    return ordered
++
++
++def _spec_poly(spec, gamma):
++    kind, payload = spec
++    if kind == 'ref':
++        return gamma[payload].p
++    if kind == 'domain':
++        return mono(payload)
++    if kind == 'domain1':
++        return add(mono(payload), {'': Fraction(1)}, -1)
++    return {'': Fraction(1)}
++
++
++def search_decomp(target, gamma, params, domain, deadline=None, *,
++                  zero_points=(), use_constraints=False, use_prune=None,
++                  attempts_cap=MAX_ATTEMPTS, stats=None):
++    """在给定底池与列上求非负分解证据；失败返回 None。
++
++    所有模式共用同一线性系统、同一参数搜索与同一尝试上限（Gram 列优先、
++    非恒定列按次数升序、恒定列在末，重复的恒定偏移列并入 Gram 常数底）。
++    use_constraints 仅控制平方底向评价零空间缩维；use_prune（None 时跟随
++    use_constraints）仅控制删去在零点取正的非负列（自由等式列永不删）。
++    返回的证据须由调用方经核验器重放。
++    """
++    if use_prune is None:
++        use_prune = use_constraints
++    if stats is None:
++        stats = {}
++    gamma = tuple(gamma)
++    params = tuple(params)
++    stats.update({'attempted': True, 'reason': 'not_started', 'base_dim': None,
++                  'eval_rank': 0, 'reduced_dim': None, 'gram_params_full': 0,
++                  'gram_params_reduced': 0, 'attempts': 0,
++                  'truncation_reason': None, 'pool_truncated': False,
++                  'eliminated': [], 'squares': [], 'evidence_nonzero': False})
++    if not (1 <= len(params) <= MAX_PARAMS):
++        stats['reason'] = 'inapplicable:params'
++        return None
++    if any(not isinstance(g, Atom) or g.op not in ('=', '>=', '>') or g.modulus
++           for g in gamma):
++        stats['reason'] = 'inapplicable:premise_shape'
++        return None
++    allowed = set(params)
++    for p in [target] + [g.p for g in gamma]:
++        if not set(''.join(p)) <= allowed:
++            stats['reason'] = 'inapplicable:vars'
++            return None
++    maxdeg = max((len(t) for t in target), default=0)
++    if maxdeg > MAX_DEGREE:
++        stats['reason'] = 'inapplicable:degree'
++        return None
++    if _expired(deadline):
++        stats['reason'] = 'truncation:deadline'
++        stats['truncation_reason'] = 'deadline'
++        return None
++    pool = _pool(target, gamma, params, stats)
++    if pool is None:
++        stats['reason'] = 'inapplicable:' + str(stats.get('truncation_reason'))
++        return None
++    stats['base_dim'] = len(pool)
++    B = len(pool)
++    stats['gram_params_full'] = B * (B + 1) // 2
++
++    # 平方底基：完整模式为单项式底；约束模式为评价零空间中的底组合。
++    basis_polys = [{m: Fraction(1)} for m in pool]
++    reduced_dim = B
++    if use_constraints and zero_points:
++        rows_v = []
++        for z in zero_points:
++            rows_v.append([evaluate(mono(m), z) for m in pool])
++        got = _parametric(rows_v, [Fraction(0)] * len(rows_v), B)
++        if got is None:
++            stats['reason'] = 'internal:inconsistent_eval'
++            return None
++        _, null_basis = got
++        eval_rank = B - len(null_basis)
++        stats['eval_rank'] = eval_rank
++        reduced_dim = len(null_basis)
++        stats['reduced_dim'] = reduced_dim
++        basis_polys = []
++        for vec in null_basis:
++            bp = {}
++            for coeff, m in zip(vec, pool):
++                if coeff:
++                    bp[m] = bp.get(m, Fraction(0)) + coeff
++            basis_polys.append({k: v for k, v in bp.items() if v})
++    else:
++        stats['eval_rank'] = 0
++    Bd = len(basis_polys)
++    stats['reduced_dim'] = Bd
++    stats['gram_params_reduced'] = Bd * (Bd + 1) // 2
++    stats['basis_reduction'] = bool(use_constraints and zero_points)
++    stats['prune_enabled'] = bool(use_prune)
++
++    specs = []
++    for i, g in enumerate(gamma):
++        specs.append((('ref', i), 'free' if g.op == '=' else 'nonneg'))
++    if domain == 'natural':
++        for v in params:
++            specs.append((('domain', v), 'nonneg'))
++    elif domain == 'positive':
++        for v in params:
++            specs.append((('domain', v), 'nonneg'))
++            specs.append((('domain1', v), 'nonneg'))
++    specs.append((('offset', None), 'nonneg'))
++    # 恒定底（若存在）的平方已覆盖常数偏移：删重复列，
++    # 任一带偏移的解把偏移加到该 Gram 对角元即得等价解。
++    _has_const_basis = any(set(bp) == {''} for bp in basis_polys)
++    stats['offset_merged_into_gram'] = _has_const_basis
++    if _has_const_basis:
++        specs = [s for s in specs if s[0][0] != 'offset']
++
++    active, eliminated = [], []
++    for spec, sign in specs:
++        if sign == 'nonneg' and use_prune and zero_points:
++            sp = _spec_poly(spec, gamma)
++            if any(evaluate(sp, z) > 0 for z in zero_points):
++                eliminated.append(spec)
++                continue
++        active.append((spec, sign))
++    stats['eliminated'] = [
++        ('ref:%d' % payload if kind == 'ref'
++         else 'offset' if kind == 'offset' else '%s:%s' % (kind, payload))
++        for kind, payload in eliminated]
++
++    # 列序（全模式一致）：未知量先 Gram，后非恒定列（次数升序），恒定列在末，
++    # 使参数化的自由变量置零特解优先落在 Gram 上。
++    _kind_rank = {'ref': 0, 'domain': 1, 'domain1': 2, 'offset': 3}
++
++    def _col_key(item):
++        spec, _sign = item
++        sp = _spec_poly(spec, gamma)
++        deg = max((len(k) for k in sp), default=0)
++        return (1 if set(sp) <= {''} else 0, deg,
++                _kind_rank[spec[0]], str(spec[1]))
++
++    active.sort(key=_col_key)
++
++    if _expired(deadline):
++        stats['reason'] = 'truncation:deadline'
++        stats['truncation_reason'] = 'deadline'
++        return None
++    # 线性系统：等式系数自由，其余系数与 Gram 正定性另行筛选。
++    gram_pairs = [(i, j) for i in range(Bd) for j in range(i, Bd)]
++    ncols = len(active) + len(gram_pairs)
++    prods = {}
++    universe = set(target) | {''}
++    for spec, _sign in active:
++        universe.update(_spec_poly(spec, gamma))
++    for (i, j) in gram_pairs:
++        # 底积用逐项相乘并计规模，避免 power 对不同底的误用。
++        acc = {}
++        for a, ca in basis_polys[i].items():
++            for b, cb in basis_polys[j].items():
++                k = ''.join(sorted(a + b))
++                acc[k] = acc.get(k, Fraction(0)) + ca * cb
++        pr = {k: v for k, v in acc.items() if v}
++        prods[(i, j)] = pr
++        universe.update(pr)
++        if len(universe) > MAX_UNIVERSE:
++            stats['reason'] = 'inapplicable:universe_too_large'
++            stats['truncation_reason'] = 'universe_too_large'
++            return None
++    universe = sorted(universe)
++    try:
++        spec_polys = [_spec_poly(spec, gamma) for spec, _ in active]
++    except TooLarge:
++        stats['reason'] = 'resource_limit:TooLarge:spec_poly'
++        return None
++    rows = []
++    for u in universe:
++        row = [(Fraction(1) if i == j else Fraction(2))
++               * prods[(i, j)].get(u, Fraction(0)) for (i, j) in gram_pairs]
++        row += [sp.get(u, Fraction(0)) for sp in spec_polys]
++        rows.append(row)
++    rhs = [target.get(u, Fraction(0)) for u in universe]
++    if _expired(deadline):
++        stats['reason'] = 'truncation:deadline'
++        stats['truncation_reason'] = 'deadline'
++        return None
++    got = _parametric(rows, rhs, ncols)
++    if got is None:
++        stats['reason'] = 'no_solution'
++        return None
++    particular, null_basis = got
++    stats['nullity'] = len(null_basis)
++
++    def candidates():
++        yield particular
++        for idx, vec in enumerate(null_basis):
++            for t in GRID:
++                yield [a + t * b for a, b in zip(particular, vec)]
++        head = null_basis[:5]
++        for a in range(len(head)):
++            for b in range(a + 1, len(head)):
++                for ta in (Fraction(-1), Fraction(1)):
++                    for tb in (Fraction(-1), Fraction(1)):
++                        yield [p + ta * x + tb * y
++                               for p, x, y in zip(particular, head[a], head[b])]
++
++    for sol in candidates():
++        if stats['attempts'] >= attempts_cap:
++            stats['truncation_reason'] = 'attempts_cap'
++            break
++        if _expired(deadline):
++            stats['truncation_reason'] = 'deadline'
++            break
++        stats['attempts'] += 1
++        if any(v.numerator.bit_length() > MAX_COEFF_BITS
++               or v.denominator.bit_length() > MAX_COEFF_BITS for v in sol):
++            continue
++        _goff = len(gram_pairs)
++        if any(sign == 'nonneg' and sol[_goff + k] < 0
++               for k, (_spec, sign) in enumerate(active)):
++            continue
++        q = [[Fraction(0)] * Bd for _ in range(Bd)]
++        for val, (i, j) in zip(sol[:_goff], gram_pairs):
++            q[i][j] = val
++            q[j][i] = val
++        decomp = _ldl_psd(q) if Bd else ([], [])
++        if decomp is None:
++            continue
++        L, D = decomp
++        terms, squares = [], []
++        ev_poly = {}
++        offset = Fraction(0)
++        try:
++            for k, (spec, _sign) in enumerate(active):
++                val = sol[_goff + k]
++                if not val:
++                    continue
++                kind, payload = spec
++                if kind == 'offset':
++                    offset = val
++                    continue
++                if kind == 'ref':
++                    terms.append({'ref': payload, 'coeff': str(val)})
++                else:
++                    terms.append({kind: payload, 'coeff': str(val)})
++                ev_poly = add(ev_poly, _spec_poly(spec, gamma), val)
++            for kk in range(Bd):
++                if not D[kk]:
++                    continue
++                body = {}
++                for jj in range(kk, Bd):
++                    if L[jj][kk]:
++                        body = add(body, scale(basis_polys[jj], L[jj][kk]))
++                if not body:
++                    continue
++                squares.append({'poly': poly_to_json(body), 'coeff': str(D[kk])})
++                ev_poly = add(ev_poly, power(body, 2), D[kk])
++            if offset:
++                ev_poly = add(ev_poly, {'': Fraction(1)}, offset)
++        except TooLarge:
++            stats['truncation_reason'] = 'TooLarge:candidate'
++            continue
++        if ev_poly != target or len(terms) > 32 or len(squares) > 32:
++            continue
++        stats['reason'] = 'found'
++        stats['squares'] = squares
++        stats['evidence_nonzero'] = bool(terms or squares or offset)
++        return {'method': 'combination', 'terms': terms, 'squares': squares,
++                'offset': str(offset)}
++    if stats['reason'] == 'not_started':
++        stats['reason'] = 'no_nonneg_solution'
++    return None
++
++
++def try_vanish(gamma, params, goal, domain, deadline, stats, *,
++               use_constraints=True, use_prune=None,
++               attempts_cap=MAX_ATTEMPTS):
++    """对已 prepare 的全称原子目标尝试一次有界消失约束搜索。
++
++    返回内层 atom 节点或 None；所有适用性/截断原因写入 stats，
++    真实资源超限以 TooLarge 抛出由调用方记账，不笼统吞错。
++    """
++    stats.update({'attempted': True, 'reason': 'not_started', 'time': 0.0,
++                  'sample_evals': 0, 'feasible_points': 0, 'zero_points': 0,
++                  'negative_points': 0, 'sample_truncated': False,
++                  'base_dim': None, 'eval_rank': 0, 'reduced_dim': None,
++                  'gram_params_full': 0, 'gram_params_reduced': 0,
++                  'attempts': 0, 'truncation_reason': None,
++                  'pool_truncated': False, 'eliminated': [],
++                  'squares': [], 'evidence_nonzero': False,
++                  'sample_skipped': None, 'basis_enabled': False,
++                  'prune_enabled': False, 'offset_merged_into_gram': False})
++    start = time.monotonic()
++    try:
++        if not isinstance(goal, Atom) or goal.op != '>=' or goal.modulus:
++            stats['reason'] = 'inapplicable:goal_shape'
++            return None
++        if any(not isinstance(g, Atom) or g.op not in ('=', '>=', '>')
++               or g.modulus for g in gamma):
++            stats['reason'] = 'inapplicable:premise_shape'
++            return None
++        # 门控在采样与一切昂贵生成之前：参数数、次数、支撑越界直接跳过。
++        if use_prune is None:
++            use_prune = use_constraints
++        stats['basis_enabled'] = bool(use_constraints)
++        stats['prune_enabled'] = bool(use_prune)
++        if not (1 <= len(params) <= MAX_PARAMS):
++            stats['reason'] = 'inapplicable:params_gate'
++            stats['sample_skipped'] = 'params_gate'
++            return None
++        _deg = max((len(t) for p in [goal.p] + [g.p for g in gamma]
++                    for t in p), default=0)
++        if _deg > MAX_DEGREE:
++            stats['reason'] = 'inapplicable:degree_gate'
++            stats['sample_skipped'] = 'degree_gate'
++            return None
++        if any(not set(''.join(p)) <= set(params)
++               for p in [goal.p] + [g.p for g in gamma]):
++            stats['reason'] = 'inapplicable:vars_gate'
++            return None
++        if _expired(deadline):
++            stats['reason'] = 'truncation:deadline'
++            stats['truncation_reason'] = 'deadline'
++            return None
++        zero_points = []
++        if use_constraints or use_prune:
++            sampled = sample_points(gamma, goal.p, params, domain, deadline, stats)
++            if sampled is None:
++                stats['reason'] = 'inapplicable:unbound_var'
++                return None
++            zero_points = sampled
++            stats['zero_sample'] = len(zero_points)
++            if _expired(deadline):
++                # 采样后截止已过：不再建池或构造矩阵，真实记截止。
++                stats['reason'] = 'truncation:deadline'
++                stats['truncation_reason'] = 'deadline'
++                return None
++        ev = search_decomp(goal.p, gamma, params, domain, deadline,
++                           zero_points=zero_points,
++                           use_constraints=use_constraints,
++                           use_prune=use_prune,
++                           attempts_cap=attempts_cap, stats=stats)
++        if ev is None:
++            return None
++        return {'rule': 'atom', 'evidence': ev}
++    finally:
++        stats['time'] = time.monotonic() - start
+--- /dev/null
++++ b/tests/test_qvanish.py
+@@ -0,0 +1,261 @@
++"""消失约束搜索阶段测试：样本只指导搜索，证书须经独立核验重放。"""
++from fractions import Fraction
++import time
++import unittest
++from unittest import mock
++
++from descent import qcheck, qvanish
++from descent.qformula import atom
++from descent.qsearch import prove
++from descent.statement import add, power
++
++
++def _poly(spec):
++    return {k: Fraction(v) for k, v in spec.items()}
++
++
++def _expand(evidence, gamma):
++    out = {}
++    for term in evidence['terms']:
++        coeff = Fraction(term['coeff'])
++        if 'ref' in term:
++            out = add(out, gamma[term['ref']].p, coeff)
++        elif 'domain' in term:
++            out = add(out, {term['domain']: Fraction(1)}, coeff)
++        else:
++            out = add(out, add({term['domain1']: Fraction(1)},
++                               {'': Fraction(1)}, -1), coeff)
++    for sq in evidence['squares']:
++        body = {k: Fraction(v) for k, v in sq['poly'].items()}
++        out = add(out, power(body, 2), Fraction(sq['coeff']))
++    if Fraction(evidence['offset']):
++        out = add(out, {'': Fraction(1)}, Fraction(evidence['offset']))
++    return out
++
++
++class TestVanishSolver(unittest.TestCase):
++    def test_both_modes_solve_and_vanish_shrinks(self):
++        target = _poly({'xx': 1, 'x': -4, '': 4})
++        st = {}
++        ev_ctl = qvanish.search_decomp(target, (), ('x',), 'real',
++                                       time.monotonic() + 5, stats=st)
++        self.assertIsNotNone(ev_ctl)
++        self.assertEqual(_expand(ev_ctl, ()), target)
++        self.assertTrue(st['offset_merged_into_gram'])
++        zeros = qvanish.sample_points((), target, ('x',), 'real',
++                                      time.monotonic() + 5, {})
++        st2 = {}
++        ev = qvanish.search_decomp(target, (), ('x',), 'real',
++                                   time.monotonic() + 5, zero_points=zeros,
++                                   use_constraints=True, stats=st2)
++        self.assertIsNotNone(ev)
++        self.assertEqual(_expand(ev, ()), target)
++        self.assertEqual((st2['base_dim'], st2['eval_rank'],
++                          st2['reduced_dim']), (2, 1, 1))
++        self.assertIn('offset', st2['eliminated'])
++
++    def test_three_var_reduction(self):
++        target = _poly({'xx': 1, 'yy': 1, 'zz': 1, 'xy': -1, 'yz': -1,
++                        'xz': -1})
++        zeros = qvanish.sample_points((), target, ('x', 'y', 'z'), 'real',
++                                      time.monotonic() + 5, {})
++        self.assertEqual(len(zeros), 5)
++        st = {}
++        ev = qvanish.search_decomp(target, (), ('x', 'y', 'z'), 'real',
++                                   time.monotonic() + 5, zero_points=zeros,
++                                   use_constraints=True, stats=st)
++        self.assertIsNotNone(ev)
++        self.assertEqual(_expand(ev, ()), target)
++        self.assertLess(st['reduced_dim'], st['base_dim'])
++        self.assertLess(st['gram_params_reduced'], st['gram_params_full'])
++
++    def test_prune_only_and_basis_only_are_separable(self):
++        target = _poly({'xx': 1, 'x': -4, '': 4})
++        gamma = (atom(_poly({'x': 1}), '>='),)
++        zeros = qvanish.sample_points(gamma, target, ('x',), 'real',
++                                      time.monotonic() + 5, {})
++        st = {}
++        ev = qvanish.search_decomp(target, gamma, ('x',), 'real',
++                                   time.monotonic() + 5, zero_points=zeros,
++                                   use_constraints=False, use_prune=True,
++                                   stats=st)
++        self.assertIsNotNone(ev)
++        self.assertIn('ref:0', st['eliminated'])  # 仅删列
++        self.assertEqual(st['reduced_dim'], st['base_dim'])
++        self.assertEqual(st['eval_rank'], 0)
++        st2 = {}
++        ev2 = qvanish.search_decomp(target, gamma, ('x',), 'real',
++                                    time.monotonic() + 5, zero_points=zeros,
++                                    use_constraints=True, use_prune=False,
++                                    stats=st2)
++        self.assertIsNotNone(ev2)
++        self.assertEqual(st2['eliminated'], [])  # 仅缩维，不删列
++        self.assertLess(st2['reduced_dim'], st2['base_dim'])
++
++    def test_false_target_never_proved_by_solver(self):
++        target = _poly({'xx': -1, 'xy': 2, 'yy': -1})
++        zeros = qvanish.sample_points((), target, ('x', 'y'), 'real',
++                                      time.monotonic() + 5, {})
++        self.assertTrue(zeros)  # 有等号样本，但不构成证明
++        self.assertIsNone(qvanish.search_decomp(
++            target, (), ('x', 'y'), 'real', time.monotonic() + 5,
++            zero_points=zeros, use_constraints=True, stats={}))
++
++    def test_rename_invariance(self):
++        target = _poly({'aa': 1, 'ab': -2, 'bb': 1})
++        zeros = qvanish.sample_points((), target, ('a', 'b'), 'real',
++                                      time.monotonic() + 5, {})
++        ev = qvanish.search_decomp(target, (), ('a', 'b'), 'real',
++                                   time.monotonic() + 5, zero_points=zeros,
++                                   use_constraints=True, stats={})
++        self.assertIsNotNone(ev)
++        self.assertEqual(_expand(ev, ()), target)
++
++    def test_no_zero_points_still_bounded(self):
++        target = _poly({'xx': 1, '': 1})
++        stats = {}
++        zeros = qvanish.sample_points((), target, ('x',), 'real',
++                                      time.monotonic() + 5, stats)
++        self.assertEqual(zeros, [])
++        ev = qvanish.search_decomp(target, (), ('x',), 'real',
++                                   time.monotonic() + 5, zero_points=zeros,
++                                   use_constraints=True, stats={})
++        if ev is not None:
++            self.assertEqual(_expand(ev, ()), target)
++
++    def test_expired_deadline_skips_pool_and_matrix(self):
++        target = _poly({'xx': 1, 'x': -4, '': 4})
++        past = time.monotonic() - 1.0
++        st = {}
++        self.assertIsNone(qvanish.search_decomp(
++            target, (), ('x',), 'real', past, stats=st))
++        self.assertIsNone(st['base_dim'])  # 未建池
++        self.assertEqual(st['attempts'], 0)
++        self.assertEqual(st['truncation_reason'], 'deadline')
++        st2 = {}
++        node = qvanish.try_vanish(
++            (), ('x',), atom(target, '>='), 'real', past, st2)
++        self.assertIsNone(node)
++        self.assertIsNone(st2['base_dim'])
++        self.assertEqual(st2['attempts'], 0)
++        self.assertEqual(st2['sample_evals'], 0)
++        self.assertEqual(st2['truncation_reason'], 'deadline')
++
++    def test_deadline_expiring_after_sampling_skips_search(self):
++        # 可控时钟探针：采样前后两次截止判定，前=False 后=True。
++        target = _poly({'xx': 1, 'x': -4, '': 4})
++        stats = {}
++        with mock.patch.object(qvanish, 'sample_points',
++                               return_value=[]) as _sample, \
++                mock.patch.object(qvanish, '_expired',
++                                  side_effect=[False, True]):
++            node = qvanish.try_vanish(
++                (), ('x',), atom(target, '>='), 'real',
++                time.monotonic() + 60, stats)
++        self.assertIsNone(node)
++        _sample.assert_called_once()
++        self.assertIsNone(stats['base_dim'])  # 未进建池/矩阵阶段
++        self.assertEqual(stats['attempts'], 0)
++        self.assertEqual(stats['truncation_reason'], 'deadline')
++
++    def test_sampling_gate_before_generation(self):
++        stats = {}
++        zeros = qvanish.sample_points((), _poly({'a': 1}),
++                                      ('a', 'b', 'c', 'd', 'e'), 'real',
++                                      time.monotonic() + 5, stats)
++        self.assertEqual(zeros, [])
++        self.assertEqual(stats['sample_skipped'], 'params_gate')
++        self.assertEqual(stats['sample_evals'], 0)
++
++
++class TestVanishProve(unittest.TestCase):
++    def test_prove_vanish_source_and_replay(self):
++        result = prove('x^2 + 4 >= 4*x', '', 'real', time_budget=5.0,
++                       vanish=True)
++        self.assertEqual(result['status'], 'proved')
++        self.assertEqual(result['stats'].get('proof_source'), 'vanish')
++        self.assertTrue(qcheck.verify('x^2 + 4 >= 4*x',
++                                      result['certificate'], '', 'real',
++                                      qrep=False))
++        vn = result['stats']['vanish']
++        self.assertTrue(vn['attempted'])
++        self.assertEqual(vn['zero_points'], 1)
++        self.assertTrue(vn['evidence_nonzero'])
++        self.assertTrue(vn['squares'])
++
++    def test_explicit_forall_same_as_implicit(self):
++        result = prove('∀x. x^2 + 4 >= 4*x', '', 'real', time_budget=5.0,
++                       vanish=True)
++        self.assertEqual(result['status'], 'proved')
++        self.assertEqual(result['stats'].get('proof_source'), 'vanish')
++        self.assertTrue(qcheck.verify('∀x. x^2 + 4 >= 4*x',
++                                      result['certificate'], '', 'real',
++                                      qrep=False))
++
++    def test_shadowing_bound_var_skipped(self):
++        result = prove('∀x. x^2 + 4 >= 4*x', 'x >= 0', 'real',
++                       time_budget=5.0, vanish=True)
++        self.assertNotEqual(result['stats'].get('proof_source'), 'vanish')
++        self.assertEqual(result['stats']['vanish']['reason'],
++                         'inapplicable:shadowing')
++        self.assertEqual(result['stats']['vanish']['sample_evals'], 0)
++
++    def test_control_no_sampling_default_unknown(self):
++        ctl = prove('x^2 + 4 >= 4*x', '', 'real', time_budget=5.0,
++                    vanish=True, vanish_constraints=False, vanish_prune=False)
++        self.assertEqual(ctl['status'], 'proved')
++        vn = ctl['stats']['vanish']
++        self.assertEqual(vn['sample_evals'], 0)  # 两项皆关不采样
++        self.assertEqual(vn['eliminated'], [])
++        self.assertFalse(vn['basis_enabled'])
++        self.assertFalse(vn['prune_enabled'])
++        off = prove('x^2 + 4 >= 4*x', '', 'real', time_budget=5.0)
++        self.assertEqual(off['status'], 'unknown')
++        self.assertFalse(off['stats']['vanish']['attempted'])
++        self.assertEqual(off['stats']['vanish']['reason'], 'disabled')
++
++    def test_high_dim_gate_no_grid(self):
++        result = prove('a^2 + b^2 + c^2 + d^2 + e^2 >= 2*a*b', '', 'real',
++                       time_budget=5.0, vanish=True)
++        self.assertNotEqual(result['stats'].get('proof_source'), 'vanish')
++        vn = result['stats']['vanish']
++        self.assertEqual(vn['reason'], 'inapplicable:params_gate')
++        self.assertEqual(vn['sample_evals'], 0)
++        self.assertEqual(vn['zero_points'], 0)
++
++    def test_rejections(self):
++        for kw in ({'vanish': True, 'qrep': True}, {'vanish': 1},
++                   {'vanish': True, 'vanish_constraints': 'yes'},
++                   {'vanish': True, 'vanish_prune': 1}):
++            result = prove('x^2 >= 0', '', 'real', time_budget=2.0, **kw)
++            self.assertEqual(result['status'], 'unknown')
++            self.assertIn('拒绝', result['stats']['reason'])
++            self.assertIsNone(result['certificate'])
++
++    def test_explicit_small_budget_skips(self):
++        result = prove('x^2 + 4 >= 4*x', '', 'real', time_budget=5.0,
++                       node_budget=1, vanish=True)
++        self.assertEqual(result['stats']['vanish']['reason'],
++                         'explicit_budget_small')
++        self.assertNotEqual(result['stats'].get('proof_source'), 'vanish')
++
++    def test_tampered_certificate_rejected(self):
++        result = prove('x^2 + 4 >= 4*x', '', 'real', time_budget=5.0,
++                       vanish=True)
++        self.assertEqual(result['status'], 'proved')
++        cert = result['certificate']
++        node = cert['proof']['tree']
++        while node['rule'] == 'forall_intro':
++            node = node['proof']
++        self.assertEqual(node['rule'], 'atom')
++        self.assertTrue(node['evidence']['squares'])
++        # 系数整体缩放仍是有效证据；改动平方底常数项则不再比例于目标。
++        sq = node['evidence']['squares'][0]
++        sq['poly'] = {k: ('-1' if v == '-2' else v)
++                      for k, v in sq['poly'].items()}
++        with self.assertRaises(ValueError):
++            qcheck.verify('x^2 + 4 >= 4*x', cert, '', 'real', qrep=False)
++
++
++if __name__ == '__main__':
++    unittest.main()

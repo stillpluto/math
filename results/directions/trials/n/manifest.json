@@ -1,0 +1,881 @@
+{
+  "batch": "N",
+  "cases": "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+  "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+  "baseline_main": {
+    "path": "/Users/pluto/math",
+    "head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87"
+  },
+  "benchmark": {
+    "path": "/Users/pluto/math-dirjudge/benchmarks/direction_benchmark.py",
+    "sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7"
+  },
+  "four_transfer": {
+    "path": "/Users/pluto/math-dirjudge/benchmarks/four_transfer.py",
+    "sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+  },
+  "protocol": {
+    "single_run_per_arm": true,
+    "no_best_of": true,
+    "strictly_serial": true,
+    "verify": "descent.qcheck.verify(goal, cert, given, domain, qrep=False) in an independent subprocess in the target tree",
+    "selection": "all arms run once in preregistered order; no rerun"
+  },
+  "arm_order": [
+    "default",
+    "previous",
+    "constructive_off",
+    "constructive_ablation",
+    "constructive_local",
+    "constructive_on",
+    "conflict_on",
+    "off",
+    "ablation",
+    "no_project",
+    "no_conflict",
+    "no_conflict_joint",
+    "no_conflict_squares",
+    "on"
+  ],
+  "arms": [
+    {
+      "group": "default",
+      "tree": "/Users/pluto/math",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "default",
+      "component_param": "not_passed",
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "default",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/default"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.529,
+      "max_stats_time_s": 0.4637479580123909,
+      "bench_total_elapsed_s": 6.386,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/default/summary.json",
+      "summary_sha256": "7673a894c83f9bf4bec675cab431d98b723f16cc79b5c103744573be3f551d21",
+      "certificates": []
+    },
+    {
+      "group": "previous",
+      "tree": "/Users/pluto/math-discovery",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "discovery",
+      "mode": "on",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-discovery",
+        "--time-budget",
+        "5",
+        "--component",
+        "discovery",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/previous"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8e273bf79a25faad5629118d359eb253a78b73e196feb1d850d42ab935008efc",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.501,
+      "max_stats_time_s": 0.4538263750146143,
+      "bench_total_elapsed_s": 5.632,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/previous/summary.json",
+      "summary_sha256": "1608d2fda69790f3294fadc95c64f4ca9c32a18f0ebdba0ee9941719a544d784",
+      "certificates": []
+    },
+    {
+      "group": "constructive_off",
+      "tree": "/Users/pluto/math-dirconstruct",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "constructive",
+      "mode": "off",
+      "component_param": {
+        "constructive": false
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirconstruct",
+        "--time-budget",
+        "5",
+        "--component",
+        "constructive",
+        "--mode",
+        "off",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_off"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.603,
+      "max_stats_time_s": 0.5001422500354238,
+      "bench_total_elapsed_s": 6.915,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_off/summary.json",
+      "summary_sha256": "798c82b05ebaf07df3c165af21e3e0b22c66d596eb810d731cd88500a7c33e3e",
+      "certificates": []
+    },
+    {
+      "group": "constructive_ablation",
+      "tree": "/Users/pluto/math-dirconstruct",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "constructive",
+      "mode": "ablation",
+      "component_param": {
+        "constructive": true,
+        "constructive_joint": false,
+        "constructive_products": true
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirconstruct",
+        "--time-budget",
+        "5",
+        "--component",
+        "constructive",
+        "--mode",
+        "ablation",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_ablation"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.55,
+      "max_stats_time_s": 0.4844530419795774,
+      "bench_total_elapsed_s": 7.299,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_ablation/summary.json",
+      "summary_sha256": "685a015f1a36163af9c29445f7092ee8cfc69ca34ea1b73c2420ce949ec2aa4a",
+      "certificates": []
+    },
+    {
+      "group": "constructive_local",
+      "tree": "/Users/pluto/math-dirconstruct",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "constructive",
+      "mode": "local",
+      "component_param": {
+        "constructive": true,
+        "constructive_joint": true,
+        "constructive_products": false
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirconstruct",
+        "--time-budget",
+        "5",
+        "--component",
+        "constructive",
+        "--mode",
+        "local",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_local"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 26,
+        "PROVED": 4
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.561,
+      "max_stats_time_s": 0.4915868329699151,
+      "bench_total_elapsed_s": 7.226,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_local/summary.json",
+      "summary_sha256": "77b05c5394b33fd2cb9f7e67c76f09cd9efaab7f6763e3c4eb70ef4e4b397c26",
+      "certificates": [
+        {
+          "path": "certs/local/sn-07.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "ca7ea77754acb76fe5cd723d5bd99c06a211270ba2a7804717fcffdcfb2d268a"
+        },
+        {
+          "path": "certs/local/sn-11.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "7b3325ec8f1901ecf69ff49cafb7774bf377c08fed8bfd370ba732d857690405"
+        },
+        {
+          "path": "certs/local/sn-16.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "a39db523388ce1ac9a0404746bcbdfe2acd00fadf3e049b22cf1d72d20f1dc88"
+        },
+        {
+          "path": "certs/local/sn-20.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "20eaeb1feae9feb335c7d7b509c94db650146322deaac319878c7984abad43b5"
+        }
+      ]
+    },
+    {
+      "group": "constructive_on",
+      "tree": "/Users/pluto/math-dirconstruct",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "constructive",
+      "mode": "on",
+      "component_param": {
+        "constructive": true,
+        "constructive_joint": true,
+        "constructive_products": true
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirconstruct",
+        "--time-budget",
+        "5",
+        "--component",
+        "constructive",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_on"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "6b2483136fbd6e91934c616d998570bc8dfd75d6a3d15fcdc4bd440d52d89332",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 26,
+        "PROVED": 4
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.548,
+      "max_stats_time_s": 0.4836846249527298,
+      "bench_total_elapsed_s": 7.162,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/constructive_on/summary.json",
+      "summary_sha256": "d9e1adedf7d716f89919a4e74791f736d54d28f01d70933d508fb36fc1015d5a",
+      "certificates": [
+        {
+          "path": "certs/on/sn-07.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "ca7ea77754acb76fe5cd723d5bd99c06a211270ba2a7804717fcffdcfb2d268a"
+        },
+        {
+          "path": "certs/on/sn-11.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "7b3325ec8f1901ecf69ff49cafb7774bf377c08fed8bfd370ba732d857690405"
+        },
+        {
+          "path": "certs/on/sn-16.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "a39db523388ce1ac9a0404746bcbdfe2acd00fadf3e049b22cf1d72d20f1dc88"
+        },
+        {
+          "path": "certs/on/sn-20.proof.json",
+          "kind": "proved",
+          "claimed": "PROVED",
+          "sha256": "20eaeb1feae9feb335c7d7b509c94db650146322deaac319878c7984abad43b5"
+        }
+      ]
+    },
+    {
+      "group": "conflict_on",
+      "tree": "/Users/pluto/math-dirconflict",
+      "tree_head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component": "conflict",
+      "mode": "on",
+      "component_param": {
+        "conflict": true,
+        "conflict_joint": true,
+        "conflict_squares": true
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirconflict",
+        "--time-budget",
+        "5",
+        "--component",
+        "conflict",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/conflict_on"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "e16288a2e03803557221b7325607aa47c3dfae958dc7c5151c987a04370d86c3",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 28,
+        "DISPROVED": 2
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.529,
+      "max_stats_time_s": 0.4804918330046348,
+      "bench_total_elapsed_s": 6.932,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/conflict_on/summary.json",
+      "summary_sha256": "b2ed01dd26d9341bb46ce627b7d4f1b2e7cd00735d2a3ad2c235e0f668c4972f",
+      "certificates": [
+        {
+          "path": "certs/on/sn-04.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a"
+        },
+        {
+          "path": "certs/on/sn-29.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb"
+        }
+      ]
+    },
+    {
+      "group": "off",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "off",
+      "component_param": {
+        "discovery": false
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "off",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/off"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.582,
+      "max_stats_time_s": 0.5139237919938751,
+      "bench_total_elapsed_s": 6.285,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/off/summary.json",
+      "summary_sha256": "a7f63c5ba7e772ef157c250fe8111519738a272feeefb75115054816520eadb3",
+      "certificates": []
+    },
+    {
+      "group": "ablation",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "ablation",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": false
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "ablation",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/ablation"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.576,
+      "max_stats_time_s": 0.5100955830421299,
+      "bench_total_elapsed_s": 7.451,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/ablation/summary.json",
+      "summary_sha256": "49a35d56db14032c5ece28ad78f528554a29da26e3fed1c90f8cbd111076354b",
+      "certificates": []
+    },
+    {
+      "group": "no_project",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "no_project",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true,
+        "discovery_omit": "project"
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "no_project",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/no_project"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 28,
+        "DISPROVED": 2
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.549,
+      "max_stats_time_s": 0.47948187502333894,
+      "bench_total_elapsed_s": 6.83,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/no_project/summary.json",
+      "summary_sha256": "fcf206f527db6766bdc3d117e3019472d4ed0a6e5841871d78c60fd199224029",
+      "certificates": [
+        {
+          "path": "certs/no_project/sn-04.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a"
+        },
+        {
+          "path": "certs/no_project/sn-29.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb"
+        }
+      ]
+    },
+    {
+      "group": "no_conflict",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "no_conflict",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true,
+        "discovery_omit": "conflict"
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "no_conflict",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.521,
+      "max_stats_time_s": 0.4593951660208404,
+      "bench_total_elapsed_s": 6.317,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict/summary.json",
+      "summary_sha256": "4fb99ffa79bcb6661ea6804498894fb9b24c6f8e420dd11868502a17d7e8f620",
+      "certificates": []
+    },
+    {
+      "group": "no_conflict_joint",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "no_conflict_joint",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true,
+        "discovery_omit": "conflict_joint"
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "no_conflict_joint",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict_joint"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 30
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.561,
+      "max_stats_time_s": 0.4953935829689726,
+      "bench_total_elapsed_s": 7.312,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict_joint/summary.json",
+      "summary_sha256": "32fcd6bfb200e07393e58463f2c2967390e1f0066a70d68ba5e2a72f056d0231",
+      "certificates": []
+    },
+    {
+      "group": "no_conflict_squares",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "no_conflict_squares",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true,
+        "discovery_omit": "conflict_squares"
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "no_conflict_squares",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict_squares"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 29,
+        "DISPROVED": 1
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.568,
+      "max_stats_time_s": 0.4975845000008121,
+      "bench_total_elapsed_s": 7.427,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/no_conflict_squares/summary.json",
+      "summary_sha256": "d6b85dc9743edf4af936869555bb1efc28a1d6c929e5c07fa8098045098d0fef",
+      "certificates": [
+        {
+          "path": "certs/no_conflict_squares/sn-04.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a"
+        }
+      ]
+    },
+    {
+      "group": "on",
+      "tree": "/Users/pluto/math-dirportfolio",
+      "tree_head": "8e7ebda59e489cab8f50604bdd6e88010f3e5e87",
+      "component": "portfolio",
+      "mode": "on",
+      "component_param": {
+        "discovery": true,
+        "discovery_compose": true
+      },
+      "cmd": [
+        "/opt/homebrew/opt/python@3.14/bin/python3.14",
+        "-B",
+        "-m",
+        "benchmarks.direction_benchmark",
+        "--cases",
+        "/Users/pluto/math-dirtuples/benchmarks/dir_sealed_n.json",
+        "--expect-input-sha256",
+        "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+        "--worktree",
+        "/Users/pluto/math-dirportfolio",
+        "--time-budget",
+        "5",
+        "--component",
+        "portfolio",
+        "--mode",
+        "on",
+        "--out",
+        "/Users/pluto/math-dirjudge/results/directions/trials/n/on"
+      ],
+      "time_budget_s": 5,
+      "integer_budgets": null,
+      "qrep": false,
+      "input_file_sha256": "77d7c183ade12504b3c7f639bcf9348463b1845786cb1f3d3ead82afb2e8fa6f",
+      "input_problems_sha256": "4d5f28d3090a32ce8a7c0ebdff0f7734ad35246df331ca5b2b799362ad71f5c7",
+      "code": {
+        "benchmark_sha256": "3a282509e4728a94136fdc15b778c88b51252fcbb945536b0f3b583be3e3f7c7",
+        "four_transfer_sha256": "d3697f9cbf37a0d736a626f319098ad283e3a46f1161ad30823efdfb37314344"
+      },
+      "target_descent_snapshot_combined_sha256": "8a1363ce1a105dca7c7765c8e8d412296ea1a7f8693f0785428d55cdcb2c1b88",
+      "n_records": 30,
+      "status_counts": {
+        "UNKNOWN": 28,
+        "DISPROVED": 2
+      },
+      "timeouts": [],
+      "max_elapsed_s": 0.587,
+      "max_stats_time_s": 0.5144875420373864,
+      "bench_total_elapsed_s": 7.266,
+      "summary_path": "/Users/pluto/math-dirjudge/results/directions/trials/n/on/summary.json",
+      "summary_sha256": "5742584fe2a8ee951b42e741f326823a18e13d13161adf2bd3b16a52f841d193",
+      "certificates": [
+        {
+          "path": "certs/on/sn-04.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "143ab9ae97e4dddcbd2cb5d1a722fe38b8312a3d20752ffc5e00a24c2ce3cf4a"
+        },
+        {
+          "path": "certs/on/sn-29.proof.json",
+          "kind": "counterexample",
+          "claimed": "DISPROVED",
+          "sha256": "a992a62820d1a546ddeb95e2d6e6265f512f1df50516090ec8e811fdeddd1cdb"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "arms": 14,
+    "records": 420,
+    "certificates": 15,
+    "timeouts": 0
+  }
+}

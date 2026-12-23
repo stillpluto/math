@@ -1,0 +1,22 @@
+{
+  "goal": "a+1>b",
+  "given": "a>=b",
+  "domain": "positive",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "atom",
+      "evidence": {
+        "method": "combination",
+        "terms": [
+          {
+            "ref": 0,
+            "coeff": "1"
+          }
+        ],
+        "squares": [],
+        "offset": "1"
+      }
+    }
+  }
+}

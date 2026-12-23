@@ -1,0 +1,11 @@
+{
+  "goal": "((3|x) and (!(2|x^2))) or ((!(3|x)) and (!(2|x)))",
+  "given": "2|x",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-2"
+    }
+  }
+}

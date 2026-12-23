@@ -1,0 +1,24 @@
+{
+  "goal": "x*y*z - x*y - y*z - z*x + x + y + z - 1 >= 0",
+  "given": [],
+  "domain": "positive",
+  "proof": {
+    "rule": "shift",
+    "var": "x",
+    "new_var": "a",
+    "child": {
+      "rule": "shift",
+      "var": "y",
+      "new_var": "b",
+      "child": {
+        "rule": "shift",
+        "var": "z",
+        "new_var": "c",
+        "child": {
+          "rule": "coeff",
+          "multiplier": null
+        }
+      }
+    }
+  }
+}

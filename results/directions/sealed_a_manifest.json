@@ -1,0 +1,58 @@
+{
+  "assignment": "独立封存 A · 初等代数推理迁移",
+  "round": 1,
+  "baseline": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+  "branch": "pluto/test/dirblind",
+  "scope": "中小型初等多项式命题，面向量化公式入口表述；覆盖相等与序、多个前提与蕴含、复合命题、存在见证、整除、不同变量与次数。答案键仅为评测预期，不是系统正式证明。未调用任何证明搜索器，未按求解结果筛选或修改题目。设计阶段仅查阅允许语法与必要的解析/域校验模块，未查阅搜索实现、其他测试或题库及历史报告。",
+  "files": {
+    "benchmarks": "benchmarks/dir_sealed_a.json",
+    "key": "results/directions/sealed_a_key.json"
+  },
+  "sha256": {
+    "benchmarks": "96e599cc98e53e941de7a8e892792f5a2759ed5863ad4dfc36baf3fde5ce357c",
+    "key": "57a548a9fb957f38ab6ff91c4a3f7ba436d0f0f113fea7fb048aaf9550ac580a"
+  },
+  "counts": {
+    "cases": 24
+  },
+  "domains": [
+    "real",
+    "integer",
+    "natural",
+    "positive"
+  ],
+  "families": [
+    "squares_quadratic_forms",
+    "order_bounds_monotonicity",
+    "polynomial_equalities_factors",
+    "divisibility",
+    "existence_witnesses",
+    "compound_logic_cases",
+    "product_signs"
+  ],
+  "procedure": [
+    "独立设计题目并逐字写入题面文件；每项仅含 case_id、goal、given、domain 四个字段，前提非空，尽量使用显式全称/存在与蕴含，避开变量遮蔽。",
+    "将逐题预期单列于答案键：含数学族与真伪；真题给出满足全部前提的赋值及可独立判断的初等论证，存在性真题在论证中给出见证表达式；假题给出满足前提与域的具体赋值反例，或给出不存在见证的论证。",
+    "生成后用 python3 -B 运行系统临时目录中的验证探针（不写入仓库）：逐题检查 quantified_context 识别、compile_context 编译、parse_formula/parse_given 解析、check_domain 域校验、prepare 包裹，并核验题面字段集合、无答案泄漏字段、数量与唯一性。",
+    "同时将答案键中的前提赋值、反例赋值与存在见证代入已解析公式作具体算术核验；该核验仅确认赋值与实例，不使用数值采样判定真值，不调用搜索器。",
+    "探针通过后，从题面与答案键文件逐字计算 SHA-256 并记入本清单；清单写入后封存，题面与答案键不再改动，等待复核。"
+  ],
+  "validation": {
+    "command": "python3 -B <系统临时目录的 sealed_a_probe.py>",
+    "result": "pass",
+    "checks": {
+      "case_count": 24,
+      "case_ids_unique": true,
+      "benchmark_fields_exact": true,
+      "all_given_nonempty": true,
+      "all_quantified_context_recognized": true,
+      "compile_parse_domain_prepare_pass": true,
+      "no_unwrapped_goal_free_vars": true,
+      "premise_and_counterexample_assignments_satisfy_given": true,
+      "false_instances_falsify_and_true_exists_witnesses_satisfy": true,
+      "no_answer_fields_in_benchmarks": true,
+      "solver_invoked": false
+    }
+  },
+  "non_leakage": "题面文件不含真值、数学族、论证、见证或反例字段。"
+}

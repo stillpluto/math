@@ -1,0 +1,110 @@
+{
+  "goal": "x*x + y*y = 26",
+  "given": "x + y = 6 & x*y = 5",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "cut",
+      "formula": {
+        "kind": "atom",
+        "poly": {
+          "": "-6",
+          "x": "1",
+          "y": "1"
+        },
+        "op": "=",
+        "modulus": 0
+      },
+      "proof": {
+        "rule": "and_elim_left",
+        "formula": {
+          "kind": "and",
+          "left": {
+            "kind": "atom",
+            "poly": {
+              "": "-6",
+              "x": "1",
+              "y": "1"
+            },
+            "op": "=",
+            "modulus": 0
+          },
+          "right": {
+            "kind": "atom",
+            "poly": {
+              "": "-5",
+              "xy": "1"
+            },
+            "op": "=",
+            "modulus": 0
+          }
+        },
+        "proof": {
+          "rule": "assumption",
+          "index": 0
+        }
+      },
+      "then": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "": "-5",
+            "xy": "1"
+          },
+          "op": "=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "and_elim_right",
+          "formula": {
+            "kind": "and",
+            "left": {
+              "kind": "atom",
+              "poly": {
+                "": "-6",
+                "x": "1",
+                "y": "1"
+              },
+              "op": "=",
+              "modulus": 0
+            },
+            "right": {
+              "kind": "atom",
+              "poly": {
+                "": "-5",
+                "xy": "1"
+              },
+              "op": "=",
+              "modulus": 0
+            }
+          },
+          "proof": {
+            "rule": "assumption",
+            "index": 0
+          }
+        },
+        "then": {
+          "rule": "eq_combination",
+          "terms": [
+            {
+              "ref": 2,
+              "multiplier": {
+                "": "-2"
+              }
+            },
+            {
+              "ref": 1,
+              "multiplier": {
+                "": "6",
+                "x": "1",
+                "y": "1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

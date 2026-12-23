@@ -1,0 +1,1803 @@
+--- a/descent/lemma_cone.py
++++ b/descent/lemma_cone.py
+@@ -17,0 +18,30 @@ __all__ = ["solve_cone"]
++def _separation_valid(functional, target_poly, gens):
++    """精确复核 L(target)<0 且 L(每个生成元)>=0（原多项式口径）。"""
++    if not functional:
++        return False
++    total_t = sum((functional.get(k, Fraction(0)) * v
++                   for k, v in target_poly.items()), Fraction(0))
++    if total_t >= 0:
++        return False
++    for poly in gens:
++        total_g = sum((functional.get(k, Fraction(0)) * v
++                       for k, v in poly.items()), Fraction(0))
++        if total_g < 0:
++            return False
++    return True
++
++
++def _primitive(functional):
++    """正缩放为本原整数泛函（保持一切符号与相对比例）。"""
++    if not functional:
++        return {}
++    scale = 1
++    for value in functional.values():
++        scale = lcm(scale, value.denominator)
++    common = 0
++    for value in functional.values():
++        common = gcd(common, abs((value * scale).numerator))
++    factor = Fraction(scale, common) if common > 1 else Fraction(scale)
++    return {k: v * factor for k, v in functional.items() if v}
++
++
+@@ -41 +71,2 @@ def _verify(target, polys, xs):
+-def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None,
++               sep=None):
+@@ -53,0 +85,7 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++
++    可选 ``sep`` 为调用方传入的 dict 时，仅在确凿的 Phase I 最优
++    不可行（或单项式缺失）且独立精确复核通过时导出分离泛函
++    ``sep['functional']``（``dict[str, Fraction]``，本原整数化），
++    满足 L(target)<0 且 L(每个生成元)>=0；成功、超时、枢轴超限
++    或复核失败时 ``sep`` 保持为空。它只是搜索提示，无证明权，
++    且不改变 ``diag`` 的旧契约字段。
+@@ -56,0 +95,2 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++    if sep is not None:
++        sep.clear()
+@@ -93,0 +134 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++    row_info = []  # 与 rows 平行: (原单项式键, 有符号行缩放) 仅保留行有条目
+@@ -100,0 +142,6 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++                if sep is not None and time.monotonic() <= deadline:
++                    # 该单项式不出现于任何生成元: 单点泛函精确分离。
++                    func = {key: Fraction(-1) if rhs > 0 else Fraction(1)}
++                    if _separation_valid(func, target_poly, gens):
++                        sep.update({'functional': func, 'reason': 'missing_monomial',
++                                    'pivots': 0, 'monomial': key})
+@@ -114,0 +162 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++        signed_scale = Fraction(scale, common if common > 1 else 1)
+@@ -117,0 +166 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++            signed_scale = -signed_scale
+@@ -121,0 +171 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++            row_info.append((key, signed_scale))
+@@ -246,0 +297,21 @@ def solve_cone(target, generators, *, deadline, max_pivots=256, diag=None):
++        if sep is not None and time.monotonic() <= deadline:
++            # 按当前最优基重算对偶向量, 经行缩放/反号/删重映射回原单项式,
++            # 本原化后对原始目标与全部生成元独立精确复核; 不通过不导出。
++            dual_opt = [Fraction(0)] * height
++            for row, var in enumerate(basis):
++                if var >= structural:
++                    inv_row = inverse[row]
++                    for k in range(height):
++                        if inv_row[k]:
++                            dual_opt[k] += inv_row[k]
++            raw = {}
++            for i, (mono_key, signed_scale) in enumerate(row_info):
++                coeff = -dual_opt[i] * signed_scale
++                if coeff:
++                    raw[mono_key] = coeff
++            func = _primitive(raw)
++            if func and _separation_valid(func, target_poly, gens):
++                sep.update({'functional': func,
++                            'reason': 'phase1_optimum_positive_artificial',
++                            'pivots': pivots, 'height': height,
++                            'structural': structural})
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -2064 +2064,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None,
++          separation=False, separation_feedback=True):
+@@ -2091,0 +2093,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    separation 为精确分离反馈补救（默认关闭）：仅在普通证明与既有
++    反例路线均未闭合、无异常、非显式小预算且有剩余时间时，对普通
++    多项式 ``>=`` 原子（可带全称前缀）有界尝试；separation_feedback
++    为 True 时由确凿组合失败的分离泛函动态生成新平方事实，为 False
++    时用同等上限的静态拓展作对照。两臂共用强基础池与同一子截止、
++    总枢轴在内部共享；候选仍须经 qcheck 按原题复核（qrep=False），
++    失败只是 UNKNOWN 侧信息，统计记于 stats['separation']。
++
+@@ -2129,0 +2139,12 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'separation': {'attempted': False, 'reason': 'not_started',
++                            'mode': 'off', 'rounds': 0, 'pivots_total': 0,
++                            'cone_solves': 0, 'base_generators': 0,
++                            'generated': 0, 'params': [],
++                            'dynamic_generated': [], 'dynamic_used': [],
++                            'static_generated': [], 'static_used': [],
++                            'static_offered': 0, 'basis_size': 0,
++                            'functional': None, 'functional_used': False,
++                            'diag_reason': '',
++                            'exit': '', 'used_terms': 0, 'used_squares': 0,
++                            'eigen_map': {}, 'imp_premises': 0,
++                            'trace': [], 'time': 0.0},
+@@ -2164,0 +2186,4 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(separation) is not bool:
++            raise ValueError('separation 应为 bool')
++        if type(separation_feedback) is not bool:
++            raise ValueError('separation_feedback 应为 bool')
+@@ -2400,0 +2426,76 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    # 精确分离反馈：置于全部既有证明与反例路线之后，不抢占反例；
++    # 显式小预算、超时或先前异常时不启动；子截止不超过全局截止。
++    sep = stats['separation']
++    if not separation:
++        sep['reason'] = 'disabled'
++        sep['mode'] = 'off'
++    elif _explicit_small:
++        sep['reason'] = 'explicit_budget_small'
++        sep['mode'] = 'feedback' if separation_feedback else 'static'
++    elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):
++        sep['reason'] = 'blocked:prior_reason'
++        sep['mode'] = 'feedback' if separation_feedback else 'static'
++    elif time.monotonic() >= deadline:
++        sep['reason'] = 'no_time_remaining'
++        sep['mode'] = 'feedback' if separation_feedback else 'static'
++    else:
++        _now = time.monotonic()
++        _remaining = deadline - _now
++        if _remaining < 0.05:
++            sep['reason'] = 'no_time_remaining'
++            sep['mode'] = 'feedback' if separation_feedback else 'static'
++        else:
++            from .qseparate import prove_wrapped
++            _sub_deadline = min(deadline, _now + min(2.0, _remaining))
++            _sep_start = time.monotonic()
++            try:
++                _snode, _sstats = prove_wrapped(
++                    gamma, params, wrapped, domain,
++                    deadline=_sub_deadline, feedback=separation_feedback)
++            except (ValueError, ArithmeticError,
++                    RecursionError) as _err:
++                # 只处理有依据的已知拒绝与资源约束；TypeError/
++                # KeyError/IndexError/AttributeError/RuntimeError 等
++                # 实现错误照常暴露，不降级为 UNKNOWN。
++                _snode, _sstats = None, {
++                    'attempted': True,
++                    'reason': 'error:%s' % type(_err).__name__,
++                    'mode': 'feedback' if separation_feedback else 'static',
++                    'exit': 'error', 'dynamic_used': [], 'static_used': []}
++            sep.update(_sstats)
++            sep['time'] = time.monotonic() - _sep_start
++            if _snode is not None:
++                _scert = {'goal': goal, 'given': given, 'domain': domain,
++                          'proof': {'kind': 'proved', 'tree': _snode}}
++                try:
++                    _verified = qcheck.verify(
++                        goal, _scert, given=given, domain=domain,
++                        descent_rules=descent_rules, qrep=False)
++                except ValueError as _err:
++                    _verified = False
++                    sep['reason'] = f'verify_failed:{_err}'
++                if _verified is True:
++                    _sync()
++                    sep['reason'] = 'found'
++                    # 按实际进入证书的来源命名（基础池闭合不冒充反馈）
++                    _source = ('separation_feedback'
++                               if sep.get('dynamic_used') else
++                               'separation_static'
++                               if sep.get('static_used') else
++                               'separation_shared_base')
++                    stats.update({'time': time.monotonic() - start,
++                                  'reason': 'proved',
++                                  'proof_source': _source})
++                    return {'status': 'proved', 'certificate': _scert,
++                            'stats': stats}
++                # 核验抛错或返回 False 均失败关闭：reason 不残留成功口径
++                if not str(sep.get('reason', '')).startswith('verify_failed'):
++                    sep['reason'] = 'verify_failed:return_false'
++                sep['exit'] = 'verify_failed'
++                sep['dynamic_used'] = []
++                sep['static_used'] = []
++                sep['used_terms'] = 0
++                sep['used_squares'] = 0
++                sep['functional_used'] = False
++                if not stats['reason']:
++                    stats['reason'] = '内部核验未通过，放弃该证书（separation）'
+--- /dev/null
++++ b/descent/qseparate.py
+@@ -0,0 +1,1150 @@
++"""精确分离反馈：由一次组合失败生出候选池外的新平方事实。
++
++只作搜索提示：分离泛函 L 须对原目标与每个旧生成元精确复核
++``L(target)<0 且 L(每个生成元)>=0``（或一致反号后归一到此方向），
++超时/枢轴超限不产生 L。在单项式基上以 ``M[i][j]=L(m_i*m_j)``
++构成对称有理矩阵，经精确合同对角化得到 ``L(p^2)<0`` 的有理
++平方 p²，把它加入生成元再试精确组合，迭代有界轮数。
++所有系数精确 ``Fraction``；最终证明仍由既有 ``qcheck`` 对原题
++独立重放，本模块无证明权、分离信号既非证明也非反例。
++"""
++from __future__ import annotations
++
++import time
++from fractions import Fraction
++from math import gcd, lcm
++from string import ascii_letters
++
++from .lemma_cone import _separation_valid, solve_cone
++from .statement import mul_unchecked
++
++__all__ = [
++    "attempt", "generate_squares", "monomial_basis", "prove_wrapped",
++    "static_expansion_bases", "static_square_bases", "try_prove_atom",
++    "validate_functional",
++]
++
++_MAX_VARS = 4
++_MAX_BASIS = 10
++_MAX_ROUNDS = 3
++_PER_ROUND = 3
++_MAX_PIVOTS_TOTAL = 256
++# 新平方底系数位限：64 位使平方展开系数至多约 135 位，远低于
++# statement.checked 的 1024 位上限与 qcheck 的有理数字符串上限；
++# 不按具体例子调参。合同变换中间量另以 256 位熔断（见 _diagonal_candidates）。
++_COEFF_BITS = 64
++_MAX_TERMS = 32
++_MAX_DEGREE = 6
++
++
++def _clean(poly):
++    out = {}
++    for key, value in (poly or {}).items():
++        coef = Fraction(value)
++        if coef:
++            out[str(key)] = coef
++    return out
++
++
++def _vars_of(polys):
++    out = set()
++    for poly in polys:
++        for mono_key in poly:
++            out.update(ch for ch in mono_key if ch.isalpha())
++    return out
++
++
++def _bits_ok(poly, limit=_COEFF_BITS):
++    return all(abs(v.numerator).bit_length() <= limit
++               and v.denominator.bit_length() <= limit
++               for v in poly.values())
++
++
++def _apply(functional, poly):
++    return sum((functional.get(k, Fraction(0)) * v
++                for k, v in poly.items()), Fraction(0))
++
++
++def _primitive(functional):
++    if not functional:
++        return {}
++    scale = 1
++    for value in functional.values():
++        scale = lcm(scale, value.denominator)
++    common = 0
++    for value in functional.values():
++        common = gcd(common, abs((value * scale).numerator))
++    factor = Fraction(scale, common) if common > 1 else Fraction(scale)
++    return {k: v * factor for k, v in functional.items() if v}
++
++
++def ray_key(poly):
++    """多项式射线的本原整数规范键（零多项式为 None）。"""
++    poly = _clean(poly)
++    if not poly:
++        return None
++    prim = _primitive(poly)
++    if not prim:
++        return None
++    return tuple(sorted(prim.items()))
++
++
++def validate_functional(functional, target, generators, *, deadline=None):
++    """独立复核并归一分离泛函；不满足两条件返回 None。
++
++    允许一致反号：若 L(target)>0 且全部 L(生成元)<=0 则翻号；
++    其余混合符号、L(target)=0 一律拒绝。归一为正缩放本原整数行，
++    归一后再次精确复核。
++    """
++    if deadline is not None and time.monotonic() > deadline:
++        return None
++    func = _clean(functional or {})
++    tgt = _clean(target)
++    gens = [_clean(g) for g in generators]
++    if not func:
++        return None
++    lt = _apply(func, tgt)
++    if lt == 0:
++        return None
++    lg = [_apply(func, g) for g in gens]
++    if lt > 0:
++        if any(v > 0 for v in lg):
++            return None
++        func = {k: -v for k, v in func.items()}
++    elif any(v < 0 for v in lg):
++        return None
++    func = _primitive(func)
++    if not func or not _bits_ok(func, 256):
++        return None
++    if not _separation_valid(func, tgt, gens):
++        return None
++    return func
++
++
++def _divisors(mono_key):
++    """单项式的全部因子单项式（字母串已排序口径），枚举有界。"""
++    vars_ = sorted(set(mono_key))
++    total = 1
++    for v in vars_:
++        total *= mono_key.count(v) + 1
++        if total > 256:
++            return []
++    out = [""]
++    for v in vars_:
++        exps = [v * i for i in range(mono_key.count(v) + 1)]
++        out = ["".join(sorted(a + b)) for a in out for b in exps]
++    return sorted(set(out))
++
++
++def monomial_basis(target, generators):
++    """由目标与生成元导出的有限确定单项式基（供 p 的系数展开）。
++
++    含常数项、一次项、目标单项式的因子对与低次单项式；
++    按与目标的相关性得分截断到 _MAX_BASIS，无题目专用信息。
++    """
++    tgt = _clean(target)
++    gens = [_clean(g) for g in generators]
++    if len(tgt) > 128 or sum(len(g) for g in gens) > 512:
++        return ()  # 过大输入保守回退：不构造基、不生成
++    variables = sorted(_vars_of([tgt] + gens))
++    if len(variables) > _MAX_VARS:
++        return ()
++    maxdeg = max((len(m) for m in tgt), default=0)
++    deg_cap = min(_MAX_DEGREE, max(1, (maxdeg + 1) // 2)) if maxdeg else 1
++    if maxdeg >= 5:
++        deg_cap = min(3, _MAX_DEGREE)
++    scores = {}
++
++    def add(mono_key, score):
++        if len(mono_key) <= deg_cap or mono_key == "":
++            scores[mono_key] = scores.get(mono_key, 0) + score
++
++    add("", 10)
++    for v in variables:
++        add(v, 8)
++    for mono_key in tgt:
++        for u in _divisors(mono_key):
++            rest = []
++            tmp = mono_key
++            for ch in u:
++                tmp = tmp.replace(ch, "", 1)
++            add(u, 5)
++            add(tmp, 5)
++    for mono_key in tgt:
++        add(mono_key, 1)
++    # 低次单项式补齐（变量少时全枚举，受截断控制）
++    level = [""]
++    for _deg in range(1, deg_cap + 1):
++        nxt = []
++        for base in level:
++            for v in variables:
++                nxt.append("".join(sorted(base + v)))
++        level = sorted(set(nxt))
++        for mono_key in level:
++            if len(mono_key) == _deg:
++                add(mono_key, 1)
++        if len(level) > 64:
++            break
++    ranked = sorted(scores.items(), key=lambda kv: (-kv[1], len(kv[0]), kv[0]))
++    keep = [m for m, _s in ranked[:_MAX_BASIS]]
++    if "" not in keep and "" in scores:
++        keep = (keep[:_MAX_BASIS - 1] + [""]) if keep else [""]
++    return tuple(sorted(set(keep), key=lambda m: (len(m), m)))
++
++
++def _prod_mono(a, b):
++    return "".join(sorted(a + b))
++
++
++def _square(poly):
++    return mul_unchecked(poly, poly) if poly else {}
++
++
++def _normalize_p(coeffs, basis):
++    """系数向量 -> 本原整数多项式 p（首个非零系数为正），界检查。"""
++    raw = {}
++    for mono_key, coef in zip(basis, coeffs):
++        coef = Fraction(coef)
++        if coef:
++            raw[mono_key] = coef
++    if not raw or not _bits_ok(raw, 256):
++        return None
++    prim = _primitive(raw)
++    # 以基顺序判定首个非零符号，统一为正（p 与 -p 平方相同）
++    for mono_key in basis:
++        if mono_key in prim:
++            if prim[mono_key] < 0:
++                prim = {k: -v for k, v in prim.items()}
++            break
++    if not prim or not _bits_ok(prim, _COEFF_BITS):
++        return None
++    return prim
++
++
++def _congruent(mat, cols):
++    """A = T^T M T，其中 cols 是 T 的列向量列表。"""
++    n = len(cols)
++    out = [[Fraction(0)] * n for _ in range(n)]
++    for a in range(n):
++        ca = cols[a]
++        for b in range(a, n):
++            cb = cols[b]
++            total = Fraction(0)
++            for i in range(n):
++                if not ca[i]:
++                    continue
++                row = mat[i]
++                inner = Fraction(0)
++                for j in range(n):
++                    if cb[j] and row[j]:
++                        inner += row[j] * cb[j]
++                total += ca[i] * inner
++            out[a][b] = out[b][a] = total
++    return out
++
++
++class _TransformOverflow(Exception):
++    """合同变换中间系数超过位限时保守放弃本轮生成。"""
++
++
++def _diagonal_candidates(mat, deadline):
++    """精确合同对角化，返回负对角方向的列向量列表。
++
++    每步核查真实截止；变换列系数任一超过 256 位即放弃（返回空），
++    避免中间数无界增长。只产生合同分解方向，不混入固定比例枚举。
++    """
++    n = len(mat)
++    cols = [[Fraction(1) if i == k else Fraction(0) for i in range(n)]
++            for k in range(n)]
++    cur = _congruent(mat, cols)
++
++    def swap(a, b):
++        cols[a], cols[b] = cols[b], cols[a]
++
++    def add_col(dst, src, lam):
++        new_col = [cols[dst][t] + lam * cols[src][t] for t in range(n)]
++        for value in new_col:
++            if (abs(value.numerator).bit_length() > 256
++                    or value.denominator.bit_length() > 256):
++                raise _TransformOverflow
++        cols[dst] = new_col
++
++    try:
++        return _diagonal_inner(mat, cols, cur, deadline, swap, add_col)
++    except _TransformOverflow:
++        return []
++
++
++def _diagonal_inner(mat, cols, cur, deadline, swap, add_col):
++    n = len(mat)
++    for i in range(n):
++        if time.monotonic() > deadline:
++            return []
++        pivot = None
++        if cur[i][i]:
++            pivot = i
++        else:
++            for p in range(i + 1, n):
++                if cur[p][p]:
++                    pivot = p
++                    break
++        if pivot is not None:
++            if pivot != i:
++                swap(i, pivot)
++                cur = _congruent(mat, cols)
++        else:
++            pair = None
++            for p in range(i, n):
++                for q in range(p + 1, n):
++                    if cur[p][q]:
++                        pair = (p, q)
++                        break
++                if pair:
++                    break
++            if pair is None:
++                break
++            p, q = pair
++            if p != i:
++                swap(i, p)
++                cur = _congruent(mat, cols)
++            add_col(i, q, Fraction(1))
++            cur = _congruent(mat, cols)
++            if not cur[i][i]:
++                continue
++        piv = cur[i][i]
++        if not piv:
++            continue
++        for j in range(i + 1, n):
++            if time.monotonic() > deadline:
++                return []
++            if cur[i][j]:
++                add_col(j, i, -cur[i][j] / piv)
++                cur = _congruent(mat, cols)
++    return [cols[k] for k in range(n) if cur[k][k] < 0]
++
++
++def generate_squares(functional, target, generators, *, deadline,
++                     max_candidates=_PER_ROUND):
++    """由已复核 L 生成满足 L(p²)<0 的新平方（去射线重复）。
++
++    只保留有理合同对角化产生的方向（真动态候选）；固定小比例
++    枚举不混入本函数，它属于双方共享静态池（见 static_*）。
++    返回 (bases, expansions, info)：bases/expansions 为平行列表，
++    info 记录基大小、矩阵负方向数与退出原因（均为 JSON 友好值，
++    系数以字符串保存于 info['values'] 中供追溯）。
++    """
++    info = {'basis_size': 0, 'negative_directions': 0, 'reason': '',
++            'values': []}
++    if type(max_candidates) is bool or not isinstance(max_candidates, int) \
++            or max_candidates < 0:
++        raise ValueError('max_candidates 应为非负整数')
++    if max_candidates == 0:
++        info['reason'] = 'max_candidates_zero'
++        return [], [], info
++    func = validate_functional(functional, target, generators,
++                               deadline=deadline)
++    if func is None:
++        info['reason'] = 'invalid_separation'
++        return [], [], info
++    tgt = _clean(target)
++    gens = [_clean(g) for g in generators]
++    if len(tgt) > 128 or sum(len(g) for g in gens) > 512:
++        info['reason'] = 'unsupported:size'
++        return [], [], info
++    basis = monomial_basis(tgt, gens)
++    info['basis_size'] = len(basis)
++    if not basis:
++        info['reason'] = 'no_basis'
++        return [], [], info
++    n = len(basis)
++    mat = [[_apply(func, {_prod_mono(basis[i], basis[j]): Fraction(1)})
++            for j in range(n)] for i in range(n)]
++    if time.monotonic() > deadline:
++        info['reason'] = 'deadline'
++        return [], [], info
++    diag_vecs = _diagonal_candidates(mat, deadline)
++    info['negative_directions'] = len(diag_vecs)
++    existing = {ray_key(g) for g in gens}
++    existing.discard(None)
++    found = []
++    seen_ray = set()
++    for vec in diag_vecs:
++        if time.monotonic() > deadline:
++            info['reason'] = 'deadline'
++            break
++        p = _normalize_p(vec, basis)
++        if p is None:
++            continue
++        expansion = _square(p)
++        if not expansion or len(expansion) > _MAX_TERMS:
++            continue
++        if max((len(m) for m in expansion), default=0) > _MAX_DEGREE:
++            continue
++        lval = _apply(func, expansion)
++        if lval >= 0:
++            continue
++        key = ray_key(expansion)
++        if key is None or key in existing or key in seen_ray:
++            continue
++        seen_ray.add(key)
++        # 同为合同方向时系数越简单越优先 (与 L 值尺度无关)
++        complexity = (max(abs(v) for v in p.values()),
++                      sum(abs(v) for v in p.values()), len(p))
++        found.append((complexity, lval, tuple(sorted(p.items())), p, expansion))
++    found.sort(key=lambda item: (item[0], item[1], item[2]))
++    bases, expansions = [], []
++    for _cx, lval, _key, p, expansion in found[:max_candidates]:
++        bases.append(p)
++        expansions.append(expansion)
++        info['values'].append(str(lval))
++    if not found:
++        info['reason'] = ('no_negative_direction' if not diag_vecs
++                          else 'no_new_candidate')
++    else:
++        info['reason'] = 'generated'
++    return bases, expansions, info
++
++
++def _solve(target, gens, deadline, max_pivots):
++    diag, sep = {}, {}
++    sol = solve_cone(target, gens, deadline=deadline,
++                     max_pivots=max_pivots, diag=diag, sep=sep)
++    return sol, diag, sep
++
++
++def attempt(target, generators, *, deadline, feedback=True,
++            max_rounds=_MAX_ROUNDS, per_round=_PER_ROUND,
++            max_pivots_total=_MAX_PIVOTS_TOTAL, static_candidates=()):
++    """在共享基础生成元上试精确组合；feedback 时迭代分离生成。
++
++    两臂同构：先解基础池，失败后至多 ``max_rounds`` 轮、每轮至多
++    ``per_round`` 个新事实、重试后早停。feedback=False 为静态对照
++    臂：按相同分批加入调用方静态候选（去重、总上限相同），不用 L；
++    解出即停，不以空转补满轮数。两臂共用同一 deadline 与总枢轴
++    预算（``pivots_total``/``cone_solves`` 记录实际消耗）。
++    返回结构化 dict（系数为 Fraction，调用方负责转 JSON）。
++    """
++    if type(max_rounds) is bool or not isinstance(max_rounds, int) \
++            or max_rounds < 0 or type(per_round) is bool \
++            or not isinstance(per_round, int) or per_round < 0:
++        raise ValueError('max_rounds/per_round 应为非负整数')
++    tgt = _clean(target)
++    base = [_clean(g) for g in generators]
++    result = {'solved': False, 'solution': None, 'generators': list(base),
++              'new_bases': [], 'new_polys': [], 'rounds': [],
++              'reason': 'not_started', 'pivots_total': 0, 'cone_solves': 0,
++              'functional_used': False, 'static_offered': 0}
++    if time.monotonic() > deadline:
++        result['reason'] = 'deadline'
++        return result
++    pivots_used = [0]
++
++    def run_solve(gens):
++        remaining = max_pivots_total - pivots_used[0]
++        if remaining <= 0:
++            return None, {'reason': 'pivot_limit', 'pivots': 0}, {}
++        sol, diag, sep = _solve(tgt, gens, deadline, remaining)
++        pivots_used[0] += int(diag.get('pivots', 0) or 0)
++        result['pivots_total'] = pivots_used[0]
++        result['cone_solves'] = int(result.get('cone_solves', 0)) + 1
++        return sol, diag, sep
++
++    if not feedback:
++        # 与反馈臂同构分批：基础池先解一轮，其后逐批加入、解后早停。
++        # 先按射线去重并截到总上限，保留调用方顺序（不排序冒充）。
++        existing = {ray_key(g) for g in base}
++        existing.discard(None)
++        cap = max_rounds * per_round
++        pool = []
++        for cand in static_candidates:
++            if len(pool) >= cap:
++                break
++            poly = _clean(cand)
++            key = ray_key(poly)
++            if poly and key not in existing:
++                existing.add(key)
++                pool.append(poly)
++        result['static_offered'] = len(pool)
++        sol, diag, sep = run_solve(base)
++        result['rounds'].append({'round': 0, 'diag_reason': str(diag.get('reason', '')),
++                                 'pivots': int(diag.get('pivots', 0) or 0),
++                                 'generated': 0})
++        if sol is not None:
++            result.update(solved=True, solution=sol,
++                          reason='static_solved_without_new')
++            return result
++        if max_rounds == 0:
++            result['reason'] = 'static_failed:no_rounds_budget'
++            return result
++        if per_round == 0:
++            result['reason'] = 'static_failed:candidate_budget_zero'
++            return result
++        idx = 0
++        for rnd in range(1, max_rounds + 1):
++            if time.monotonic() > deadline:
++                result['reason'] = 'deadline'
++                return result
++            batch = pool[idx:idx + per_round]
++            idx += len(batch)
++            result['rounds'].append({'round': rnd,
++                                     'diag_reason': str(diag.get('reason', '')),
++                                     'pivots': int(diag.get('pivots', 0) or 0),
++                                     'generated': len(batch),
++                                     'gen_reason': 'static_batch',
++                                     'static_offset': idx - len(batch)})
++            if not batch:
++                result['reason'] = 'static_failed:%s' % diag.get('reason', 'unknown')
++                return result
++            result['generators'] = result['generators'] + batch
++            result['new_polys'].extend(batch)
++            sol, diag, sep = run_solve(result['generators'])
++            result['rounds'].append({'round': rnd,
++                                     'diag_reason': str(diag.get('reason', '')),
++                                     'pivots': int(diag.get('pivots', 0) or 0),
++                                     'generated': 0, 'after_generation': True})
++            if sol is not None:
++                used_new = any(sol[len(base) + t] > 0
++                               for t in range(len(result['new_polys'])))
++                result.update(solved=True, solution=sol,
++                              reason='static_solved' if used_new
++                              else 'static_solved_without_new_used')
++                return result
++            if time.monotonic() > deadline:
++                result['reason'] = 'deadline'
++                return result
++        result['reason'] = 'static_failed:%s' % diag.get('reason', 'unknown')
++        return result
++
++    sol, diag, sep = run_solve(base)
++    result['rounds'].append({'round': 0, 'diag_reason': str(diag.get('reason', '')),
++                             'pivots': int(diag.get('pivots', 0) or 0),
++                             'functional': sep.get('functional'),
++                             'generated': 0})
++    if sol is not None:
++        result.update(solved=True, solution=sol, reason='solved_without_new')
++        return result
++    if max_rounds == 0:
++        result['reason'] = 'no_rounds_budget'
++        return result
++    for rnd in range(1, max_rounds + 1):
++        func_raw = sep.get('functional') if isinstance(sep, dict) else None
++        if not func_raw:
++            result['reason'] = 'no_separation:%s' % diag.get('reason', 'unknown')
++            return result
++        if time.monotonic() > deadline:
++            result['reason'] = 'deadline'
++            return result
++        func = validate_functional(func_raw, tgt, result['generators'],
++                                   deadline=deadline)
++        if func is None:
++            result['reason'] = 'invalid_separation'
++            return result
++        bases, expansions, info = generate_squares(
++            func, tgt, result['generators'], deadline=deadline,
++            max_candidates=per_round)
++        rec = {'round': rnd, 'diag_reason': str(diag.get('reason', '')),
++               'pivots': int(diag.get('pivots', 0) or 0), 'functional': func,
++               'generated': len(expansions), 'basis_size': info['basis_size'],
++               'negative_directions': info['negative_directions'],
++               'gen_reason': info['reason'], 'values': list(info['values'])}
++        result['rounds'].append(rec)
++        if expansions:
++            # 只有真正产出新事实的那轮 L 才算被使用；
++            # per_round=0（零尝试）或无候选轮不算已有反馈。
++            result['functional_used'] = True
++        if not expansions:
++            result['reason'] = info['reason'] or 'no_new_candidate'
++            return result
++        result['generators'] = result['generators'] + expansions
++        result['new_bases'].extend(bases)
++        result['new_polys'].extend(expansions)
++        sol, diag, sep = run_solve(result['generators'])
++        result['rounds'].append({'round': rnd, 'diag_reason': str(diag.get('reason', '')),
++                                 'pivots': int(diag.get('pivots', 0) or 0),
++                                 'functional': sep.get('functional'),
++                                 'generated': 0, 'after_generation': True})
++        if sol is not None:
++            used_new = any(sol[len(base) + t] > 0
++                           for t in range(len(result['new_polys'])))
++            result.update(solved=True, solution=sol,
++                          reason='solved_with_new' if used_new else 'solved_without_new_used')
++            return result
++        if time.monotonic() > deadline:
++            result['reason'] = 'deadline'
++            return result
++    result['reason'] = 'rounds_exhausted'
++    return result
++
++
++# ---------- 量化入口层（供 qsearch 薄移交） ----------
++
++def _poly_json(poly):
++    return {k: str(Fraction(v)) for k, v in sorted(poly.items()) if Fraction(v)}
++
++
++def _root_monomials(target, gamma_polys, params):
++    roots = {"", }
++    for v in params:
++        roots.add(v)
++    for poly in [target] + list(gamma_polys):
++        for mono_key in poly:
++            # 半根：全偶次单项式
++            if mono_key and all(mono_key.count(v) % 2 == 0
++                                for v in set(mono_key)):
++                roots.add("".join(v * (mono_key.count(v) // 2)
++                                  for v in sorted(set(mono_key))))
++            for u in _divisors(mono_key)[:32]:
++                if len(u) <= 2:
++                    roots.add(u)
++    return sorted(roots, key=lambda m: (len(m), m))
++
++
++# 只处理有依据的已知拒绝（ValueError：核验拒绝/TooLarge/解析）与
++# 资源错误（ArithmeticError 除零、RecursionError）；TypeError/
++# KeyError/IndexError/AttributeError 等实现错误必须暴露，不降级。
++_KNOWN_GEN_ERRORS = (ValueError, ArithmeticError, RecursionError)
++
++
++def static_square_bases(target, gamma_polys, params, *, deadline, limit=32,
++                        eq_polys=()):
++    """两臂共享强基础池的静态平方底（同一函数、同一上限）。
++
++    类别配额防止常数配对底（``{1, v}`` 型）抢占名额：单项式底、
++    ``lemma_squares.discover`` 的非恒定根对、残差通道的单平方底、
++    参数简式、目标系数反解比例依次入池，常数配对总计至多 3 个。
++    候选只作搜索提议（是否可用由精确锥与 qcheck 裁决）；旧模块
++    的已知拒绝/资源错误只跳过该来源，运行时错误照常暴露。
++    """
++    tgt = _clean(target)
++    roots = _root_monomials(tgt, gamma_polys, params)
++    bases, seen_ray = [], set()
++    quotas = {'mono': 12, 'squares_nc': 12, 'residual': 8, 'param': 8,
++              'ratio': 12, 'const': 3}
++    used = {k: 0 for k in quotas}
++
++    def push(p, category):
++        if time.monotonic() > deadline or len(bases) >= limit:
++            return False
++        p = _clean(p)
++        if not p or not _bits_ok(p):
++            return False
++        expansion = _square(p)
++        if not expansion or len(expansion) > _MAX_TERMS:
++            return False
++        if max((len(m) for m in expansion), default=0) > _MAX_DEGREE:
++            return False
++        cat = 'const' if ('' in p and len(p) > 1) else category
++        if used.get(cat, 0) >= quotas.get(cat, 0):
++            return False
++        key = ray_key(expansion)
++        if key is None or key in seen_ray:
++            return False
++        seen_ray.add(key)
++        used[cat] = used.get(cat, 0) + 1
++        bases.append(p)
++        return True
++
++    for mono_key in roots:
++        if mono_key:
++            push({mono_key: Fraction(1)}, 'mono')
++    # lemma_squares 冷发现（目标与前提单项式为外项池）
++    support = sorted(set(tgt) | {t for g in gamma_polys for t in _clean(g)})
++    try:
++        from .lemma_squares import discover as _sq_discover
++    except ImportError:
++        _sq_discover = None
++    if _sq_discover is not None and time.monotonic() <= deadline:
++        try:
++            for _exp, node in _sq_discover(tgt, support, support,
++                                           deadline=deadline, limit=48):
++                if time.monotonic() > deadline or len(bases) >= limit:
++                    break
++                if not (isinstance(node, dict) and node.get('rule') == 'sos'
++                        and isinstance(node.get('squares'), list)
++                        and len(node['squares']) == 1):
++                    continue
++                body = node['squares'][0].get('poly') or {}
++                push({k: Fraction(v) for k, v in body.items()}, 'squares_nc')
++        except _KNOWN_GEN_ERRORS:
++            pass
++    # 残差通道单平方底（仅取单项 sos 候选，wamgm 不作平方底）
++    try:
++        from .lemma_residual import discover as _res_discover
++    except ImportError:
++        _res_discover = None
++    if _res_discover is not None and time.monotonic() <= deadline:
++        try:
++            for _exp, proof in _res_discover(
++                    tgt, {}, [_clean(g) for g in eq_polys],
++                    deadline=deadline, limit=24):
++                if time.monotonic() > deadline or len(bases) >= limit:
++                    break
++                if not (isinstance(proof, dict) and proof.get('rule') == 'sos'
++                        and isinstance(proof.get('squares'), list)
++                        and len(proof['squares']) == 1
++                        and str(proof['squares'][0].get('weight', '1')) == '1'):
++                    continue
++                body = proof['squares'][0].get('poly') or {}
++                push({k: Fraction(v) for k, v in body.items()}, 'residual')
++        except _KNOWN_GEN_ERRORS:
++            pass
++    for v in params:
++        push({v: Fraction(1), "": Fraction(1)}, 'const')
++        push({v: Fraction(1), "": Fraction(-1)}, 'const')
++    for i, a in enumerate(params):
++        for b in params[i + 1:]:
++            push({a: Fraction(1), b: Fraction(-1)}, 'param')
++            push({a: Fraction(1), b: Fraction(1)}, 'param')
++    try:
++        from .lemma_squares import _ratios
++    except ImportError:
++        _ratios = None
++    if _ratios is not None:
++        pairs = [(a, b) for ai, a in enumerate(roots) if a
++                 for b in roots[ai + 1:] if b]
++        pairs += [("", b) for b in roots if b]
++        for a, b in pairs:
++            if time.monotonic() > deadline or len(bases) >= limit:
++                break
++            da = tgt.get(_prod_mono(a, a), Fraction(0))
++            db = tgt.get(_prod_mono(b, b), Fraction(0))
++            cross = tgt.get(_prod_mono(a, b), Fraction(0))
++            for r in _ratios(da, db, cross):
++                if r:
++                    push({a: Fraction(1), b: Fraction(r)} if a else
++                         {"": Fraction(1), b: Fraction(r)}, 'ratio')
++                if len(bases) >= limit:
++                    break
++    return bases
++
++
++def static_expansion_bases(target, gamma_polys, params, *, deadline,
++                           existing_polys, limit):
++    """静态对照臂的额外拓展：简单比例二项平方（不用任何 L）。
++
++    与反馈臂同上限 ``limit``、同一 deadline；候选由目标因子根对
++    与固定简单比例确定性生成，去重于既有池。顺序上非恒定根对
++    （含同次交叉对）的简单比例在前，单项式底次之，常数配对最后，
++    避免常数配对抢占全部名额（旧顺序的问题见报告复核节）。
++    """
++    if limit <= 0:
++        return []
++    tgt = _clean(target)
++    roots = _root_monomials(tgt, gamma_polys, params)
++    nonconst = [m for m in roots if m]
++    existing = {ray_key(g) for g in existing_polys}
++    existing.discard(None)
++    out, seen = [], set(existing)
++    simple = [Fraction(1), Fraction(-1), Fraction(1, 2), Fraction(-1, 2),
++              Fraction(2), Fraction(-2)]
++
++    def push(p):
++        if time.monotonic() > deadline or len(out) >= limit:
++            return False
++        p = _clean(p)
++        if not p or not _bits_ok(p):
++            return False
++        expansion = _square(p)
++        if not expansion or len(expansion) > _MAX_TERMS:
++            return False
++        if max((len(m) for m in expansion), default=0) > _MAX_DEGREE:
++            return False
++        key = ray_key(expansion)
++        if key is None or key in seen:
++            return False
++        seen.add(key)
++        out.append(p)
++        return True
++
++    for ai, a in enumerate(nonconst):
++        for b in nonconst[ai + 1:]:
++            for r in simple:
++                push({a: Fraction(1), b: r})
++            if len(out) >= limit:
++                return out
++    for mono_key in nonconst:
++        push({mono_key: Fraction(1)})
++        if len(out) >= limit:
++            return out
++    for b in nonconst:
++        for r in simple:
++            push({"": Fraction(1), b: r})
++        if len(out) >= limit:
++            return out
++    return out
++
++
++def _shape_ok(gamma, params, goal_atom, domain):
++    """普通多项式 >= 原子与可处理原子 given 的门控（拒绝其余形状）。"""
++    from .qformula import Atom
++    if not isinstance(goal_atom, Atom) or goal_atom.op != ">=" or goal_atom.modulus:
++        return "inapplicable:goal_shape"
++    if len(set(params)) != len(params) or len(params) > _MAX_VARS:
++        return "inapplicable:params"
++    if len(gamma) > 12:
++        return "inapplicable:gamma_size"
++    tgt = _clean(goal_atom.p)
++    if not tgt or len(tgt) > _MAX_TERMS or not _bits_ok(tgt, 256):
++        return "inapplicable:target_size"
++    if max((len(m) for m in tgt), default=0) > _MAX_DEGREE:
++        return "inapplicable:target_degree"
++    for g in gamma:
++        if not isinstance(g, Atom) or g.modulus or g.op not in (">=", ">", "="):
++            return "inapplicable:given_shape"
++        gp = _clean(g.p)
++        if len(gp) > _MAX_TERMS or not _bits_ok(gp, 256):
++            return "inapplicable:given_size"
++        if not set(_vars_of([gp])) <= set(params):
++            return "inapplicable:given_vars"
++    if not set(_vars_of([tgt])) <= set(params):
++        return "inapplicable:goal_vars"
++    return None
++
++
++def try_prove_atom(gamma, params, goal_atom, domain, *, deadline,
++                   feedback=True, max_rounds=_MAX_ROUNDS,
++                   per_round=_PER_ROUND, max_pivots_total=_MAX_PIVOTS_TOTAL):
++    """在 (gamma, params) 下试普通 >= 原子的动态/静态分离证明。
++
++    返回 (node 或 None, stats)。stats 为有限 JSON 可序列化结构：
++    来源、每轮诊断、生成事实、最终非零使用项、预算与退出原因。
++    只有经精确重算与 qcheck._Verifier 自检的节点才返回。
++    """
++    from .qformula import poly_to_json
++    from .statement import add as _add, mono as _mono
++
++    stats = {'attempted': False, 'reason': 'not_started',
++             'mode': 'feedback' if feedback else 'static',
++             'rounds': 0, 'pivots_total': 0, 'cone_solves': 0,
++             'base_generators': 0, 'params': list(params),
++             'generated': 0, 'dynamic_generated': [], 'dynamic_used': [],
++             'static_generated': [], 'static_used': [],
++             'static_offered': 0, 'basis_size': 0,
++             'functional': None, 'functional_used': False,
++             'diag_reason': '', 'exit': '',
++             'used_terms': 0, 'used_squares': 0, 'time': 0.0}
++
++    def _fail(reason):
++        # 任一失败/自检不过：清除已组装的“使用”残留，绝不保留成功状态。
++        stats.update(reason=reason, exit=reason.split(':')[0]
++                     if ':' in reason else reason)
++        stats['dynamic_used'] = []
++        stats['static_used'] = []
++        stats['used_terms'] = 0
++        stats['used_squares'] = 0
++        stats['functional_used'] = False
++        return None, stats
++    start = time.monotonic()
++    try:
++        bad = _shape_ok(gamma, params, goal_atom, domain)
++        if bad:
++            stats.update(reason=bad, exit=bad)
++            return None, stats
++        if time.monotonic() > deadline:
++            stats.update(reason='deadline', exit='deadline')
++            return None, stats
++        stats['attempted'] = True
++        gamma_polys = [_clean(g.p) for g in gamma]
++        entries = []  # (cone_poly, entry_dict)
++
++        def push_entry(poly, entry):
++            entries.append((_clean(poly), entry))
++
++        for i, g in enumerate(gamma):
++            gp = _clean(g.p)
++            if g.op == "=":
++                push_entry(gp, {'kind': 'ref_free', 'index': i, 'sign': 1})
++                push_entry({k: -v for k, v in gp.items()},
++                           {'kind': 'ref_free', 'index': i, 'sign': -1})
++            else:
++                push_entry(gp, {'kind': 'ref', 'index': i, 'op': g.op})
++        if domain == "natural":
++            for v in params:
++                push_entry(_mono(v), {'kind': 'domain', 'var': v})
++        elif domain == "positive":
++            for v in params:
++                push_entry(_mono(v), {'kind': 'domain', 'var': v})
++                push_entry(_add(_mono(v), {"": Fraction(1)}, -1),
++                           {'kind': 'domain1', 'var': v})
++        push_entry({"": Fraction(1)}, {'kind': 'constant'})
++        base_bases = static_square_bases(
++            goal_atom.p, gamma_polys, params, deadline=deadline,
++            eq_polys=[g.p for g in gamma if g.op == '='])
++        existing_rays = {ray_key(p) for p, _e in entries}
++        for p in base_bases:
++            expansion = _square(p)
++            key = ray_key(expansion)
++            if key in existing_rays:
++                continue
++            existing_rays.add(key)
++            push_entry(expansion, {'kind': 'square', 'base': p,
++                                   'origin': 'base_static'})
++        base_count = len(entries)
++        stats['base_generators'] = base_count
++        base_gens = [p for p, _e in entries]
++        extra_entries = []
++        extra_polys = []
++        if not feedback:
++            cap = max_rounds * per_round
++            extra_bases = static_expansion_bases(
++                goal_atom.p, gamma_polys, params, deadline=deadline,
++                existing_polys=base_gens + [_square(p) for p in base_bases],
++                limit=cap)
++            extra_polys = [_square(p) for p in extra_bases]
++            extra_entries = [{'kind': 'square', 'base': p,
++                              'origin': 'static_extra'} for p in extra_bases]
++            stats['static_offered'] = len(extra_bases)
++        res = attempt(_clean(goal_atom.p), base_gens, deadline=deadline,
++                      feedback=feedback, max_rounds=max_rounds,
++                      per_round=per_round,
++                      max_pivots_total=max_pivots_total,
++                      static_candidates=extra_polys)
++        stats['rounds'] = sum(1 for r in res['rounds'] if r.get('gen_reason'))
++        stats['pivots_total'] = int(res.get('pivots_total', 0))
++        stats['cone_solves'] = int(res.get('cone_solves', 0))
++        stats['generated'] = len(res.get('new_polys', []))
++        if not feedback:
++            stats['static_offered'] = int(res.get('static_offered',
++                                                  stats['static_offered']))
++            # 实际进入生成元的静态底（早停时仅已消耗批次前缀）
++            stats['static_generated'] = [
++                _poly_json(p)
++                for p in extra_bases[:len(res.get('new_polys', []))]]
++        gen_recs = [r for r in res['rounds'] if r.get('gen_reason')]
++        stats['basis_size'] = int(gen_recs[-1].get('basis_size', 0) or 0) \
++            if gen_recs else 0
++        stats['diag_reason'] = str(res['rounds'][-1].get('diag_reason', '')) \
++            if res['rounds'] else ''
++        stats['exit'] = str(res.get('reason', ''))
++        stats['reason'] = str(res.get('reason', ''))
++        # 诊断轨迹（有限条）
++        trace = []
++        for rec in res['rounds'][:12]:
++            item = {'round': int(rec.get('round', 0)),
++                    'diag_reason': str(rec.get('diag_reason', '')),
++                    'pivots': int(rec.get('pivots', 0) or 0),
++                    'generated': int(rec.get('generated', 0) or 0)}
++            if rec.get('after_generation'):
++                item['stage'] = 'after_generation'
++            if rec.get('gen_reason'):
++                item['gen_reason'] = str(rec['gen_reason'])
++            trace.append(item)
++        stats['trace'] = trace
++        # 只认真正进入生成且产出新事实的轮次 L；未产出（常数
++        # max_candidates=0 的零尝试、无负方向）及解后未用诊断不算。
++        funcs = [r['functional'] for r in res['rounds']
++                 if r.get('gen_reason') and r.get('functional')
++                 and r.get('generated')]
++        if funcs and feedback and res.get('functional_used'):
++            last = funcs[-1]
++            stats['functional'] = _poly_json(last) if isinstance(last, dict) else None
++            stats['functional_used'] = True
++        else:
++            stats['functional'] = None
++            stats['functional_used'] = False
++        if feedback:
++            stats['dynamic_generated'] = [_poly_json(p) for p in res.get('new_bases', [])]
++        if not res.get('solved') or res.get('solution') is None:
++            return None, stats
++        sol = res['solution']
++        new_entries = []
++        if feedback:
++            for p in res.get('new_bases', []):
++                new_entries.append({'kind': 'square', 'base': p,
++                                    'origin': 'dynamic'})
++        else:
++            # 静态分批早停时解向量只覆盖已消耗批次（前缀对齐，
++            # 长度不一致由下方核查拒绝，不猜测映射）。
++            new_entries = extra_entries[:len(res.get('new_polys', []))]
++        entry_dicts = [e for _p, e in entries]
++        all_entries = entry_dicts + new_entries
++        if len(sol) != len(all_entries):
++            return _fail('verify_failed:length')
++        # 组装 qcheck combination 证据（等式前提自由系数合并）
++        squares = []
++        offset = Fraction(0)
++        ref_coeffs = {}
++        domain_terms = []
++        for entry, coeff in zip(all_entries, sol):
++            if not coeff:
++                continue
++            kind = entry['kind']
++            if kind == 'ref_free':
++                idx = entry['index']
++                ref_coeffs[idx] = ref_coeffs.get(idx, Fraction(0)) \
++                    + coeff * entry['sign']
++            elif kind == 'ref':
++                idx = entry['index']
++                ref_coeffs[idx] = ref_coeffs.get(idx, Fraction(0)) + coeff
++            elif kind in ('domain', 'domain1'):
++                domain_terms.append({kind: entry['var'], 'coeff': str(coeff)})
++            elif kind == 'constant':
++                offset += coeff
++            elif kind == 'square':
++                squares.append({'poly': poly_to_json(entry['base']),
++                                'coeff': str(coeff)})
++                if entry.get('origin') == 'dynamic':
++                    stats['dynamic_used'].append(_poly_json(entry['base']))
++                elif entry.get('origin') == 'static_extra':
++                    stats['static_used'].append(_poly_json(entry['base']))
++        terms = [{'ref': idx, 'coeff': str(ref_coeffs[idx])}
++                 for idx in sorted(ref_coeffs) if ref_coeffs[idx]]
++        terms.extend(domain_terms)
++        # 精确重算证据多项式（不信任锥中间状态）
++        total = {}
++        for term in terms:
++            coeff = Fraction(term['coeff'])
++            if 'ref' in term:
++                total = _add(total, _clean(gamma[term['ref']].p), coeff)
++            elif 'domain' in term:
++                total = _add(total, _mono(term['domain']), coeff)
++            else:
++                total = _add(total, _add(_mono(term['domain1']), {"": Fraction(1)}, -1), coeff)
++        for sq in squares:
++            base_poly = {k: Fraction(v) for k, v in sq['poly'].items()}
++            total = _add(total, _square(base_poly), Fraction(sq['coeff']))
++        if offset:
++            total = _add(total, {"": Fraction(1)}, offset)
++        if total != _clean(goal_atom.p):
++            return _fail('verify_failed:recompute')
++        if len(terms) > 32 or len(squares) > 32:
++            return _fail('verify_failed:too_many_terms')
++        node = {'rule': 'atom', 'evidence': {'method': 'combination',
++                'terms': terms, 'squares': squares, 'offset': str(offset)}}
++        # 搜索侧自检（独立核验在调用方对原题再次执行）：返回 False
++        # 或已知拒绝/资源异常均失败关闭并清除使用残留；其余异常暴露。
++        try:
++            from . import qcheck
++            _ok = qcheck._Verifier(domain).verify_node(
++                node, tuple(gamma), tuple(params), goal_atom)
++        except _KNOWN_GEN_ERRORS as err:
++            return _fail('verify_failed:self_check:%s' % err)
++        if _ok is False:
++            return _fail('verify_failed:self_check_return_false')
++        stats['used_terms'] = len(terms)
++        stats['used_squares'] = len(squares)
++        # 按实际依赖命名：基础池直接闭合时不得声称动态/静态拓展功劳
++        if feedback and stats['dynamic_used']:
++            stats['reason'] = 'proved_by_separation'
++        elif not feedback and stats['static_used']:
++            stats['reason'] = 'proved_by_static'
++        else:
++            stats['reason'] = 'proved_by_shared_base'
++        stats['exit'] = stats['reason']
++        return node, stats
++    finally:
++        stats['time'] = round(time.monotonic() - start, 6)
++
++
++def prove_wrapped(gamma, params, wrapped, domain, *, deadline, feedback=True):
++    """薄移交：剥全称前缀（必要时原子蕴含前件）后调用原子层。
++
++    返回 (节点或 None, stats)；形状不合、变量捕获风险或域不一致
++    一律返回 None 并记录原因，不作任何结论。
++    """
++    from .qformula import Atom, ForAll, Imp, all_vars, subst
++    from .statement import mono as _mono
++
++    stats = {'attempted': False, 'reason': 'not_started',
++             'mode': 'feedback' if feedback else 'static', 'trace': [],
++             'dynamic_generated': [], 'dynamic_used': [],
++             'static_generated': [], 'static_used': [],
++             'functional': None, 'functional_used': False,
++             'eigen_map': {}, 'imp_premises': 0, 'time': 0.0}
++    start = time.monotonic()
++    try:
++        foralls = []
++        cur = wrapped
++        while isinstance(cur, ForAll):
++            foralls.append(cur.var)
++            cur = cur.body
++        if len(foralls) > 3:
++            stats['reason'] = 'inapplicable:forall_depth'
++            return None, stats
++        avoid = set(all_vars(wrapped)) | set(params)
++        for g in gamma:
++            avoid |= set(all_vars(g))
++        eigens = []
++        for v in foralls:
++            pick = None
++            for ch in ascii_letters:
++                if ch not in avoid and ch not in eigens:
++                    pick = ch
++                    break
++            if pick is None:
++                stats['reason'] = 'inapplicable:no_fresh_var'
++                return None, stats
++            eigens.append(pick)
++        inner = cur
++        gamma_inner = list(gamma)
++        params_inner = list(params)
++        for var, eigen in zip(foralls, eigens):
++            # 只代入结论体：外层 gamma 中的同名自由变量是另一作用域，
++            # 与全称绑定变量无关，严禁一并替换（拒绝变量捕获）。
++            inner = subst(inner, var, _mono(eigen))
++            params_inner.append(eigen)
++        if len(set(params_inner)) != len(params_inner):
++            stats['reason'] = 'inapplicable:capture'
++            return None, stats
++        imps = []
++        while isinstance(inner, Imp):
++            if not isinstance(inner.left, Atom):
++                stats['reason'] = 'inapplicable:imp_shape'
++                return None, stats
++            imps.append(inner.left)
++            gamma_inner.append(inner.left)
++            inner = inner.right
++            if len(imps) > 3:
++                stats['reason'] = 'inapplicable:imp_depth'
++                return None, stats
++        if not isinstance(inner, Atom):
++            stats['reason'] = 'inapplicable:goal_shape'
++            return None, stats
++        node, atom_stats = try_prove_atom(
++            tuple(gamma_inner), tuple(params_inner), inner, domain,
++            deadline=deadline, feedback=feedback)
++        stats.update(atom_stats)
++        stats['mode'] = 'feedback' if feedback else 'static'
++        # 新事实/泛函中的变量为内层特征变量：记录与原绑定变量的对应
++        stats['eigen_map'] = {v: e for v, e in zip(foralls, eigens)}
++        stats['imp_premises'] = len(imps)
++        if node is None:
++            return None, stats
++        for _ante in reversed(imps):
++            node = {'rule': 'imp_intro', 'proof': node}
++        for eigen in reversed(eigens):
++            node = {'rule': 'forall_intro', 'eigen': eigen, 'proof': node}
++        # 整体自检（原题独立核验由 qsearch 调用方执行）：返回 False
++        # 或已知拒绝/资源异常均失败关闭并清除使用残留；其余异常暴露。
++        try:
++            from . import qcheck
++            _ok = qcheck._Verifier(domain).verify_node(
++                node, tuple(gamma), tuple(params), wrapped)
++        except _KNOWN_GEN_ERRORS as err:
++            stats['reason'] = 'verify_failed:self_check:%s' % err
++            stats['exit'] = 'verify_failed'
++            stats['dynamic_used'] = []
++            stats['static_used'] = []
++            stats['used_terms'] = 0
++            stats['used_squares'] = 0
++            stats['functional_used'] = False
++            return None, stats
++        if _ok is False:
++            stats['reason'] = 'verify_failed:self_check_return_false'
++            stats['exit'] = 'verify_failed'
++            stats['dynamic_used'] = []
++            stats['static_used'] = []
++            stats['used_terms'] = 0
++            stats['used_squares'] = 0
++            stats['functional_used'] = False
++            return None, stats
++        if stats.get('dynamic_used'):
++            stats['reason'] = 'proved_by_separation'
++        elif not feedback and stats.get('static_used'):
++            stats['reason'] = 'proved_by_static'
++        else:
++            stats['reason'] = 'proved_by_shared_base'
++        stats['exit'] = stats['reason']
++        return node, stats
++    finally:
++        stats['time'] = round(time.monotonic() - start, 6)
+--- /dev/null
++++ b/tests/test_qseparate.py
+@@ -0,0 +1,452 @@
++import copy
++import json
++import time
++import unittest
++from fractions import Fraction
++from unittest import mock
++
++import descent.qseparate as _qsep
++from descent import qcheck, qsearch
++from descent.lemma_cone import solve_cone
++from descent.qformula import Atom, ForAll
++from descent.qseparate import (_normalize_p, attempt, generate_squares,
++                               prove_wrapped, ray_key, static_expansion_bases,
++                               static_square_bases, try_prove_atom,
++                               validate_functional)
++from descent.statement import mul_unchecked
++
++
++def _p(d):
++    return {k: Fraction(v) for k, v in d.items() if v}
++
++
++def _sq(p):
++    return mul_unchecked(p, p)
++
++
++def _now(s=5):
++    return time.monotonic() + s
++
++
++def _apply(func, poly):
++    return sum((func.get(k, Fraction(0)) * Fraction(v)
++                for k, v in poly.items()), Fraction(0))
++
++
++# 自拟诊断例（与任何题库无关）：等式前提 + 二次目标，动态臂独有。
++_QGOAL = '6*x^2-11*x*y+4*y^2>=0'
++_QGIVEN = '-3*x^2-5*x*y+3*y^2=0'
++
++
++class LemmaConeSeparationTests(unittest.TestCase):
++    def test_phase1_export_exact_and_diag_contract(self):
++        base = [_p({'xx': 1}), _p({'yy': 1}), _p({'': 1})]
++        gens = base + [_sq(_p({'x': 1, 'y': 2})), _sq(_p({'x': 2, 'y': 1})),
++                       _sq(_p({'x': 1, 'y': 1}))]
++        target = _p({'xx': 9, 'xy': 12, 'yy': 4})
++        diag1, sep = {}, {}
++        self.assertIsNone(solve_cone(target, gens, deadline=_now(),
++                                     diag=diag1, sep=sep))
++        self.assertEqual(set(diag1), {'reason', 'pivots', 'height', 'structural',
++                                      'artificial_positive_count', 'artificial_sum'})
++        self.assertEqual(diag1['reason'], 'phase1_optimum_positive_artificial')
++        self.assertEqual(sep['functional'],
++                         {'xx': Fraction(2), 'xy': Fraction(-3), 'yy': Fraction(4)})
++        self.assertLess(_apply(sep['functional'], target), 0)
++        for g in gens:
++            self.assertGreaterEqual(_apply(sep['functional'], g), 0)
++        diag2 = {}
++        self.assertIsNone(solve_cone(target, gens, deadline=_now(), diag=diag2))
++        self.assertEqual(diag1, diag2)  # sep 不改变旧 diag 契约
++
++    def test_missing_monomial_export(self):
++        target = _p({'xx': 1, 'xy': 2, 'yy': 1})
++        gens = [_p({'xx': 1}), _p({'yy': 1})]
++        diag, sep = {}, {}
++        self.assertIsNone(solve_cone(target, gens, deadline=_now(),
++                                     diag=diag, sep=sep))
++        self.assertEqual(diag, {'reason': 'missing_monomial', 'pivots': 0,
++                                'monomial': 'xy'})
++        self.assertEqual(sep['functional'], {'xy': Fraction(-1)})
++        self.assertEqual(validate_functional(sep['functional'], target, gens),
++                         {'xy': Fraction(-1)})
++
++    def test_duplicate_rows_export_validates_on_originals(self):
++        # y 行在缩放后与 x 行重复被删；导出泛函仍须对原生成元成立。
++        target = {'x': 1, 'y': 3, 'z': 1}
++        gens = [{'x': 1, 'y': 3, 'z': -1}, {'x': -1, 'y': -3, 'z': 1}]
++        diag, sep = {}, {}
++        self.assertIsNone(solve_cone(target, gens, deadline=_now(),
++                                     diag=diag, sep=sep))
++        self.assertEqual(diag['reason'], 'phase1_optimum_positive_artificial')
++        self.assertEqual(sep['functional'], {'x': Fraction(-1), 'z': Fraction(-1)})
++        self.assertLess(_apply(sep['functional'], target), 0)
++        for g in gens:
++            self.assertGreaterEqual(_apply(sep['functional'],
++                                           {k: Fraction(v) for k, v in g.items()}), 0)
++
++    def test_pivot_limit_and_deadline_produce_no_separation(self):
++        target = _p({'xx': 1})
++        gens = [_p({'xx': 1})]
++        diag, sep = {}, {}
++        self.assertIsNone(solve_cone(target, gens, deadline=_now(),
++                                     max_pivots=0, diag=diag, sep=sep))
++        self.assertEqual(diag['reason'], 'pivot_limit')
++        self.assertEqual(sep, {})
++        diag, sep = {}, {}
++        self.assertIsNone(solve_cone(target, gens,
++                                     deadline=time.monotonic() - 1,
++                                     diag=diag, sep=sep))
++        self.assertEqual(diag['reason'], 'deadline')
++        self.assertEqual(sep, {})
++
++    def test_validate_flip_primitive_and_mixed_rejection(self):
++        # 一致反号翻转 + 有理本原化
++        func = validate_functional({'xx': Fraction(-1, 2), 'yy': Fraction(1, 3)},
++                                   {'yy': 1}, [{'xx': 1}])
++        self.assertEqual(func, {'xx': Fraction(3), 'yy': Fraction(-2)})
++        # 混合符号拒绝（L(target) 与某生成元同号时不可一致翻转归一）
++        self.assertIsNone(validate_functional({'xx': 1, 'yy': -1},
++                                              {'xx': 1}, [{'xx': 1, 'yy': -2}]))
++        self.assertIsNone(validate_functional({'xx': -1}, {'xx': 1}, [{'xx': 1}]))
++        # L(target)=0 拒绝
++        self.assertIsNone(validate_functional({'xx': 1}, {'yy': 1}, [{'xx': 1}]))
++
++    def test_zero_diagonal_cross_and_no_negative_direction(self):
++        # 零对角、非零交叉：L 只在 xy 上为 -1
++        func = {'xy': Fraction(-1)}
++        target = _p({'xx': 1, 'xy': 2, 'yy': 1})
++        gens = [_p({'xx': 1}), _p({'yy': 1}), _p({'': 1})]
++        bases, expansions, info = generate_squares(func, target, gens,
++                                                   deadline=_now())
++        self.assertTrue(bases)
++        for exp in expansions:
++            self.assertLess(_apply(func, exp), 0)
++        # 半正定矩阵（无负方向）：不生成
++        func2 = {'xx': Fraction(1)}
++        bases2, _e2, info2 = generate_squares(func2, _p({'xx': -1}),
++                                              [_p({'xy': 1})], deadline=_now())
++        self.assertEqual(bases2, [])
++        self.assertEqual(info2['reason'], 'no_negative_direction')
++
++    def test_timeout_generates_nothing(self):
++        func = {'xy': Fraction(-1)}
++        bases, _e, _info = generate_squares(
++            func, _p({'xx': 1, 'xy': 2, 'yy': 1}), [_p({'xx': 1})],
++            deadline=time.monotonic() - 1)
++        self.assertEqual(bases, [])
++        res = attempt(_p({'xx': 1}), [_p({'xx': 1})],
++                      deadline=time.monotonic() - 1, feedback=True)
++        self.assertFalse(res['solved'])
++        self.assertEqual(res['reason'], 'deadline')
++        self.assertEqual(res['new_polys'], [])
++
++
++class FeedbackComparisonTests(unittest.TestCase):
++    def _star13_strong_shared(self):
++        # 双方共享池：单项式平方 + 简单比例二项平方（两臂相同）。
++        target = _p({'xx': 1, 'xy': Fraction(2, 3), 'yy': Fraction(1, 9)})
++        base = [_p({'xx': 1}), _p({'yy': 1}), _p({'': 1})]
++        for r in (1, -1, 2, -2, Fraction(1, 2), Fraction(-1, 2)):
++            base.append(_sq(_p({'x': 1, 'y': r})))
++        return target, base
++
++    def test_feedback_solves_where_same_pool_static_fails(self):
++        target, base = self._star13_strong_shared()
++        extra_bases = static_expansion_bases(
++            target, [], ('x', 'y'), deadline=_now(), existing_polys=base,
++            limit=9)
++        extra = [_sq(p) for p in extra_bases]
++        res_static = attempt(target, base, deadline=_now(), feedback=False,
++                             static_candidates=extra)
++        self.assertFalse(res_static['solved'])
++        self.assertTrue(res_static['reason'].startswith('static_failed:'))
++        self.assertEqual(res_static['cone_solves'], 4)  # 基础池 + 3 批
++        self.assertEqual(len(res_static['new_polys']), 9)
++        res_fb = attempt(target, base, deadline=_now(), feedback=True)
++        self.assertTrue(res_fb['solved'], res_fb['reason'])
++        self.assertEqual(res_fb['cone_solves'], 3)
++        sol = res_fb['solution']
++        total = {}
++        for coeff, poly in zip(sol, res_fb['generators']):
++            for k, v in poly.items():
++                total[k] = total.get(k, Fraction(0)) + coeff * v
++        self.assertEqual({k: v for k, v in total.items() if v}, target)
++        used_new = [res_fb['new_bases'][i]
++                    for i, c in enumerate(sol[len(base):]) if c > 0]
++        self.assertTrue(used_new)
++        # 真动态项射线不在共享基础池与静态拓展池中（非单纯排序）；
++        # 只来自合同分解（小比例筛选已从动态生成中移除）。
++        fixed_rays = {ray_key(g) for g in base + extra}
++        for b in used_new:
++            self.assertNotIn(ray_key(_sq(b)), fixed_rays)
++        self.assertIn(_p({'x': 3, 'y': 1}), used_new)
++
++    def test_qatom_shared_base_solves_both_without_dynamic(self):
++        # 复核 #4 后的一致结论：强化共享池（含残差比例候选）后原主例
++        # 已由基础池直接解，两臂均不实际使用动态项（旧归因见报告）。
++        gamma = (Atom(_p({'xx': -3, 'xy': -5, 'yy': 3}), '='),)
++        goal = Atom(_p({'xx': 6, 'xy': -11, 'yy': 4}), '>=')
++        node_s, st_s = try_prove_atom(gamma, ('x', 'y'), goal, 'real',
++                                      deadline=_now(), feedback=False)
++        self.assertIsNotNone(node_s, st_s)
++        self.assertEqual(st_s['dynamic_used'], [])
++        self.assertEqual(st_s['diag_reason'], 'success')
++        self.assertEqual(st_s['rounds'], 0)
++        node_f, st_f = try_prove_atom(gamma, ('x', 'y'), goal, 'real',
++                                      deadline=_now(), feedback=True)
++        self.assertIsNotNone(node_f, st_f)
++        self.assertEqual(st_f['dynamic_used'], [])
++        self.assertFalse(st_f['functional_used'])
++        self.assertEqual(st_f['reason'], 'proved_by_shared_base')
++        self.assertEqual(st_s['reason'], 'proved_by_shared_base')
++        self.assertEqual(st_f['diag_reason'], 'success')
++        json.dumps(st_f)  # stats 须 JSON 可序列化
++
++
++    def test_forall_capture_rejected_imp_prefix_proved(self):
++        # 绑定 x,y 与 given 中自由 x,y 同名但作用域无关：不得借 given。
++        gamma = (Atom(_p({'xx': -3, 'xy': -5, 'yy': 3}), '='),)
++        wrapped = ForAll('x', ForAll('y', Atom(_p({'xx': 6, 'xy': -11, 'yy': 4}), '>=')))
++        node, _st = prove_wrapped(gamma, ('x', 'y'), wrapped, 'real',
++                                  deadline=_now(), feedback=True)
++        self.assertIsNone(node)
++        goal2 = ('forall x,y: (-3*x^2-5*x*y+3*y^2=0) -> '
++                 '(6*x^2-11*x*y+4*y^2>=0)')
++        res = qsearch.prove(goal2, domain='real', time_budget=8.0,
++                            separation=True)
++        self.assertEqual(res['status'], 'proved', res['stats']['separation'])
++        self.assertIs(qcheck.verify(goal2, res['certificate'], domain='real',
++                                    qrep=False), True)
++        sep2 = res['stats']['separation']
++        self.assertEqual(sep2['eigen_map'], {'x': 'a', 'y': 'b'})
++        self.assertEqual(sep2['imp_premises'], 1)
++        self.assertEqual(sep2['dynamic_used'], [])  # 共享基础池已闭合
++
++
++class QsearchSeparationTests(unittest.TestCase):
++    def test_three_arms_replay_and_tamper(self):
++        off = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                            time_budget=8.0)
++        self.assertEqual(off['status'], 'unknown')
++        self.assertEqual(off['stats']['separation']['reason'], 'disabled')
++        self.assertFalse(off['stats']['separation']['attempted'])
++        static = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                               time_budget=8.0, separation=True,
++                               separation_feedback=False)
++        # 强化共享池后静态臂亦经基础池闭合，如实记录（非动态功劳）
++        self.assertEqual(static['status'], 'proved', static['stats']['separation'])
++        self.assertTrue(static['stats']['separation']['attempted'])
++        self.assertEqual(static['stats']['separation']['mode'], 'static')
++        self.assertEqual(static['stats']['separation']['dynamic_used'], [])
++        fb = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                           time_budget=8.0, separation=True,
++                           separation_feedback=True)
++        self.assertEqual(fb['status'], 'proved', fb['stats']['separation'])
++        sep = fb['stats']['separation']
++        self.assertEqual(sep['dynamic_used'], [])
++        self.assertEqual(fb['stats']['proof_source'], 'separation_shared_base')
++        self.assertEqual(sep['diag_reason'], 'success')
++        self.assertFalse(sep['functional_used'])
++        self.assertEqual(sep['reason'], 'found')
++        json.dumps(fb['stats'])
++        cert = fb['certificate']
++        self.assertIs(qcheck.verify(_QGOAL, cert, given=_QGIVEN,
++                                    domain='real', qrep=False), True)
++        # 篡改任一平方系数后独立核验须拒绝
++        bad = copy.deepcopy(cert)
++        node = bad['proof']['tree']
++        while node['rule'] == 'forall_intro':
++            node = node['proof']
++        squares = node['evidence']['squares']
++        self.assertTrue(squares)
++        squares[0]['coeff'] = str(Fraction(squares[0]['coeff']) + 1)
++        with self.assertRaises(ValueError):
++            qcheck.verify(_QGOAL, bad, given=_QGIVEN, domain='real', qrep=False)
++
++    def test_strict_bool_and_explicit_small_budget(self):
++        bad = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                            time_budget=3.0, separation=1)
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertIn('separation 应为 bool', bad['stats']['reason'])
++        bad2 = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                             time_budget=3.0, separation=True,
++                             separation_feedback='yes')
++        self.assertIn('separation_feedback 应为 bool', bad2['stats']['reason'])
++        small = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                              time_budget=3.0, node_budget=2,
++                              separation=True, separation_feedback=True)
++        self.assertEqual(small['status'], 'unknown')
++        self.assertEqual(small['stats']['separation']['reason'],
++                         'explicit_budget_small')
++        self.assertFalse(small['stats']['separation']['attempted'])
++
++
++class ReviewRegressionTests(unittest.TestCase):
++    def test_max_candidates_zero_and_coeff_bits(self):
++        bases, _e, info = generate_squares(
++            {'xy': Fraction(-1)}, _p({'xx': 1, 'xy': 2, 'yy': 1}),
++            [_p({'xx': 1})], deadline=_now(), max_candidates=0)
++        self.assertEqual(bases, [])
++        self.assertEqual(info['reason'], 'max_candidates_zero')
++        res = attempt(_p({'xx': 1, 'xy': 2, 'yy': 1}),
++                      [_p({'xx': 1}), _p({'yy': 1})],
++                      deadline=_now(), feedback=True, per_round=0)
++        self.assertEqual(res['reason'], 'max_candidates_zero')
++        self.assertEqual(res['new_polys'], [])
++        res0 = attempt(_p({'xx': 1, 'xy': 2, 'yy': 1}),
++                       [_p({'xx': 1}), _p({'yy': 1})],
++                       deadline=_now(), feedback=True, max_rounds=0)
++        self.assertEqual(res0['reason'], 'no_rounds_budget')
++        # 12 位旧限额过紧：5000（13 位）应允许、远超核验器上限拒绝
++        self.assertEqual(_normalize_p([Fraction(5000), Fraction(1)],
++                                      ('x', 'y')),
++                         {'x': Fraction(5000), 'y': Fraction(1)})
++        self.assertIsNone(_normalize_p([Fraction(1 << 70), Fraction(1)],
++                                       ('x', 'y')))
++
++    def test_static_batch_early_stop_consumption(self):
++        target = _p({'xx': 9, 'xy': 6, 'yy': 1})  # (3x+y)^2
++        base = [_p({'xx': 1}), _p({'yy': 1}), _p({'': 1})]
++        cand = [_sq(_p({'x': 1, 'y': 1})), _sq(_p({'x': 1, 'y': -1})),
++                _sq(_p({'x': 2, 'y': 1})), _sq(_p({'x': 3, 'y': 1}))]
++        res = attempt(target, base, deadline=_now(), feedback=False,
++                      static_candidates=cand, per_round=3, max_rounds=3)
++        self.assertTrue(res['solved'], res['reason'])
++        self.assertEqual(res['cone_solves'], 3)  # 基础池 + 第2批即停
++        self.assertEqual(len(res['new_polys']), 4)
++        self.assertLessEqual(res['pivots_total'], 256)
++
++    def test_constant_quota_and_static_expansion_order(self):
++        h = _p({'xx': -3, 'xy': -5, 'yy': 3})
++        target = _p({'xx': 6, 'xy': -11, 'yy': 4})
++        bases = static_square_bases(target, [h], ('x', 'y'), deadline=_now(),
++                                    eq_polys=[h])
++        const_paired = [b for b in bases if '' in b and len(b) > 1]
++        self.assertLessEqual(len(const_paired), 3)
++        self.assertGreaterEqual(len(bases), 10)
++        extra = static_expansion_bases(target, [h], ('x', 'y'),
++                                       deadline=_now(), existing_polys=[],
++                                       limit=9)
++        self.assertTrue(extra)
++        self.assertNotIn('', extra[0])  # 非恒定根对在前
++        # 复核 #4：2x-y 与简单比例 (1,-1/2) 同射线，静态枚举必含
++        target_ray = ray_key(_sq(_p({'x': 2, 'y': -1})))
++        self.assertIn(target_ray, {ray_key(_sq(p)) for p in extra})
++
++    def test_self_check_false_and_runtime_error_exposure(self):
++        gamma, goal = (), Atom(_p({'xx': 1}), '>=')
++        with mock.patch.object(qcheck._Verifier, 'verify_node',
++                               return_value=False):
++            node, st = try_prove_atom(gamma, ('x',), goal, 'real',
++                                      deadline=_now(), feedback=True)
++        self.assertIsNone(node)
++        self.assertEqual(st['reason'], 'verify_failed:self_check_return_false')
++        self.assertEqual(st['used_squares'], 0)
++        self.assertFalse(st['functional_used'])
++        self.assertEqual(st['dynamic_used'], [])
++        with mock.patch.object(qcheck._Verifier, 'verify_node',
++                               side_effect=RuntimeError('boom')):
++            with self.assertRaises(RuntimeError):
++                try_prove_atom(gamma, ('x',), goal, 'real',
++                               deadline=_now(), feedback=True)
++        with mock.patch.object(qcheck._Verifier, 'verify_node',
++                               side_effect=ValueError('reject')):
++            node, st = try_prove_atom(gamma, ('x',), goal, 'real',
++                                      deadline=_now(), feedback=True)
++        self.assertIsNone(node)
++        self.assertTrue(st['reason'].startswith('verify_failed:self_check'))
++        self.assertEqual(st['dynamic_used'], [])
++
++    def test_cross_domain_smoke_and_shape_rejections(self):
++        goal_poly = _p({'xx': 9, 'xy': 6, 'yy': 1})
++        cases = [('natural', (), ), ('positive', ()),
++                 ('integer', (Atom(_p({'x': 1}), '>='),)),
++                 ('real', ())]
++        for domain, gamma in cases:
++            node, st = try_prove_atom(gamma, ('x', 'y'),
++                                      Atom(goal_poly, '>='), domain,
++                                      deadline=_now(), feedback=True)
++            self.assertIsNotNone(node, (domain, st))
++            self.assertEqual(st['params'], ['x', 'y'])
++        node, st = try_prove_atom((), ('x',), Atom(_p({'xx': 1}), '>'),
++                                  'real', deadline=_now())
++        self.assertIsNone(node)
++        self.assertEqual(st['reason'], 'inapplicable:goal_shape')
++        node, st = try_prove_atom((Atom(_p({'x': 1}), '!='),), ('x',),
++                                  Atom(_p({'xx': 1}), '>='), 'real',
++                                  deadline=_now())
++        self.assertIsNone(node)
++        self.assertEqual(st['reason'], 'inapplicable:given_shape')
++
++
++class ObservabilityRegressionTests(unittest.TestCase):
++    def test_programming_errors_exposed_not_swallowed(self):
++        gamma, goal = (), Atom(_p({'xx': 1}), '>=')
++        for exc in (TypeError, KeyError, IndexError, AttributeError):
++            with self.subTest(exc=exc.__name__):
++                with mock.patch.object(qcheck._Verifier, 'verify_node',
++                                       side_effect=exc('boom')):
++                    with self.assertRaises(exc):
++                        try_prove_atom(gamma, ('x',), goal, 'real',
++                                       deadline=_now(), feedback=True)
++        # 生成来源的编程错误同样暴露，不跳过来源后降级
++        import descent.lemma_residual as _res
++        gamma2 = (Atom(_p({'xx': -3, 'xy': -5, 'yy': 3}), '='),)
++        goal2 = Atom(_p({'xx': 6, 'xy': -11, 'yy': 4}), '>=')
++        with mock.patch.object(_res, 'discover',
++                               side_effect=TypeError('boom')):
++            with self.assertRaises(TypeError):
++                try_prove_atom(gamma2, ('x', 'y'), goal2, 'real',
++                               deadline=_now(), feedback=True)
++        # 量化入口层同样不把编程错误吞成 UNKNOWN
++        with mock.patch.object(_qsep, 'prove_wrapped',
++                               side_effect=KeyError('boom')):
++            with self.assertRaises(KeyError):
++                qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                              time_budget=8.0, separation=True)
++
++    def test_qsearch_verify_false_clears_success_state(self):
++        with mock.patch.object(qcheck, 'verify', return_value=False):
++            res = qsearch.prove(_QGOAL, given=_QGIVEN, domain='real',
++                                time_budget=8.0, separation=True,
++                                separation_feedback=True)
++        self.assertEqual(res['status'], 'unknown', res['stats']['separation'])
++        sep = res['stats']['separation']
++        self.assertEqual(sep['reason'], 'verify_failed:return_false')
++        self.assertEqual(sep['exit'], 'verify_failed')
++        self.assertEqual(sep['dynamic_used'], [])
++        self.assertEqual(sep['static_used'], [])
++        self.assertEqual(sep['used_squares'], 0)
++        self.assertFalse(sep['functional_used'])
++        self.assertNotIn('proved', sep['reason'])
++
++    def test_per_round_zero_not_counted_as_feedback(self):
++        # 锥层：零尝试不算已有反馈
++        res = attempt(_p({'xx': 1, 'xy': 2, 'yy': 1}),
++                      [_p({'xx': 1}), _p({'yy': 1})],
++                      deadline=_now(), feedback=True, per_round=0)
++        self.assertEqual(res['reason'], 'max_candidates_zero')
++        self.assertFalse(res['functional_used'])
++        # 原子层对照：同一失败例默认轮次确有生成（functional_used=True），
++        # per_round=0 时无实际生成，记 False 且 functional 为空。
++        h = _p({'xx': -3, 'xy': -5, 'yy': 4})
++        tgt = _p({'xx': 6, 'xy': -17, 'yy': 8})
++        gamma = (Atom(h, '='),)
++        goal = Atom(tgt, '>=')
++        node0, st0 = try_prove_atom(gamma, ('x', 'y'), goal, 'real',
++                                    deadline=_now(), feedback=True,
++                                    per_round=0)
++        self.assertIsNone(node0)
++        self.assertEqual(st0['reason'], 'max_candidates_zero')
++        self.assertFalse(st0['functional_used'])
++        self.assertIsNone(st0['functional'])
++        self.assertEqual(st0['generated'], 0)
++        node1, st1 = try_prove_atom(gamma, ('x', 'y'), goal, 'real',
++                                    deadline=_now(), feedback=True)
++        self.assertIsNone(node1)
++        self.assertTrue(st1['functional_used'])
++
++
++if __name__ == '__main__':
++    unittest.main()

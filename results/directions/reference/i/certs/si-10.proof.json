@@ -1,0 +1,12 @@
+{
+  "goal": "x >= y => x*x >= y*y",
+  "given": "x >= -3\ny >= -3\nx <= 3\ny <= 3",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "x": "-1",
+      "y": "-2"
+    }
+  }
+}

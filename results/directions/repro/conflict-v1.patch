@@ -1,0 +1,1285 @@
+--- /dev/null
++++ b/descent/qconflict.py
+@@ -0,0 +1,618 @@
++"""联合条件矛盾搜索（搜索侧提议器，不拥有证明权限）。
++
++把已地面化的存在量词实例展开后，合取体中的每条原子前提化成一列：
++等式双向（正负两列）、弱/严序系数非负，另有域事实、非负常数项，
++必要时再加输入支撑的平方项。用 :func:`lemma_cone.solve_cone` 精确求
++零多项式组合，并给严格来源（严序原子、正域事实与正常数项）加一个
++独立标记行、总严格权重规范为 1，从而得到真正的矛盾（如 0>0）。
++标记行只是选解手段，绝不写入证据。只对锥解中非零且真正使用的
++合取项编译 cut；每个节点与整棵树都复验，最终结论仍须由原题
++qcheck.verify(qrep=False) 独立重放。找不到组合只是搜索失败。
++
++对照公平性（joint=True 与 False）：同一已地面化实例、同一参数候选
++顺序与合法 env、同一无条件工具来源。域事实按全部特征变量全局共用；
++平方阶段用同一有序无条件工具子池序列（逐叶局部池在前、全局池在后，
++去重保序），两臂子池顺序与内容逐项一致，仅子集列不同（联合取全部
++合取项列，单条件每次只取一条叶列）。单条件臂不得把其它合取项作
++前提、等式、乘子假设或 cut 切入；域事实与平方是与合取项真值无关的
++独立可核验事实，故可共用同一组。线性阶段每子集只解一次（池差异仅
++在平方列），同 gens 的重复尝试直接跳过。两臂共用同一总量上限，
++不声称计算量相同。
++"""
++from __future__ import annotations
++
++import time
++from collections import Counter
++from fractions import Fraction
++from itertools import combinations, product
++from string import ascii_letters
++
++from . import qcheck
++from .lemma_cone import solve_cone
++from .qformula import (And, Atom, Exists, FalseF, ForAll, Imp, Not, all_vars,
++                       bound_vars, formula_to_json, free_vars,
++                       is_quantifier_free, poly_to_json, poly_vars, subst)
++from .statement import DOMAINS, TooLarge, add, mono, power, scale
++
++__all__ = ["search_counterexample_tree"]
++
++_MARKER = "\x00strict"  # 独立标记单项式，仅选解用，永不进证据
++_MAX_PARAMS = 3
++_MAX_EXISTS = 6
++_MAX_LEAVES = 8
++_MAX_TERMS = 64
++_MAX_MONO_LEN = 12
++_MAX_COEFF_BITS = 512
++_MAX_COMBOS_SEEN = 1024
++_MAX_TREE_ATTEMPTS = 48
++_MAX_PIVOTS_TOTAL = 512
++_MAX_PIVOTS_PER_CALL = 128
++_MAX_GENERATORS = 64
++_MAX_MONOMIALS = 160
++_MAX_SQUARE_BASES = 20
++
++
++def _flatten_and(f):
++    """And 树展平为叶子列表；出现非 Atom 叶子时返回 None。"""
++    if isinstance(f, Atom):
++        return [f]
++    if isinstance(f, And):
++        left = _flatten_and(f.left)
++        right = _flatten_and(f.right)
++        if left is not None and right is not None:
++            return left + right
++    return None
++
++
++def _component_proof(formula, target, base):
++    """在当前 gamma 中由 base 证明 formula 时取出 target 分量的证明。"""
++    if formula == target:
++        return base
++    if isinstance(formula, And):
++        left_leaves = _flatten_and(formula.left)
++        if left_leaves is not None and target in left_leaves:
++            return _component_proof(
++                formula.left, target,
++                {'rule': 'and_elim_left', 'formula': formula_to_json(formula),
++                 'proof': base})
++        right_leaves = _flatten_and(formula.right)
++        if right_leaves is not None and target in right_leaves:
++            return _component_proof(
++                formula.right, target,
++                {'rule': 'and_elim_right', 'formula': formula_to_json(formula),
++                 'proof': base})
++    return None
++
++
++def _verify_ok(node, gamma, params, goal, domain, descent_rules):
++    """用原核验器（禁用 qrep 路线）自检单个节点；拒绝只丢弃候选。"""
++    try:
++        result = qcheck._Verifier(domain, descent_rules, qrep=False).verify_node(
++            node, gamma, params, goal)
++    except TooLarge:
++        raise
++    except ValueError:
++        return False
++    return result is not False
++
++
++def _note_limit(stats, reason):
++    """记录资源受限：limit_reasons 留全部真值，reason 留最新限制。"""
++    limits = stats.setdefault('limit_reasons', [])
++    if reason not in limits:
++        limits.append(reason)
++    stats['reason'] = reason
++
++
++def _domain_poly(kind, var, domain):
++    if kind == 'domain':
++        return mono(var)
++    return add(mono(var), {'': Fraction(1)}, -1)
++
++
++def _domain_specs(params, domain):
++    specs = []
++    if domain == 'natural':
++        for v in params:
++            specs.append(('domain', v, mono(v), False, Fraction(1), None))
++    elif domain == 'positive':
++        for v in params:
++            specs.append(('domain', v, mono(v), True, Fraction(1), None))
++            specs.append(('domain1', v, _domain_poly('domain1', v, domain),
++                          False, Fraction(1), None))
++    return specs
++
++
++def _square_bases(leaves, eigens):
++    """输入支撑的平方底：特征变量单项式、叶子偶单项式之根、支撑内的
++    变量和/差、特征变量加减一、叶子短单项式。四大小上限、确定性序。"""
++    bases, seen = [], set()
++
++    def push(p):
++        p = {k: Fraction(v) for k, v in p.items() if v}
++        if not p or len(bases) >= _MAX_SQUARE_BASES:
++            return
++        if any(len(k) > 8 for k in p):
++            return
++        if not set(poly_vars(p)) <= set(eigens):
++            return
++        key = tuple(sorted(p.items()))
++        if key not in seen:
++            seen.add(key)
++            bases.append(p)
++
++    support = set()
++    for leaf in leaves:
++        support |= set(leaf.p)
++    leaf_varsets = [set(poly_vars(leaf.p)) for leaf in leaves]
++    # 单项式底只取叶子实际涉及的特征变量（调用方相关作用域现已限定，
++    # 函数内层再守一次，防无关变量挤占上限名额）。
++    for e in eigens:
++        if any(e in vs for vs in leaf_varsets):
++            push(mono(e))
++    for m in sorted(support):
++        if m and all(n % 2 == 0 for n in Counter(m).values()):
++            root = ''.join(ch * (n // 2) for ch, n in sorted(Counter(m).items()))
++            if root:
++                push({root: Fraction(1)})
++
++    def _share(a, b):
++        return any(a in vs and b in vs for vs in leaf_varsets)
++
++    for a, b in combinations(eigens, 2):
++        if ''.join(sorted(a + b)) in support or _share(a, b):
++            push({a: Fraction(1), b: Fraction(-1)})
++            push({a: Fraction(1), b: Fraction(1)})
++    for e in eigens:
++        if any(e in vs for vs in leaf_varsets):
++            push(add(mono(e), {'': Fraction(1)}, -1))
++            push(add(mono(e), {'': Fraction(1)}))
++    for m in sorted(support):
++        if m and len(m) <= 3:
++            push({m: Fraction(1)})
++    return bases
++
++
++def _relevant(scope_leaves, eigens):
++    """作用域叶实际涉及的特征变量（按 eigens 原序）。"""
++    return tuple(e for e in eigens
++                 if any(e in poly_vars(leaf.p) for leaf in scope_leaves))
++
++
++def _tool_pools(leaves, eigens, squares_enabled):
++    """两臂共用的有序无条件平方工具子池序列。
++
++    逐叶局部池按叶序在前、全局池最后，去重保序；每池只记其平方底
++    的来源作用域（square_scope）。域事实不归池、由调用方按全部
++    eigens 全局共用，故线性阶段与池无关、每子集只解一次。
++    squares 关闭时只有空的 linear 池。两臂调用同一函数、同序返回。
++    """
++    if not squares_enabled:
++        return [{'label': 'linear', 'eigens': tuple(eigens), 'bases': []}]
++    pools, seen = [], set()
++
++    def _add(label, scope_eigens, bases):
++        key = tuple(tuple(sorted(b.items())) for b in bases)
++        if key in seen:
++            return
++        seen.add(key)
++        pools.append({'label': label, 'eigens': tuple(scope_eigens),
++                      'bases': list(bases)})
++
++    for idx, leaf in enumerate(leaves):
++        rel = _relevant([leaf], eigens)
++        _add('local:%d' % idx, rel, _square_bases([leaf], rel))
++    _add('global', tuple(eigens), _square_bases(leaves, tuple(eigens)))
++    return pools
++
++
++def _pool_summaries(tool_pools):
++    """工具子池的可序列化摘要（顺序、来源作用域、平方底原样）。"""
++    return [{'label': p['label'],
++             'square_scope_eigens': list(p['eigens']),
++             'square_bases': [poly_to_json(b) for b in p['bases']]}
++            for p in tool_pools]
++
++
++def _specs_for(subset, leaves, eigens, domain, square_bases):
++    """列规格：(kind, key, poly, strict, sign, base)。等式给正负两列。"""
++    specs = []
++    for idx in subset:
++        leaf = leaves[idx]
++        if leaf.op == '=':
++            specs.append(('leaf', idx, leaf.p, False, Fraction(1), None))
++            specs.append(('leaf', idx, scale(leaf.p, -1), False,
++                          Fraction(-1), None))
++        elif leaf.op == '>=':
++            specs.append(('leaf', idx, leaf.p, False, Fraction(1), None))
++        elif leaf.op == '>':
++            specs.append(('leaf', idx, leaf.p, True, Fraction(1), None))
++    specs.extend(_domain_specs(eigens, domain))
++    # 非负常数项：既是正常数列（严格来源），也是证据 offset。
++    specs.append(('offset', None, {'': Fraction(1)}, True, Fraction(1), None))
++    for base in square_bases:
++        specs.append(('square', None, power(base, 2), False, Fraction(1), base))
++    return specs
++
++
++def _tree_for_instance(inst, env, domain, deadline, joint, squares_enabled,
++                       descent_rules, stats):
++    """为已地面化实例构造带联合矛盾末端的反证树；成功返回 (tree, meta)。"""
++    # 真实抵达的 env（调用方已计 env_attempts）：精简键 {名: 值串} 留痕，
++    # 两臂在同一问题上的共同抵达集合可由 envs_reached 直接求交比对。
++    stats.setdefault('envs_reached', []).append(
++        {k: str(env[k]) for k in sorted(env)})
++    stats.setdefault('generator_counts', [])
++    stats.setdefault('duplicate_attempts_skipped', 0)
++    stats.setdefault('tool_pool_sequences', [])
++    layers, cur = [], inst
++    while isinstance(cur, Exists):
++        layers.append(cur)
++        cur = cur.body
++    if not layers or len(layers) > _MAX_EXISTS:
++        return None
++    leaves0 = _flatten_and(cur)
++    if leaves0 is None:
++        return None
++    avoid = set(all_vars(inst)) | set(env)
++    eigens = []
++    for ch in ascii_letters:
++        if ch not in avoid and ch not in eigens:
++            eigens.append(ch)
++            if len(eigens) == len(layers):
++                break
++    if len(eigens) < len(layers):
++        return None
++    gamma, formulas, cur = [inst], [], inst
++    for e in eigens:
++        formulas.append(cur)
++        cur = subst(cur.body, cur.var, mono(e))
++        gamma.append(cur)
++    gamma_final = tuple(gamma)
++    params = tuple(eigens)
++    body_e = cur
++    leaves_e = _flatten_and(body_e)
++    if leaves_e is None or len(leaves_e) != len(leaves0):
++        return None
++    base_idx = len(gamma_final) - 1
++    if joint:
++        subsets = [list(range(len(leaves_e)))]
++    else:
++        subsets = [[i] for i in range(len(leaves_e))]
++
++    # 两臂共用同一有序无条件工具子池序列（逐叶局部在前、全局在后，
++    # 见 _tool_pools）：局部池在前保证无关合取项的变量对/支撑单项式
++    # 不会挤掉本叶的简单平方基（容量上限内仍先试局部）；域事实按全部
++    # 特征变量全局共用（与合取项真值无关）、不随池变化，故线性阶段每
++    # 子集只解一次。尝试计划 = 线性（每子集一次）+ 平方（池序外层、
++    # 子集内层）；两臂只差子集列（joint 全列 / single 逐条单列）。
++    # 空平方池只在开启平方时出现则跳过（与线性 gens 相同、纯重复）。
++    tool_pools = _tool_pools(leaves_e, tuple(eigens), squares_enabled)
++    stats.setdefault('tool_pool_sequences', []).append(
++        _pool_summaries(tool_pools))
++    attempt_plan = [(subset, [], 'linear', -1) for subset in subsets]
++    if squares_enabled:
++        for pool_index, pool in enumerate(tool_pools):
++            if not pool['bases']:
++                continue
++            for subset in subsets:
++                attempt_plan.append(
++                    (subset, pool['bases'], pool['label'], pool_index))
++    seen_gens = set()
++    env_key = stats['envs_reached'][-1]
++
++    for subset, active_bases, pool_label, pool_index in attempt_plan:
++        if time.monotonic() > deadline:
++            _note_limit(stats, 'deadline')
++            return None
++        remaining_pivots = _MAX_PIVOTS_TOTAL - stats.get('pivots', 0)
++        if remaining_pivots <= 0:
++            _note_limit(stats, 'pivot_budget')
++            return None
++        # TooLarge 是资源信号：不吞掉，上抛由调用方记 resource_limit。
++        # 域事实全局共用：恒按全部特征变量生成，不随池/子集变化。
++        specs = _specs_for(subset, leaves_e, tuple(eigens), domain,
++                           active_bases)
++        if len(specs) > _MAX_GENERATORS:
++            _note_limit(stats, 'too_large')
++            continue
++        gens = []
++        universe = {_MARKER}
++        ok_size = True
++        for _kind, _key, poly, strict, _sign, _base in specs:
++            try:
++                gen = dict(poly)
++                if strict:
++                    gen[_MARKER] = gen.get(_MARKER, Fraction(0)) + 1
++            except TooLarge:
++                ok_size = False
++                break
++            gens.append(gen)
++            universe |= set(gen)
++            if len(universe) > _MAX_MONOMIALS:
++                ok_size = False
++                break
++        if not ok_size:
++            _note_limit(stats, 'too_large')
++            continue
++        # 同一 gens 不重复求解（线性池去重与空池/同池去重的兜底）。
++        gen_key = tuple(tuple(sorted(g.items())) for g in gens)
++        if gen_key in seen_gens:
++            stats['duplicate_attempts_skipped'] = \
++                stats.get('duplicate_attempts_skipped', 0) + 1
++            continue
++        seen_gens.add(gen_key)
++        stats.setdefault('generator_counts', []).append(len(gens))
++        stats['cone_calls'] = stats.get('cone_calls', 0) + 1
++        diag = {}
++        sol = solve_cone({_MARKER: Fraction(1)}, gens, deadline=deadline,
++                         max_pivots=min(_MAX_PIVOTS_PER_CALL,
++                                        remaining_pivots), diag=diag)
++        stats['pivots'] = stats.get('pivots', 0) + int(diag.get('pivots', 0) or 0)
++        if sol is None:
++            # 单次枢轴上限不放弃其余合法额度，只留痕续试；
++            # 截止则立即退出，最终 reason 不得被 not_found 掩蔽。
++            if diag.get('reason') == 'deadline':
++                _note_limit(stats, 'deadline')
++                return None
++            if diag.get('reason') == 'pivot_limit':
++                _note_limit(stats, 'pivot_limit')
++            continue
++        # 解码：净叶子系数、域项、平方项、常数偏移，并精确复算零组合。
++        leaf_coeff = {}
++        domain_used = []
++        squares_used = []
++        offset = Fraction(0)
++        total = {}
++        valid = True
++        for coeff_raw, (kind, key, poly, _strict, sign, base) in zip(sol, specs):
++            coeff = Fraction(coeff_raw)
++            if not coeff:
++                continue
++            if coeff < 0:
++                valid = False
++                break
++            total = add(total, poly, coeff)
++            if kind == 'leaf':
++                leaf_coeff[key] = leaf_coeff.get(key, Fraction(0)) + sign * coeff
++            elif kind in ('domain', 'domain1'):
++                domain_used.append((kind, key, coeff))
++            elif kind == 'square':
++                squares_used.append((base, coeff))
++            elif kind == 'offset':
++                offset += coeff
++        if not valid or total:
++            continue
++        used = sorted(i for i, c in leaf_coeff.items() if c)
++        if not used or (not joint and len(used) != 1):
++            continue
++        # 证据系数约束须与核验器的组合规则一致。
++        bad = False
++        strict_present = offset > 0
++        for i in used:
++            if leaves_e[i].op in ('>=', '>') and leaf_coeff[i] <= 0:
++                bad = True
++                break
++            if leaves_e[i].op == '>' and leaf_coeff[i] > 0:
++                strict_present = True
++        if bad:
++            continue
++        for kind, _var, coeff in domain_used:
++            if coeff <= 0:
++                bad = True
++                break
++            if kind == 'domain' and domain == 'positive':
++                strict_present = True
++        if bad or not strict_present:
++            continue
++        # 只为真正使用的合取项编译 cut（正确引用与作用域）。
++        if isinstance(body_e, Atom):
++            refs = {used[0]: base_idx}
++            cut_leaves = []
++        else:
++            refs = {}
++            cut_leaves = list(used)
++            for pos, leaf_idx in enumerate(cut_leaves):
++                refs[leaf_idx] = len(gamma_final) + pos
++        terms = [{'ref': refs[i], 'coeff': str(leaf_coeff[i])} for i in used]
++        for kind, var, coeff in domain_used:
++            terms.append({kind: var, 'coeff': str(coeff)})
++        evidence = {
++            'method': 'combination',
++            'terms': terms,
++            'squares': [{'poly': poly_to_json(base), 'coeff': str(coeff)}
++                        for base, coeff in squares_used],
++            'offset': str(offset),
++        }
++        final_node = {'rule': 'atom', 'evidence': evidence}
++        ext_gamma = gamma_final + tuple(leaves_e[i] for i in cut_leaves)
++        if not _verify_ok(final_node, ext_gamma, params, FalseF(),
++                          domain, descent_rules):
++            continue
++        wrapped = final_node
++        cut_ok = True
++        for leaf_idx in reversed(cut_leaves):
++            leaf = leaves_e[leaf_idx]
++            comp = _component_proof(body_e, leaf,
++                                    {'rule': 'assumption', 'index': base_idx})
++            if comp is None or not _verify_ok(comp, gamma_final, params,
++                                              leaf, domain, descent_rules):
++                cut_ok = False
++                break
++            wrapped = {'rule': 'cut', 'formula': formula_to_json(leaf),
++                       'proof': comp, 'then': wrapped}
++        if not cut_ok:
++            continue
++        if not _verify_ok(wrapped, gamma_final, params, FalseF(),
++                          domain, descent_rules):
++            continue
++        body = wrapped
++        for idx in reversed(range(len(layers))):
++            body = {'rule': 'exists_elim',
++                    'formula': formula_to_json(formulas[idx]),
++                    'premise': {'rule': 'assumption', 'index': idx},
++                    'eigen': eigens[idx], 'body': body}
++        tree = {'rule': 'not_intro', 'proof': body}
++        if not _verify_ok(tree, (), (), Not(inst), domain, descent_rules):
++            continue
++        meta = {
++            'used_conditions': list(used),
++            'condition_count': len(used),
++            'joint_used': len(used) > 1,
++            'squares_used': [poly_to_json(b) for b, _c in squares_used],
++            'square_count': len(squares_used),
++            'domain_terms_used': [
++                {'kind': kind, 'var': var, 'coeff': str(coeff)}
++                for kind, var, coeff in domain_used],
++            'stage': 'squares' if squares_used else 'linear',
++            'offset': str(offset),
++            'pool': pool_label,
++            'pool_index': pool_index,
++            'tool_pools': _pool_summaries(tool_pools),
++            'domain_eigens': list(eigens),
++            'generator_count': len(specs),
++            'env_key': env_key,
++        }
++        return tree, meta
++    return None
++
++
++def _required(goal_f, given_fs):
++    """与 qcheck._tree_instance 同口径：(核心, 必需参数集, 内层绑定集)。"""
++    outer = goal_f.var if isinstance(goal_f, ForAll) else None
++    core = goal_f.body if outer is not None else goal_f
++    required = set(free_vars(core))
++    if outer is not None:
++        required.add(outer)
++    for g in given_fs:
++        required |= set(free_vars(g))
++    return core, required, set(bound_vars(core))
++
++
++def _pool(domain):
++    if domain == 'positive':
++        return [Fraction(v) for v in (1, 2, 3, 4, 5, 6, 7)]
++    if domain == 'natural':
++        return [Fraction(v) for v in (0, 1, 2, 3, 4, 5, 6, 7)]
++    if domain == 'real':
++        return [Fraction(0), Fraction(1), Fraction(-1), Fraction(2),
++                Fraction(-2), Fraction(1, 2), Fraction(3)]
++    return [Fraction(v) for v in (0, 1, -1, 2, -2, 3, -3, 4, 5, 6, 7, -4)]
++
++
++def search_counterexample_tree(goal_f, given_fs, domain, *, deadline, joint,
++                               squares, descent_rules=None, stats=None):
++    """搜索 env + 树反例候选；成功返回 (env, tree, meta)，否则 None。
++
++    joint=False 时每次只用一个原合取项（域事实/常数/平方工具除外），
++    squares=False 时不生成平方列。两臂同问题共用参数池顺序、同一
++    有序无条件工具池序列与同一总量上限，仅叶列可用性不同；stats
++    另记真实抵达 env（envs_reached 精简键）、每次 cone 调用的
++    generator 数、跳过的重复尝试与每 env 的工具池序列，成功使用
++    的条件只经 meta 返回，调用方在最终原题核验通过后才可记入
++    正式 stats。两臂因单条件臂子集更多，锥调用/枢轴消耗可不同，
++    预算未共同抵达的 env/池以 envs_reached 与计数之差查明。
++    """
++    if type(joint) is not bool or type(squares) is not bool:
++        raise TypeError('joint/squares 应为 bool')
++    if domain not in DOMAINS:
++        raise ValueError('未知变量范围')
++    if stats is None:
++        stats = {}
++    stats.setdefault('attempted', False)
++    stats.setdefault('reason', 'not_started')
++    stats.setdefault('env_attempts', 0)
++    stats.setdefault('combos_seen', 0)
++    stats.setdefault('cone_calls', 0)
++    stats.setdefault('pivots', 0)
++    stats.setdefault('limit_reasons', [])
++    stats.setdefault('envs_reached', [])
++    stats.setdefault('generator_counts', [])
++    stats.setdefault('duplicate_attempts_skipped', 0)
++    stats.setdefault('tool_pool_sequences', [])
++    stats['reason'] = 'not_found'
++    if any(not is_quantifier_free(g) for g in given_fs):
++        stats['reason'] = 'inapplicable:given_quantified'
++        return None
++    core, required, bound_inner = _required(goal_f, given_fs)
++    if len(required) > _MAX_PARAMS:
++        stats['reason'] = 'inapplicable:params=%d' % len(required)
++        return None
++    if required & bound_inner:
++        stats['reason'] = 'inapplicable:capture'
++        return None
++    shape = core
++    while isinstance(shape, Imp):
++        shape = shape.right
++    chain, cur, exists_vars = 0, shape, []
++    while isinstance(cur, Exists):
++        chain += 1
++        exists_vars.append(cur.var)
++        cur = cur.body
++    if chain < 1:
++        stats['reason'] = 'inapplicable:no_exists'
++        return None
++    if chain > _MAX_EXISTS:
++        stats['reason'] = 'inapplicable:exists_too_many'
++        return None
++    leaves = _flatten_and(cur)
++    if leaves is None or any(
++            leaf.op not in ('=', '>=', '>') or leaf.modulus != 0
++            for leaf in leaves):
++        stats['reason'] = 'inapplicable:body_shape'
++        return None
++    if len(leaves) > _MAX_LEAVES:
++        stats['reason'] = 'inapplicable:too_many_leaves'
++        return None
++    total_terms = sum(len(leaf.p) for leaf in leaves)
++    too_large = total_terms > _MAX_TERMS or any(
++        len(m) > _MAX_MONO_LEN
++        or any(v.numerator.bit_length() > _MAX_COEFF_BITS
++               or v.denominator.bit_length() > _MAX_COEFF_BITS
++               for v in leaf.p.values())
++        for leaf in leaves for m in leaf.p)
++    if too_large:
++        stats['reason'] = 'inapplicable:too_large'
++        return None
++    if any(not set(poly_vars(leaf.p)) <= (set(exists_vars) | required)
++           for leaf in leaves):
++        stats['reason'] = 'inapplicable:free_in_body'
++        return None
++    stats['attempted'] = True
++    names = sorted(required)
++    pool = _pool(domain)
++    combos = [()] if not names else product(pool, repeat=len(names))
++    for values in combos:
++        if stats['combos_seen'] >= _MAX_COMBOS_SEEN:
++            stats['reason'] = 'env_budget'
++            return None
++        if time.monotonic() > deadline:
++            stats['reason'] = 'deadline'
++            return None
++        stats['combos_seen'] += 1
++        env = dict(zip(names, values))
++        if any(qcheck._truth(g, env) is not True for g in given_fs):
++            continue
++        try:
++            inst = qcheck._tree_instance(goal_f, given_fs, env)
++        except TooLarge:
++            raise
++        except ValueError:
++            continue
++        if free_vars(inst):
++            continue
++        # env_attempts 只计真正通过 given 与蕴含前件、进入树组合的 env；
++        # combos_seen 计环境池每次考察，两者分开记真值。
++        if stats['env_attempts'] >= _MAX_TREE_ATTEMPTS:
++            stats['reason'] = 'tree_attempt_budget'
++            return None
++        stats['env_attempts'] += 1
++        got = _tree_for_instance(inst, env, domain, deadline, joint, squares,
++                                 descent_rules, stats)
++        if got is not None:
++            tree, meta = got
++            stats['reason'] = 'found_candidate'
++            return env, tree, meta
++        if stats.get('reason') in ('deadline', 'pivot_budget'):
++            return None
++    return None
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -2064 +2064,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None,
++          conflict=False, conflict_joint=True, conflict_squares=True):
+@@ -2099 +2100,11 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-    legacy env 反例不变。失败只是 UNKNOWN 侧信息。"""
++    legacy env 反例不变。失败只是 UNKNOWN 侧信息。
++
++    conflict 为联合条件矛盾补救（默认关闭、与 qrep 不混用且须为
++    bool）：仅在普通主证明与旧树反例均未成功、仍有总时间且预算
++    非显式小额时追加至多 2 秒。参数池放宽到至多 3 个原域参数、
++    存在量至少一层；conflict_joint=False 时每次只用一个原合取项，
++    conflict_squares=False 时不生成平方列。两臂对同一问题共用参数
++    池顺序、同一有序无条件工具池序列（逐叶局部在前、全局在后，域
++    事实全局共用）与同一总量上限，仅叶列可用性不同；候选须经
++    qcheck.verify(qrep=False) 按原题重放才可 disproved，
++    stats['conflict'] 只记最终核验后真正使用的条件与实际开销。"""
+@@ -2129,0 +2141,14 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'conflict': {'attempted': False, 'reason': 'not_started',
++                          'conflict_request': conflict if type(conflict) is bool else None,
++                          'joint_request': conflict_joint if type(conflict_joint) is bool else None,
++                          'squares_request': conflict_squares if type(conflict_squares) is bool else None,
++                          'time': 0.0, 'env_attempts': 0, 'combos_seen': 0,
++                          'cone_calls': 0, 'pivots': 0,
++                          'used_conditions': [], 'condition_count': 0,
++                          'domain': None, 'squares_used': [],
++                          'square_count': 0, 'joint_used': False,
++                          'domain_terms_used': [], 'stage': None,
++                          'limit_reasons': [], 'offset': None,
++                          'envs_reached': [], 'generator_counts': [],
++                          'duplicate_attempts_skipped': 0,
++                          'tool_pool_sequences': []},
+@@ -2137,0 +2163,15 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    # conflict 参数须严格 bool 且不与 qrep 混用：在 time_budget 等其余
++    # 校验之前显式判定并留真值，避免早返回掩蔽为 not_started。
++    _conflict_reject = None
++    if type(conflict) is not bool:
++        _conflict_reject = 'conflict 应为 bool'
++    elif type(conflict_joint) is not bool:
++        _conflict_reject = 'conflict_joint 应为 bool'
++    elif type(conflict_squares) is not bool:
++        _conflict_reject = 'conflict_squares 应为 bool'
++    elif conflict and qrep:
++        _conflict_reject = 'conflict 不与 qrep 混用'
++    if _conflict_reject is not None:
++        stats['conflict']['reason'] = 'rejected'
++        stats['reason'] = f'拒绝：{_conflict_reject}'
++        return {'status': 'unknown', 'certificate': None, 'stats': stats}
+@@ -2400,0 +2441,60 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    # 联合条件矛盾：置于全部证明与旧树反例之后，显式开启、非显式
++    # 小预算且主搜索 reasons 与旧路线一致时才追加至多 2 秒；不抢占
++    # 旧路径、不重置计数。候选须经原题 qcheck(qrep=False) 重放，
++    # 真正使用的条件只在该重放通过后计入 stats.conflict。
++    cf = stats['conflict']
++    if not conflict:
++        cf['reason'] = 'disabled'
++    elif _explicit_small:
++        cf['reason'] = 'explicit_budget_small'
++    elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):
++        cf['reason'] = 'blocked:prior_reason'
++    elif time.monotonic() >= deadline:
++        cf['reason'] = 'no_time_remaining'
++    else:
++        cf['domain'] = domain
++        _cf_start = time.monotonic()
++        _cf_stats = {'attempted': False, 'reason': 'not_started',
++                     'env_attempts': 0, 'combos_seen': 0,
++                     'cone_calls': 0, 'pivots': 0, 'limit_reasons': [],
++                     'envs_reached': [], 'generator_counts': [],
++                     'duplicate_attempts_skipped': 0,
++                     'tool_pool_sequences': []}
++        _got = None
++        try:
++            from . import qconflict
++            _got = qconflict.search_counterexample_tree(
++                goal_f, given_fs, domain,
++                deadline=min(deadline, _cf_start + 2.0),
++                joint=conflict_joint, squares=conflict_squares,
++                descent_rules=descent_rules, stats=_cf_stats)
++        except TooLarge as _err:
++            _cf_stats['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
++            _got = None
++        _cf_stats['time'] = time.monotonic() - _cf_start
++        cf.update(_cf_stats)
++        if _got is not None:
++            _env, _tree, _meta = _got
++            _ccert = {'goal': goal, 'given': given, 'domain': domain,
++                      'proof': {'kind': 'counterexample',
++                                'env': {k: str(v) for k, v in _env.items()},
++                                'tree': _tree}}
++            try:
++                _verified = qcheck.verify(goal, _ccert, given=given,
++                                          domain=domain,
++                                          descent_rules=descent_rules,
++                                          qrep=False)
++            except ValueError as _err:
++                cf['reason'] = f'verify_failed:{_err}'
++            else:
++                if _verified is True:
++                    cf.update(_meta)
++                    cf['reason'] = 'found'
++                    _sync()
++                    stats.update({'time': time.monotonic() - start,
++                                  'reason': 'disproved'})
++                    return {'status': 'disproved', 'certificate': _ccert,
++                            'stats': stats}
++                cf['reason'] = 'verify_failed:内部核验未通过'
++            if not stats['reason']:
++                stats['reason'] = '内部核验未通过，放弃该证书（conflict）'
+--- /dev/null
++++ b/tests/test_qconflict.py
+@@ -0,0 +1,550 @@
++"""联合条件矛盾搜索：增益分离、严格/弱序与分数、域事实、参数放宽、
++相容不误否、伪 env 与篡改拒绝、显式小预算与旧反例优先。
++
++全部题目为自拟通用小例；正式结论均由 qcheck.verify(qrep=False)
++按原题独立重放，另有独立新进程复核。
++"""
++import copy
++import json
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++from pathlib import Path
++from unittest import mock
++
++ROOT = Path(__file__).resolve().parents[1]
++
++from descent import qcheck, qconflict, qsearch  # noqa: E402
++from descent.qformula import (atom, compile_context, parse_formula,  # noqa: E402
++                              parse_given, poly_to_json, poly_vars)
++from descent.statement import TooLarge  # noqa: E402
++
++
++def _find(node, rule):
++    if isinstance(node, dict):
++        if node.get('rule') == rule:
++            return node
++        for v in node.values():
++            got = _find(v, rule)
++            if got is not None:
++                return got
++    elif isinstance(node, list):
++        for v in node:
++            got = _find(v, rule)
++            if got is not None:
++                return got
++    return None
++
++
++def _collect(node, rule, acc):
++    if isinstance(node, dict):
++        if node.get('rule') == rule:
++            acc.append(node)
++        for v in node.values():
++            _collect(v, rule, acc)
++    elif isinstance(node, list):
++        for v in node:
++            _collect(v, rule, acc)
++    return acc
++
++
++def _prove(tc, goal, given='', domain='integer', **kw):
++    r = qsearch.prove(goal, given=given, domain=domain,
++                      time_budget=10.0, **kw)
++    if r['certificate'] is not None:
++        cert = json.loads(json.dumps(r['certificate']))
++        tc.assertIs(qcheck.verify(goal, cert, given=given, domain=domain,
++                                  qrep=False), True)
++        return r, cert
++    return r, None
++
++
++def _disproved(tc, goal, given='', domain='integer', **kw):
++    r, cert = _prove(tc, goal, given=given, domain=domain, **kw)
++    tc.assertEqual(r['status'], 'disproved', r['stats'])
++    tc.assertEqual(cert['proof']['kind'], 'counterexample')
++    tc.assertIn('tree', cert['proof'])
++    return r, cert
++
++
++class TestConflictGains(unittest.TestCase):
++    def test_joint_linear_vs_single_and_off(self):
++        goal = 'exists x: x>=2 and x<=1'
++        r0, _ = _prove(self, goal)
++        self.assertEqual(r0['status'], 'unknown', r0['stats'])
++        self.assertEqual(r0['stats']['conflict']['reason'], 'disabled')
++        r1, _ = _prove(self, goal, conflict=True, conflict_joint=False,
++                       conflict_squares=True)
++        self.assertEqual(r1['status'], 'unknown', r1['stats'])
++        cf1 = r1['stats']['conflict']
++        self.assertTrue(cf1['attempted'])
++        self.assertEqual(cf1['used_conditions'], [])
++        self.assertIsNone(cf1['stage'])
++        for kw in (dict(conflict=True, conflict_joint=True,
++                        conflict_squares=False),
++                   dict(conflict=True, conflict_joint=True,
++                        conflict_squares=True)):
++            r, cert = _disproved(self, goal, **kw)
++            cf = r['stats']['conflict']
++            self.assertEqual(cf['reason'], 'found')
++            self.assertEqual(cf['used_conditions'], [0, 1])
++            self.assertEqual(cf['condition_count'], 2)
++            self.assertTrue(cf['joint_used'])
++            self.assertEqual(cf['stage'], 'linear')
++            self.assertEqual(cf['squares_used'], [])
++            self.assertEqual(cert['proof']['env'], {})
++
++    def test_squares_needed_for_single_atom(self):
++        goal = 'exists x: x^2+x+1<=0'
++        r_local, _ = _prove(self, goal, conflict=True, conflict_joint=True,
++                            conflict_squares=False)
++        self.assertEqual(r_local['status'], 'unknown', r_local['stats'])
++        self.assertEqual(r_local['stats']['conflict']['squares_used'], [])
++        self.assertEqual(r_local['stats']['conflict']['used_conditions'], [])
++        for kw in (dict(conflict=True, conflict_joint=False,
++                        conflict_squares=True),
++                   dict(conflict=True, conflict_joint=True,
++                        conflict_squares=True)):
++            r, _cert = _disproved(self, goal, **kw)
++            cf = r['stats']['conflict']
++            self.assertEqual(cf['used_conditions'], [0])
++            self.assertFalse(cf['joint_used'])
++            self.assertEqual(cf['stage'], 'squares')
++            self.assertGreaterEqual(cf['square_count'], 1)
++
++    def test_fraction_and_strict_weak_order(self):
++        r, _ = _disproved(self, 'exists x: x>=0.5 and x<=0.25', conflict=True)
++        cf = r['stats']['conflict']
++        self.assertEqual(cf['used_conditions'], [0, 1])
++        self.assertEqual(cf['stage'], 'linear')
++        r2, _ = _disproved(self, 'exists x: x>1 and x<=1', conflict=True)
++        cf2 = r2['stats']['conflict']
++        self.assertEqual(cf2['used_conditions'], [0, 1])
++        self.assertEqual(cf2['offset'], '0')  # 严格来源是原子本身
++
++    def test_positive_domain_fact(self):
++        r, _ = _disproved(self, 'exists x: x<=0', domain='positive',
++                          conflict=True)
++        cf = r['stats']['conflict']
++        self.assertEqual(cf['domain'], 'positive')
++        self.assertEqual(cf['used_conditions'], [0])
++        self.assertEqual(len(cf['domain_terms_used']), 1)
++        self.assertEqual(cf['domain_terms_used'][0]['kind'], 'domain')
++        self.assertEqual(cf['offset'], '0')
++
++    def test_widened_params_with_given(self):
++        goal = 'exists x: x>=a+b+2 and x<=a+b+1'
++        given = 'a>=0\nb>=0'
++        r0, _ = _prove(self, goal, given=given, domain='natural')
++        self.assertEqual(r0['status'], 'unknown', r0['stats'])
++        r, cert = _disproved(self, goal, given=given, domain='natural',
++                             conflict=True, conflict_joint=True,
++                             conflict_squares=False)
++        cf = r['stats']['conflict']
++        self.assertEqual(cf['domain'], 'natural')
++        self.assertEqual(cf['used_conditions'], [0, 1])
++        self.assertEqual(set(cert['proof']['env']), {'a', 'b'})
++
++    def test_explicit_forall_single_exists(self):
++        r, cert = _disproved(
++            self, 'forall n: exists x: x>=n+2 and x<=n+1', conflict=True)
++        self.assertEqual(cert['proof']['env'], {'n': '0'})
++        self.assertEqual(r['stats']['conflict']['used_conditions'], [0, 1])
++
++    def test_subset_selection(self):
++        r, _ = _disproved(self, 'exists x: x>=3 and x>=2 and x<=1',
++                          conflict=True, conflict_joint=True,
++                          conflict_squares=False)
++        self.assertEqual(r['stats']['conflict']['used_conditions'], [0, 2])
++
++    def test_imp_antecedent_env(self):
++        goal = '(a=2) => exists x: x>=a+1 and x<=a-1'
++        r, cert = _disproved(self, goal, conflict=True)
++        self.assertEqual(cert['proof']['env'], {'a': '2'})
++        self.assertEqual(r['stats']['conflict']['used_conditions'], [0, 1])
++        # 假前件 env 只计 combos_seen，真尝试 env_attempts 只计 1 次。
++        self.assertEqual(r['stats']['conflict']['env_attempts'], 1)
++        self.assertEqual(r['stats']['conflict']['combos_seen'], 4)
++
++    def test_compatible_statements_not_disproved(self):
++        for goal in ('exists x: x>=1 and x<=2',
++                     'exists x: x^2+x+1>=0'):
++            r, _cert = _prove(self, goal, conflict=True)
++            self.assertEqual(r['status'], 'proved', r['stats'])
++            self.assertFalse(r['stats']['conflict']['attempted'])
++
++    def test_non_atom_body_inapplicable(self):
++        r, _ = _prove(self, 'exists x: is_prime(x) and x<=1', conflict=True)
++        self.assertEqual(r['status'], 'unknown', r['stats'])
++        cf = r['stats']['conflict']
++        self.assertEqual(cf['reason'], 'inapplicable:body_shape')
++        self.assertFalse(cf['attempted'])
++        self.assertEqual(cf['used_conditions'], [])
++
++    def test_explicit_small_budget_preserved(self):
++        r, _ = _prove(self, 'exists x: x>=2 and x<=1', conflict=True,
++                      witness_budget=5)
++        self.assertEqual(r['status'], 'unknown', r['stats'])
++        cf = r['stats']['conflict']
++        self.assertEqual(cf['reason'], 'explicit_budget_small')
++        self.assertFalse(cf['attempted'])
++
++    def test_non_bool_and_qrep_mix_rejected(self):
++        for kw in (dict(conflict=1), dict(conflict=True, conflict_joint='yes'),
++                   dict(conflict=True, conflict_squares=0),
++                   dict(conflict=True, qrep=True)):
++            r, _ = _prove(self, 'exists x: x>=2 and x<=1', **kw)
++            self.assertEqual(r['status'], 'unknown', (kw, r['stats']))
++            self.assertIn('拒绝', r['stats']['reason'])
++            self.assertEqual(r['stats']['conflict']['reason'], 'rejected')
++            self.assertEqual(r['stats']['conflict']['used_conditions'], [])
++
++    def test_old_counterexample_priority(self):
++        # 旧多层树路线先行成功：联合路线不应抢先或改写其证书。
++        goal = 'forall n: exists x y: x^2+y^2=n'
++        r, cert = _disproved(self, goal, domain='natural', conflict=True)
++        self.assertEqual(r['stats']['refute']['cert_kind'], 'modulus')
++        self.assertFalse(r['stats']['conflict']['attempted'])
++        self.assertEqual(r['stats']['conflict']['reason'], 'not_started')
++        # legacy env 路线同样优先，证书形状不变。
++        r2, cert2 = _prove(self, 'exists y: y^2=-1', conflict=True)
++        self.assertEqual(r2['status'], 'disproved', r2['stats'])
++        self.assertNotIn('tree', cert2['proof'])
++
++
++class TestConflictReviewRegressions(unittest.TestCase):
++    def test_square_bases_isolated_from_irrelevant_leaf(self):
++        base = 'exists x y z u v w: x^2+x+1<=0'
++        with_leaf = base + ' and y+z+u+v+w>=0'
++        for goal in (base, with_leaf):
++            r, _ = _disproved(self, goal, conflict=True,
++                              conflict_joint=False, conflict_squares=True)
++            cf = r['stats']['conflict']
++            self.assertEqual(cf['used_conditions'], [0], (goal, cf))
++            self.assertEqual(cf['stage'], 'squares')
++            self.assertIn({'': '1', 'a': '1'}, cf['squares_used'])
++            r_on, _ = _disproved(self, goal, conflict=True)
++            self.assertEqual(r_on['stats']['conflict']['used_conditions'], [0],
++                             (goal, r_on['stats']['conflict']))
++            r_no, _ = _prove(self, goal, conflict=True, conflict_joint=False,
++                             conflict_squares=False)
++            self.assertEqual(r_no['status'], 'unknown', (goal, r_no['stats']))
++
++    def test_tool_scope_unit_local_bases_and_global_domain(self):
++        # 语义变更（审查校准）：旧断言只锁“每叶只见本叶域事实”——那正是
++        # joint=False 基础工具天然偏小的旧缺陷。现 _square_bases 生成局部
++        # 子池时仍按叶作用域过滤（防无关变量挤占），但生产路径域事实按
++        # 全部特征变量全局生成、两臂共用同一 _tool_pools 有序序列；条件
++        # 隔离改为更严的“单条件无跨叶切入”（见 TestConflictFairPools），
++        # 而非限制与合取项真值无关的域事实/平方可见性。
++        leaf_a = atom({'aa': 1, 'a': 1, '': 1}, '>=')
++        leaf_b = atom({'b': 1}, '>=')
++        bases = qconflict._square_bases([leaf_a], ('a', 'b'))
++        self.assertTrue(bases)
++        self.assertTrue(all(set(poly_vars(b)) <= {'a'} for b in bases))
++        self.assertIn({'': '1', 'a': '1'},
++                      [poly_to_json(b) for b in bases])
++        # 生产路径：域事实按全部 eigens 全局生成（调用方传 tuple(eigens)）。
++        specs = qconflict._specs_for([0], [leaf_a, leaf_b], ('a', 'b'),
++                                     'positive', bases)
++        domain_vars = [s[1] for s in specs
++                       if s[0] in ('domain', 'domain1')]
++        self.assertEqual(set(domain_vars), {'a', 'b'})
++        square_bases = [s[5] for s in specs if s[0] == 'square']
++        self.assertTrue(square_bases)
++        self.assertTrue(all(set(poly_vars(b)) <= {'a'}
++                            for b in square_bases))
++        # 两臂同一 _tool_pools：局部池按叶序在前、全局池在后，去重保序。
++        pools = qconflict._tool_pools([leaf_a, leaf_b], ('a', 'b'), True)
++        self.assertEqual([p['label'] for p in pools],
++                         ['local:0', 'local:1', 'global'])
++        self.assertEqual(pools[0]['eigens'], ('a',))
++        self.assertEqual(pools[1]['eigens'], ('b',))
++        self.assertEqual(pools[2]['eigens'], ('a', 'b'))
++        self.assertTrue(all(set(poly_vars(b)) <= {'a'}
++                            for b in pools[0]['bases']))
++        self.assertTrue(all(set(poly_vars(b)) <= {'b'}
++                            for b in pools[1]['bases']))
++        self.assertTrue(all(set(poly_vars(b)) <= {'a', 'b'}
++                            for b in pools[2]['bases']))
++        self.assertEqual(qconflict._tool_pools([leaf_a, leaf_b],
++                                               ('a', 'b'), True), pools)
++        self.assertEqual(qconflict._tool_pools([leaf_a, leaf_b],
++                                               ('a', 'b'), False),
++                         [{'label': 'linear', 'eigens': ('a', 'b'),
++                           'bases': []}])
++
++    def test_env_attempts_only_after_imp_antecedent(self):
++        goal = '(a=5 and b=5) => exists x: x>=a+b+1 and x<=a+b-1'
++        r, cert = _disproved(self, goal, conflict=True,
++                             conflict_joint=True, conflict_squares=False)
++        cf = r['stats']['conflict']
++        self.assertEqual(cert['proof']['env'], {'a': '5', 'b': '5'})
++        self.assertEqual(cf['env_attempts'], 1)
++        self.assertEqual(cf['combos_seen'], 105)
++        self.assertEqual(cf['cone_calls'], 1)
++
++    def test_single_no_squares_mode(self):
++        # 单条件+域事实（无需平方）对单条件+平方不可达例分别成立/失败。
++        r, _ = _disproved(self, 'exists x: x<=0', domain='positive',
++                          conflict=True, conflict_joint=False,
++                          conflict_squares=False)
++        self.assertEqual(r['stats']['conflict']['used_conditions'], [0])
++        r2, _ = _prove(self, 'exists x: x^2+x+1<=0', conflict=True,
++                       conflict_joint=False, conflict_squares=False)
++        self.assertEqual(r2['status'], 'unknown', r2['stats'])
++        self.assertEqual(r2['stats']['conflict']['squares_used'], [])
++
++    def test_multiparam_single_condition(self):
++        goal = 'exists x: (x+a+b)^2+(x+a+b)+1<=0'
++        given = 'a>=0\nb>=0'
++        r_no, _ = _prove(self, goal, given=given, domain='natural',
++                         conflict=True, conflict_joint=False,
++                         conflict_squares=False)
++        self.assertEqual(r_no['status'], 'unknown', r_no['stats'])
++        for kw in (dict(conflict=True, conflict_joint=False,
++                        conflict_squares=True),
++                   dict(conflict=True, conflict_joint=True,
++                        conflict_squares=True)):
++            r, cert = _disproved(self, goal, given=given, domain='natural',
++                                 **kw)
++            cf = r['stats']['conflict']
++            self.assertEqual(cf['used_conditions'], [0])
++            self.assertEqual(cf['stage'], 'squares')
++            self.assertEqual(set(cert['proof']['env']), {'a', 'b'})
++
++    def test_pivot_limit_and_deadline_reasons_not_masked(self):
++        goal = 'exists x: x>=2 and x<=1'
++        encoded, premises, _ = compile_context(goal, '')
++        goal_f = parse_formula(encoded)
++        given_fs = parse_given(premises)
++
++        def fake_pivot(target, gens, *, deadline, max_pivots, diag):
++            diag.update({'reason': 'pivot_limit', 'pivots': 10})
++            return None
++
++        stats = {}
++        with mock.patch.object(qconflict, 'solve_cone', fake_pivot):
++            got = qconflict.search_counterexample_tree(
++                goal_f, given_fs, 'integer',
++                deadline=time.monotonic() + 5.0, joint=True, squares=True,
++                stats=stats)
++        self.assertIsNone(got)
++        self.assertEqual(stats['reason'], 'pivot_limit')
++        self.assertEqual(stats['limit_reasons'], ['pivot_limit'])
++        self.assertGreater(stats['pivots'], 0)
++
++        def fake_deadline(target, gens, *, deadline, max_pivots, diag):
++            diag.update({'reason': 'deadline', 'pivots': 0})
++            return None
++
++        stats2 = {}
++        with mock.patch.object(qconflict, 'solve_cone', fake_deadline):
++            got2 = qconflict.search_counterexample_tree(
++                goal_f, given_fs, 'integer',
++                deadline=time.monotonic() + 5.0, joint=True, squares=True,
++                stats=stats2)
++        self.assertIsNone(got2)
++        self.assertEqual(stats2['reason'], 'deadline')
++        self.assertEqual(stats2['limit_reasons'], ['deadline'])
++        self.assertEqual(stats2['cone_calls'], 1)
++
++    def test_too_large_propagates_to_resource_limit(self):
++        with mock.patch.object(qcheck, '_tree_instance',
++                               side_effect=TooLarge('probe')):
++            r = qsearch.prove('exists x: x>=2 and x<=1', domain='integer',
++                              time_budget=10.0, conflict=True)
++        self.assertEqual(r['status'], 'unknown', r['stats'])
++        self.assertTrue(
++            r['stats']['conflict']['reason'].startswith(
++                'resource_limit:TooLarge'), r['stats']['conflict'])
++
++    def test_rejection_precedence_over_time_budget(self):
++        r = qsearch.prove('exists x: x>=2 and x<=1', domain='integer',
++                          time_budget=0, conflict=1)
++        self.assertEqual(r['status'], 'unknown', r['stats'])
++        self.assertEqual(r['stats']['reason'], '拒绝：conflict 应为 bool')
++        self.assertEqual(r['stats']['conflict']['reason'], 'rejected')
++
++
++class TestConflictFairPools(unittest.TestCase):
++    """盲测前校准：两臂同一问题只差叶列可用性。
++
++    池序列/抵达 env/generator 计数由 stats 真值核对；单条件成功证书
++    不得含跨叶 cut 或引用其它叶的证据项，联合证书则须含两叶切入。
++    """
++
++    def _direct(self, goal, joint, squares=True, domain='integer'):
++        encoded, premises, _ = compile_context(goal, '')
++        stats = {}
++        got = qconflict.search_counterexample_tree(
++            parse_formula(encoded), parse_given(premises), domain,
++            deadline=time.monotonic() + 20.0, joint=joint, squares=squares,
++            stats=stats)
++        return got, stats
++
++    def test_two_arms_same_pools_envs_linear_once_per_subset(self):
++        goal = 'exists x y: x>=1 and x<=2 and y>=0 and y<=3'
++        got_j, sj = self._direct(goal, True)
++        got_s, ss = self._direct(goal, False)
++        self.assertIsNone(got_j)
++        self.assertIsNone(got_s)
++        self.assertEqual(sj['envs_reached'], [{}])
++        self.assertEqual(ss['envs_reached'], sj['envs_reached'])
++        self.assertEqual(ss['tool_pool_sequences'],
++                         sj['tool_pool_sequences'])
++        seq = sj['tool_pool_sequences'][0]
++        self.assertEqual([p['label'] for p in seq],
++                         ['local:0', 'local:2', 'global'])
++        nonempty = sum(1 for p in seq if p['square_bases'])
++        # 线性池与池无关：联合 1 次、单条件每子集 1 次，再平方池各一次；
++        # 若线性按池重复求解，计数将成倍于此。
++        self.assertEqual(sj['cone_calls'], 1 + nonempty)
++        self.assertEqual(ss['cone_calls'], 4 * (1 + nonempty))
++        self.assertEqual(sj['duplicate_attempts_skipped'], 0)
++        self.assertEqual(ss['duplicate_attempts_skipped'], 0)
++        for st in (sj, ss):
++            self.assertEqual(len(st['generator_counts']), st['cone_calls'])
++            self.assertTrue(all(1 <= n <= qconflict._MAX_GENERATORS
++                                for n in st['generator_counts']))
++            self.assertEqual(st['limit_reasons'], [])
++            self.assertLessEqual(st['pivots'], qconflict._MAX_PIVOTS_TOTAL)
++
++    def test_two_arms_same_tool_pools_on_success(self):
++        goal = 'exists x y z u v w: x^2+x+1<=0 and y+z+u+v+w>=0'
++        _, cert_j = _disproved(self, goal, conflict=True,
++                               conflict_joint=True, conflict_squares=True)
++        r_s, cert_s = _disproved(self, goal, conflict=True,
++                                 conflict_joint=False, conflict_squares=True)
++        cf_j = qsearch.prove(goal, domain='integer', time_budget=10.0,
++                             conflict=True, conflict_joint=True,
++                             conflict_squares=True)['stats']['conflict']
++        cf_s = r_s['stats']['conflict']
++        self.assertEqual(cf_j['tool_pools'], cf_s['tool_pools'])
++        self.assertEqual(cf_j['domain_eigens'], cf_s['domain_eigens'])
++        self.assertEqual(cf_j['envs_reached'], cf_s['envs_reached'])
++        self.assertEqual(cf_j['pool'], cf_s['pool'])
++        self.assertEqual(cf_j['pool'], 'local:0')
++        self.assertEqual(cf_s['used_conditions'], [0])
++        # 单条件证书无跨叶切入：只有一个 cut，证据 ref 只有一个（本叶）。
++        cuts_s = _collect(cert_s['proof']['tree'], 'cut', [])
++        self.assertEqual(len(cuts_s), 1)
++        refs_s = {t['ref'] for a in _collect(cert_s['proof']['tree'],
++                                            'atom', [])
++                  for t in a['evidence']['terms'] if 'ref' in t}
++        self.assertEqual(len(refs_s), 1)
++        # 联合线性例须两叶切入（机制差异只在叶列可用性）。
++        _rj, cert2 = _disproved(self, 'exists x: x>=2 and x<=1',
++                                conflict=True)
++        self.assertEqual(len(_collect(cert2['proof']['tree'], 'cut', [])),
++                         2)
++
++    def test_global_domain_scope_shared_both_arms(self):
++        for joint in (True, False):
++            r, _cert = _disproved(
++                self, 'exists x y: x<=0 and y>=0', domain='positive',
++                conflict=True, conflict_joint=joint)
++            cf = r['stats']['conflict']
++            self.assertEqual(cf['domain_eigens'], ['a', 'b'], joint)
++            self.assertEqual(cf['used_conditions'], [0], joint)
++            self.assertEqual(cf['envs_reached'], [{}], joint)
++
++
++class TestConflictTamper(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.goal = 'exists x: x>=2 and x<=1'
++        tc = cls(getattr(cls, '_testMethodName', 'run'))
++        _r, cls.cert = _disproved(tc, cls.goal, conflict=True)
++
++    def _reject(self, cert, **kw):
++        with self.assertRaises(ValueError):
++            qcheck.verify(self.goal, cert, domain='integer', qrep=False, **kw)
++
++    def test_pseudo_env_rejected(self):
++        for mutate in (
++                lambda c: c['proof']['env'].update({'x': '0'}),
++                lambda c: c['proof']['env'].update({'a': '0'}),
++                lambda c: c['proof']['env'].update({'a': '1'}),
++        ):
++            bad = copy.deepcopy(self.cert)
++            mutate(bad)
++            self._reject(bad)
++
++    def test_ref_coeff_and_term_tamper_rejected(self):
++        def break_ref(c):
++            atom = _find(c['proof']['tree'], 'atom')
++            atom['evidence']['terms'][0]['ref'] = 999
++
++        def break_coeff(c):
++            atom = _find(c['proof']['tree'], 'atom')
++            atom['evidence']['terms'][0]['coeff'] = '2'
++
++        def add_square(c):
++            atom = _find(c['proof']['tree'], 'atom')
++            atom['evidence']['squares'].append(
++                {'poly': {'a': '1'}, 'coeff': '1'})
++
++        def break_offset(c):
++            atom = _find(c['proof']['tree'], 'atom')
++            atom['evidence']['offset'] = '-1'
++
++        for mutate in (break_ref, break_coeff, add_square, break_offset):
++            bad = copy.deepcopy(self.cert)
++            mutate(bad)
++            self._reject(bad)
++
++    def test_given_and_cut_tamper_rejected(self):
++        bad = copy.deepcopy(self.cert)
++        bad['given'] = 'x>=0'
++        self._reject(bad, given='x>=0')
++        bad = copy.deepcopy(self.cert)
++        cut = _find(bad['proof']['tree'], 'cut')
++        self.assertIsNotNone(cut)
++        cut['formula']['poly'] = {'a': '1'}
++        self._reject(bad)
++
++
++class TestConflictIndependentProcess(unittest.TestCase):
++    def test_prove_then_verify_in_new_processes(self):
++        goal = 'exists x: x>=2 and x<=1'
++        prove_code = (
++            "import json,sys;"
++            "from descent import qsearch;"
++            "r=qsearch.prove(sys.argv[1], domain='integer', time_budget=10.0,"
++            " conflict=True);"
++            "assert r['status']=='disproved', r['stats'];"
++            "open(sys.argv[2],'w').write(json.dumps(r['certificate']))"
++        )
++        verify_code = (
++            "import json,sys;"
++            "from descent import qcheck;"
++            "cert=json.load(open(sys.argv[2]));"
++            "assert qcheck.verify(sys.argv[1], cert, domain='integer',"
++            " qrep=False) is True;"
++            "print('ok')"
++        )
++        with tempfile.TemporaryDirectory() as td:
++            cert_path = str(Path(td) / 'cert.json')
++            out = subprocess.run(
++                [sys.executable, '-B', '-c', prove_code, goal, cert_path],
++                cwd=str(ROOT), capture_output=True, text=True, timeout=120)
++            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
++            out = subprocess.run(
++                [sys.executable, '-B', '-c', verify_code, goal, cert_path],
++                cwd=str(ROOT), capture_output=True, text=True, timeout=60)
++            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
++            self.assertIn('ok', out.stdout)
++            cert = json.loads(Path(cert_path).read_text(encoding='utf-8'))
++            cert['proof']['env']['x'] = '0'  # 伪 env（绑定变量不得入 env）
++            Path(cert_path).write_text(json.dumps(cert), encoding='utf-8')
++            out = subprocess.run(
++                [sys.executable, '-B', '-c', verify_code, goal, cert_path],
++                cwd=str(ROOT), capture_output=True, text=True, timeout=60)
++            self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)
++
++
++if __name__ == '__main__':
++    unittest.main()

@@ -1,0 +1,218 @@
+{
+  "goal": "(a*b >= 6 & a*b <= 12)",
+  "given": "a >= 2\na <= 3\nb >= 3\nb <= 4",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "and_intro",
+      "left": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "": "6",
+            "a": "-3",
+            "ab": "1",
+            "b": "-2"
+          },
+          "op": ">=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "product_order",
+          "y": {
+            "": "1"
+          },
+          "z": {
+            "": "6",
+            "a": "-3",
+            "ab": "1",
+            "b": "-2"
+          },
+          "product_terms": [],
+          "y_sign": {
+            "poly": {
+              "": "1"
+            },
+            "op": ">",
+            "evidence": {
+              "kind": "combination",
+              "terms": [],
+              "squares": [],
+              "offset": "1"
+            }
+          },
+          "z_sign": {
+            "poly": {
+              "": "6",
+              "a": "-3",
+              "ab": "1",
+              "b": "-2"
+            },
+            "op": ">=",
+            "evidence": {
+              "kind": "product",
+              "left": {
+                "poly": {
+                  "": "-2",
+                  "a": "1"
+                },
+                "op": ">=",
+                "evidence": {
+                  "kind": "combination",
+                  "terms": [
+                    {
+                      "ref": 0,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              },
+              "right": {
+                "poly": {
+                  "": "-3",
+                  "b": "1"
+                },
+                "op": ">=",
+                "evidence": {
+                  "kind": "combination",
+                  "terms": [
+                    {
+                      "ref": 2,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [
+              {
+                "ref": 0,
+                "coeff": "3"
+              },
+              {
+                "ref": 2,
+                "coeff": "2"
+              },
+              {
+                "ref": 4,
+                "coeff": "1"
+              }
+            ],
+            "squares": [],
+            "offset": "0"
+          }
+        }
+      },
+      "right": {
+        "rule": "cut",
+        "formula": {
+          "kind": "atom",
+          "poly": {
+            "a": "4",
+            "ab": "-1"
+          },
+          "op": ">=",
+          "modulus": 0
+        },
+        "proof": {
+          "rule": "product_order",
+          "y": {
+            "": "1"
+          },
+          "z": {
+            "a": "4",
+            "ab": "-1"
+          },
+          "product_terms": [],
+          "y_sign": {
+            "poly": {
+              "": "1"
+            },
+            "op": ">",
+            "evidence": {
+              "kind": "combination",
+              "terms": [],
+              "squares": [],
+              "offset": "1"
+            }
+          },
+          "z_sign": {
+            "poly": {
+              "a": "4",
+              "ab": "-1"
+            },
+            "op": ">=",
+            "evidence": {
+              "kind": "product",
+              "left": {
+                "poly": {
+                  "": "4",
+                  "b": "-1"
+                },
+                "op": ">=",
+                "evidence": {
+                  "kind": "combination",
+                  "terms": [
+                    {
+                      "ref": 3,
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              },
+              "right": {
+                "poly": {
+                  "a": "1"
+                },
+                "op": ">=",
+                "evidence": {
+                  "kind": "combination",
+                  "terms": [
+                    {
+                      "domain": "a",
+                      "coeff": "1"
+                    }
+                  ],
+                  "squares": [],
+                  "offset": "0"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [
+              {
+                "ref": 1,
+                "coeff": "4"
+              },
+              {
+                "ref": 4,
+                "coeff": "1"
+              }
+            ],
+            "squares": [],
+            "offset": "0"
+          }
+        }
+      }
+    }
+  }
+}

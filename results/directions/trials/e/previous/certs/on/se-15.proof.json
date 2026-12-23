@@ -1,0 +1,55 @@
+{
+  "goal": "exists y: 2*y=a+b & y>=a & y<=b",
+  "given": "a<=b",
+  "domain": "real",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "exists_intro",
+      "witness": {
+        "a": "1/2",
+        "b": "1/2"
+      },
+      "proof": {
+        "rule": "and_intro",
+        "left": {
+          "rule": "and_intro",
+          "left": {
+            "rule": "atom",
+            "evidence": {
+              "method": "identity"
+            }
+          },
+          "right": {
+            "rule": "atom",
+            "evidence": {
+              "method": "combination",
+              "terms": [
+                {
+                  "ref": 0,
+                  "coeff": "1/2"
+                }
+              ],
+              "squares": [],
+              "offset": "0"
+            }
+          }
+        },
+        "right": {
+          "rule": "atom",
+          "evidence": {
+            "method": "combination",
+            "terms": [
+              {
+                "ref": 0,
+                "coeff": "1/2"
+              }
+            ],
+            "squares": [],
+            "offset": "0"
+          }
+        }
+      }
+    }
+  }
+}

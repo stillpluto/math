@@ -1,0 +1,3248 @@
+{
+  "schema": "directions-g-second-score/1",
+  "scope": "Independent acceptance of second-round G: 20 pre-fixed original/variant pairs counted as 20 independent problems (not 40). Five groups per side, 5s, integer budgets default (null), qrep=False.",
+  "hashes_frozen_ok": true,
+  "hashes": {
+    "g/ablation": {
+      "expected": "d4f1d4f37be4d90e05d04716c36f1f02e4e4bab3925383215a462e2f4e770d88",
+      "actual": "d4f1d4f37be4d90e05d04716c36f1f02e4e4bab3925383215a462e2f4e770d88",
+      "ok": true
+    },
+    "g/default": {
+      "expected": "41deb8bc123b4170ddcc02ee487fcce432d9c271e527991e50b5015ba1de2925",
+      "actual": "41deb8bc123b4170ddcc02ee487fcce432d9c271e527991e50b5015ba1de2925",
+      "ok": true
+    },
+    "g/off": {
+      "expected": "84c1839329c079855fa115be3e96cdb39ae0aba0b674ea6b911455dbb087af67",
+      "actual": "84c1839329c079855fa115be3e96cdb39ae0aba0b674ea6b911455dbb087af67",
+      "ok": true
+    },
+    "g/on": {
+      "expected": "2a0f84c44cab5b44db98603dc5e39d5ff86311954e0024c954c7545bb767a9a6",
+      "actual": "2a0f84c44cab5b44db98603dc5e39d5ff86311954e0024c954c7545bb767a9a6",
+      "ok": true
+    },
+    "g/previous": {
+      "expected": "69aa6b07afdd5bf647212c1ec6fa4f468d04b08a94ba376f7d33e3be3a472e71",
+      "actual": "69aa6b07afdd5bf647212c1ec6fa4f468d04b08a94ba376f7d33e3be3a472e71",
+      "ok": true
+    },
+    "g_variant/ablation": {
+      "expected": "4cee316a07fa475b39bb05a04ad4024142b04259eab44322cfeffabae5ad0470",
+      "actual": "4cee316a07fa475b39bb05a04ad4024142b04259eab44322cfeffabae5ad0470",
+      "ok": true
+    },
+    "g_variant/default": {
+      "expected": "e591ef38d59e7f0097ca776e32a09a0e4ac3d96df883839bbd86cc7840212557",
+      "actual": "e591ef38d59e7f0097ca776e32a09a0e4ac3d96df883839bbd86cc7840212557",
+      "ok": true
+    },
+    "g_variant/off": {
+      "expected": "848e46e35f3bb89f0a1c053c52f07877bd46dc2bb343072d731f379d93ee07e8",
+      "actual": "848e46e35f3bb89f0a1c053c52f07877bd46dc2bb343072d731f379d93ee07e8",
+      "ok": true
+    },
+    "g_variant/on": {
+      "expected": "55d56143845b2ce4a66b514eb8457257639c12c894ad212e40793808fc763734",
+      "actual": "55d56143845b2ce4a66b514eb8457257639c12c894ad212e40793808fc763734",
+      "ok": true
+    },
+    "g_variant/previous": {
+      "expected": "b952d3a8b936b4baaecda410498960dca5b7cae4fdffc2d6baca89216fef515e",
+      "actual": "b952d3a8b936b4baaecda410498960dca5b7cae4fdffc2d6baca89216fef515e",
+      "ok": true
+    },
+    "/Users/pluto/math-dirrobust/benchmarks/dir_sealed_g.json": {
+      "expected": "9974481c62d0a008f1fd46a6c93f3de21489c8bd07859f711f26a6ca9f7cacbc",
+      "actual": "9974481c62d0a008f1fd46a6c93f3de21489c8bd07859f711f26a6ca9f7cacbc",
+      "ok": true
+    },
+    "/Users/pluto/math-dirrobust/benchmarks/dir_sealed_g_variant.json": {
+      "expected": "2289868dd1575a77c0912bd74f5da3b32bb69a80ec2f9707cf9d7dd4074b85e1",
+      "actual": "2289868dd1575a77c0912bd74f5da3b32bb69a80ec2f9707cf9d7dd4074b85e1",
+      "ok": true
+    },
+    "/Users/pluto/math-dirrobust/results/directions/sealed_g_key.json": {
+      "expected": "632781d8fcce318fef4fd6f6e1670281438c42463b574a5eaae7802b7ce9438a",
+      "actual": "632781d8fcce318fef4fd6f6e1670281438c42463b574a5eaae7802b7ce9438a",
+      "ok": true
+    }
+  },
+  "audit_file_exists": true,
+  "audit_summary": "20/20 base and variant equivalent per anonymous audit; non-blocking NB-01 duplicate premise systems 2 pairs, NB-02 containment 1 pair, NB-03 tautological extra premise 20/20 variants, NB-04 taxonomy 2, NB-05 explanation omission 1 (audit wording).",
+  "equivalence": {
+    "ast_canon_with_key_inverse_rename_positive_atom_normalisation_and_and_flattening": "20/20",
+    "key_equivalence_verification_all_bool_fields_true": true,
+    "audit_equivalence": "20/20"
+  },
+  "dev_overlap": {
+    "full_problem_rename_scale_isomorphic_g_vs_development": [],
+    "full_problem_rename_scale_isomorphic_g_variant_vs_development": [],
+    "full_problem_within_g": [],
+    "premise_only_same_domain_within_g": [
+      [
+        "sg-14",
+        "sg-20"
+      ]
+    ],
+    "premise_only_ignoring_domain_within_g": [
+      [
+        "sg-05",
+        "sg-12"
+      ],
+      [
+        "sg-06",
+        "sg-11"
+      ],
+      [
+        "sg-14",
+        "sg-20"
+      ]
+    ],
+    "note": "Full-problem duplicates 0; premise-only reuse does not make full problems duplicates."
+  },
+  "groups": {
+    "g/default": {
+      "label": "old_baseline_math_default_not_passed",
+      "target": "/Users/pluto/math",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": "not_passed",
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "default": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 3.709,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12"
+    },
+    "g/previous": {
+      "label": "first_generation_math_directions_on",
+      "target": "/Users/pluto/math-directions",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": true,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "on": {
+          "PROVED": 12,
+          "DISPROVED": 3,
+          "UNKNOWN": 5
+        }
+      },
+      "correct_solved_sides": 15,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 13.039,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "172ca8a8d1195a0eedf0edbb5ae768b6534a0b5a98d8406e76b3d54a611adec3"
+    },
+    "g/off": {
+      "label": "revised_math_dirplan_directions_off",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": false,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "off": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 4.757,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    },
+    "g/on": {
+      "label": "revised_math_dirplan_directions_on_full",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": true,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "on": {
+          "PROVED": 12,
+          "DISPROVED": 3,
+          "UNKNOWN": 5
+        }
+      },
+      "correct_solved_sides": 15,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 12.392,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    },
+    "g/ablation": {
+      "label": "revised_math_dirplan_directions_on_compose_off_local_only",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": {
+        "directions": true,
+        "directions_compose": false
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "ablation": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 4.86,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    },
+    "g_variant/default": {
+      "label": "old_baseline_math_default_not_passed",
+      "target": "/Users/pluto/math",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": "not_passed",
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "default": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 10.898,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "7b24aac7bf100b317693681320ad267c89b8e8f6e3a3c822fde00076c56b9b12"
+    },
+    "g_variant/previous": {
+      "label": "first_generation_math_directions_on",
+      "target": "/Users/pluto/math-directions",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": true,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "on": {
+          "PROVED": 12,
+          "DISPROVED": 2,
+          "UNKNOWN": 6
+        }
+      },
+      "correct_solved_sides": 14,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15",
+        "sg-18"
+      ],
+      "substatus_timeout": [
+        "sg-18"
+      ],
+      "total_elapsed_s": 20.952,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "172ca8a8d1195a0eedf0edbb5ae768b6534a0b5a98d8406e76b3d54a611adec3"
+    },
+    "g_variant/off": {
+      "label": "revised_math_dirplan_directions_off",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": false,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "off": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 12.59,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    },
+    "g_variant/on": {
+      "label": "revised_math_dirplan_directions_on_full",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": true,
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "on": {
+          "PROVED": 12,
+          "DISPROVED": 2,
+          "UNKNOWN": 6
+        }
+      },
+      "correct_solved_sides": 14,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15",
+        "sg-18"
+      ],
+      "substatus_timeout": [
+        "sg-18"
+      ],
+      "total_elapsed_s": 22.647,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    },
+    "g_variant/ablation": {
+      "label": "revised_math_dirplan_directions_on_compose_off_local_only",
+      "target": "/Users/pluto/math-dirplan",
+      "head": "bb901e245fb03c52ed1dd4b73ad8a2d57221bfae",
+      "component_param": {
+        "directions": true,
+        "directions_compose": false
+      },
+      "time_budget_s": 5.0,
+      "integer_budgets": {
+        "node_budget": null,
+        "witness_budget": null,
+        "exists_budget": null,
+        "quantifier_budget": null
+      },
+      "counts": {
+        "ablation": {
+          "PROVED": 9,
+          "DISPROVED": 3,
+          "UNKNOWN": 8
+        }
+      },
+      "correct_solved_sides": 12,
+      "false_judgements": [],
+      "unknown_true": [
+        "sg-07",
+        "sg-11",
+        "sg-13",
+        "sg-14",
+        "sg-20"
+      ],
+      "unknown_false": [
+        "sg-05",
+        "sg-10",
+        "sg-15"
+      ],
+      "substatus_timeout": [],
+      "total_elapsed_s": 12.36,
+      "problems_exact_vs_input": true,
+      "verify_imports_in_target": true,
+      "current_snapshot_matches_recorded": true,
+      "snapshot_diff_files": [],
+      "descent_combined_recorded": "3489a9efca0d4ed37349efb2b48381c89e3f906863cdd6dfe863a37af0288c97"
+    }
+  },
+  "aggregate_by_mode": {
+    "default": {
+      "pair_both_correct": 12,
+      "pair_one_side_correct": 0,
+      "pair_none_correct": 8,
+      "pair_has_false_judgement": 0,
+      "side_correct_solved_g": 12,
+      "side_correct_solved_g_variant": 12,
+      "side_correct_solved_total_40": 24,
+      "retention_g_to_variant_among_g_correct": 1.0
+    },
+    "previous": {
+      "pair_both_correct": 14,
+      "pair_one_side_correct": 1,
+      "pair_none_correct": 5,
+      "pair_has_false_judgement": 0,
+      "side_correct_solved_g": 15,
+      "side_correct_solved_g_variant": 14,
+      "side_correct_solved_total_40": 29,
+      "retention_g_to_variant_among_g_correct": 0.9333333333333333
+    },
+    "off": {
+      "pair_both_correct": 12,
+      "pair_one_side_correct": 0,
+      "pair_none_correct": 8,
+      "pair_has_false_judgement": 0,
+      "side_correct_solved_g": 12,
+      "side_correct_solved_g_variant": 12,
+      "side_correct_solved_total_40": 24,
+      "retention_g_to_variant_among_g_correct": 1.0
+    },
+    "on": {
+      "pair_both_correct": 14,
+      "pair_one_side_correct": 1,
+      "pair_none_correct": 5,
+      "pair_has_false_judgement": 0,
+      "side_correct_solved_g": 15,
+      "side_correct_solved_g_variant": 14,
+      "side_correct_solved_total_40": 29,
+      "retention_g_to_variant_among_g_correct": 0.9333333333333333
+    },
+    "ablation": {
+      "pair_both_correct": 12,
+      "pair_one_side_correct": 0,
+      "pair_none_correct": 8,
+      "pair_has_false_judgement": 0,
+      "side_correct_solved_g": 12,
+      "side_correct_solved_g_variant": 12,
+      "side_correct_solved_total_40": 24,
+      "retention_g_to_variant_among_g_correct": 1.0
+    }
+  },
+  "cost_totals_s": {
+    "g/default": 3.709,
+    "g/previous": 13.039,
+    "g/off": 4.757,
+    "g/on": 12.392,
+    "g/ablation": 4.86,
+    "g_variant/default": 10.898,
+    "g_variant/previous": 20.952,
+    "g_variant/off": 12.59,
+    "g_variant/on": 22.647,
+    "g_variant/ablation": 12.36
+  },
+  "cost_ratio_on_vs_off": {
+    "g": 2.605,
+    "g_variant": 1.799
+  },
+  "baseline_replay": {
+    "kernel": "/Users/pluto/math descent.qcheck.verify(goal,cert,given,domain,qrep=False), fresh subprocess, search module not loaded",
+    "unique_certificates": 31,
+    "ok": 31,
+    "failures": [],
+    "order_cover_present_in_any_certificate": [],
+    "cert_sha_mismatch_records": []
+  },
+  "interventions": {
+    "method": "For each directions used_in_final fact in on/previous gain certificates, locate exact cut whose formula equals fact, replace that cut formula+proof with 0=0 identity (then unchanged), replay with baseline math kernel qrep=False.",
+    "entries": [
+      {
+        "batch": "g",
+        "mode": "on",
+        "case_id": "sg-11",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "on",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "left"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "on",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "right"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "on",
+        "case_id": "sg-14",
+        "source": "eq_multiple",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "on",
+        "case_id": "sg-14",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "previous",
+        "case_id": "sg-11",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "previous",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "left"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "previous",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "right"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "previous",
+        "case_id": "sg-14",
+        "source": "eq_multiple",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g",
+        "mode": "previous",
+        "case_id": "sg-14",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "on",
+        "case_id": "sg-11",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 同余事实前提集与重算不符"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "on",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "left"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "on",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "right"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "on",
+        "case_id": "sg-14",
+        "source": "eq_multiple",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "on",
+        "case_id": "sg-14",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "previous",
+        "case_id": "sg-11",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 同余事实前提集与重算不符"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "previous",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "left"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "previous",
+        "case_id": "sg-13",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "right"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "previous",
+        "case_id": "sg-14",
+        "source": "eq_multiple",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      },
+      {
+        "batch": "g_variant",
+        "mode": "previous",
+        "case_id": "sg-14",
+        "source": "product_sign",
+        "matching_cuts": [
+          [
+            "proof",
+            "tree",
+            "proof",
+            "proof",
+            "proof",
+            "then",
+            "then"
+          ]
+        ],
+        "sensitive": true,
+        "replaced_error": "ValueError: 该组合没有推出目标原子"
+      }
+    ],
+    "n_all_sensitive": 20,
+    "n_total": 20
+  },
+  "reproduction_serial_same_budget_5s": {
+    "method": "Normal benchmark entry benchmarks/direction_benchmark.py fresh subprocess per case, worktree math-dirplan, PYTHONHASHSEED=0, serial; renamed = generic bijection to fresh unused single letters.",
+    "results": [
+      {
+        "label": "on_rep1_g_sg-11",
+        "batch": "g",
+        "case_id": "sg-11",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.253,
+        "certificate_sha256": "730e7952e3a2737b75b72e11db8831ea75dff8249f5e958add7a7e4a5fcece2b",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_sg-11",
+        "batch": "g",
+        "case_id": "sg-11",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.247,
+        "certificate_sha256": "730e7952e3a2737b75b72e11db8831ea75dff8249f5e958add7a7e4a5fcece2b",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_sg-11",
+        "batch": "g",
+        "case_id": "sg-11-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.253,
+        "certificate_sha256": "4a6969e1da7735316a9842b9925b4472e0cc3551cedb721c30049566fe27241d",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_sg-11",
+        "batch": "g",
+        "case_id": "sg-11",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 0.178,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_variant_sg-11",
+        "batch": "g_variant",
+        "case_id": "sg-11",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 2.169,
+        "certificate_sha256": "918ea3f1b3d1d17efb69a870c3a4a44833ab7a62a4c3dfcdab2e17ee9ff927c7",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_variant_sg-11",
+        "batch": "g_variant",
+        "case_id": "sg-11",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 2.154,
+        "certificate_sha256": "918ea3f1b3d1d17efb69a870c3a4a44833ab7a62a4c3dfcdab2e17ee9ff927c7",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_variant_sg-11",
+        "batch": "g_variant",
+        "case_id": "sg-11-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 2.265,
+        "certificate_sha256": "43646d51837cf3d97f209da4d056c104ffa8f8e1b462c8fdcabe88405e01837b",
+        "used_sources": [
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_variant_sg-11",
+        "batch": "g_variant",
+        "case_id": "sg-11",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 1.807,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_sg-13",
+        "batch": "g",
+        "case_id": "sg-13",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.141,
+        "certificate_sha256": "99a1af64b2a30d24e2b5a264d95e23c2b48c52794e9e39f28a525de278f326d0",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_sg-13",
+        "batch": "g",
+        "case_id": "sg-13",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.142,
+        "certificate_sha256": "99a1af64b2a30d24e2b5a264d95e23c2b48c52794e9e39f28a525de278f326d0",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_sg-13",
+        "batch": "g",
+        "case_id": "sg-13-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.156,
+        "certificate_sha256": "01e349cebe3d8e2f77d6efd84a1e2bd3d1c182fea2ba3208d523be32a7999334",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_sg-13",
+        "batch": "g",
+        "case_id": "sg-13",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 0.122,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_variant_sg-13",
+        "batch": "g_variant",
+        "case_id": "sg-13",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.423,
+        "certificate_sha256": "c69c15a9d67fbb3bd8d5e081c19615ece87327eeb8d3a9965af39f31c9ef4545",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_variant_sg-13",
+        "batch": "g_variant",
+        "case_id": "sg-13",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.401,
+        "certificate_sha256": "c69c15a9d67fbb3bd8d5e081c19615ece87327eeb8d3a9965af39f31c9ef4545",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_variant_sg-13",
+        "batch": "g_variant",
+        "case_id": "sg-13-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.391,
+        "certificate_sha256": "e64dcb55e9694a0c2c07d98eaa34cc48f4bb9dfd466dbc8d32eaf806cd82c30c",
+        "used_sources": [
+          "product_sign",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_variant_sg-13",
+        "batch": "g_variant",
+        "case_id": "sg-13",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 0.274,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_sg-14",
+        "batch": "g",
+        "case_id": "sg-14",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.214,
+        "certificate_sha256": "17314c36d7155c5c9d52b96507f1740c05fde9ddfc69a842dc392fad982bcbaf",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_sg-14",
+        "batch": "g",
+        "case_id": "sg-14",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.221,
+        "certificate_sha256": "17314c36d7155c5c9d52b96507f1740c05fde9ddfc69a842dc392fad982bcbaf",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_sg-14",
+        "batch": "g",
+        "case_id": "sg-14-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.212,
+        "certificate_sha256": "f3db9f716aaca97d9ecf9ed30be8490b35aced5dcb289fd88fd46cd1e00291a4",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_sg-14",
+        "batch": "g",
+        "case_id": "sg-14",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 0.133,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_variant_sg-14",
+        "batch": "g_variant",
+        "case_id": "sg-14",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.481,
+        "certificate_sha256": "f207d9cf28324ddc8c119a5b6c203ed798d3197dc93c7783a914b4772672e44b",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_rep2_g_variant_sg-14",
+        "batch": "g_variant",
+        "case_id": "sg-14",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.513,
+        "certificate_sha256": "f207d9cf28324ddc8c119a5b6c203ed798d3197dc93c7783a914b4772672e44b",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "on_ren_g_variant_sg-14",
+        "batch": "g_variant",
+        "case_id": "sg-14-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "PROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse",
+        "wall_s": 0.487,
+        "certificate_sha256": "43818d7dcb8c29c7dc84bff0eba3ddac01fa79ff1fb694f1863e7c45fbca5b0d",
+        "used_sources": [
+          "eq_multiple",
+          "product_sign"
+        ]
+      },
+      {
+        "label": "abl1_g_variant_sg-14",
+        "batch": "g_variant",
+        "case_id": "sg-14",
+        "mode": "ablation",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+        "wall_s": 0.512,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_variant_sg-18",
+        "batch": "g_variant",
+        "case_id": "sg-18",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "超时",
+        "wall_s": 5.08,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_rep2_g_variant_sg-18",
+        "batch": "g_variant",
+        "case_id": "sg-18",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "超时",
+        "wall_s": 5.084,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "on_ren_g_variant_sg-18",
+        "batch": "g_variant",
+        "case_id": "sg-18-ren",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "UNKNOWN",
+        "substatus": "超时",
+        "wall_s": 5.08,
+        "certificate_sha256": null,
+        "used_sources": []
+      },
+      {
+        "label": "off_rep1_g_variant_sg-18",
+        "batch": "g_variant",
+        "case_id": "sg-18",
+        "mode": "off",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "DISPROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse_counterexample",
+        "wall_s": 1.097,
+        "certificate_sha256": "8afa50d753799838e3b43599c1d3517539dad718029816e08149de860a162e63",
+        "used_sources": []
+      },
+      {
+        "label": "off_ren_g_variant_sg-18",
+        "batch": "g_variant",
+        "case_id": "sg-18-ren",
+        "mode": "off",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "DISPROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse_counterexample",
+        "wall_s": 1.159,
+        "certificate_sha256": "b772628d23751bf912e56a8063c7a335bd60708ec31ad881c3c7383f59066a5a",
+        "used_sources": []
+      },
+      {
+        "label": "on_rep1_g_sg-18",
+        "batch": "g",
+        "case_id": "sg-18",
+        "mode": "on",
+        "tree": "/Users/pluto/math-dirplan",
+        "status": "DISPROVED",
+        "substatus": "prove+qcheck_verify_qrepFalse_counterexample",
+        "wall_s": 4.021,
+        "certificate_sha256": "5355b106259037555b90fba2486a61a69a742d8b9d40c3c2c39374d57d2a05a2",
+        "used_sources": []
+      }
+    ],
+    "renamed_certificates_baseline_replay": [
+      {
+        "label": "on_ren_g_sg-11",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_variant_sg-11",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_sg-13",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_variant_sg-13",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_sg-14",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_variant_sg-14",
+        "status": "PROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      },
+      {
+        "label": "on_ren_g_variant_sg-18",
+        "status": "UNKNOWN",
+        "baseline": null
+      },
+      {
+        "label": "off_ren_g_variant_sg-18",
+        "status": "DISPROVED",
+        "baseline": {
+          "ok": true,
+          "origin": "/Users/pluto/math/descent/qcheck.py"
+        }
+      }
+    ]
+  },
+  "per_pair": [
+    {
+      "case_id": "sg-01",
+      "truth": true,
+      "key_family": "linear_elimination",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-02",
+      "truth": true,
+      "key_family": "order_chain_interval",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-03",
+      "truth": false,
+      "key_family": "sign_product_monotonicity",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "previous": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "off": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "on": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "ablation": [
+          "DISPROVED",
+          "DISPROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-04",
+      "truth": true,
+      "key_family": "factorization_identity",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-05",
+      "truth": false,
+      "key_family": "linear_system_unique",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "none_solved",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-06",
+      "truth": true,
+      "key_family": "mixed_equation_inequality",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-07",
+      "truth": true,
+      "key_family": "product_monotonicity",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "none_solved",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-08",
+      "truth": false,
+      "key_family": "order_chain_interval",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "previous": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "off": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "on": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "ablation": [
+          "DISPROVED",
+          "DISPROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-09",
+      "truth": true,
+      "key_family": "order_chain_interval",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-10",
+      "truth": false,
+      "key_family": "square_nonnegativity",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "none_solved",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-11",
+      "truth": true,
+      "key_family": "square_nonnegativity",
+      "domain_g": "natural",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 1,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        true,
+        true
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "robust_combo_gain_revised_on_vs_off_default_ablation",
+      "robust_combo_gain": true,
+      "reproduction_on": {
+        "g": true,
+        "g_variant": true
+      },
+      "used_sources_on_both_sides": [
+        "product_sign",
+        "product_sign"
+      ],
+      "used_sources_previous_both_sides": [
+        "product_sign",
+        "product_sign"
+      ],
+      "interventions_on": {
+        "g": [
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then",
+                "then",
+                "then"
+              ]
+            ]
+          }
+        ],
+        "g_variant": [
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then",
+                "then",
+                "then",
+                "then",
+                "then",
+                "then"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "sg-12",
+      "truth": true,
+      "key_family": "linear_system_unique",
+      "domain_g": "positive",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-13",
+      "truth": true,
+      "key_family": "product_monotonicity",
+      "domain_g": "natural",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 1,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        true,
+        true
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "robust_combo_gain_revised_on_vs_off_default_ablation",
+      "robust_combo_gain": true,
+      "reproduction_on": {
+        "g": true,
+        "g_variant": true
+      },
+      "used_sources_on_both_sides": [
+        "product_sign",
+        "product_sign",
+        "product_sign",
+        "product_sign"
+      ],
+      "used_sources_previous_both_sides": [
+        "product_sign",
+        "product_sign",
+        "product_sign",
+        "product_sign"
+      ],
+      "interventions_on": {
+        "g": [
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "left"
+              ]
+            ]
+          },
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "right"
+              ]
+            ]
+          }
+        ],
+        "g_variant": [
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "left"
+              ]
+            ]
+          },
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "right"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "sg-14",
+      "truth": true,
+      "key_family": "factorization_identity",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": true,
+        "off": false,
+        "on": true,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 1,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        true,
+        true
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "robust_combo_gain_revised_on_vs_off_default_ablation",
+      "robust_combo_gain": true,
+      "reproduction_on": {
+        "g": true,
+        "g_variant": true
+      },
+      "used_sources_on_both_sides": [
+        "eq_multiple",
+        "product_sign",
+        "eq_multiple",
+        "product_sign"
+      ],
+      "used_sources_previous_both_sides": [
+        "eq_multiple",
+        "product_sign",
+        "eq_multiple",
+        "product_sign"
+      ],
+      "interventions_on": {
+        "g": [
+          {
+            "source": "eq_multiple",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then",
+                "then"
+              ]
+            ]
+          },
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then"
+              ]
+            ]
+          }
+        ],
+        "g_variant": [
+          {
+            "source": "eq_multiple",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then",
+                "then"
+              ]
+            ]
+          },
+          {
+            "source": "product_sign",
+            "sensitive": true,
+            "matched_path": [
+              [
+                "proof",
+                "tree",
+                "proof",
+                "proof",
+                "proof",
+                "then",
+                "then"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "sg-15",
+      "truth": false,
+      "key_family": "mixed_equation_inequality",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "none_solved",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-16",
+      "truth": true,
+      "key_family": "order_squeeze",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-17",
+      "truth": true,
+      "key_family": "mixed_equation_inequality",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-18",
+      "truth": false,
+      "key_family": "product_equation_bounds",
+      "domain_g": "positive",
+      "statuses": {
+        "default": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "previous": [
+          "DISPROVED",
+          "UNKNOWN"
+        ],
+        "off": [
+          "DISPROVED",
+          "DISPROVED"
+        ],
+        "on": [
+          "DISPROVED",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "DISPROVED",
+          "DISPROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": false,
+        "off": true,
+        "on": false,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": -1,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        true
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "side_loss_on_vs_off_one_side",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-19",
+      "truth": true,
+      "key_family": "factorization_identity",
+      "domain_g": "integer",
+      "statuses": {
+        "default": [
+          "PROVED",
+          "PROVED"
+        ],
+        "previous": [
+          "PROVED",
+          "PROVED"
+        ],
+        "off": [
+          "PROVED",
+          "PROVED"
+        ],
+        "on": [
+          "PROVED",
+          "PROVED"
+        ],
+        "ablation": [
+          "PROVED",
+          "PROVED"
+        ]
+      },
+      "both_correct": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "any_correct_side": {
+        "default": true,
+        "previous": true,
+        "off": true,
+        "on": true,
+        "ablation": true
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "both_solved_off_and_on",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    },
+    {
+      "case_id": "sg-20",
+      "truth": true,
+      "key_family": "factorization_identity",
+      "domain_g": "real",
+      "statuses": {
+        "default": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "previous": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "off": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "on": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "ablation": [
+          "UNKNOWN",
+          "UNKNOWN"
+        ]
+      },
+      "both_correct": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "any_correct_side": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "false_judgement_sides": {
+        "default": false,
+        "previous": false,
+        "off": false,
+        "on": false,
+        "ablation": false
+      },
+      "pair_delta_on_vs_off_both": 0,
+      "pair_delta_on_vs_previous_both": 0,
+      "side_deltas_on_vs_off": [
+        false,
+        false
+      ],
+      "side_deltas_on_vs_previous": [
+        false,
+        false
+      ],
+      "classification": "none_solved",
+      "robust_combo_gain": false,
+      "reproduction_on": {
+        "g": false,
+        "g_variant": false
+      },
+      "used_sources_on_both_sides": [],
+      "used_sources_previous_both_sides": [],
+      "interventions_on": {
+        "g": [],
+        "g_variant": []
+      }
+    }
+  ],
+  "failure_distribution": {
+    "solved_records_total_200": 130,
+    "unknown_records": 70,
+    "unknown_substatus_timeout_records": 2,
+    "unknown_by_group": {
+      "g/default": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g/previous": {
+        "unknown_true": [
+          "sg-07",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g/off": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g/on": {
+        "unknown_true": [
+          "sg-07",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g/ablation": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g_variant/default": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g_variant/previous": {
+        "unknown_true": [
+          "sg-07",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15",
+          "sg-18"
+        ],
+        "timeout": [
+          "sg-18"
+        ]
+      },
+      "g_variant/off": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      },
+      "g_variant/on": {
+        "unknown_true": [
+          "sg-07",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15",
+          "sg-18"
+        ],
+        "timeout": [
+          "sg-18"
+        ]
+      },
+      "g_variant/ablation": {
+        "unknown_true": [
+          "sg-07",
+          "sg-11",
+          "sg-13",
+          "sg-14",
+          "sg-20"
+        ],
+        "unknown_false": [
+          "sg-05",
+          "sg-10",
+          "sg-15"
+        ],
+        "timeout": []
+      }
+    },
+    "never_solved_pairs_any_group_either_side": [
+      "sg-05",
+      "sg-07",
+      "sg-10",
+      "sg-15",
+      "sg-20"
+    ],
+    "integer_budget_reject_reasons_all_zero_in_summaries": true
+  },
+  "verdict": {
+    "robust_combo_gain_pairs_revised_on_vs_off_default_ablation": [
+      "sg-11",
+      "sg-13",
+      "sg-14"
+    ],
+    "robust_combo_gain_count": 3,
+    "revised_vs_previous_pair_status_changes": [],
+    "revised_vs_previous_new_gain_pairs": [],
+    "revised_vs_previous_lost_pairs": [],
+    "certificate_mechanism_change_vs_previous": "Only g_variant sg-13 second used product_sign fact differs (previous poly k=12,kl=-3 via ref0*dom(k); revised poly -48+24k-6kl+12l via ref0*ref3); statuses and other gain certificates identical.",
+    "stable_side_regression_vs_off_default": [
+      {
+        "case_id": "sg-18",
+        "side": "g_variant",
+        "on_status": "UNKNOWN (timeout, wall ~5.08s in original and 2 serial reruns + 1 rename)",
+        "off_status": "DISPROVED (original ~1.228s; rerun 1.097s and rename 1.159s, baseline replay ok)",
+        "also_present_in_previous": true
+      }
+    ],
+    "false_judgements_all_groups": 0,
+    "sources_with_real_gain": "product_sign alone sufficient in sg-11 and sg-13 pairs; eq_multiple appears only combined with product_sign in sg-14 (no eq_multiple-only pair). Two sources occur in used cuts, three independent pairs gain.",
+    "enable_revised_on_unconditionally": false,
+    "recommendation": "Do not enable revised full-on unconditionally under the pre-fixed gate: no false judgements and 3 robust pair gains vs off, but a stable variant-side regression vs off/default (sg-18 timeout, also in first generation) and total cost 2.60x (g) / 1.80x (g_variant) vs off. Relative to first generation it is status-equivalent retention, not a new gain."
+  },
+  "attribution": "No mathematical-innovation claim. Final certificates use baseline kernel rules (e.g. product_order/combination/eq_combination/atom); directions stats attribute generating sources product_sign/eq_multiple; ablation (compose off) fails on gain sides, so composition into the final certificate is necessary in these records. Sensitivity intervention shows the formulated cut node is load-bearing in the certificate, not mathematical necessity in general.",
+  "uncertainty": [
+    "Original groups are single-run per case; only gain/loss/perturbation cases were serially rerun twice plus rename. Timing-sensitive cases (g_variant sg-18 on/previous timeout at 5s cap; g sg-18 on 3.978s) may flip under different load/budget.",
+    "Cut-replacement sensitivity is certificate-local; it does not prove the generated fact is mathematically necessary or novel.",
+    "eq_multiple has no stand-alone successful pair; independence by source is weaker than independence by problem pair.",
+    "Premise-only reuse within G (see dev_overlap) and audit NB-01/NB-02 reduce structural diversity; no full-problem duplicate was found.",
+    "Cost totals are batch wall sums as recorded (different load times), not a controlled machine-normalised benchmark; rerun outer walls were consistent for gain/loss cases."
+  ],
+  "evidence_paths": {
+    "summaries": [
+      "results/directions/trials/g/default/summary.json",
+      "results/directions/trials/g/previous/summary.json",
+      "results/directions/trials/g/off/summary.json",
+      "results/directions/trials/g/on/summary.json",
+      "results/directions/trials/g/ablation/summary.json",
+      "results/directions/trials/g_variant/default/summary.json",
+      "results/directions/trials/g_variant/previous/summary.json",
+      "results/directions/trials/g_variant/off/summary.json",
+      "results/directions/trials/g_variant/on/summary.json",
+      "results/directions/trials/g_variant/ablation/summary.json"
+    ],
+    "probe1_json_temp": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/g_probe/probe1.json",
+    "rerun_results_temp": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/g_probe/rerun_results.json",
+    "equivalence_temp": "/private/var/folders/t7/gr0t1k552bvfy49bb25vnxzc0000gn/T/opencode/g_probe/equiv.json"
+  }
+}

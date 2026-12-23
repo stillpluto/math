@@ -1,0 +1,14 @@
+{
+  "goal": "x^2 - y^2 - x + y >= 0",
+  "given": [
+    "x>=y"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "x": "-2",
+      "y": "-3"
+    }
+  }
+}

@@ -1,0 +1,1362 @@
+{
+ "square_pools_direct": [
+  {
+   "params": "abcd",
+   "basic_only": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1"
+   ],
+   "basic_in_products_arm": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1"
+   ],
+   "selected_adds": [
+    "add_square:aa:repeat",
+    "add_square:ab:cross",
+    "add_square:ac:cross",
+    "add_square:ad:cross",
+    "add_square:bb:repeat",
+    "add_square:bc:cross"
+   ],
+   "basic_consistent": true
+  },
+  {
+   "params": "abcde",
+   "basic_only": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1",
+    "e+1",
+    "e-1"
+   ],
+   "basic_in_products_arm": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1",
+    "e+1",
+    "e-1"
+   ],
+   "selected_adds": [
+    "add_square:aa:repeat",
+    "add_square:ab:cross",
+    "add_square:ac:cross"
+   ],
+   "basic_consistent": true
+  }
+ ],
+ "same_pool_by_case": [
+  {
+   "case": "outside_pool_single",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": null,
+   "add_ablation_eq_on": null,
+   "skipped_local": 0,
+   "skipped_on": 0,
+   "skipped_ablation": 0
+  },
+  {
+   "case": "given_pool_witness",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 0,
+   "skipped_ablation": 0
+  },
+  {
+   "case": "multi_stepwise_pool",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 0,
+   "skipped_ablation": 0
+  },
+  {
+   "case": "add_square_evidence",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 0,
+   "skipped_ablation": 0
+  },
+  {
+   "case": "many4_identity",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 4,
+   "skipped_ablation": 4
+  },
+  {
+   "case": "many5_identity",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 12,
+   "skipped_ablation": 12
+  },
+  {
+   "case": "near_limit_5cond_4param",
+   "basic_local_eq_on": true,
+   "basic_ablation_eq_on": true,
+   "add_ablation_eq_on": true,
+   "skipped_local": 0,
+   "skipped_on": 9,
+   "skipped_ablation": 9
+  }
+ ],
+ "arms": [
+  {
+   "case": "outside_pool_single",
+   "arm": "off",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 20,
+   "time_s": 0.0313,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "outside_pool_single",
+   "arm": "ablation",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 20,
+   "time_s": 0.0081,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 20,
+   "prefilter_rejects": {
+    "quick_reject": 20
+   }
+  },
+  {
+   "case": "outside_pool_single",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0023,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 2,
+   "columns": 26,
+   "rows": 12,
+   "basis": 6,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "2",
+     "c": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "c",
+    "a",
+    "c+1",
+    "c-1",
+    "a+1",
+    "a-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "outside_pool_single",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0013,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 2,
+   "columns": 32,
+   "rows": 18,
+   "basis": 6,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "2",
+     "c": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "c",
+    "a",
+    "c+1",
+    "c-1",
+    "a+1",
+    "a-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [
+    "add_square:cc:repeat",
+    "add_square:ac:cross",
+    "add_square:aa:repeat"
+   ],
+   "square_add_considered": 3,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "given_pool_witness",
+   "arm": "off",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 8,
+   "time_s": 0.0014,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "given_pool_witness",
+   "arm": "ablation",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 8,
+   "time_s": 0.0038,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 26,
+   "columns": 33,
+   "rows": 24,
+   "basis": 6,
+   "reasons": {},
+   "in_pool": true,
+   "mode": "ablation_pool",
+   "sources": [
+    "stepwise_pool"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "b": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "a",
+    "b",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [
+    "add_square:aa:repeat",
+    "add_square:ab:cross",
+    "add_square:bb:repeat"
+   ],
+   "square_add_considered": 3,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 1,
+   "path_tries": 8,
+   "prefilter_rejects": {
+    "quick_reject": 7
+   }
+  },
+  {
+   "case": "given_pool_witness",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0021,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 11,
+   "columns": 36,
+   "rows": 18,
+   "basis": 6,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1/2",
+     "b": "1/2"
+    }
+   ],
+   "square_basic_labels": [
+    "a",
+    "b",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "given_pool_witness",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0025,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 11,
+   "columns": 45,
+   "rows": 27,
+   "basis": 6,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1/2",
+     "b": "1/2"
+    }
+   ],
+   "square_basic_labels": [
+    "a",
+    "b",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [
+    "add_square:aa:repeat",
+    "add_square:ab:cross",
+    "add_square:bb:repeat"
+   ],
+   "square_add_considered": 3,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "multi_stepwise_pool",
+   "arm": "off",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 87,
+   "time_s": 0.0049,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "multi_stepwise_pool",
+   "arm": "ablation",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 87,
+   "time_s": 0.0053,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 0,
+   "columns": 20,
+   "rows": 16,
+   "basis": 3,
+   "reasons": {},
+   "in_pool": true,
+   "mode": "ablation_pool",
+   "sources": [
+    "stepwise_pool"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "b": "1"
+    },
+    {
+     "b": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "b",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 3,
+   "square_add_labels": [
+    "add_square:bb:repeat"
+   ],
+   "square_add_considered": 1,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 1,
+   "path_tries": 87,
+   "prefilter_rejects": {
+    "quick_reject": 79
+   }
+  },
+  {
+   "case": "multi_stepwise_pool",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 2,
+   "time_s": 0.0012,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 2,
+   "columns": 28,
+   "rows": 12,
+   "basis": 3,
+   "reasons": {},
+   "in_pool": null,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "b": "1"
+    },
+    {
+     "b": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "b",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 3,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "multi_stepwise_pool",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 2,
+   "time_s": 0.0012,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 2,
+   "columns": 32,
+   "rows": 16,
+   "basis": 3,
+   "reasons": {},
+   "in_pool": null,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "b": "1"
+    },
+    {
+     "b": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "b",
+    "b+1",
+    "b-1"
+   ],
+   "square_basic_count": 3,
+   "square_add_labels": [
+    "add_square:bb:repeat"
+   ],
+   "square_add_considered": 1,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "add_square_evidence",
+   "arm": "off",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 20,
+   "time_s": 0.0147,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "add_square_evidence",
+   "arm": "ablation",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 7,
+   "time_s": 0.0042,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 30,
+   "columns": 36,
+   "rows": 30,
+   "basis": 8,
+   "reasons": {},
+   "in_pool": true,
+   "mode": "ablation_pool",
+   "sources": [
+    "stepwise_pool"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "c": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "c",
+    "a",
+    "c+1",
+    "c-1",
+    "a+1",
+    "a-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [
+    "add_square:aacc:cross",
+    "add_square:ac:cross",
+    "add_square:acc:cross",
+    "add_square:cc:repeat",
+    "add_square:aa:repeat"
+   ],
+   "square_add_considered": 5,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 1,
+   "path_tries": 7,
+   "prefilter_rejects": {
+    "quick_reject": 6
+   }
+  },
+  {
+   "case": "add_square_evidence",
+   "arm": "local",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 21,
+   "time_s": 0.0159,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 6,
+   "columns": 37,
+   "rows": 29,
+   "basis": 8,
+   "reasons": {
+    "cone_phase1_optimum_positive_artificial": 1
+   },
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [
+    "c",
+    "a",
+    "c+1",
+    "c-1",
+    "a+1",
+    "a-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "add_square_evidence",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0029,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 8,
+   "columns": 52,
+   "rows": 41,
+   "basis": 8,
+   "reasons": {},
+   "in_pool": true,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "c": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "c",
+    "a",
+    "c+1",
+    "c-1",
+    "a+1",
+    "a-1"
+   ],
+   "square_basic_count": 6,
+   "square_add_labels": [
+    "add_square:aacc:cross",
+    "add_square:ac:cross",
+    "add_square:acc:cross",
+    "add_square:cc:repeat",
+    "add_square:aa:repeat"
+   ],
+   "square_add_considered": 5,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many4_identity",
+   "arm": "off",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 42,
+   "time_s": 0.6588,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many4_identity",
+   "arm": "ablation",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 42,
+   "time_s": 0.6594,
+   "attempts": 12,
+   "cone_calls": 12,
+   "pivots": 351,
+   "columns": 38,
+   "rows": 30,
+   "basis": 12,
+   "reasons": {
+    "cone_phase1_optimum_positive_artificial": 12,
+    "ablation_cap": 1
+   },
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [
+    "add_square:ee:repeat",
+    "add_square:ae:cross",
+    "add_square:be:cross",
+    "add_square:ce:cross",
+    "add_square:aa:repeat",
+    "add_square:ab:cross"
+   ],
+   "square_add_considered": 10,
+   "square_add_skipped_capacity": 4,
+   "fixed_tuples_reached": 42,
+   "path_tries": 42,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many4_identity",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0027,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 4,
+   "columns": 50,
+   "rows": 28,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "e": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many4_identity",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0033,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 4,
+   "columns": 62,
+   "rows": 40,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "e": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [
+    "add_square:ee:repeat",
+    "add_square:ae:cross",
+    "add_square:be:cross",
+    "add_square:ce:cross",
+    "add_square:aa:repeat",
+    "add_square:ab:cross"
+   ],
+   "square_add_considered": 10,
+   "square_add_skipped_capacity": 4,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many5_identity",
+   "arm": "off",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 48,
+   "time_s": 0.2313,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many5_identity",
+   "arm": "ablation",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 48,
+   "time_s": 0.2646,
+   "attempts": 12,
+   "cone_calls": 12,
+   "pivots": 329,
+   "columns": 38,
+   "rows": 28,
+   "basis": 12,
+   "reasons": {
+    "cone_phase1_optimum_positive_artificial": 12,
+    "ablation_cap": 1
+   },
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [
+    "f",
+    "a",
+    "b",
+    "c",
+    "d",
+    "f+1",
+    "f-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1"
+   ],
+   "square_basic_count": 15,
+   "square_add_labels": [
+    "add_square:ff:repeat",
+    "add_square:af:cross",
+    "add_square:bf:cross"
+   ],
+   "square_add_considered": 15,
+   "square_add_skipped_capacity": 12,
+   "fixed_tuples_reached": 48,
+   "path_tries": 48,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many5_identity",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0033,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 5,
+   "columns": 56,
+   "rows": 30,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "d": "1",
+     "f": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "f",
+    "a",
+    "b",
+    "c",
+    "d",
+    "f+1",
+    "f-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1"
+   ],
+   "square_basic_count": 15,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "many5_identity",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0035,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 5,
+   "columns": 62,
+   "rows": 36,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "d": "1",
+     "f": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "f",
+    "a",
+    "b",
+    "c",
+    "d",
+    "f+1",
+    "f-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1",
+    "d+1",
+    "d-1"
+   ],
+   "square_basic_count": 15,
+   "square_add_labels": [
+    "add_square:ff:repeat",
+    "add_square:af:cross",
+    "add_square:bf:cross"
+   ],
+   "square_add_considered": 15,
+   "square_add_skipped_capacity": 12,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "near_limit_5cond_4param",
+   "arm": "off",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 43,
+   "time_s": 1.465,
+   "attempts": 0,
+   "cone_calls": 0,
+   "pivots": 0,
+   "columns": 0,
+   "rows": 0,
+   "basis": 0,
+   "reasons": {},
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [],
+   "square_basic_count": 0,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "near_limit_5cond_4param",
+   "arm": "ablation",
+   "status": "unknown",
+   "verified_qrep_false": false,
+   "candidates": 43,
+   "time_s": 1.6084,
+   "attempts": 12,
+   "cone_calls": 12,
+   "pivots": 552,
+   "columns": 70,
+   "rows": 50,
+   "basis": 12,
+   "reasons": {
+    "cone_phase1_optimum_positive_artificial": 12,
+    "ablation_cap": 1
+   },
+   "in_pool": null,
+   "mode": null,
+   "sources": [],
+   "proved_by_constructive": 0,
+   "final_verified": false,
+   "used_witnesses": [],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [
+    "add_square:ee:repeat"
+   ],
+   "square_add_considered": 10,
+   "square_add_skipped_capacity": 9,
+   "fixed_tuples_reached": 43,
+   "path_tries": 43,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "near_limit_5cond_4param",
+   "arm": "local",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.015,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 29,
+   "columns": 89,
+   "rows": 70,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "e": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [],
+   "square_add_considered": 0,
+   "square_add_skipped_capacity": 0,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  },
+  {
+   "case": "near_limit_5cond_4param",
+   "arm": "on",
+   "status": "proved",
+   "verified_qrep_false": true,
+   "candidates": 1,
+   "time_s": 0.0228,
+   "attempts": 1,
+   "cone_calls": 1,
+   "pivots": 29,
+   "columns": 94,
+   "rows": 75,
+   "basis": 12,
+   "reasons": {},
+   "in_pool": false,
+   "mode": "joint",
+   "sources": [
+    "joint_synthesis"
+   ],
+   "proved_by_constructive": 1,
+   "final_verified": true,
+   "used_witnesses": [
+    {
+     "a": "1",
+     "b": "1",
+     "c": "1",
+     "e": "1"
+    }
+   ],
+   "square_basic_labels": [
+    "e",
+    "a",
+    "b",
+    "c",
+    "e+1",
+    "e-1",
+    "a+1",
+    "a-1",
+    "b+1",
+    "b-1",
+    "c+1",
+    "c-1"
+   ],
+   "square_basic_count": 12,
+   "square_add_labels": [
+    "add_square:ee:repeat"
+   ],
+   "square_add_considered": 10,
+   "square_add_skipped_capacity": 9,
+   "fixed_tuples_reached": 0,
+   "path_tries": 0,
+   "prefilter_rejects": {}
+  }
+ ]
+}

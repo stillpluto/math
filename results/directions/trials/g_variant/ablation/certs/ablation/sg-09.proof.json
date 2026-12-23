@@ -1,0 +1,101 @@
+{
+  "goal": "((2)*(l) <= (2)*(10) & (3)*(l) >= (3)*(2))",
+  "given": "(3)*(l) <= (3)*(k+1)\n(2)*(l) >= (2)*(k)\n(3)*(k) <= (3)*(9)\n(2)*(k) >= (2)*(2)\na*a >= 0",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "and_intro",
+      "left": {
+        "rule": "product_order",
+        "y": {
+          "": "20"
+        },
+        "z": {
+          "": "400",
+          "l": "-40"
+        },
+        "product_terms": [],
+        "y_sign": {
+          "poly": {
+            "": "20"
+          },
+          "op": ">",
+          "evidence": {
+            "kind": "combination",
+            "terms": [],
+            "squares": [],
+            "offset": "20"
+          }
+        },
+        "z_sign": {
+          "poly": {
+            "": "400",
+            "l": "-40"
+          },
+          "op": ">=",
+          "evidence": {
+            "kind": "combination",
+            "terms": [
+              {
+                "ref": 0,
+                "coeff": "40/3"
+              },
+              {
+                "ref": 2,
+                "coeff": "40/3"
+              }
+            ],
+            "squares": [],
+            "offset": "0"
+          }
+        }
+      },
+      "right": {
+        "rule": "product_order",
+        "y": {
+          "": "-6"
+        },
+        "z": {
+          "": "36",
+          "l": "-18"
+        },
+        "product_terms": [],
+        "y_sign": {
+          "poly": {
+            "": "-6"
+          },
+          "op": "<",
+          "evidence": {
+            "kind": "combination",
+            "terms": [],
+            "squares": [],
+            "offset": "6"
+          }
+        },
+        "z_sign": {
+          "poly": {
+            "": "36",
+            "l": "-18"
+          },
+          "op": "<=",
+          "evidence": {
+            "kind": "combination",
+            "terms": [
+              {
+                "ref": 1,
+                "coeff": "9"
+              },
+              {
+                "ref": 3,
+                "coeff": "9"
+              }
+            ],
+            "squares": [],
+            "offset": "0"
+          }
+        }
+      }
+    }
+  }
+}

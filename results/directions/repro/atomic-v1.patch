@@ -1,0 +1,1461 @@
+--- a/descent/frozen.py
++++ b/descent/frozen.py
+@@ -19,0 +20,15 @@ tests/test_qsplit*.py。搜索侧 qsplit/qsearch 分裂提议不入可信闭包
++解冻（整除覆盖 divisibility_cover）：qcheck 新增 E1 叶子规则
++divisibility_cover，证书仅含 rule；核验端只重算目标结构：目标须恰为
++Or(A,Not(A))（方向与结构逐项一致，不可交换或变更系数/模数/符号），
++A 须为 Atom('|')、正整数常量模、整系数规范多项式，变量在作用域内，
++域限 integer/natural/positive。数学根据为整数除以正整数的余数或 0
++或非 0，故该析取恒成立；本叶只给覆盖、不判定具体哪侧真，两支仍由
++or_elim 等既有规则逐一证明。不扩展到任意排中、量词/谓词/变量除数、
++实域或有理分数多项式，不做额外数论运算或枚举，不调用搜索器；本轮
++不接入搜索（接入时须排除常量/零多项式/模 1 等必有一侧恒假的无用
++拆分）。本次仅 qcheck.py 与 whitelist.py 变更并同步其哈希，
++KERNEL_VERSION 升至 nt-kernel/quantified-1.9；这是可信规则扩展，
++不是纯算法进步。依据见 reports/direction-divisibility-cover.md 与
++tests/test_divisibility_cover.py。1.9 保留 1.8 全部旧证重放口径，
++旧核无该规则分派故拒绝含该叶的新证。
++
+@@ -130 +145 @@ INTERFACE_VERSION = 'planner-session/1.1'
+-KERNEL_VERSION = 'nt-kernel/quantified-1.8'
++KERNEL_VERSION = 'nt-kernel/quantified-1.9'
+@@ -199 +214 @@ KERNEL_HASHES = {
+-    'descent/whitelist.py': 'a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447',
++    'descent/whitelist.py': '6a49e2805d5d71541827f69b0967a3c6d976219eac93d9900225e661cea5d6c2',
+@@ -205 +220 @@ KERNEL_HASHES = {
+-    'descent/qcheck.py': 'e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8',
++    'descent/qcheck.py': '5f4811779aea9b9588a90e55b59425bbc32ad8ddb2018c4265f1174e8133211d',
+--- a/descent/qcheck.py
++++ b/descent/qcheck.py
+@@ -616,0 +617,36 @@ class _Verifier:
++    def _r_divisibility_cover(self, node, gamma, params, goal, depth):
++        """divisibility_cover（E1）：有限余数二值覆盖，证书只含 rule。
++
++        数学依据：整数值除以正整数常模所得余数要么为 0 要么不为 0，故
++        对合法常量整除原子 A，析取 A∨¬A 恒成立。本叶只给覆盖，不判定
++        具体哪一侧真；两支仍须由 or_elim 等既有规则分别证明。目标须恰
++        为 Or(A, Not(A))（方向与结构逐项一致，不可交换、不可变更系数、
++        模数或符号）：A 为 Atom('|')，模数为正整数常量，多项式为整系数
++        规范多项式（逐项与规范形全等，拒绝有理分数系数），变量在当前
++        作用域内；域只限 integer/natural/positive。不扩展到任意排中、
++        量词/谓词/变量除数或实域，不做额外数论运算或枚举，不调用搜索
++        器。常量/零多项式与模 1 同样满足 A∨¬A 恒真而放行，但必有一侧
++        恒假，接入搜索时须排除这类无用拆分（本轮不接搜索）。
++        """
++        _req(set(node) == {'rule'}, 'divisibility_cover 字段不合法')
++        _req(self.domain in ('integer', 'natural', 'positive'),
++             'divisibility_cover 只适用于整数类域')
++        _req(isinstance(goal, Or), 'divisibility_cover 目标必须是析取')
++        a = goal.left
++        _req(isinstance(a, Atom) and a.op == '|',
++             'divisibility_cover 左叶必须是常量整除原子')
++        _req(isinstance(goal.right, Not) and goal.right.sub == a,
++             'divisibility_cover 右叶必须是 Not(A) 且结构完全一致')
++        _req(type(a.modulus) is int and a.modulus >= 1,
++             'divisibility_cover 模数必须是正整数常量')
++        _req(all(type(k) is str and type(v) is Fraction for k, v in a.poly),
++             'divisibility_cover 多项式必须是规范的整系数多项式')
++        canon = tuple(sorted((k, v) for k, v in a.p.items() if v))
++        _req(a.poly == canon
++             and all(v.denominator == 1 for _, v in a.poly),
++             'divisibility_cover 多项式必须是整系数规范多项式')
++        _req(set(poly_vars(a.p)) <= set(params),
++             'divisibility_cover 含作用域外变量')
++        check_domain(self.domain, goal)
++        return True
++
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -73,0 +74,6 @@ _LOGIC_MAX_DEPTH = 2
++# atomic（默认关）单题全局行动配额：直接/候选分类至多两层、总回调有界，
++# 时间按剩余总截止比例切片，不重开总截止（与 logic 共用节点预算）。
++_ATOMIC_MAX_CASE_ACTIONS = 6
++_ATOMIC_MAX_CALLBACKS = 32
++_ATOMIC_MAX_DEPTH = 2
++_ATOMIC_MODES = ('off', 'direct', 'literal', 'fixed', 'permuted', 'guided')
+@@ -102 +108,2 @@ class _Prover:
+-                 logic=False, logic_cases=True, logic_feedback=True):
++                 logic=False, logic_cases=True, logic_feedback=True,
++                 atomic_mode='off'):
+@@ -180,0 +188,15 @@ class _Prover:
++        # atomic（默认关）：整除原子二分装配，深度与已用候选由分支栈封顶，
++        # 失败键缓存防重复；行动节点强引用保留供终局按身份计终局
++        # （禁原子模式与 qrep 混用由 prove 校验）。
++        self.atomic_mode = (atomic_mode if type(atomic_mode) is str
++                            and atomic_mode in _ATOMIC_MODES else 'off')
++        self._atomic_depth = 0
++        self._atomic_stack = []
++        self._atomic_case_actions = 0
++        self._atomic_callbacks = 0
++        self._atomic_gated = 0
++        self._atomic_errors = 0
++        self._atomic_time = 0.0
++        self._atomic_time_cap = _span * 0.35 if isfinite(_span) else inf
++        self._atomic_records = []
++        self._atomic_failed = set()
+@@ -1065,0 +1088,253 @@ class _Prover:
++    def atomic_summary(self, cert=None):
++        """终局 atomic 摘要：行动节点按证书对象身份交集计数。"""
++        cert_ids = set()
++        if cert is not None:
++            stack = [cert]
++            while stack:
++                obj = stack.pop()
++                if isinstance(obj, dict):
++                    cert_ids.add(id(obj))
++                    stack.extend(obj.values())
++                elif isinstance(obj, (list, tuple)):
++                    stack.extend(obj)
++        final_used, explored_unused, records = [], [], []
++        for summary, node in self._atomic_records:
++            entry = copy.deepcopy(summary)
++            records.append(entry)
++            if node is not None and id(node) in cert_ids:
++                final_used.append(copy.deepcopy(summary))
++            else:
++                explored_unused.append(copy.deepcopy(summary))
++        triggered = bool(self._atomic_records)
++        if self.atomic_mode == 'off':
++            status = 'disabled'
++        elif final_used:
++            status = 'used_in_final'
++        elif not triggered:
++            status = 'not_triggered'
++        elif cert is not None:
++            status = 'explored_unused'
++        else:
++            status = 'failed'
++        return {'enabled': self.atomic_mode != 'off',
++                'mode': self.atomic_mode, 'triggered': triggered,
++                'status': status, 'case_actions': self._atomic_case_actions,
++                'branch_callbacks': self._atomic_callbacks,
++                'gated': self._atomic_gated, 'errors': self._atomic_errors,
++                'time': round(self._atomic_time, 6),
++                'final_used': final_used,
++                'explored_unused': explored_unused, 'records': records}
++
++    def _atomic_branch_search(self, egamma, params, subgoal, depth, path,
++                              condition_key, slice_deadline, saved_deadline,
++                              paid_counter=None):
++        """atomic 分支回调：本地量子帧隔离，候选入栈防复用，深度封顶。
++
++        回调上限返回 NotImplemented；本地量子帧截断返回 ATOMIC_TRUNCATED，
++        局部切片超时返回 ATOMIC_SLICE_TIMEOUT（三者分开记账，均不当作
++        分支真实失败）。
++        """
++        from .qatomic import ATOMIC_SLICE_TIMEOUT, ATOMIC_TRUNCATED
++        if self._atomic_callbacks >= _ATOMIC_MAX_CALLBACKS:
++            return NotImplemented
++        if time.monotonic() > slice_deadline:
++            return ATOMIC_SLICE_TIMEOUT
++        self._atomic_callbacks += 1
++        if paid_counter is not None:
++            paid_counter[0] += 1
++        token = self._push_qt()
++        self._atomic_depth += 1
++        self._atomic_stack.append(condition_key)
++        branch_path = path | {('atomiccase', condition_key,
++                               tuple(self._atomic_stack[:-1]))}
++        try:
++            result = next(self.search(tuple(egamma), params, subgoal,
++                                      depth + 1, branch_path), None)
++        except _SubtreeBudget as err:
++            if err.token != token:
++                raise
++            return ATOMIC_TRUNCATED
++        except _Timeout:
++            if time.monotonic() >= saved_deadline:
++                raise
++            return ATOMIC_SLICE_TIMEOUT
++        finally:
++            self._atomic_stack.pop()
++            self._atomic_depth -= 1
++            self._pop_qt(token)
++        if result is not None and time.monotonic() > slice_deadline:
++            return ATOMIC_SLICE_TIMEOUT
++        return result
++
++    def _atomic_cases_action(self, gamma, params, goal, depth, path):
++        """一次原子二分行动：分支回调真实搜索，节点先经原上下文重放。"""
++        key = (gamma, params, goal, tuple(self._atomic_stack))
++        if key in self._atomic_failed:
++            return None
++        now = time.monotonic()
++        from .qatomic import direct_atom as _atomic_direct
++        direct_a = _atomic_direct(goal, params)
++        if direct_a is None and self.atomic_mode == 'direct':
++            if self._atomic_depth == 0:
++                self._atomic_time += time.monotonic() - now
++            self._atomic_failed.add(key)
++            return None
++        # 先查门控再构池：配额满或时间不足时零建池开销（单次建池在切片内）。
++        remaining = self.deadline - now
++        shared = self._atomic_time_cap - self._atomic_time
++        if self._atomic_case_actions >= _ATOMIC_MAX_CASE_ACTIONS \
++                or shared <= 0 or remaining <= 0.01:
++            self._atomic_gated += 1
++            return None
++        slice_deadline = min(self.deadline,
++                             now + min(2.0, remaining * 0.34, shared))
++        if slice_deadline - now <= 0.01:
++            self._atomic_gated += 1
++            return None
++        _at_outer = self._atomic_depth == 0
++        _cb0 = self._atomic_callbacks
++        saved_deadline = self._swap_deadline(slice_deadline)
++        _req_this = [0]
++        _paid_this = [0]
++        progress = []
++        diagnostics = {}
++
++        def try_goal(egamma, subgoal, condition_key):
++            _req_this[0] += 1
++            return self._atomic_branch_search(
++                egamma, params, subgoal, depth, path, condition_key,
++                slice_deadline, saved_deadline, paid_counter=_paid_this)
++
++        action_kind = 'direct' if direct_a is not None else 'cases'
++        try:
++            try:
++                from .qatomic import (candidate_pool as _atomic_pool,
++                                      prove_atomic_cases, prove_direct)
++                if direct_a is not None:
++                    self._atomic_case_actions += 1
++                    node, info = prove_direct(
++                        gamma, params, goal, self.domain,
++                        deadline=slice_deadline, tick=self._tick,
++                        try_goal=try_goal, progress=progress)
++                else:
++                    extended = self.atomic_mode in (
++                        'fixed', 'permuted', 'guided')
++                    pool = _atomic_pool(
++                        gamma, params, goal, extended=extended,
++                        forbidden=frozenset(self._atomic_stack),
++                        diagnostics=diagnostics)
++                    if not pool:
++                        self._atomic_failed.add(key)
++                        return None
++                    self._atomic_case_actions += 1
++                    node, info = prove_atomic_cases(
++                        gamma, params, goal, self.domain,
++                        deadline=slice_deadline, tick=self._tick,
++                        try_goal=try_goal, mode=self.atomic_mode,
++                        forbidden=frozenset(self._atomic_stack), pool=pool,
++                        progress=progress, diagnostics=diagnostics)
++            except (_Budget, _SubtreeBudget):
++                self._atomic_records.append((
++                    {'kind': 'atomic_cases', 'action': action_kind,
++                     'goal': formula_to_json(goal), 'reason': 'budget_abort',
++                     'checked': _req_this[0],
++                     'paid_callbacks': _paid_this[0],
++                     'tree_paid_callbacks': self._atomic_callbacks - _cb0,
++                     'attempted': list(progress), 'used': None,
++                     'atomic_mode': self.atomic_mode}, None))
++                raise
++            except _Timeout:
++                if time.monotonic() >= saved_deadline:
++                    self._atomic_records.append((
++                        {'kind': 'atomic_cases', 'action': action_kind,
++                         'goal': formula_to_json(goal), 'reason': 'deadline',
++                         'checked': _req_this[0],
++                         'paid_callbacks': _paid_this[0],
++                         'tree_paid_callbacks': self._atomic_callbacks - _cb0,
++                         'attempted': list(progress), 'used': None,
++                         'atomic_mode': self.atomic_mode}, None))
++                    raise
++                self._atomic_records.append((
++                    {'kind': 'atomic_cases', 'action': action_kind,
++                     'goal': formula_to_json(goal),
++                     'reason': 'callback_limit', 'checked': _req_this[0],
++                     'paid_callbacks': _paid_this[0],
++                     'tree_paid_callbacks': self._atomic_callbacks - _cb0,
++                     'attempted': list(progress), 'used': None,
++                     'atomic_mode': self.atomic_mode}, None))
++                return None
++            except (ValueError, ArithmeticError) as err:
++                self._atomic_errors += 1
++                self._atomic_records.append((
++                    {'kind': 'atomic_cases', 'action': action_kind,
++                     'goal': formula_to_json(goal),
++                     'reason': 'error:%s' % type(err).__name__,
++                     'checked': _req_this[0],
++                     'paid_callbacks': _paid_this[0],
++                     'tree_paid_callbacks': self._atomic_callbacks - _cb0,
++                     'attempted': list(progress), 'used': None,
++                     'atomic_mode': self.atomic_mode}, None))
++                return None
++            if not isinstance(info, dict):
++                info = {}
++            summary = {'kind': 'atomic_cases', 'action': action_kind,
++                       'goal': formula_to_json(goal),
++                       'gamma': [formula_to_json(g) for g in gamma],
++                       'diagnostics': diagnostics or None,
++                       'reason': str(info.get('reason')),
++                       'checked': int(info.get('checked') or 0),
++                       'paid_callbacks': _paid_this[0],
++                       'tree_paid_callbacks': self._atomic_callbacks - _cb0,
++                       'attempted': info.get('attempted') or [],
++                       'proposed': info.get('proposed') or [],
++                       'ordered': info.get('ordered') or [],
++                       'pool_size': info.get('pool_size'),
++                       'used': info.get('used'),
++                       'atomic_mode': self.atomic_mode}
++            if node is not None and not isinstance(node, dict):
++                node = None
++            if node is not None:
++                try:
++                    qcheck._Verifier(self.domain, self.descent_rules,
++                                     qrep=False).verify_node(
++                                         node, gamma, params, goal)
++                except ValueError as err:
++                    self._atomic_errors += 1
++                    summary['reason'] = 'verify_failed:%s' % type(err).__name__
++                    summary['used'] = None
++                    node = None
++                if node is not None and time.monotonic() > slice_deadline:
++                    summary['reason'] = 'deadline'
++                    summary['used'] = None
++                    node = None
++                    if time.monotonic() >= saved_deadline:
++                        self._atomic_records.append((summary, None))
++                        raise _Timeout()
++            self._atomic_records.append((summary, node))
++            # 仅真实完成失败入缓存；截断/切片超时/回调上限/校验失败均不缓存。
++            if node is None and summary['reason'] in (
++                    'branch_not_closed', 'no_candidates'):
++                self._atomic_failed.add(key)
++            return node
++        finally:
++            self._restore_deadline(saved_deadline)
++            if _at_outer:
++                self._atomic_time += time.monotonic() - now
++
++    def _atomic_attempts(self, gamma, params, goal, depth, path):
++        """普通引入与 logic 层失败后的原子层：至多两层，候选防循环。"""
++        if self.atomic_mode == 'off' or depth > 24 or self.domain == 'real':
++            return
++        if self._atomic_depth >= _ATOMIC_MAX_DEPTH:
++            return
++        if isinstance(goal, (ForAll, Exists, FalseF)):
++            return
++        if isinstance(goal, And) and (('introchild', depth - 1, 'and') in path
++                                     or ('introchild', depth - 1, 'or') in path):
++            return
++        if isinstance(goal, Or) and ('introchild', depth - 1, 'or') in path:
++            return
++        node = self._atomic_cases_action(gamma, params, goal, depth, path)
++        if node is not None:
++            yield node
++
+@@ -2018,0 +2294,4 @@ class _Prover:
++        # 4.7) atomic（默认关）：logic 层之后尝试常量整除原子二分
++        # 装配（至多两层，见 _atomic_attempts）。
++        yield from self._atomic_attempts(gamma, params, goal, depth, path)
++
+@@ -3147 +3426,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          logic=False, logic_cases=True, logic_feedback=True):
++          logic=False, logic_cases=True, logic_feedback=True,
++          atomic_mode='off'):
+@@ -3195,0 +3476,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    atomic_mode（默认 'off'，须为 off/direct/literal/fixed/permuted/
++    guided 之一）显式启用常量整除原子分类搜索层：普通引入与 logic
++    层失败后，从当前目标与 gamma 提出小常量整除原子候选，在两支下
++    真实搜索并以既有覆盖叶子组装（至多两层，共享全局节点预算与总
++    截止，stats['atomic'] 按证书节点身份计终局）；与 qrep=True 同时
++    启用明确拒绝。'off' 时不改变任何搜索行为，其余参数语义不变。
++
+@@ -3258,0 +3546,6 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'atomic': {'enabled': False, 'mode': 'off',
++                        'triggered': False, 'status': 'disabled',
++                        'case_actions': 0, 'branch_callbacks': 0,
++                        'gated': 0, 'errors': 0, 'time': 0.0,
++                        'final_used': [], 'explored_unused': [],
++                        'records': []},
+@@ -3312,0 +3606,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(atomic_mode) is not str or atomic_mode not in _ATOMIC_MODES:
++            raise ValueError('atomic_mode 应为 off/direct/literal/fixed/permuted/guided')
++        if atomic_mode != 'off':
++            stats['atomic']['enabled'] = True
++            stats['atomic']['mode'] = atomic_mode
++        if atomic_mode != 'off' and qrep:
++            stats['atomic']['status'] = 'rejected_conflict'
++            raise ValueError('atomic_mode 与 qrep 不能同时启用')
+@@ -3321,0 +3623,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        stats['atomic']['status'] = ('not_triggered' if atomic_mode != 'off'
++                                     else 'disabled')
+@@ -3360 +3663,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                     logic_feedback=logic_feedback)
++                     logic_feedback=logic_feedback,
++                      atomic_mode=atomic_mode)
+@@ -3367 +3671,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                      'logic': prover.logic_summary(cert)})
++                      'logic': prover.logic_summary(cert),
++                      'atomic': prover.atomic_summary(cert)})
+--- a/descent/whitelist.py
++++ b/descent/whitelist.py
+@@ -26,0 +27 @@ RULES = {
++    'divisibility_cover': ('E1', '正整数常模下整数值余数二值穷尽：余数或为0或非0，故合法常量整除原子 A 的析取 A∨¬A 恒成立；证书仅含 rule，目标须恰为 Or(A,Not(A))（方向与结构逐项一致）、A 为整系数规范多项式的正整数常模 Atom 且变量在作用域内，域限 integer/natural/positive；只证覆盖不判定哪侧真，两支仍由 or_elim 等既有规则证明；不扩展到任意排中、量词/谓词/变量除数、实域或有理分数多项式，不做额外数论运算'),
+new file mode 100644
+--- /dev/null
++++ b/descent/qatomic.py
+@@ -0,0 +1,542 @@
++"""原子级整除分类提议（搜索侧，不进入可信闭包）。
++
++当普通引入（及可选 logic 层）失败后，本模块从当前目标、真实剩余义务
++与当前作用域提出值得判断的小常量整除原子 A，在 gamma+(A) 与
++gamma+(¬A) 两支下回调调用方（qsearch._Prover.search）真实搜索原目标，
++两支均闭合时用 1.9 内核既有叶子 divisibility_cover 给出
++Or(A, Not(A)) 覆盖前提并由 or_elim 组装。候选只来自当前结构：
++
++- direct：目标已恰为 Or(A, Not(A)) 时的本地直接二分（所有开启模式共享）；
++- literal：实际出现在原结论中的整除原子；
++- fixed/permuted/guided：同一扩展池——在 literal 基础上从当前结构中
++  出现的多项式子项与成对和/差派生未直接出现的候选，模数只取当前
++  结构中出现的 2..12 小常量；三种模式仅排序不同（固定枚举、固定种子
++  随机打乱、结构相关性自主排序），池与尝试硬顶相同。
++
++排除显然无用候选：模 1、零/常量多项式、非整系数、作用域外变量、
++与 gamma 中已有原子同形/符号等价（前提已知或已有划分）、祖先栈中
++已用候选（防循环）。本模块不做独立算术求解，分支证明一律回调既有
++搜索；组装节点由调用方经 qcheck._Verifier 在原上下文重放。
++"""
++from __future__ import annotations
++
++import json
++import random
++import time
++from fractions import Fraction
++
++from .qformula import (And, Atom, Exists, ForAll, Imp, Not, Or, atom,
++                       formula_to_json, poly_to_json, poly_vars)
++from .statement import add
++
++MAX_ATTEMPTS = 4
++MAX_LITERAL = 8
++MAX_DERIVED = 8
++MAX_POOL = 12
++MOD_MIN, MOD_MAX = 2, 12
++MAX_TERMS = 8
++MAX_DEGREE = 6
++PERMUTED_SEED = 987654321
++MODES = ('off', 'direct', 'literal', 'fixed', 'permuted', 'guided')
++# 分支搜索截断信号（与真实失败/回调上限区分，永不写入失败缓存）。
++ATOMIC_TRUNCATED = object()
++ATOMIC_SLICE_TIMEOUT = object()
++
++
++def _expired(deadline):
++    return deadline is not None and time.monotonic() > deadline
++
++
++def _degree(p):
++    return max((len(m) for m in p), default=0)
++
++
++def _sign_key(a):
++    """整除等价键：同模数且多项式相差符号（d|P 与 d|(-P) 等价）。"""
++    items = tuple(sorted((k, v) for k, v in a.p.items() if v))
++    if items and items[0][1] < 0:
++        items = tuple((k, -v) for k, v in items)
++    return (a.modulus, items)
++
++
++def _walk_atoms(f, out, neg=False):
++    if isinstance(f, Atom):
++        out.append((f, neg))
++    elif isinstance(f, Not):
++        _walk_atoms(f.sub, out, not neg)
++    elif isinstance(f, Imp):
++        _walk_atoms(f.left, out, not neg)
++        _walk_atoms(f.right, out, neg)
++    elif isinstance(f, (And, Or)):
++        _walk_atoms(f.left, out, neg)
++        _walk_atoms(f.right, out, neg)
++    elif isinstance(f, (ForAll, Exists)):
++        _walk_atoms(f.body, out, neg)
++
++
++def _mod_key(a):
++    """同常量显然同余键：系数逐项 mod d 后取符号规范形（保守归一）。
++
++    只做同一模数下的逐项同余与正负号归一（3|(x+3) 与 3|x 同键、
++    d|(-P) 与 d|P 同键），不作任意代数等价推断；非整系数保守落入
++    raw 分支，永不与候选键相撞。"""
++    d = a.modulus
++    if (type(d) is not int or d <= 0
++            or any(type(v) is not Fraction or v.denominator != 1
++                   for v in a.p.values())):
++        return ('raw', str(d),
++                tuple(sorted((k, str(v)) for k, v in a.p.items() if v)))
++    pos = tuple(sorted((k, int(v) % d) for k, v in a.p.items()
++                       if int(v) % d))
++    neg = tuple(sorted((k, (-int(v)) % d) for k, v in a.p.items()
++                       if (-int(v)) % d))
++    return (d, min(pos, neg))
++
++
++def _gamma_entries(gamma):
++    """gamma 条目 (atom, negated)：And 展平并识别 Not(Atom) 前提。"""
++    out = []
++
++    def flat(f):
++        if isinstance(f, And):
++            flat(f.left)
++            flat(f.right)
++        elif isinstance(f, Atom):
++            out.append((f, False))
++        elif isinstance(f, Not) and isinstance(f.sub, Atom):
++            out.append((f.sub, True))
++
++    for g in gamma or ():
++        flat(g)
++    return out
++
++
++def _gamma_atoms(gamma):
++    return [a for a, _neg in _gamma_entries(gamma)]
++
++
++def valid_candidate(a, params):
++    """搜索侧候选合法性（含无用拆分排除）；返回 (ok, reason)。"""
++    if not isinstance(a, Atom) or a.op != '|':
++        return False, 'not_divisibility_atom'
++    if type(a.modulus) is not int or not (MOD_MIN <= a.modulus <= MOD_MAX):
++        return False, 'modulus_out_of_range'
++    if not a.p or not poly_vars(a.p):
++        return False, 'zero_or_constant_poly'
++    if not set(poly_vars(a.p)) <= set(params):
++        return False, 'out_of_scope'
++    if not all(type(v) is Fraction and v.denominator == 1
++               for v in a.p.values()):
++        return False, 'non_integer_coeffs'
++    canon = tuple(sorted((k, v) for k, v in a.p.items() if v))
++    if a.poly != canon:
++        return False, 'noncanonical_poly'
++    return True, None
++
++
++def _known_keys(gamma_entries):
++    """gamma 已有整除判断（正与否定前提同属已知侧）的同余键集合。"""
++    keys, literals = set(), set()
++    for g, _neg in gamma_entries:
++        if isinstance(g, Atom) and g.op == '|' and g.modulus:
++            keys.add(_mod_key(g))
++            literals.add(g)
++    return keys, literals
++
++
++def candidate_pool(gamma, params, goal, *, extended=False, forbidden=(),
++                   diagnostics=None):
++    """从当前子目标与 gamma 收集候选（顺序无关集合，排序由调用方决定）。
++
++    先保留全部字面原子的同余键（截断前），再区分已知/等价/未判定：
++    gamma 正或否定前提同余等价者为已知并排除；字面全键在派生排除中
++    始终生效，截断后不得把被截字面改标 derived。``diagnostics`` 字典
++    （若给定）记录字面总数/已知排除/可用/入池计数。
++    """
++    params = tuple(params or ())
++    params_set = set(params)
++    forbidden = set(forbidden or ())
++    gamma_entries = _gamma_entries(gamma)
++    gamma_atoms = [a for a, _neg in gamma_entries]
++    gamma_keys, gamma_literals = _known_keys(gamma_entries)
++    goal_atoms = []
++    _walk_atoms(goal, goal_atoms)
++    # 全部字面键先行保留（在任何截断与派生生成之前）。
++    literal_keys_all = {_mod_key(a) for a, _n in goal_atoms
++                        if a.op == '|' and type(a.modulus) is int
++                        and a.modulus > 0}
++
++    def usable(a, *, literal=False):
++        ok, _reason = valid_candidate(a, params_set)
++        if not ok:
++            return False
++        key = _mod_key(a)
++        if key in forbidden or key in gamma_keys:
++            return False
++        if not literal and key in literal_keys_all:
++            return False
++        return True
++
++    pool, seen = [], set()
++
++    def push(a, source, detail):
++        key = _mod_key(a)
++        if key in seen:
++            return False
++        seen.add(key)
++        pool.append({'atom': a, 'source': source, 'detail': detail,
++                     'modulus': a.modulus, 'poly': poly_to_json(a.p),
++                     '_key': key})
++        return True
++
++    literal_usable = []
++    for a, _neg in goal_atoms:
++        if a.op == '|' and usable(a, literal=True):
++            literal_usable.append(a)
++    for a in literal_usable:
++        push(a, 'literal', 'subgoal_literal')
++    if diagnostics is not None:
++        diagnostics.update({
++            'literal_total': len(literal_keys_all),
++            'literal_known_excluded': len(literal_keys_all & gamma_keys),
++            'literal_usable': len(seen & literal_keys_all),
++        })
++    pool = pool[:MAX_LITERAL]
++    seen = {_mod_key(c['atom']) for c in pool}
++    if diagnostics is not None:
++        diagnostics['literal_pool'] = len(pool)
++    if not extended:
++        return pool[:MAX_POOL]
++
++    # 扩展池：模数常量只取当前结构中实际出现的 2..12 小常量。
++    constants = sorted({a.modulus for a, _n in goal_atoms
++                        if a.op == '|' and type(a.modulus) is int
++                        and MOD_MIN <= a.modulus <= MOD_MAX}
++                       | {g.modulus for g in gamma_atoms
++                          if g.op == '|' and type(g.modulus) is int
++                          and MOD_MIN <= g.modulus <= MOD_MAX})
++    if not constants:
++        return pool[:MAX_POOL]
++
++    sources, source_seen = [], set()
++
++    def add_source(p):
++        if not p or len(p) > MAX_TERMS or _degree(p) > MAX_DEGREE:
++            return
++        if not set(poly_vars(p)) <= params_set or not poly_vars(p):
++            return
++        if not all(type(v) is Fraction and v.denominator == 1
++                   for v in p.values()):
++            return
++        key = tuple(sorted(p.items()))
++        if key not in source_seen:
++            source_seen.add(key)
++            sources.append(dict(p))
++
++    for a, _neg in goal_atoms:
++        add_source(a.p)
++    for g in gamma_atoms:
++        add_source(g.p)
++    derived = {}
++
++    def add_derived(p, detail):
++        p = {k: v for k, v in p.items() if v}
++        if not p or len(p) > MAX_TERMS or _degree(p) > MAX_DEGREE:
++            return
++        if not poly_vars(p) or not set(poly_vars(p)) <= params_set:
++            return
++        key = tuple(sorted(p.items()))
++        derived.setdefault(key, (p, detail))
++
++    for p in sources:
++        if len(p) > 1:
++            for mono_key, coeff in sorted(p.items()):
++                add_derived({mono_key: coeff}, 'subterm:' + mono_key)
++    for i in range(len(sources)):
++        for j in range(i + 1, len(sources)):
++            p, q = sources[i], sources[j]
++            if not (set(poly_vars(p)) & set(poly_vars(q))):
++                continue
++            add_derived(add(p, q, 1), 'pair_sum')
++            add_derived(add(p, q, -1), 'pair_diff')
++
++    gamma_not_literals = {Not(g) for g in gamma_literals}
++    ordered_derived = sorted(
++        derived.values(),
++        key=lambda pd: (_degree(pd[0]), len(pd[0]),
++                        json.dumps(poly_to_json(pd[0]), sort_keys=True)))
++    for p, detail in ordered_derived:
++        if len(pool) >= MAX_POOL:
++            break
++        for d in constants:
++            if len(pool) >= MAX_POOL:
++                break
++            cand = atom(p, '|', d)
++            if not usable(cand):
++                continue
++            if cand in gamma_not_literals:
++                continue
++            if push(cand, 'derived', detail):
++                break
++    return pool[:MAX_POOL]
++
++
++def _guided_score(cand, gamma, params, goal, domain, deadline):
++    """自主排序评分：只用已有原语（剩余类相容性与序估计），不产出证明。"""
++    a = cand['atom']
++    score = 0.0
++    goal_atoms = []
++    _walk_atoms(goal, goal_atoms)
++    for leaf, _neg in goal_atoms:
++        if leaf == a:
++            score += 3.0
++    avars = set(poly_vars(a.p))
++    for g in gamma or ():
++        if isinstance(g, Atom) and avars & set(poly_vars(g.p)):
++            score += 0.5
++    for hyp in (a, Not(a)):
++        if _expired(deadline):
++            break
++        eg = tuple(gamma or ()) + (hyp,)
++        try:
++            from .ntresidue import ANALYZE_MAX_TOTAL_ASSIGNMENTS, analyze
++            clash, _promos = analyze(
++                eg, domain, deadline=deadline,
++                max_assignments=ANALYZE_MAX_TOTAL_ASSIGNMENTS)
++            if clash:
++                score += 4.0
++        except Exception:  # noqa: BLE001 - 评分只是排序，不影响健全性
++            pass
++        try:
++            from .qbranch import _gamma_context
++            from .qlogic import _estimable
++            forms, eqs, _ga = _gamma_context(eg)
++            if _estimable(goal, forms, eqs, [0]):
++                score += 5.0
++        except Exception:  # noqa: BLE001
++            pass
++    score -= 0.01 * len(a.p)
++    return score
++
++
++def order_candidates(pool, mode, gamma=(), params=(), goal=None,
++                     domain='integer', deadline=None):
++    """同一候选池的三种排序：fixed 原序、permuted 固定种子打乱、guided 自主评分。"""
++    cand = [dict(c) for c in pool]
++    if mode == 'permuted':
++        random.Random(PERMUTED_SEED).shuffle(cand)
++        return cand
++    if mode == 'guided' and goal is not None:
++        scored, rest = [], []
++        for idx, c in enumerate(cand):
++            if _expired(deadline):
++                rest = cand[idx:]
++                break
++            s = _guided_score(c, gamma, params, goal, domain, deadline)
++            c['guided_score'] = round(s, 3)
++            scored.append((-s, idx, c))
++        scored.sort(key=lambda t: (t[0], t[1]))
++        return [c for _ns, _i, c in scored] + [dict(c) for c in rest]
++    return cand
++
++
++def direct_atom(goal, params):
++    """恰为 Or(A, Not(A)) 且 A 为合法搜索候选时返回 A，否则 None。"""
++    if not isinstance(goal, Or):
++        return None
++    a = goal.left
++    if not (isinstance(goal.right, Not) and goal.right.sub == a):
++        return None
++    ok, _reason = valid_candidate(a, set(params or ()))
++    return a if ok else None
++
++
++def _via_of(proof, goal):
++    try:
++        from .qlogic import _via
++        return _via(proof, goal)
++    except Exception:  # noqa: BLE001
++        return {'rule': proof.get('rule') if isinstance(proof, dict) else None}
++
++
++def _assemble(a, left, right):
++    return {'rule': 'or_elim', 'formula': formula_to_json(Or(a, Not(a))),
++            'premise': {'rule': 'divisibility_cover'},
++            'left': left, 'right': right}
++
++
++def _try_branches(gamma, params, goal, a, deadline, tick, try_goal, key):
++    """两支真实搜索；返回 (left, right, reason, proofs, checked)。"""
++    proofs, checked = {}, 0
++    for label, hyp in (('positive', a), ('negative', Not(a))):
++        tick()
++        if _expired(deadline):
++            return None, None, 'deadline', proofs, checked
++        checked += 1
++        proof = try_goal(tuple(gamma) + (hyp,), goal, key)
++        if proof is NotImplemented:
++            return None, None, 'callback_limit', proofs, checked
++        if proof is ATOMIC_TRUNCATED:
++            return None, None, 'truncated', proofs, checked
++        if proof is ATOMIC_SLICE_TIMEOUT:
++            return None, None, 'slice_timeout', proofs, checked
++        if _expired(deadline):
++            return None, None, 'deadline', proofs, checked
++        if not (isinstance(proof, dict) and proof.get('rule')):
++            return None, None, 'branch_not_closed', proofs, checked
++        proofs[label] = proof
++    return proofs['positive'], proofs['negative'], None, proofs, checked
++
++
++def _proof_references(proof, idx):
++    """证明树是否引用 gamma 第 idx 项（assumption/ref/premises）。"""
++    if isinstance(proof, dict):
++        for k, v in proof.items():
++            if k in ('index', 'ref') and type(v) is int and v == idx:
++                return True
++            if k == 'premises' and isinstance(v, (list, tuple)) and idx in v:
++                return True
++            if _proof_references(v, idx):
++                return True
++    elif isinstance(proof, (list, tuple)):
++        return any(_proof_references(x, idx) for x in proof)
++    return False
++
++
++def _used_info(mode, source, detail, a, proofs, goal, gamma_len=0):
++    try:
++        from .qlogic import _outcome_key
++    except Exception:  # noqa: BLE001
++        _outcome_key = lambda via: (str(sorted(via.items())),)  # noqa: E731
++    vias, outcomes, branches = {}, set(), {}
++    for label, p in proofs.items():
++        via = _via_of(p, goal)
++        vias[label] = via
++        try:
++            outcomes.add(_outcome_key(via))
++        except Exception:  # noqa: BLE001
++            outcomes.add((str(sorted(via.items())),))
++        contra = bool(via.get('contradiction')) or via.get('rule') == 'false_elim' \
++            or (isinstance(p, dict) and p.get('rule') == 'false_elim')
++        branches[label] = {
++            'rule': p.get('rule') if isinstance(p, dict) else None,
++            'via': via,
++            'depends_on_hypothesis': _proof_references(p, gamma_len),
++            'contradiction': contra}
++    divergent = len(outcomes) > 1
++    return {'mode': mode, 'source': source, 'detail': detail,
++            'atom': formula_to_json(a), 'modulus': a.modulus,
++            'cover_rule': 'divisibility_cover',
++            'branches': branches,
++            'attribution': {
++                'class': 'divergent' if divergent else 'uncertain',
++                'basis': ('branch_outcome_differs' if divergent
++                          else 'branch_outcomes_same'),
++                'distinct_outcomes': len(outcomes)}}
++
++
++def prove_direct(gamma, params, goal, domain, *, deadline=None, tick=None,
++                 try_goal=None, progress=None):
++    """目标已恰为 A∨¬A 时的本地直接二分；不做候选搜索。"""
++    tick = tick if callable(tick) else (lambda: None)
++    info = {'reason': 'no_evidence', 'checked': 0, 'attempted': [], 'used': None}
++    if not callable(try_goal):
++        info['reason'] = 'bad_callback'
++        return None, info
++    a = direct_atom(goal, params)
++    if a is None:
++        info['reason'] = 'not_direct_shape'
++        return None, info
++    if _expired(deadline):
++        info['reason'] = 'deadline'
++        return None, info
++    attempt = {'atom': formula_to_json(a), 'source': 'direct'}
++    info['attempted'].append(attempt)
++    if progress is not None:
++        progress.append(attempt)
++    left, right, reason, proofs, checked = _try_branches(
++        tuple(gamma or ()), params, goal, a, deadline, tick, try_goal,
++        _mod_key(a))
++    info['checked'] = checked
++    if reason is not None:
++        info['reason'] = reason
++        return None, info
++    info['used'] = _used_info('direct', 'direct', 'exact_shape', a, proofs,
++                              goal, gamma_len=len(tuple(gamma or ())))
++    info['reason'] = 'ok'
++    return _assemble(a, left, right), info
++
++
++def prove_atomic_cases(gamma, params, goal, domain, *, deadline=None,
++                       tick=None, try_goal=None, mode='literal',
++                       forbidden=(), pool=None, progress=None,
++                       diagnostics=None):
++    """按 mode 排序尝试池中候选；任一候选两支闭合即组装返回。
++
++    ``try_goal(extended_gamma, goal, condition_key)`` 由调用方真实搜索，
++    返回证明节点、``None`` 或单例 ``NotImplemented``（余量耗尽）。
++    """
++    tick = tick if callable(tick) else (lambda: None)
++    info = {'reason': 'no_evidence', 'checked': 0, 'attempted': [],
++            'used': None, 'proposed': [], 'mode': mode,
++            'pool_size': 0, 'literal_count': 0, 'derived_count': 0}
++    if mode not in MODES or mode in ('off', 'direct'):
++        info['reason'] = 'bad_mode'
++        return None, info
++    if not callable(try_goal):
++        info['reason'] = 'bad_callback'
++        return None, info
++    if _expired(deadline):
++        info['reason'] = 'deadline'
++        return None, info
++    if pool is None:
++        if _expired(deadline):
++            info['reason'] = 'deadline'
++            return None, info
++        pool = candidate_pool(gamma, params, goal,
++                              extended=mode in ('fixed', 'permuted', 'guided'),
++                              forbidden=forbidden, diagnostics=diagnostics)
++    if _expired(deadline):
++        info['reason'] = 'deadline'
++        info['pool_size'] = len(pool)
++        info['proposed'] = [formula_to_json(c['atom']) for c in pool]
++        return None, info
++    info['pool_size'] = len(pool)
++    info['literal_count'] = sum(1 for c in pool if c['source'] == 'literal')
++    info['derived_count'] = sum(1 for c in pool if c['source'] == 'derived')
++    info['proposed'] = [formula_to_json(c['atom']) for c in pool]
++    if not pool:
++        info['reason'] = 'no_candidates'
++        return None, info
++    ordered = order_candidates(pool, mode, gamma, params, goal, domain,
++                               deadline)
++    info['ordered'] = [{'atom': formula_to_json(c['atom']),
++                        'source': c['source'],
++                        'guided_score': c.get('guided_score')} for c in ordered]
++    for cand in ordered[:MAX_ATTEMPTS]:
++        a = cand['atom']
++        tick()
++        if _expired(deadline):
++            info['reason'] = 'deadline'
++            return None, info
++        attempt = {'atom': formula_to_json(a), 'source': cand['source'],
++                   'detail': cand['detail'], 'modulus': a.modulus}
++        info['attempted'].append(attempt)
++        if progress is not None:
++            progress.append(attempt)
++        left, right, reason, proofs, checked = _try_branches(
++            tuple(gamma or ()), params, goal, a, deadline, tick, try_goal,
++            cand['_key'])
++        info['checked'] += checked
++        if reason == 'branch_not_closed':
++            continue
++        if reason is not None:
++            info['reason'] = reason
++            return None, info
++        info['used'] = _used_info(mode, cand['source'], cand['detail'], a,
++                                  proofs, goal,
++                                  gamma_len=len(tuple(gamma or ())))
++        info['reason'] = 'ok'
++        return _assemble(a, left, right), info
++    info['reason'] = 'branch_not_closed' if info['attempted'] else 'no_candidates'
++    return None, info
+--- a/tests/test_order_cover.py
++++ b/tests/test_order_cover.py
+@@ -35,2 +35,2 @@ class InstalledKernelTests(unittest.TestCase):
+-                         'e46373a81e74fc69245c7215ed80147b292c40d'
+-                         '9561dc983dfafdce41fcaffb8')
++                         '5f4811779aea9b9588a90e55b59425bbc32ad8ddb2018c4265'
++                         'f1174e8133211d')
+@@ -38,2 +38,2 @@ class InstalledKernelTests(unittest.TestCase):
+-                         'a43253040ef7acbead0a28476a883facbc8747bfa'
+-                         '0688dc5181a6e9ab35cb447')
++                         '6a49e2805d5d71541827f69b0967a3c6d976219eac93d99'
++                         '00225e661cea5d6c2')
+@@ -41,2 +41,2 @@ class InstalledKernelTests(unittest.TestCase):
+-                         '271cb16c85045001847fd255a897645b60b6d9453'
+-                         '4c0319ec739d0e7c0fd8e48')
++                         '0b4e32c346274b9e89f5a2bc02d180efd33bdc4d435ec31'
++                         'faefdad6ff54c40f1')
+@@ -44 +44 @@ class InstalledKernelTests(unittest.TestCase):
+-        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8')
++        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.9')
+new file mode 100644
+--- /dev/null
++++ b/tests/test_divisibility_cover.py
+@@ -0,0 +1,225 @@
++"""divisibility_cover（E1 有限余数二值覆盖）的独立对抗测试。
++
++只测已安装实验内核的叶子规则本身（qcheck._Verifier + whitelist/
++frozen 登记），不导入任何搜索模块：合法域与结构正例，以及交换、
++错模、错系数/符号、分数系数、变量除数、复合子式、作用域外变量、
++额外字段、缺支与错误目标形状的拒绝；用该叶配合既有 or_elim/
++and_intro/or_intro/assumption 构造非直接位置的两支可核验全证书；
++旧 1.8 核（无该规则分派）拒绝新叶、1.9 保留旧 order_cover 证书。
++"""
++import hashlib
++import os
++import unittest
++from fractions import Fraction
++
++from descent import frozen, qcheck
++from descent.qformula import (Atom, Not, Or, atom, formula_to_json,
++                              parse_formula)
++from descent.whitelist import RULES
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++
++
++def _dc(goal, params=('x',), domain='integer', node=None, gamma=()):
++    if isinstance(goal, str):
++        goal = parse_formula(goal)
++    return qcheck._Verifier(domain, None, False).verify_node(
++        node if node is not None else {'rule': 'divisibility_cover'},
++        tuple(gamma), tuple(params), goal)
++
++
++def _sha(rel):
++    with open(os.path.join(ROOT, rel), 'rb') as fh:
++        return hashlib.sha256(fh.read()).hexdigest()
++
++
++def _cert(goal, given, domain, tree):
++    return {'goal': goal, 'given': given, 'domain': domain,
++            'proof': {'kind': 'proved', 'tree': tree}}
++
++
++class InstalledKernelTests(unittest.TestCase):
++    def test_registry_version_and_hashes(self):
++        self.assertEqual(RULES['divisibility_cover'][0], 'E1')
++        self.assertIn('余数', RULES['divisibility_cover'][1])
++        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.9')
++        self.assertEqual(frozen.KERNEL_HASHES['descent/qcheck.py'],
++                         _sha('descent/qcheck.py'))
++        self.assertEqual(frozen.KERNEL_HASHES['descent/whitelist.py'],
++                         _sha('descent/whitelist.py'))
++        self.assertEqual(frozen.verify_frozen(ROOT), [])
++
++    def test_old_kernel_dispatch_rejects_new_leaf(self):
++        # 1.8 版 _Verifier 无 _r_divisibility_cover 方法，verify_node 按
++        # getattr 分派即以「未知规则」拒绝；此处以同分派路径模拟旧核
++        # （不修改交付代码），并对照 1.9 同节点可核验。
++        goal = parse_formula('(2|x) or !(2|x)')
++
++        class OldVerifier(qcheck._Verifier):
++            _r_divisibility_cover = None
++
++        self.assertIs(_dc(goal), True)
++        with self.assertRaises(ValueError):
++            OldVerifier('integer', None, False).verify_node(
++                {'rule': 'divisibility_cover'}, (), ('x',), goal)
++
++
++class DivisibilityCoverPositiveTests(unittest.TestCase):
++    def test_basic_forms(self):
++        for text in ('(2|x) or !(2|x)', '(12|x) or !(12|x)',
++                     '(3|(x*x-1)) or !(3|(x*x-1))',
++                     '(5|(2*x+4)) or !(5|(2*x+4))',
++                     '(2|(x+y)) or !(2|(x+y))'):
++            with self.subTest(text=text):
++                params = ('x', 'y') if 'y' in text else ('x',)
++                self.assertIs(_dc(text, params=params), True)
++
++    def test_integer_domains(self):
++        for domain in ('integer', 'natural', 'positive'):
++            with self.subTest(domain=domain):
++                self.assertIs(_dc('(7|x) or !(7|x)', domain=domain), True)
++
++    def test_modulus_one_zero_and_constant_polys(self):
++        # A∨¬A 对一切具体整数值恒真，模 1（余数恒 0）、零多项式与常量
++        # 多项式同样满足覆盖语义；其必有一侧恒假、无用拆分的排除是后续
++        # 搜索接入的职责，本叶只做语法与作用域检查。
++        self.assertIs(_dc('(1|x) or !(1|x)'), True)
++        zero = atom({}, '|', 2)
++        self.assertIs(_dc(Or(zero, Not(zero))), True)
++        self.assertIs(_dc('(2|6) or !(2|6)'), True)
++
++    def test_gamma_irrelevant(self):
++        gamma = (atom({'y': Fraction(1)}, '>='),)
++        self.assertIs(_dc('(2|x) or !(2|x)', params=('x', 'y'), gamma=gamma),
++                      True)
++
++
++class DivisibilityCoverNegativeTests(unittest.TestCase):
++    def test_swapped_and_wrong_polarity_rejected(self):
++        a = atom({'x': Fraction(1)}, '|', 2)
++        for goal in (Or(Not(a), a),
++                     Or(a, a),
++                     Or(a, Not(atom({'x': Fraction(2)}, '|', 2))),
++                     Or(a, Not(atom({'x': Fraction(-1)}, '|', 2))),
++                     Or(atom({'x': Fraction(-1)}, '|', 2), Not(a))):
++            with self.subTest(goal=goal):
++                with self.assertRaises(ValueError):
++                    _dc(goal)
++
++    def test_wrong_modulus_rejected(self):
++        a = atom({'x': Fraction(1)}, '|', 2)
++        with self.assertRaises(ValueError):
++            _dc(Or(a, Not(atom({'x': Fraction(1)}, '|', 3))))
++
++    def test_fraction_and_float_coeffs_rejected(self):
++        a = atom({'x': Fraction(1, 2)}, '|', 2)
++        with self.assertRaises(ValueError):
++            _dc(Or(a, Not(a)))
++        f = Atom((('x', 1.0),), '|', 2)
++        with self.assertRaises(ValueError):
++            _dc(Or(f, Not(f)))
++
++    def test_noncanonical_and_bool_modulus_rejected(self):
++        dup = Atom((('x', Fraction(0)), ('x', Fraction(1))), '|', 2)
++        with self.assertRaises(ValueError):
++            _dc(Or(dup, Not(dup)))
++        b = Atom((('x', Fraction(1)),), '|', True)
++        with self.assertRaises(ValueError):
++            _dc(Or(b, Not(b)))
++
++    def test_variable_divisor_rejected(self):
++        with self.assertRaises(ValueError):
++            _dc('(x|y) or !(x|y)', params=('x', 'y'))
++
++    def test_composite_and_nested_rejected(self):
++        with self.assertRaises(ValueError):
++            _dc('((2|x) and (x>=0)) or !((2|x) and (x>=0))')
++        with self.assertRaises(ValueError):
++            _dc('((2|x) or !(2|x)) or (2|x)')
++
++    def test_shape_fields_and_scope_rejected(self):
++        for goal in ('2|x', '!(2|x)', '(2|x) or (2|x)'):
++            with self.assertRaises(ValueError):
++                _dc(goal)
++        with self.assertRaises(ValueError):
++            _dc('(2|x) or !(2|x)', node={'rule': 'divisibility_cover',
++                                          'poly': {}})
++        with self.assertRaises(ValueError):
++            _dc('(2|y) or !(2|y)', params=('x',))
++        with self.assertRaises(ValueError):
++            _dc('(2|x) or !(2|x)', node={'rule': 'residue_cover'})
++
++    def test_real_domain_rejected(self):
++        with self.assertRaises(ValueError):
++            _dc('(2|x) or !(2|x)', domain='real')
++
++
++class ComposedCertificateTests(unittest.TestCase):
++    def test_canonical_certificate(self):
++        goal = '(2|x) or !(2|x)'
++        body = parse_formula(goal)
++        tree = {'rule': 'forall_intro', 'eigen': 'x', 'proof': {
++            'rule': 'or_elim', 'formula': formula_to_json(body),
++            'premise': {'rule': 'divisibility_cover'},
++            'left': {'rule': 'or_intro_left',
++                     'proof': {'rule': 'assumption', 'index': 0}},
++            'right': {'rule': 'or_intro_right',
++                      'proof': {'rule': 'assumption', 'index': 0}}}}
++        self.assertIs(qcheck.verify(
++            goal, _cert(goal, '', 'integer', tree), '', 'integer',
++            qrep=False), True)
++
++    def test_non_direct_position_certificate(self):
++        # 覆盖叶用在复合目标内部：两支各由 and_intro+assumption 证明，
++        # 构成通用自拟小例（无逐题路线，常数 2）。
++        goal = '((2|x) and (x>=0)) or (!(2|x) and (x>=0))'
++        given = 'x>=0'
++        a = atom({'x': Fraction(1)}, '|', 2)
++        cover = Or(a, Not(a))
++
++        def branch(rule):
++            return {'rule': rule, 'proof': {
++                'rule': 'and_intro',
++                'left': {'rule': 'assumption', 'index': 1},
++                'right': {'rule': 'assumption', 'index': 0}}}
++
++        tree = {'rule': 'or_elim', 'formula': formula_to_json(cover),
++                'premise': {'rule': 'divisibility_cover'},
++                'left': branch('or_intro_left'),
++                'right': branch('or_intro_right')}
++        self.assertIs(qcheck.verify(
++            goal, _cert(goal, given, 'integer', tree), given, 'integer',
++            qrep=False), True)
++
++    def test_fraction_formula_in_certificate_rejected(self):
++        # JSON 公式可载分母 1/2：check_domain 不查 Atom 系数整性，
++        # 须由本叶的规范整系数检查在重放时拒绝。
++        goal = '((2|x) and (x>=0)) or (!(2|x) and (x>=0))'
++        given = 'x>=0'
++        a = atom({'x': Fraction(1, 2)}, '|', 2)
++        cover = Or(a, Not(a))
++        tree = {'rule': 'or_elim', 'formula': formula_to_json(cover),
++                'premise': {'rule': 'divisibility_cover'},
++                'left': {'rule': 'assumption', 'index': 0},
++                'right': {'rule': 'assumption', 'index': 0}}
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, _cert(goal, given, 'integer', tree),
++                          given, 'integer', qrep=False)
++
++    def test_old_order_cover_certificate_retained(self):
++        goal = 'x>=0 or -x>=0'
++        body = parse_formula(goal)
++        tree = {'rule': 'forall_intro', 'eigen': 'x', 'proof': {
++            'rule': 'or_elim', 'formula': formula_to_json(body),
++            'premise': {'rule': 'order_cover'},
++            'left': {'rule': 'or_intro_left',
++                     'proof': {'rule': 'assumption', 'index': 0}},
++            'right': {'rule': 'or_intro_right',
++                      'proof': {'rule': 'assumption', 'index': 0}}}}
++        self.assertIs(qcheck.verify(
++            goal, _cert(goal, '', 'integer', tree), '', 'integer',
++            qrep=False), True)
++
++
++if __name__ == '__main__':
++    unittest.main()
+new file mode 100644
+--- /dev/null
++++ b/tests/test_qatomic.py
+@@ -0,0 +1,265 @@
++"""qatomic 实验接线测试（atomic_mode 接口 + 候选池 + 分支组装）。
++
++覆盖：严格模式校验与 qrep 互斥、默认 off 不变、direct 只闭合恰形
++A∨¬A（交换形拒绝）、literal 从原结论取原子并两支组装、扩展池结构
++派生只用当前结构常量、guided/permuted 顺序控制、显然无用候选排除
++（模 1/零/常量/分数/作用域外/前提已有）。集成断言均以
++qcheck.verify(qrep=False) 原题重放。
++"""
++import unittest
++from fractions import Fraction
++
++from descent import qatomic, qcheck, qsearch
++from descent.qformula import Atom, Not, Or, atom, parse_formula
++
++BASE = dict(discovery=True, logic=True, logic_cases=True,
++            logic_feedback=False)
++
++
++def run(goal, given='', mode='off', tb=5.0, **extra):
++    kw = dict(BASE, atomic_mode=mode)
++    kw.update(extra)
++    return qsearch.prove(goal, given, 'integer', tb, qrep=False, **kw)
++
++
++def assert_proved(case, goal, given, mode):
++    r = run(goal, given, mode)
++    case.assertEqual(r['status'], 'proved', (mode, r['stats'].get('reason')))
++    case.assertIs(qcheck.verify(goal, r['certificate'], given, 'integer',
++                                qrep=False), True)
++    return r
++
++
++def assert_unknown(case, goal, given, mode):
++    r = run(goal, given, mode)
++    case.assertNotEqual(r['status'], 'proved', (mode, r['status']))
++    return r
++
++
++class InterfaceTests(unittest.TestCase):
++    GOAL = '(2|x) or !(2|x)'
++
++    def test_bad_mode_rejected(self):
++        for bad in ('bogus', 1, None, True):
++            with self.subTest(bad=bad):
++                r = qsearch.prove(self.GOAL, '', 'integer', 2.0,
++                                  atomic_mode=bad)
++                self.assertEqual(r['status'], 'unknown')
++                self.assertIn('atomic_mode', r['stats']['reason'])
++
++    def test_atomic_with_qrep_rejected(self):
++        r = qsearch.prove(self.GOAL, '', 'integer', 2.0,
++                          atomic_mode='direct', qrep=True)
++        self.assertEqual(r['status'], 'unknown')
++        self.assertEqual(r['stats']['atomic']['status'],
++                         'rejected_conflict')
++
++    def test_default_off_unchanged(self):
++        r = qsearch.prove(self.GOAL, '', 'integer', 5.0, **BASE)
++        self.assertEqual(r['status'], 'unknown')
++        self.assertEqual(r['stats']['atomic']['status'], 'disabled')
++        self.assertEqual(r['stats']['atomic']['case_actions'], 0)
++        r2 = qsearch.prove('x+x>=0', 'x>=0', 'integer', 5.0)
++        self.assertEqual(r2['status'], 'proved')
++        self.assertEqual(r2['stats']['atomic']['status'], 'disabled')
++
++    def test_trunk_default_also_unknown(self):
++        r = qsearch.prove(self.GOAL, '', 'integer', 5.0)
++        self.assertEqual(r['status'], 'unknown')
++        self.assertEqual(r['stats']['atomic']['mode'], 'off')
++
++
++class DirectAndLiteralTests(unittest.TestCase):
++    def test_direct_closes_exact_shape_all_modes(self):
++        for mode in ('direct', 'literal', 'fixed', 'permuted', 'guided'):
++            with self.subTest(mode=mode):
++                r = assert_proved(self, '(2|x) or !(2|x)', '', mode)
++                self.assertEqual(r['stats']['atomic']['status'],
++                                 'used_in_final')
++                self.assertTrue(r['stats']['atomic']['final_used'])
++
++    def test_direct_only_exact_shape(self):
++        goal = '((2|x) and (2|x*x)) or (!(2|x) and !(2|x*x))'
++        assert_unknown(self, goal, '', 'direct')
++        assert_proved(self, goal, '', 'literal')
++
++    def test_swapped_is_not_direct_gain(self):
++        assert_unknown(self, '!(2|x) or (2|x)', '', 'direct')
++        assert_proved(self, '!(2|x) or (2|x)', '', 'literal')
++
++    def test_nested_literal_depth_two(self):
++        goal = ('((2|x) and (3|y)) or ((2|x) and !(3|y)) '
++                'or (!(2|x) and (y>=0))')
++        assert_unknown(self, goal, 'y>=0', 'off')
++        assert_proved(self, goal, 'y>=0', 'literal')
++
++    def test_already_previous_not_counted(self):
++        r = run('(7|x) or !(7|x)', '7|(x+2)', 'direct')
++        self.assertEqual(r['status'], 'proved')
++        self.assertEqual(r['stats']['atomic']['final_used'], [])
++
++
++class CandidatePoolTests(unittest.TestCase):
++    def test_literal_and_exclusions(self):
++        goal = parse_formula('(2|x) or !(2|x)')
++        pool = qatomic.candidate_pool((), ('x',), goal)
++        self.assertEqual([c['source'] for c in pool], ['literal'])
++        # 前提已有同形原子：排除（不重复浪费）
++        gamma = (atom({'x': Fraction(1)}, '|', 2),)
++        self.assertEqual(qatomic.candidate_pool(gamma, ('x',), goal), [])
++        # 模 1 / 零 / 常量 / 分数 / 作用域外：全部排除
++        for text, params in (('(1|x) or !(1|x)', ('x',)),
++                             ('(2|6) or !(2|6)', ('x',)),
++                             ('(2|y) or !(2|y)', ('x',))):
++            with self.subTest(text=text):
++                self.assertEqual(
++                    qatomic.candidate_pool((), params, parse_formula(text)),
++                    [])
++        frac = atom({'x': Fraction(1, 2)}, '|', 2)
++        ok, _ = qatomic.valid_candidate(frac, {'x'})
++        self.assertFalse(ok)
++        zero = atom({}, '|', 2)
++        ok, _ = qatomic.valid_candidate(zero, {'x'})
++        self.assertFalse(ok)
++
++    def test_extended_only_occurring_constants(self):
++        goal = parse_formula(
++            '((2|(x*x)) and (3|y)) or ((2|(x*x)) and !(3|y)) '
++            'or (!(2|(x*x)) and (x>=0))')
++        gamma = (atom({'x': Fraction(1)}, '>='),)
++        pool = qatomic.candidate_pool(gamma, ('x', 'y'), goal, extended=True)
++        self.assertTrue(pool)
++        self.assertTrue(all(c['modulus'] in (2, 3) for c in pool))
++        self.assertTrue(any(c['source'] == 'derived' for c in pool))
++        keys = [qatomic._sign_key(c['atom']) for c in pool]
++        self.assertEqual(len(keys), len(set(keys)))
++
++    def test_direct_atom_shape(self):
++        a = qatomic.direct_atom(parse_formula('(2|x) or !(2|x)'), ('x',))
++        self.assertIsNotNone(a)
++        self.assertIsNone(
++            qatomic.direct_atom(parse_formula('!(2|x) or (2|x)'), ('x',)))
++        self.assertIsNone(
++            qatomic.direct_atom(parse_formula('(1|x) or !(1|x)'), ('x',)))
++        self.assertIsNone(
++            qatomic.direct_atom(parse_formula('(2|x) or (2|x)'), ('x',)))
++
++    def test_orderings_same_pool(self):
++        goal = parse_formula(
++            '((2|x) and (2|x*x)) or (!(2|x) and !(2|x*x))')
++        pool = qatomic.candidate_pool((), ('x',), goal, extended=True)
++        self.assertGreaterEqual(len(pool), 2)
++        fixed = qatomic.order_candidates(pool, 'fixed')
++        perm1 = qatomic.order_candidates(pool, 'permuted')
++        perm2 = qatomic.order_candidates(pool, 'permuted')
++        guided = qatomic.order_candidates(pool, 'guided', (), ('x',), goal,
++                                          'integer', None)
++        sig = lambda cs: [qatomic._sign_key(c['atom']) for c in cs]  # noqa: E731
++        self.assertEqual(sig(fixed), sig(pool))
++        self.assertEqual(sorted(sig(perm1)), sorted(sig(pool)))
++        self.assertEqual(sig(perm1), sig(perm2))  # 固定种子确定性
++        self.assertEqual(sorted(sig(guided)), sorted(sig(pool)))
++
++
++class DefectRegressionTests(unittest.TestCase):
++    """#14 审查缺陷回归：否定前提、字面保留、截断记账与门控优先。"""
++
++    def test_negated_premise_excludes_candidate(self):
++        gamma = (Not(atom({'x': Fraction(1)}, '|', 3)),)
++        goal = parse_formula('(3|x) or (2|x)')
++        pool = qatomic.candidate_pool(gamma, ('x',), goal)
++        self.assertEqual([(c['modulus'], c['source']) for c in pool],
++                         [(2, 'literal')])
++
++    def test_mod_equivalent_premise_excludes_candidate(self):
++        gamma = (atom({'': Fraction(3), 'x': Fraction(1)}, '|', 3),)
++        goal = parse_formula('(3|x) or (2|x)')
++        pool = qatomic.candidate_pool(gamma, ('x',), goal, extended=True)
++        self.assertNotIn(3, [c['modulus'] for c in pool
++                             if c['poly'] == {'x': '1'}])
++        diag = {}
++        qatomic.candidate_pool(gamma, ('x',), goal, diagnostics=diag)
++        self.assertGreaterEqual(diag.get('literal_known_excluded', 0), 1)
++
++    def test_ninth_literal_not_relabelled_derived(self):
++        text = ' or '.join('(%d|x)' % d for d in range(2, 11))
++        goal = parse_formula(text)
++        pool = qatomic.candidate_pool((), ('x',), goal, extended=True)
++        literal_keys = {_mod_key for _mod_key in
++                        [qatomic._mod_key(atom({'x': Fraction(1)}, '|', d))
++                         for d in range(2, 11)]}
++        for c in pool:
++            if c['source'] == 'derived':
++                self.assertNotIn(qatomic._mod_key(c['atom']), literal_keys)
++        self.assertLessEqual(
++            sum(1 for c in pool if c['source'] == 'literal'), 8)
++
++    def test_truncation_signals_distinguished(self):
++        goal = parse_formula('(2|x) or !(2|x)')
++        import time as _time
++        for sentinel, reason in (
++                (qatomic.ATOMIC_TRUNCATED, 'truncated'),
++                (qatomic.ATOMIC_SLICE_TIMEOUT, 'slice_timeout'),
++                (NotImplemented, 'callback_limit')):
++            with self.subTest(reason=reason):
++                node, info = qatomic.prove_atomic_cases(
++                    (), ('x',), goal, 'integer',
++                    deadline=_time.monotonic() + 5,
++                    try_goal=lambda eg, s, ck, s_=sentinel: s_,
++                    mode='literal')
++                self.assertIsNone(node)
++                self.assertEqual(info['reason'], reason)
++                self.assertEqual(len(info['attempted']), 1)
++
++    def test_expired_deadline_no_search_calls(self):
++        import time as _time
++        calls = [0]
++
++        def fake(eg, sub, ck):
++            calls[0] += 1
++            return None
++
++        node, info = qatomic.prove_atomic_cases(
++            (), ('x',), parse_formula('(2|x) or !(2|x)'), 'integer',
++            deadline=_time.monotonic() - 1, try_goal=fake, mode='literal')
++        self.assertIsNone(node)
++        self.assertEqual(info['reason'], 'deadline')
++        self.assertEqual(calls[0], 0)
++
++    def test_gate_before_pool_when_actions_exhausted(self):
++        import time as _time
++        prov = qsearch._Prover('integer', _time.monotonic() + 5,
++                               atomic_mode='literal')
++        prov._atomic_case_actions = qsearch._ATOMIC_MAX_CASE_ACTIONS
++        goal = parse_formula('(2|x) or !(2|x)')
++        self.assertIsNone(prov._atomic_cases_action(
++            (), ('x',), goal, 0, frozenset()))
++        self.assertEqual(prov._atomic_gated, 1)
++        self.assertEqual(prov._atomic_records, [])
++
++    def test_budget_abort_preserves_attempted(self):
++        goal = ('((2|x) and (3|y)) or ((2|x) and !(3|y)) '
++                'or (!(2|x) and (y>=0))')
++        r = run(goal, 'y>=0', 'literal', node_budget=30)
++        self.assertNotEqual(r['status'], 'proved')
++        records = r['stats']['atomic']['records']
++        self.assertTrue(any(rec.get('attempted')
++                            and (rec.get('paid_callbacks') or 0) > 0
++                            for rec in records), records)
++
++    def test_derivedish_two_nodes_attribution(self):
++        goal = ('((2|(x*x)) and (3|y)) or ((2|(x*x)) and !(3|y)) '
++                'or (!(2|(x*x)) and (x>=0))')
++        r = assert_proved(self, goal, 'x>=0', 'literal')
++        nodes = r['stats']['atomic']['final_used']
++        self.assertEqual(len(nodes), 2)
++        classes = {(n.get('used') or {}).get('attribution', {}).get('class')
++                   for n in nodes}
++        self.assertEqual(classes, {'divergent', 'uncertain'})
++        for n in nodes:
++            for b in (n['used']['branches'] or {}).values():
++                self.assertTrue(b.get('depends_on_hypothesis'))
++
++
++if __name__ == '__main__':
++    unittest.main()

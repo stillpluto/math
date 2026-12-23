@@ -1,0 +1,13 @@
+{
+  "goal": "27*a*b*c>=1",
+  "given": "a>=0\nb>=0\nc>=0\na<=b\nb<=c\na+b+c=1",
+  "domain": "real",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "a": "0",
+      "b": "0",
+      "c": "1"
+    }
+  }
+}

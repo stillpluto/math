@@ -1,0 +1,26 @@
+{
+  "goal": "d=b+c",
+  "given": "a=b+c\nd=a",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "atom",
+      "evidence": {
+        "method": "combination",
+        "terms": [
+          {
+            "ref": 0,
+            "coeff": "1"
+          },
+          {
+            "ref": 1,
+            "coeff": "1"
+          }
+        ],
+        "squares": [],
+        "offset": "0"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "goal": "2*(a^2+b^2+c^2)>=(a+b+c)^2",
+  "given": [
+    "a>=0",
+    "b>=0",
+    "c>=0",
+    "a<=b+c",
+    "b<=c+a",
+    "c<=a+b"
+  ],
+  "domain": "real",
+  "proof": {
+    "rule": "counterexample",
+    "values": {
+      "a": "1",
+      "b": "1",
+      "c": "1"
+    }
+  }
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "case_id": "sc-01",
+    "domain": "real",
+    "given": [
+      "0 < lo",
+      "lo < hi"
+    ],
+    "goal": "exists x: lo < x & x < hi & 2*x > lo + hi & x*x < hi*hi"
+  },
+  {
+    "case_id": "sc-02",
+    "domain": "natural",
+    "given": [
+      "a >= 1"
+    ],
+    "goal": "exists x: x < a & (a-x)*(a-x) >= a*a"
+  },
+  {
+    "case_id": "sc-03",
+    "domain": "integer",
+    "given": [
+      "a >= 0"
+    ],
+    "goal": "exists x: a < x & x < a+4 & 5|x & 2|(x-a-1)"
+  },
+  {
+    "case_id": "sc-04",
+    "domain": "positive",
+    "given": [
+      "a >= 3"
+    ],
+    "goal": "exists x: a*a < x & x < (a+1)*(a+1) & 3|x & 2|(x-a*a)"
+  },
+  {
+    "case_id": "sc-05",
+    "domain": "real",
+    "given": [
+      "0 < a",
+      "a < 1",
+      "1 < b"
+    ],
+    "goal": "exists x: a < x & x < b & a < x*x & x*x < b"
+  },
+  {
+    "case_id": "sc-06",
+    "domain": "positive",
+    "given": [
+      "a >= 2",
+      "b - a = 7"
+    ],
+    "goal": "exists x: a < x & x < b & 1 < x-a & x-a < b-a & (x-a)|(b-a)"
+  },
+  {
+    "case_id": "sc-07",
+    "domain": "real",
+    "given": [
+      "0 < low",
+      "low < high"
+    ],
+    "goal": "exists y: 1 < high*y & low*y < 1"
+  },
+  {
+    "case_id": "sc-08",
+    "domain": "integer",
+    "given": [
+      "b - a >= 7"
+    ],
+    "goal": "exists x: a < x & x < b & 2|(x-a) & 3|(x-b)"
+  },
+  {
+    "case_id": "sc-09",
+    "domain": "positive",
+    "given": [
+      "base >= 1"
+    ],
+    "goal": "exists x y: x*x + y*y = 25*base*base & x < y"
+  },
+  {
+    "case_id": "sc-10",
+    "domain": "real",
+    "given": [
+      "0 < a",
+      "a < b"
+    ],
+    "goal": "exists x: a < x & x < b & x*x < a*a"
+  },
+  {
+    "case_id": "sc-11",
+    "domain": "positive",
+    "given": [
+      "end - start >= 7",
+      "start < mid",
+      "mid < end"
+    ],
+    "goal": "exists x: start < x & x < end & (x-mid)*(x-mid) >= 4 & 2|(x-mid)"
+  },
+  {
+    "case_id": "sc-12",
+    "domain": "natural",
+    "given": [
+      "n >= 4"
+    ],
+    "goal": "exists x y: x + y = n & x*y >= n & x >= 2 & y >= 2"
+  },
+  {
+    "case_id": "sc-13",
+    "domain": "real",
+    "given": [
+      "a < b",
+      "b < c"
+    ],
+    "goal": "exists x: a < x & x < c & x != b"
+  },
+  {
+    "case_id": "sc-14",
+    "domain": "positive",
+    "given": [
+      "a >= 1"
+    ],
+    "goal": "exists x: a < x & x < a+3 & 4|x"
+  },
+  {
+    "case_id": "sc-15",
+    "domain": "real",
+    "given": [
+      "a < b",
+      "c < d",
+      "b <= c"
+    ],
+    "goal": "exists x y: a < x & x < b & c < y & y < d & x < y & x + y = b + c"
+  },
+  {
+    "case_id": "sc-16",
+    "domain": "integer",
+    "given": [
+      "a < b",
+      "b < c",
+      "2*b < a + c - 1"
+    ],
+    "goal": "exists x: a < x & x < c & (x-a)*(c-x) > (b-a)*(c-b)"
+  },
+  {
+    "case_id": "sc-17",
+    "domain": "positive",
+    "given": [
+      "a >= 1"
+    ],
+    "goal": "exists x y: a < x & x < a+10 & x = 4*y & 2|(y-1)"
+  },
+  {
+    "case_id": "sc-18",
+    "domain": "real",
+    "given": [
+      "left < right",
+      "low < high"
+    ],
+    "goal": "exists x y: left < x & x < right & low < y & y < high & x + y = right + high"
+  },
+  {
+    "case_id": "sc-19",
+    "domain": "integer",
+    "given": [
+      "a >= 0"
+    ],
+    "goal": "exists x: a < x & x < a+7 & 3|x & 2|(x-a-1)"
+  },
+  {
+    "case_id": "sc-20",
+    "domain": "natural",
+    "given": [
+      "a >= 2"
+    ],
+    "goal": "exists x: a*a < x & x < a*a+3 & 2|x & 3|x"
+  }
+]

@@ -1,0 +1,2125 @@
+--- a/descent/frozen.py
++++ b/descent/frozen.py
+@@ -8,0 +9,11 @@ qcheck 可对当前作用域中的整系数一元多项式直接重放已登记
++解冻（序覆盖 order_cover）：qcheck 新增 E1 叶子规则 order_cover，
++证书仅含 rule；核验端从当前目标 Or 的 2 或 3 个 Atom 叶重算：各叶
++须为同一非零多项式 P 的非零有理倍（方向按倍数翻转符号集）、关系
++只取 =/>=/> 且无模数、变量在作用域内，符号并集恰覆盖正/零/负
++（严格互补二分、标准三分及重叠叶均可，只证覆盖不宣称互斥）。
++数学根据为有序环全序三歧性，与既有 case_split/order_cases 同级。
++其余分支证明沿用 or_elim/atom/exists_intro 等既有规则。本次仅
++qcheck.py 与 whitelist.py 变更并同步其哈希，KERNEL_VERSION 升至
++nt-kernel/quantified-1.8；依据见 reports/direction-splits.md 与
++tests/test_qsplit*.py。搜索侧 qsplit/qsearch 分裂提议不入可信闭包。
++
+@@ -119 +130 @@ INTERFACE_VERSION = 'planner-session/1.1'
+-KERNEL_VERSION = 'nt-kernel/quantified-1.7'
++KERNEL_VERSION = 'nt-kernel/quantified-1.8'
+@@ -188 +199 @@ KERNEL_HASHES = {
+-    'descent/whitelist.py': 'c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f',
++    'descent/whitelist.py': 'a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447',
+@@ -194 +205 @@ KERNEL_HASHES = {
+-    'descent/qcheck.py': '195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9',
++    'descent/qcheck.py': 'e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8',
+--- a/descent/qcheck.py
++++ b/descent/qcheck.py
+@@ -577,0 +578,39 @@ class _Verifier:
++    def _r_order_cover(self, node, gamma, params, goal, depth):
++        """order_cover（E1）：实数全序给出的覆盖析取，证书只含 rule。
++
++        目标须为 2 或 3 个 Atom 叶的 Or；每叶多项式须为同一非零多项式
++        P 的非零有理倍（方向由倍数符号决定），关系只取 =/>=/> 且无模数，
++        自由变量须在当前作用域内。符号集按倍数方向翻转后并集必须恰为
++        {负, 零, 正}：允许严格互补二分（P>=0 ∨ -P>0 等）与标准三分，
++        也允许彼此重叠的叶（如 P>=0 ∨ -P>=0）——本规则只证覆盖，
++        不宣称各支互斥。覆盖公式完全由目标叶决定，证书无自报字段可篡改；
++        分支的证明仍由 or_elim 等既有规则在扩展上下文中重放。
++        """
++        _req(set(node) == {'rule'}, 'order_cover 字段不合法')
++
++        def leaves(f):
++            if isinstance(f, Or):
++                return leaves(f.left) + leaves(f.right)
++            return [f]
++
++        _req(isinstance(goal, Or), 'order_cover 目标必须是析取')
++        ls = leaves(goal)
++        _req(len(ls) in (2, 3), 'order_cover 叶数必须为 2 或 3')
++        base = None
++        signs = set()
++        for leaf in ls:
++            _req(isinstance(leaf, Atom) and leaf.op in ('=', '>=', '>')
++                 and leaf.modulus == 0 and bool(leaf.p),
++                 'order_cover 叶必须是无模数的非零序原子')
++            _req(set(poly_vars(leaf.p)) <= set(params), 'order_cover 含作用域外变量')
++            if base is None:
++                base = leaf.p
++            k = _ratio(leaf.p, base)
++            _req(k is not None and k != 0, 'order_cover 各叶须为同一多项式的比例倍')
++            s = _sign_set(leaf.op)
++            if k < 0:
++                s = _flip_set(s)
++            signs |= s
++        _req(signs == {'neg', 'zero', 'pos'}, 'order_cover 符号并集未覆盖正/零/负')
++        return True
++
+--- a/descent/qsearch.py
++++ b/descent/qsearch.py
+@@ -59,0 +60,3 @@ _DEFAULT_QUANTIFIER_NODES = 256
++# 分类尝试的墙钟限额（计数仍为单一全局预算，时间片不退款计数）：
++# 单次模式至多用剩余时间 1/16、单次证明累计至多 1 秒，超限停试分类。
++_SPLIT_TIME_CAP = 1.0
+@@ -82 +85,2 @@ class _Prover:
+-                 exists_budget=None, quantifier_budget=None, descent_rules=None):
++                 exists_budget=None, quantifier_budget=None, descent_rules=None,
++                 order_splits=False, split_guidance=True, split_compose=True):
+@@ -115,0 +120,27 @@ class _Prover:
++        # 序分裂实验（默认关闭）：开关与引导只影响候选排序和是否尝试，
++        # 分支搜索仍走原有节点/见证/子树预算，不另行放大。
++        self.order_splits = bool(order_splits)
++        self.split_guidance = bool(split_guidance)
++        self.split_compose = bool(split_compose)
++        self.splits_stats = {'enabled': self.order_splits,
++                             'guidance': self.split_guidance,
++                             'compose': self.split_compose,
++                             'attempts': 0, 'candidates_tried': 0,
++                             'branch_trials': 0, 'failures': 0,
++                             'proposals': 0, 'skipped': 0, 'skip_reasons': {},
++                             'domain_probes': 0, 'split_time': 0.0,
++                             # branch_closed: 局部分支曾闭合者（可能被上层舍弃）；
++                             # chosen: 仅最终已验证书实际采用者（与 final 同步）。
++                             'branch_closed': [], 'chosen': [],
++                             'final': [], 'records': []}
++        # 单一全局预算：所有实际尝试（普通/分类/失败分支）共用同一
++        # nodes/candidates 计数，失败消耗不退款、不另开账本；
++        # branch_trials 为分类叶搜索的全局上限计数（同为单调量）。
++        # 分支覆盖预估的耗时累计（单次证明上限，见 _order_splits）：
++        # 超限后只关评分、不影响候选池与实际尝试顺序的其余部分。
++        self._coverage_elapsed = 0.0
++        # 当前分类分支作用域内的叶原子对象 id 集：只有实际由本次
++        # 分裂引入、且 _proof_for_cover 尚在消费该分支搜索时才登记，
++        # 退出即摘除。普通前提（given/根层 gamma）永不登记，见证池
++        # 增补只认此集，主流程无分类部分与关闭时一致。
++        self._split_atom_ids = set()
+@@ -127,0 +159,16 @@ class _Prover:
++    # ---------- 分类尝试的统计记录（单一全局预算，不退款） ----------
++    def _split_record_skip(self, cand, reason, layer):
++        from . import qsplit as _qs
++        self.splits_stats['proposals'] += 1
++        self.splits_stats['skipped'] += 1
++        reasons = self.splits_stats['skip_reasons']
++        reasons[reason] = reasons.get(reason, 0) + 1
++        if len(self.splits_stats['records']) < _qs.MAX_SKIP_RECORDS:
++            self.splits_stats['records'].append(
++                {'poly': _qs.poly_text(cand['poly']), 'source': cand['source'],
++                 'residual': cand['residual'],
++                 'score': float(cand.get('score', 0)),
++                 'support': cand.get('support', 0),
++                 'guidance': self.split_guidance, 'layer': layer,
++                 'outcome': 'skipped', 'reason': reason})
++
+@@ -241,0 +289,27 @@ class _Prover:
++            # 基线顺序（bb901e2）：纯非neg子集在前、含等式子集在后，
++            # 关闭/局部/普通模式与基线逐字一致。仅当当前分类分支实际
++            # 引入的等式叶（对象登记在 _split_atom_ids）且与目标共变
++            # 量时，含该等式的子集先行（其余仍按基线、去重跳过）：
++            # 无关等式不得挤掉 128 上限内原本可解的纯组合（见单测）。
++            rel = [i for i in eq_idx
++                   if id(gamma[specs[i][1]]) in self._split_atom_ids
++                   and set(poly_vars(gamma[specs[i][1]].p))
++                   & set(poly_vars(target))]
++            _seen = set()
++            if rel:
++                for r in rel:
++                    for size in range(3):
++                        for sub in combinations(other_idx, size):
++                            t = (r,) + sub
++                            _seen.add(t)
++                            yield t
++                for r in rel:
++                    for e in eq_idx:
++                        if e == r:
++                            continue
++                        for size in range(2):
++                            for sub in combinations(other_idx, size):
++                                t = (r, e) + sub
++                                if t not in _seen:
++                                    _seen.add(t)
++                                    yield t
+@@ -244 +318,3 @@ class _Prover:
+-                yield from combinations(other_idx, size)
++                for sub in combinations(other_idx, size):
++                    if sub not in _seen:
++                        yield sub
+@@ -249 +325,3 @@ class _Prover:
+-                            yield eqs + sub
++                            t = eqs + sub
++                            if t not in _seen:
++                                yield t
+@@ -845,0 +924,42 @@ class _Prover:
++        local_new = []
++        if self.order_splits:
++            # 三个启用组共用同一局部见证增补（生成与顺序一致）：
++            # 界候选（等式点/中点/端点/端点修正，由正文线性原子导出）
++            # 在前、线性派生项（两两和/差、等式消元）在后；正负项在
++            # 同一集合内去重（负项与后继正项重复不再占位），合并去重
++            # 后至多 48 个。其在最终池中的位置见下方组装：后置于全部
++            # 原简单项之后（叶内至多提升 4 个界等式/中点项），以免挤出
++            # 48 限额内的原有可达项。split_compose=False 与分类组只差其后是否
++            # 允许分类：本函数在 _intros 内先行枚举，分类组到达分类层
++            # 时同一批局部动作已全部尝试未闭合，不禁用直接证。
++            try:
++                from . import qsplit as _qs
++                local_pool = (_qs.bound_witness_polys(body, var, params)
++                              + _qs.derived_witness_polys(gamma, params, atoms))
++            except ValueError:
++                local_pool = []
++            _seen_local, _pos, _neg = set(), [], []
++            for _p in local_pool:
++                if not self._term_usable(_p, params):
++                    continue
++                for _cand, _bucket in ((_p, _pos), (scale(_p, -1), _neg)):
++                    _k = tuple(sorted(_cand.items()))
++                    if _k not in _seen_local:
++                        _seen_local.add(_k)
++                        _bucket.append(dict(_cand))
++            local_new = (_pos + _neg)[:48]
++        if self.order_splits:
++            # 仅当前分类分支实际引入的叶原子（对象同一性登记在
++            # _split_atom_ids）才增补为见证候选（含负向）：如 1-x 支下
++            # 见证 1-x 未必在简单项池中。根层/given 的普通序前提不增补，
++            # 分支退出即摘除，主流程无分类部分与关闭时候选池完全一致。
++            # split_compose=False 时从不引入分类叶，此登记集恒空。
++            for g0 in gamma:
++                if id(g0) not in self._split_atom_ids:
++                    continue
++                if isinstance(g0, Atom) and g0.op in ('>=', '>', '=') and g0.modulus == 0:
++                    if self._term_usable(g0.p, params):
++                        extra.append(dict(g0.p))
++                    neg = scale(g0.p, -1)
++                    if self._term_usable(neg, params):
++                        extra.append(neg)
+@@ -849 +969,29 @@ class _Prover:
+-        for w in self._linear_witnesses(body, var, params) + extra + self._simple_terms(params, atoms):
++        # 原简单项全部保序在前（位置与关闭时一致，除去重外不位移）；
++        # 新局部项后置于其后，只占用尚余的枚举名额。唯一例外：分类叶
++        # 内（_split_atom_ids 非空）至多提升 4 个正文界的等式点/中点
++        # （由界构造直接相关、分支内最可能闭合者），其余新项仍后置；
++        # 提升上限 4 保证原第 44 项之前的可达性不被挤出 48（原文第
++        # 43 项见证 a+b 在噪声前提下回归见单测）。
++        simple_terms = self._simple_terms(params, atoms)
++        if local_new:
++            promoted, promoted_keys = [], set()
++            if self._split_atom_ids:
++                try:
++                    from . import qsplit as _qs2
++                    _lo, _up, _eq, _mid, _gap = _qs2.bound_terms(body, var, params)
++                    _new_keys = {tuple(sorted(p.items())) for p in local_new}
++                    for _p in list(_eq) + list(_mid):
++                        _k = tuple(sorted(_p.items()))
++                        if _k in _new_keys and _k not in promoted_keys:
++                            promoted_keys.add(_k)
++                            promoted.append(dict(_p))
++                        if len(promoted) >= 4:
++                            break
++                except ValueError:
++                    promoted, promoted_keys = [], set()
++            rest_new = [p for p in local_new
++                        if tuple(sorted(p.items())) not in promoted_keys]
++            tail = promoted + simple_terms + rest_new
++        else:
++            tail = simple_terms
++        for w in self._linear_witnesses(body, var, params) + extra + tail:
+@@ -1246 +1394,4 @@ class _Prover:
+-        # 4.5) fresh 型行约化事实（普通引入失败后）
++        # 5) fresh 型行约化事实与 cut：原有通路在本节点先完整尝试；
++        # 序分裂置于其后，只用剩余的单一全局预算补救，失败消耗保留
++        # 计数（不退款、不另开额度），故原通路可证的节点不会被分类
++        # 试错饿死——分类到达时本节点原有规则已全部未闭合。
+@@ -1249,2 +1399,0 @@ class _Prover:
+-
+-        # 5) cut：从前提导出全称实例或蕴含后件
+@@ -1252,0 +1402,5 @@ class _Prover:
++        # 6) 序分裂（实验开关）：原通路在本节点耗尽失败后才尝试同一
++        # 候选池；分支内同多项式不再重复分裂。
++        if self.order_splits:
++            yield from self._order_splits(gamma, params, goal, depth, path)
++
+@@ -1278,0 +1433,225 @@ class _Prover:
++    # ---------- 序分裂（实验开关，默认关闭） ----------
++    def _proof_for_cover(self, ctx_gamma, params, goal, cover, cover_idx, depth, path):
++        """在 ctx_gamma（cover 位于 cover_idx）下对 cover 做 or_elim 展开。
++
++        叶支以与证书验证时完全相同的扩展上下文搜索，故返回的子证明
++        索引可直接嵌套；任一叶无证明即返回 None（分支不闭合）。
++        计数口径：``branch_trials`` 只数真实叶（Atom 支）的一次搜索，
++        嵌套 Or 中间节点不计数；每次叶搜索前严格检查全局上限，
++        达上限即中止该模式（不越界执行），返回 None。
++        """
++        from . import qsplit as _qs
++        proofs = []
++        for side in ('left', 'right'):
++            sub = getattr(cover, side)
++            sub_ctx = ctx_gamma + (sub,)
++            # 分支搜索中跳过对刚引入的 cover 公式本身的 or_elim 重消，
++            # 等同旧诊断中“分支假设”上下文，避免 cover 在 gamma 中
++            # 被反复展开耗尽子树预算；其余 gamma 析取前提照常可用。
++            subpath = path | {('elim', cover_idx)}
++            if isinstance(sub, Or):
++                proof = self._proof_for_cover(sub_ctx, params, goal, sub,
++                                              len(ctx_gamma), depth + 1, subpath)
++            else:
++                if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                    return None
++                self.splits_stats['branch_trials'] += 1
++                self._split_atom_ids.add(id(sub))
++                try:
++                    proof = next(self.search(sub_ctx, params, goal, depth + 1, subpath), None)
++                finally:
++                    self._split_atom_ids.discard(id(sub))
++            if proof is None:
++                return None
++            proofs.append(proof)
++        return {'rule': 'or_elim', 'formula': formula_to_json(cover),
++                'premise': {'rule': 'assumption', 'index': cover_idx},
++                'left': proofs[0], 'right': proofs[1]}
++
++    def _order_splits(self, gamma, params, goal, depth, path):
++        """自主提出并试错序分裂：候选见 qsplit.propose_candidates。
++
++        引导模式按多义务 ``score`` 排序，无引导模式按生成序；候选数、
++        分支试错上限与嵌套层数两模式相同，区别仅在排序。覆盖公式经
++        cut 引入、order_cover 叶子证明、or_elim 展开；全部支须由原有
++        搜索在支上下文闭合才产出节点，最终由 prove() 对原题统一重放。
++
++        证据门：池内无任一候选 score>0（见证残余/多义务支持/域或
++        等式义务/析取支/界间隙）时整池跳过，宁 UNKNOWN 不盲试。
++        单一全局预算：本函数只在原有规则（引入/fresh/cut）于本节点
++        全部未闭合后被调用（见 ``search`` 步序），尝试与普通分支共用
++        同一 nodes/candidates 计数，失败消耗保留、不退款、不另开
++        账本；预算/超时/子树预算异常仅标注 record 后照常上抛，
++        由原顶层/量词引入点处理。见证枚举内层（path 含 ``exists_try``）
++        的节点不分类，防止内层试错先侵占外层 ∃ 回溯的共享预算；
++        最外层 ∃ 在其枚举耗尽后到达时 path 无本节点 token，仍可分类。
++        ``split_compose=False`` 时本函数不分类；界候选与派生见证已在
++        ``witness_candidates`` 对三个启用组统一增补（见该处）。
++        计数：一次“尝试(attempt)”=某搜索节点上对一个候选的评估
++        （含其二分与三分两模式）；``records[].layer`` 为该节点已在
++        祖先路径上的分裂层数；``branch_trials`` 只数真实叶搜索。
++        每条 record 含 outcome（chosen/failed/skipped）及原因。
++        """
++        from . import qsplit as _qs
++        # 仅在 ∃/∨ 目标上分裂：Or 的支原子与前面引入的子目标重合，
++        # 在原子子目标上重复分裂只增试错统计；单原子目标的分类需求
++        # 会在最近的 ∃/∨ 祖先层处理，嵌套的合取分量由引入后到达。
++        if depth > 24 or not isinstance(goal, (Exists, Or)):
++            return
++        if isinstance(goal, Or):
++            # 祖先 Or 经 or_intro 拆出的子 Or 已由祖先层统一处理，
++            # 在此重复分裂只消耗试错预算。
++            for tok in path:
++                if isinstance(tok, tuple) and len(tok) == 3 and isinstance(tok[1], Or) \
++                        and tok[1] != goal:
++                    stack = list(children(tok[1]))
++                    while stack:
++                        node = stack.pop()
++                        if node == goal:
++                            return
++                        stack.extend(children(node))
++        split_depth = sum(1 for t in path
++                          if isinstance(t, tuple) and t and t[0] == 'ordersplit')
++        if split_depth >= _qs.MAX_SPLIT_DEPTH:
++            return
++        if any(isinstance(t, tuple) and t and t[0] == 'exists_try'
++               for t in path):
++            _r = self.splits_stats['skip_reasons']
++            _r['inside_exists_enum'] = _r.get('inside_exists_enum', 0) + 1
++            return
++        if not self.split_compose:
++            self.splits_stats['skipped'] += 1
++            _r = self.splits_stats['skip_reasons']
++            _r['no_compose'] = _r.get('no_compose', 0) + 1
++            return
++        witnesses = None
++        domain_satisfied = None
++        if isinstance(goal, Exists):
++            witnesses = self.witness_candidates(goal.body, goal.var, params, gamma)
++            if self.domain in ('natural', 'positive'):
++                _dom_cache = {}
++
++                def _counted_domain(w, _g=gamma, _p=params, _c=_dom_cache):
++                    _k = tuple(sorted(w.items()))
++                    if _k not in _c:
++                        # 单次证明共享上限：累计计数封顶（非单节点一份）
++                        if self.splits_stats['domain_probes'] >= _qs.MAX_DOMAIN_PROBES:
++                            _c[_k] = False
++                        else:
++                            self.splits_stats['domain_probes'] += 1
++                            _c[_k] = bool(self.domain_proof_for(_g, _p, w)[0])
++                    return _c[_k]
++
++                domain_satisfied = _counted_domain
++        # 覆盖评分为有截止的预估：单次提议至多用其 0.1s、单次证明累计
++        # 至多 0.5s（按提议总耗时归因，保守），超限后 deadline 即刻
++        # 到期使评分为零，不另开时间额度、不越全局截止。
++        _cov_now = time.monotonic()
++        if self._coverage_elapsed >= 0.5:
++            _cov_deadline = _cov_now
++        else:
++            _cov_deadline = min(self.deadline, _cov_now + 0.1)
++        _prop_t0 = time.monotonic()
++        cands, trivial = _qs.propose_candidates(
++            gamma, params, goal, witnesses=witnesses, guidance=self.split_guidance,
++            domain=self.domain, domain_satisfied=domain_satisfied,
++            deadline=_cov_deadline)
++        self._coverage_elapsed += time.monotonic() - _prop_t0
++        if trivial:
++            _r = self.splits_stats['skip_reasons']
++            _r['trivial_witness'] = _r.get('trivial_witness', 0) + 1
++            return
++        if not cands:
++            return
++        used_polys = {t[1] for t in path
++                      if isinstance(t, tuple) and len(t) >= 2 and t[0] == 'ordersplit'}
++        # 先滤掉祖先层已用过的分裂子（当前上下文不可用），再对去重、
++        # 可用后的列表取上限，常数已在 propose 阶段统一滤除。
++        cands = [c for c in cands if _qs.poly_key(c['poly']) not in used_polys]
++        if not cands:
++            return
++        if not _qs.has_evidence(cands):
++            # 无任何实际剩余义务指向候选：整池放弃（两模式同一门控，
++            # 区别仍仅在排序），防无关分类耗预算。
++            for cand in cands[:_qs.MAX_CANDIDATES_PER_NODE]:
++                self._split_record_skip(cand, 'no_evidence', split_depth)
++            return
++        for cand in cands[:_qs.MAX_CANDIDATES_PER_NODE]:
++            if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                return
++            if self.splits_stats['split_time'] >= _SPLIT_TIME_CAP:
++                self._split_record_skip(cand, 'split_time_cap', split_depth)
++                return
++            self.splits_stats['attempts'] += 1
++            self.splits_stats['candidates_tried'] += 1
++            self.splits_stats['proposals'] += 1
++            record = {'poly': _qs.poly_text(cand['poly']),
++                      'source': cand['source'],
++                      'residual': cand['residual'],
++                      'score': float(cand.get('score', 0)),
++                      'support': cand.get('support', 0),
++                      'order_support': cand.get('order_support', 0),
++                      'domain_support': cand.get('domain_support', 0),
++                      'eq_support': cand.get('eq_support', 0),
++                      'eq_sole': cand.get('eq_sole', 0),
++                      'strict_support': cand.get('strict_support', 0),
++                      'guidance': self.split_guidance,
++                      'layer': split_depth, 'outcome': 'attempted',
++                      'reasons': []}
++            self.splits_stats['records'].append(record)
++            p = cand['poly']
++            modes = [('dichotomy', _qs.dichotomy_cover(p)),
++                     ('trichotomy', _qs.trichotomy_cover(p))]
++            # 严格义务或纯等式义务时三分先行：二分（含零的闭支）对
++            # 严格义务的见证几乎必然在边界失败并烧掉整叶枚举预算，
++            # 三分先行以零叶隔离边界（仍两模式依次尝试，不减完备性）。
++            if cand.get('strict_support') or (
++                    cand.get('eq_sole') and not cand.get('order_support')
++                    and not cand.get('domain_support')):
++                modes.reverse()
++            for mode, cover in modes:
++                if self.splits_stats['branch_trials'] >= _qs.MAX_SPLIT_BRANCH_TRIALS:
++                    record.update({'outcome': 'failed',
++                                   'reason': 'branch_trials_cap'})
++                    return
++                token = ('ordersplit', _qs.poly_key(p), mode)
++                if token in path:
++                    continue
++                subpath = path | {token}
++                ctx = gamma + (cover,)
++                # 时间片：单次模式至多剩余 1/16（计数不恢复），到期
++                # _Timeout 只终结本模式；全局计数顶与子树预算异常照常上抛。
++                _t0 = time.monotonic()
++                _deadline0 = self.deadline
++                _rem = max(0.0, _deadline0 - _t0)
++                self.deadline = min(_deadline0, _t0 + _rem / 16.0)
++                kind = ''
++                try:
++                    then = self._proof_for_cover(ctx, params, goal, cover,
++                                                 len(gamma), depth + 1, subpath)
++                except _Timeout:
++                    then, kind = None, 'attempt_timeout'
++                except (_Budget, _SubtreeBudget) as _err:
++                    record['reasons'].append(type(_err).__name__)
++                    record.update({'outcome': 'failed',
++                                   'reason': type(_err).__name__})
++                    raise
++                finally:
++                    self.splits_stats['split_time'] += time.monotonic() - _t0
++                    self.deadline = _deadline0
++                if then is None:
++                    self.splits_stats['failures'] += 1
++                    record['reasons'].append(kind or 'branch_not_closed')
++                    continue
++                record.update({'outcome': 'branch_closed', 'mode': mode})
++                self.splits_stats['branch_closed'].append(
++                    {'poly': _qs.poly_text(p), 'mode': mode,
++                     'source': cand['source'],
++                     'score': float(cand.get('score', 0))})
++                yield {'rule': 'cut', 'formula': formula_to_json(cover),
++                       'proof': {'rule': 'order_cover'}, 'then': then}
++                return
++            record.update({'outcome': 'failed',
++                           'reason': record['reasons'][0]
++                           if record['reasons'] else 'branch_not_closed'})
++
+@@ -1463,0 +1843,5 @@ class _Prover:
++            # 见证枚举作用域标记：枚举内层搜索携带该 token，分类层
++            # 据此跳过“枚举进行中”的内层节点，防止分类试错先行侵占
++            # 外层 ∃ 回溯的共享预算（最外层 ∃ 自身的分类在枚举耗尽后、
++            # 其 path 不含本 token，仍可达）。
++            epath = path | {('exists_try', token)}
+@@ -1478 +1862 @@ class _Prover:
+-                        gamma, params, tuple(chain), _body, depth, path,
++                        gamma, params, tuple(chain), _body, depth, epath,
+@@ -1516 +1900 @@ class _Prover:
+-                    for p in self.search(gamma, params, inst, depth + 1, path):
++                    for p in self.search(gamma, params, inst, depth + 1, epath):
+@@ -1530 +1914 @@ class _Prover:
+-                        gamma, params, tuple(chain), _body, depth, path,
++                        gamma, params, tuple(chain), _body, depth, epath,
+@@ -2064 +2448,2 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-          qrep=False, qrep_budget=None):
++          qrep=False, qrep_budget=None,
++          order_splits=False, split_guidance=True, split_compose=True):
+@@ -2091,0 +2477,13 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++    order_splits（默认关）与 split_guidance（默认开、仅在分裂启用时
++    生效）：开启后搜索可自主提出序分裂候选并试错，覆盖公式由 qcheck
++    的 order_cover 叶子规则重算，其余沿用既有规则；False 保持原行为。
++    split_guidance=False 为无引导对照：同一候选池与上限，只差排序。
++    候选须有实际剩余义务证据（score>0）才分类，无证据整池跳过；
++    分类置于原有规则之后、与普通分支共用同一全局 nodes/candidates
++    计数，所有实际尝试（含失败分支）累计不越原预算，不退款、不放大。
++    三个启用组（guided/unguided/nocompose）共用同一局部见证增补
++    （界候选与线性派生项）与尝试顺序，仅 nocompose 禁分类、
++    分类组在本节点局部与原有动作全部未闭合后才额外分类。
++    统计记在 stats['splits']，每条 record 含 outcome 与原因，
++    chosen/final 为实际采用者。
++
+@@ -2129,0 +2528,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++             'splits': {'enabled': False, 'guidance': True, 'compose': True,
++                        'attempts': 0,
++                        'candidates_tried': 0, 'branch_trials': 0,
++                        'failures': 0, 'proposals': 0, 'skipped': 0,
++                        'skip_reasons': {}, 'domain_probes': 0,
++                        'split_time': 0.0,
++                        'branch_closed': [],
++                        'chosen': [], 'final': [], 'records': []},
+@@ -2164,0 +2571,9 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++        if type(order_splits) is not bool:
++            raise ValueError('order_splits 应为 bool')
++        if type(split_guidance) is not bool:
++            raise ValueError('split_guidance 应为 bool')
++        if type(split_compose) is not bool:
++            raise ValueError('split_compose 应为 bool')
++        stats['splits'].update({'enabled': order_splits,
++                                'guidance': split_guidance,
++                                'compose': split_compose})
+@@ -2200 +2615,3 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                     exists_budget, quantifier_budget, descent_rules=descent_rules)
++                     exists_budget, quantifier_budget, descent_rules=descent_rules,
++                     order_splits=order_splits, split_guidance=split_guidance,
++                     split_compose=split_compose)
+@@ -2205 +2622,38 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
+-                      'reasons': dict(prover.budget_reasons)})
++                      'reasons': dict(prover.budget_reasons),
++                      'splits': {**prover.splits_stats,
++                                 'branch_closed': list(prover.splits_stats.get('branch_closed', [])),
++                                 'chosen': list(prover.splits_stats.get('chosen', [])),
++                                 'final': list(prover.splits_stats.get('final', [])),
++                                 'records': list(prover.splits_stats['records'])}})
++
++    def _final_splits(cert):
++        """从已重放成功的证书树提取实际用到的 order_cover 切分（去重保序）。"""
++        from .qformula import formula_from_json
++        from . import qsplit as _qs
++        out, seen = [], set()
++
++        def walk(x):
++            if isinstance(x, dict):
++                if x.get('rule') == 'cut' and isinstance(x.get('proof'), dict) \
++                        and x['proof'].get('rule') == 'order_cover' \
++                        and isinstance(x.get('formula'), dict):
++                    try:
++                        f = formula_from_json(x['formula'])
++                        leaves = _qs.flatten_or(f)
++                        if leaves and isinstance(leaves[0], Atom):
++                            item = {'poly': _qs.poly_text(_qs.canon_poly(leaves[0].p)),
++                                    'mode': 'dichotomy' if len(leaves) == 2 else 'trichotomy'}
++                            key = (item['poly'], item['mode'])
++                            if key not in seen:
++                                seen.add(key)
++                                out.append(item)
++                    except (ValueError, TypeError, KeyError):
++                        pass
++                for v in x.values():
++                    walk(v)
++            elif isinstance(x, list):
++                for v in x:
++                    walk(v)
++
++        walk(cert)
++        return out
+@@ -2224,0 +2679,4 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
++                stats['splits']['final'] = _final_splits(cert)
++                # chosen 只反映最终已验证书实际采用（与 final 同步）；
++                # 局部曾闭合者只在 branch_closed 中。
++                stats['splits']['chosen'] = [dict(x) for x in stats['splits']['final']]
+--- /dev/null
++++ b/descent/qsplit.py
+@@ -0,0 +1,965 @@
++"""序分裂候选的搜索侧构造（不进入可信闭包）。
++
++本模块只提议候选多项式与覆盖公式形状；覆盖的合法性由 qcheck 的
++``order_cover`` 叶子规则独立重算（同一非零多项式按比例、符号并集覆盖
++正/零/负），搜索侧的提议、排序、采样或成败统计都不构成证明。
++
++候选来源（全部通用语法，不按题型识别）：
++- 已失败的存在见证在代入后留下的义务：旧口径的单一序义务残余
++  （``residual``）与见证自身的域义务残余（``residual_domain``）保持
++  不变；新口径 ``obligation_report`` 另按见证统计多义务支持
++  （同一见证可同时指向多个候选，含等式与严格序义务），供排序与
++  “无证据不分类”的门控，见 ``propose_candidates`` 的 ``score``；
++- 析取目标各支原子的多项式（``goal_or``）；
++- 前提与目标中的原子多项式、参数单项式和参数两两差（通用回退池）；
++- 线性原子的两两和/差（冲突边界，``lin_sum``/``lin_diff``）与借助
++  已有等式原子的消元结果（``eq_elim``），只由约束本身推出，不按
++  题型构造直接解；
++- 正文线性原子 ``A(p)+k*x▷0`` 导出的界与间隙（``bound``/
++  ``bound_mid``/``bound_gap``）：界商 ``-A/k``、上下界中点与间隙
++  ``U-L``，严格性与域由枚举/分支的精确证明决定。
++
++分裂子按正有理尺度与符号规范化，避免同一方向的重复提议。规范化
++只影响提议去重：覆盖公式由规范化后的多项式直接构造，核验端再按
++有理比例重算符号。故表达式缩放或变量改名不改变候选集合语义。
++"""
++from __future__ import annotations
++
++from collections import Counter
++from fractions import Fraction
++
++from .qformula import And, Atom, FalseF, Not, Or, atom, bound_vars, children, poly_vars, subst
++from .statement import add, checked, scale
++
++# 搜索侧有界上限：每个搜索节点至多试的候选数、全局分支试错次数、
++# 同一路径上最多嵌套的分裂层数。三处上限在引导/无引导两种模式下相同，
++# 消融对照只差排序，不放大见证或子树预算。
++MAX_CANDIDATES_PER_NODE = 3
++MAX_SPLIT_BRANCH_TRIALS = 24
++MAX_SPLIT_DEPTH = 2
++# 线性派生候选的输入/产出上限：只取生成序在前的一批线性原子两两
++# 组合，产出再截断，避免大上下文下候选池爆炸（两模式共用同一上限）。
++MAX_DERIVED_LINEAR = 10
++MAX_DERIVED_CANDIDATES = 48
++# stats.splits 中跳过类记录的上限：计数仍完整，记录只留前段可读样本。
++MAX_SKIP_RECORDS = 512
++# 单次证明内域满足探测（domain_proof_for）的共享上限（累计计数，
++# 非每节点一份）：超限的见证按域未满足处理（不误报 trivial），
++# 计数记入 stats.splits['domain_probes']。
++MAX_DOMAIN_PROBES = 64
++
++
++def canon_poly(p):
++    """正尺度+符号规范化：首个单项式系数化为 1，其余同除。"""
++    p = {k: Fraction(v) for k, v in p.items() if v}
++    if not p:
++        return {}
++    first = p[sorted(p)[0]]
++    if first < 0:
++        p = {k: -v for k, v in p.items()}
++        first = -first
++    return {k: v / first for k, v in p.items()}
++
++
++def poly_key(p):
++    return tuple(sorted(p.items()))
++
++
++def poly_text(p):
++    """仅供 stats 记录的多项式文本（不参与证明）。"""
++    p = {k: Fraction(v) for k, v in p.items() if v}
++    if not p:
++        return '0'
++    out = ''
++    for i, k in enumerate(sorted(p, key=lambda k: (len(k), k))):
++        c = p[k]
++        mon = '*'.join(list(k))
++        ac = abs(c)
++        core = mon if ac == 1 and mon else (str(ac) + ('*' + mon if mon else ''))
++        out += ('-' + core if c < 0 else ('+' + core if i else core))
++    return out
++
++
++def dichotomy_cover(p):
++    """二分覆盖公式：``p>=0 ∨ -p>0``（符号并集为正/零/负）。"""
++    return Or(atom(p, '>='), atom(scale(p, -1), '>'))
++
++
++def trichotomy_cover(p):
++    """标准三分覆盖公式：``p>0 ∨ p=0 ∨ -p>0``。"""
++    return Or(Or(atom(p, '>'), atom(p, '=')), atom(scale(p, -1), '>'))
++
++
++def flatten_or(f):
++    if isinstance(f, Or):
++        return flatten_or(f.left) + flatten_or(f.right)
++    return [f]
++
++
++def collect_atoms(f, out):
++    if isinstance(f, Atom):
++        out.append(f)
++    for c in children(f):
++        collect_atoms(c, out)
++
++
++def _const_atom_true(a):
++    if a.p:
++        return False
++    return a.op in ('=', '>=')
++
++
++def identically_true(f):
++    """无假设下恒真的子式（零多项式原子、合取/析取的组合）。"""
++    if isinstance(f, Atom):
++        return _const_atom_true(f)
++    if isinstance(f, FalseF):
++        return False
++    if isinstance(f, Not):
++        return isinstance(f.sub, Atom) and not _const_atom_true(f.sub) and not f.sub.p
++    if isinstance(f, And):
++        return identically_true(f.left) and identically_true(f.right)
++    if isinstance(f, Or):
++        return identically_true(f.left) or identically_true(f.right)
++    return False
++
++
++def _flatten_and(f, out):
++    if isinstance(f, And):
++        _flatten_and(f.left, out)
++        _flatten_and(f.right, out)
++    else:
++        out.append(f)
++
++
++def _op_entails(gop, fop):
++    """关系蕴含（同一方向多项式）：`gop` 的符号集是否包含 `fop` 的。"""
++    if gop == '=':
++        return fop in ('=', '>=', '<=')
++    if gop == fop:
++        return True
++    return (gop, fop) in (('>', '>='), ('<', '<='))
++
++
++_FLIP_OP = {'>': '<', '>=': '<=', '<': '>', '<=': '>=', '=': '='}
++
++
++def _atom_entails(g, f):
++    """单个 gamma 原子是否语义蕴含目标原子（正/负比例 + 严格性）。
++
++    两原子同模数侧（须均为 0）且多项式成有理比例时按比例符号换算
++    关系方向，再以符号集包含判定；严格已知可推出非严格，反之不可，
++    等式已知可推出两侧非严格。仅语法相等在此规则下自然包含。
++    """
++    if g.modulus or f.modulus:
++        return g == f
++    if not f.p:
++        return _op_entails(g.op, f.op) if not g.p else False
++    mono0 = next(iter(f.p))
++    if mono0 not in g.p:
++        return False
++    ratio = g.p[mono0] / f.p[mono0]
++    if not ratio:
++        return False
++    if any(g.p.get(m, Fraction(0)) != ratio * c for m, c in f.p.items()):
++        return False
++    if any(c != ratio * f.p.get(m, Fraction(0)) for m, c in g.p.items()):
++        return False
++    gop = g.op if ratio > 0 else _FLIP_OP.get(g.op)
++    return gop is not None and _op_entails(gop, f.op)
++
++
++def _gamma_entails(f, gamma):
++    """当前作用域 gamma 正向合取中是否存在原子蕴含 f（见 _atom_entails）。"""
++    if not isinstance(f, Atom):
++        return f in gamma
++    for entry in gamma:
++        comps = []
++        _flatten_and(entry, comps)
++        for g in comps:
++            if isinstance(g, Atom) and (g == f or _atom_entails(g, f)):
++                return True
++    return False
++
++
++def _failed_atoms(inst, gamma):
++    """代入实例中未被恒真或 gamma 蕴含的义务列表。
++
++    只考察实例顶层正向合取（`And` 分量与顶层 `Or` 支原子）；
++    蕴含、否定、量词、谓词等分量以 ``None`` 哨兵计入，不把其中的
++    原子当作当前义务。满足判定用 ``_gamma_entails``（比例/严格性），
++    不止语法相等。
++    """
++    comps = []
++    _flatten_and(inst, comps)
++    failed = []
++    for c in comps:
++        if identically_true(c) or _gamma_entails(c, gamma):
++            continue
++        if isinstance(c, Atom):
++            failed.append(c)
++            continue
++        if isinstance(c, Or):
++            leaves = flatten_or(c)
++            if any(identically_true(leaf) or _gamma_entails(leaf, gamma)
++                   for leaf in leaves):
++                continue
++            for leaf in leaves:
++                if isinstance(leaf, Atom):
++                    if not _gamma_entails(leaf, gamma):
++                        failed.append(leaf)
++                else:
++                    failed.append(None)
++            continue
++        failed.append(None)
++    return failed
++
++
++def _integral_ok(w, domain):
++    """整性：整/自然/正域下见证系数须为整数，否则对一般参数赋值
++    不能保证取值在域内（分数商不得据此报 trivial）。实数域恒可。"""
++    if domain in ('integer', 'natural', 'positive'):
++        return all(v.denominator == 1 for v in w.values())
++    return True
++
++
++def _domain_obvious(w, domain):
++    """见证项在该域下是否显然合法（无须域证明，含整性）。"""
++    if not _integral_ok(w, domain):
++        return False
++    if domain == 'natural':
++        return all(v >= 0 for v in w.values())
++    if domain == 'positive':
++        return bool(w) and all(v >= 0 for v in w.values()) \
++            and any(v > 0 for v in w.values())
++    return True
++
++
++def residual_candidates(body, var, params, gamma, witnesses,
++                        domain='real', domain_satisfied=None):
++    """从见证池的近失实例收集分裂子残余。
++
++    返回 (原子残余计数, 是否存在全满足见证, 域残余计数)。见证成立
++    须同时满足：无失败义务（含未识别联结词哨兵）、见证的域义务已由
++    ``domain_satisfied`` 回调（或域显然性）判真。只统计全部未满足
++    义务（原子序义务与域义务去重后）恰指向同一非恒、作用域内多项式
++    的见证；等式残余不给序信息，常数义务不产生候选。域义务残余
++    单独计数（``residual_domain``），如自然数域见证 ``x-1`` 本身的
++    非负义务——以其符号分裂产生候选，不以有限取值代替覆盖。
++    """
++    counts = Counter()
++    domain_counts = Counter()
++    trivial = False
++    params_set = set(params)
++
++    def usable(p):
++        return bool(p) and bool(set(poly_vars(p))) \
++            and set(poly_vars(p)) <= params_set
++
++    for w in witnesses:
++        inst = subst(body, var, w)
++        failed = _failed_atoms(inst, gamma)
++        if domain_satisfied is not None:
++            dom_ok = bool(domain_satisfied(w))
++        else:
++            dom_ok = _domain_obvious(w, domain)
++        if not _integral_ok(w, domain):
++            dom_ok = False
++        if not failed and dom_ok:
++            trivial = True
++            continue
++        if any(f is None for f in failed):
++            continue
++        polys = set()
++        blocked = False
++        for a in failed:
++            if a.op not in ('>=', '>') or not usable(a.p):
++                blocked = True
++                break
++            polys.add(poly_key(canon_poly(a.p)))
++        if blocked:
++            continue
++        if not dom_ok:
++            if not usable(w):
++                continue
++            polys.add(poly_key(canon_poly(w)))
++        if len(polys) == 1:
++            key = next(iter(polys))
++            if not failed:
++                domain_counts[key] += 1
++            else:
++                counts[key] += 1
++    return counts, trivial, domain_counts
++
++
++def _new_candidate(poly, source, gen, residual=0):
++    return {'poly': poly, 'source': source, 'gen': gen, 'residual': residual,
++            'sole': 0,
++            'support': 0, 'order_support': 0, 'domain_sole': 0, 'domain_support': 0,
++            'eq_support': 0, 'eq_sole': 0, 'strict_support': 0, 'score': 0.0,
++            'frac': 0.0, 'eq_frac': 0.0,
++            'branches_covered': 0, 'closing_witnesses': 0,
++            'complementary': False, 'score_checks': 0,
++            'goal_or': 0}
++
++
++def obligation_report(body, var, params, gamma, witnesses,
++                      domain='real', domain_satisfied=None):
++    """多见证多义务报告：key(规范多项式) -> 义务统计。
++
++    与 ``residual_candidates`` 的差别仅在口径：旧函数只统计“全部失败
++    义务恰指向同一多项式”的见证；本函数对每个干净近失见证统计其
++    全部可识别失败义务（序 ``>=/>/<=/<``、等式 ``=``、域义务），同一
++    见证可为多个候选计支持，并区分 sole（唯一义务）与 support
++    （含它在内的见证数）。“干净”指全部失败原子均可识别、作用域内
++    且为序/等式原子、域义务多项式可用；含哨兵、常数失败、域外或
++    ``!=``/整除原子的见证整体不计（避免无用简单项的人气污染，
++    sole 口径与旧残余一致）。多义务支持按见证在全部义务键间均分
++    （``frac``/``eq_frac``），单见证的贡献不随义务数放大。返回
++    (report, trivial)。
++    """
++    report = {}
++    trivial = False
++    params_set = set(params)
++
++    def usable(p):
++        return bool(p) and bool(set(poly_vars(p))) \
++            and set(poly_vars(p)) <= params_set
++
++    def entry(key):
++        return report.setdefault(key, {
++            'sole': 0, 'support': 0, 'order_support': 0, 'domain_sole': 0,
++            'domain_support': 0, 'eq_sole': 0, 'eq_support': 0,
++            'strict_support': 0, 'frac': Fraction(0), 'eq_frac': Fraction(0)})
++
++    for w in witnesses:
++        inst = subst(body, var, w)
++        failed = _failed_atoms(inst, gamma)
++        if domain_satisfied is not None:
++            dom_ok = bool(domain_satisfied(w))
++        else:
++            dom_ok = _domain_obvious(w, domain)
++        if not _integral_ok(w, domain):
++            dom_ok = False
++        if not failed and dom_ok:
++            trivial = True
++            continue
++        dirty = any(f is None or not usable(f.p)
++                    or f.op not in ('>=', '>', '<=', '<', '=')
++                    for f in failed)
++        if not dom_ok and not usable(w):
++            dirty = True
++        if dirty:
++            continue
++        kinds = {}
++        for a in failed:
++            key = poly_key(canon_poly(a.p))
++            if a.op in ('>=', '>', '<=', '<'):
++                kinds.setdefault(key, set()).add('order')
++                if a.op in ('>', '<'):
++                    kinds[key].add('strict')
++            elif a.op == '=':
++                kinds.setdefault(key, set()).add('eq')
++        if not dom_ok:
++            key = poly_key(canon_poly(w))
++            kinds.setdefault(key, set()).add('domain')
++        if not kinds:
++            continue
++        sole_key = next(iter(kinds)) if len(kinds) == 1 else None
++        share = Fraction(1, len(kinds))
++        for key, ks in kinds.items():
++            e = entry(key)
++            e['support'] += 1
++            if 'order' in ks:
++                e['order_support'] += 1
++                e['frac'] += share
++            if 'strict' in ks:
++                e['strict_support'] += 1
++            if 'domain' in ks:
++                e['domain_support'] += 1
++                if 'order' not in ks:
++                    e['frac'] += share
++            if 'eq' in ks:
++                e['eq_support'] += 1
++                if 'order' not in ks and 'domain' not in ks:
++                    e['eq_frac'] += share
++            if key == sole_key:
++                if ks == {'domain'}:
++                    e['domain_sole'] += 1
++                elif ks <= {'eq'}:
++                    e['eq_sole'] += 1
++                elif 'order' in ks and 'eq' not in ks:
++                    e['sole'] += 1
++    return report, trivial
++
++
++MAX_BRANCH_CHECKS = 1024
++MAX_BRANCH_KEYS = 8
++
++
++def _forms_of_atom(a):
++    """原子转已知符号形列表 (多项式, 是否严格) 表示 poly>=0 或 poly>0。"""
++    if a.modulus:
++        return []
++    if a.op == '>=':
++        return [(dict(a.p), False)]
++    if a.op == '>':
++        return [(dict(a.p), True)]
++    if a.op == '<=':
++        return [(scale(a.p, -1), False)]
++    if a.op == '<':
++        return [(scale(a.p, -1), True)]
++    if a.op == '=':
++        return [(dict(a.p), False), (scale(a.p, -1), False)]
++    return []
++
++
++def _known_forms(gamma):
++    forms, eq_atoms = [], []
++    for entry in gamma:
++        comps = []
++        _flatten_and(entry, comps)
++        for g in comps:
++            if isinstance(g, Atom) and g.modulus == 0:
++                forms += _forms_of_atom(g)
++                if g.op == '=':
++                    eq_atoms.append(g)
++    return forms, eq_atoms
++
++
++def _prop_positive(a, b):
++    """a 是否为 b 的正有理倍（b 非零）。"""
++    if not b or not a:
++        return False
++    mono0 = next((m for m in b if b[m]), None)
++    if mono0 is None or mono0 not in a:
++        return False
++    ratio = a[mono0] / b[mono0]
++    if ratio <= 0:
++        return False
++    return all(a.get(m, Fraction(0)) == ratio * c for m, c in b.items()) \
++        and all(c == ratio * b.get(m, Fraction(0)) for m, c in a.items())
++
++
++def _form_entails(forms, eq_atoms, f, counter, deadline=None):
++    """义务 f 是否由已知符号形单项或两项非负组合推出（轻量）。
++
++    counter=[已用检查数]，超过 MAX_BRANCH_CHECKS 即停并返回 False；
++    deadline 到期（每 64 次检查核查一次）同样停评；等式义务只认
++    等式原子的比例蕴含。
++    """
++    import time as _time
++
++    def _over():
++        return counter[0] > MAX_BRANCH_CHECKS or (
++            deadline is not None and counter[0] % 64 == 0
++            and _time.monotonic() > deadline)
++    if f.op == '=':
++        for g in eq_atoms:
++            counter[0] += 1
++            if _over():
++                return False
++            if _atom_entails(g, f):
++                return True
++        return False
++    if f.op in ('<=', '<'):
++        fp, strict = scale(f.p, -1), f.op == '<'
++    elif f.op in ('>=', '>'):
++        fp, strict = dict(f.p), f.op == '>'
++    else:
++        return False
++    for poly, is_strict in forms:
++        counter[0] += 1
++        if _over():
++            return False
++        if _prop_positive(poly, fp) and (is_strict or not strict):
++            return True
++    for i in range(len(forms)):
++        for j in range(i + 1, len(forms)):
++            counter[0] += 1
++            if _over():
++                return False
++            if (forms[i][1] or forms[j][1] or not strict) \
++                    and _prop_positive(add(forms[i][0], forms[j][0]), fp):
++                return True
++    if len(forms) <= 12:
++        # 三项非负组合（零支等式形可正可负参与）：仍为轻量预估，
++        # 检查计数同一硬顶，超出即停（见 MAX_BRANCH_CHECKS）。
++        for i in range(len(forms)):
++            for j in range(i + 1, len(forms)):
++                pair = add(forms[i][0], forms[j][0])
++                pair_strict = forms[i][1] or forms[j][1]
++                for k in range(j + 1, len(forms)):
++                    counter[0] += 1
++                    if _over():
++                        return False
++                    if (pair_strict or forms[k][1] or not strict) \
++                            and _prop_positive(add(pair, forms[k][0]), fp):
++                        return True
++    return False
++
++
++def branch_coverage(body, var, params, gamma, witnesses, keys,
++                    domain='real', domain_satisfied=None, deadline=None):
++    """候选分裂子的分支覆盖评分（搜索侧预估，不进证明）。
++
++    对每个候选 key 的三分假设 (p>0, p=0, -p>0)，统计多少不同见证的
++    全部剩余义务可由 gamma 与该假设的 1–2 个已知符号合成推出、以及
++    正负两支是否各有见证可闭合（互补）。只评估集合 keys 中前
++    MAX_BRANCH_KEYS 个键，检查总数以 MAX_BRANCH_CHECKS 为硬顶，
++    deadline 仅收紧（到期停评、已得字段保留）。返回 (结果字典, 总检查数)。
++    结果每键: branches/closing/complementary/checks。
++    """
++    import time as _time
++    params_set = set(params)
++
++    def usable(p):
++        return bool(p) and bool(set(poly_vars(p))) \
++            and set(poly_vars(p)) <= params_set
++
++    infos = []
++    for _wi, w in enumerate(witnesses):
++        if deadline is not None and _wi % 8 == 7 \
++                and _time.monotonic() > deadline:
++            break
++        inst = subst(body, var, w)
++        failed = _failed_atoms(inst, gamma)
++        if domain_satisfied is not None:
++            dom_ok = bool(domain_satisfied(w))
++        else:
++            dom_ok = _domain_obvious(w, domain)
++        if not _integral_ok(w, domain):
++            dom_ok = False
++        if not failed and dom_ok:
++            continue
++        if any(f is None or not usable(f.p)
++               or f.op not in ('>=', '>', '<=', '<', '=') for f in failed):
++            continue
++        if not dom_ok and not usable(w):
++            continue
++        kk = {poly_key(canon_poly(a.p)) for a in failed}
++        if not dom_ok:
++            kk.add(poly_key(canon_poly(w)))
++        infos.append((w, failed, dom_ok, kk))
++    base_forms, base_eqs = _known_forms(gamma)
++    counter = [0]
++    result = {}
++    for key in list(keys)[:MAX_BRANCH_KEYS]:
++        p = dict(key)
++        start = counter[0]
++        branches = [atom(p, '>'), atom(p, '='), atom(scale(p, -1), '>')]
++        covered = [False, False, False]
++        closing = set()
++        stopped = False
++        for wi, (w, failed, dom_ok, kk) in enumerate(infos):
++            if key not in kk:
++                continue
++            for bi, batom in enumerate(branches):
++                if counter[0] > MAX_BRANCH_CHECKS:
++                    stopped = True
++                    break
++                if deadline is not None and _time.monotonic() > deadline:
++                    stopped = True
++                    break
++                forms = base_forms + _forms_of_atom(batom)
++                eqs = base_eqs + ([batom] if batom.op == '=' else [])
++                ok = _integral_ok(w, domain)
++                if ok and not dom_ok:
++                    if domain == 'integer':
++                        ok = ok  # 整性已由 _integral_ok 判定
++                    else:
++                        want = atom(w, '>' if domain == 'positive' else '>=')
++                        ok = _form_entails(forms, eqs, want, counter, deadline)
++                if ok:
++                    ok = all(_form_entails(forms, eqs, f, counter, deadline)
++                             for f in failed)
++                if ok:
++                    covered[bi] = True
++                    closing.add(wi)
++            if stopped:
++                break
++        result[key] = {'branches': sum(covered), 'closing': len(closing),
++                       'complementary': covered[0] and covered[2],
++                       'checks': counter[0] - start}
++        if stopped:
++            break
++    return result, counter[0]
++
++
++def candidate_score(c):
++    """排序分数（仅搜索侧）：sole（10）重于等式 sole（5），再加均分
++    多义务支持（每见证总贡献 1）与分支覆盖（每覆盖支 2、每闭合见证 1、
++    正负支互补另加 5）。析取支与 sole 同权（10/支）。"""
++    return (10.0 * (c.get('sole', 0) + c.get('domain_sole', 0)
++                     + c.get('goal_or', 0))
++            + 5.0 * c.get('eq_sole', 0)
++            + float(c.get('frac', 0)) + 0.5 * float(c.get('eq_frac', 0))
++            + 2.0 * c.get('branches_covered', 0)
++            + float(c.get('closing_witnesses', 0))
++            + (5.0 if c.get('complementary') else 0.0))
++
++
++def has_evidence(cands):
++    """池级证据门：任一候选 score>0（残余/多义务/域/等式/析取支）。"""
++    return any(c.get('score', 0) > 0 for c in cands)
++
++
++def _is_linear(p):
++    return bool(p) and all(len(m) <= 1 for m in p)
++
++
++def _derived_linear(gamma, atoms, params):
++    """由线性原子两两和/差与等式消元派生的候选 (多项式, 来源)。
++
++    输入只取生成序在前的线性原子（作用域内、非常数）；等式消元
++    取与等式共用单项式的原子，按该单项式系数消去。结果交由调用方
++    的 push 按规范形去重、截断。只产出线性多项式，不引入新变量。
++    """
++    params_set = set(params)
++    lin, eqs, seen = [], [], set()
++
++    def collect(poly, is_eq):
++        if not _is_linear(poly) or set(poly_vars(poly)) - params_set \
++                or not set(poly_vars(poly)):
++            return
++        try:
++            cp = canon_poly(checked(dict(poly)))
++        except ValueError:
++            return
++        if not cp or not set(poly_vars(cp)):
++            return
++        key = poly_key(cp)
++        if is_eq and key not in {poly_key(q) for q in eqs}:
++            eqs.append(cp)
++        if key not in seen:
++            seen.add(key)
++            lin.append(cp)
++
++    for g in gamma:
++        comps = []
++        _flatten_and(g, comps)
++        for comp in comps:
++            if isinstance(comp, Atom) and comp.op in ('>=', '>', '=', '<=', '<') \
++                    and comp.modulus == 0:
++                collect(comp.p, comp.op == '=')
++    for a in atoms:
++        if isinstance(a, Atom) and a.op in ('>=', '>', '=', '<=', '<') \
++                and a.modulus == 0:
++            collect(a.p, a.op == '=')
++    lin = lin[:MAX_DERIVED_LINEAR]
++    out = []
++    for i in range(len(lin)):
++        for j in range(i + 1, len(lin)):
++            for make, src in ((lambda a: add(a, lin[j]), 'lin_sum'),
++                              (lambda a: add(a, lin[j], -1), 'lin_diff')):
++                try:
++                    out.append((make(lin[i]), src))
++                except ValueError:
++                    continue
++    for p in lin:
++        for e in eqs:
++            if poly_key(p) == poly_key(e):
++                continue
++            for m in sorted(set(p) & set(e)):
++                if not m:
++                    continue
++                try:
++                    derived = add(scale(p, e[m]), e, -p[m])
++                except ValueError:
++                    continue
++                if m not in derived:
++                    out.append((derived, 'eq_elim'))
++    return out
++
++
++def derived_witness_polys(gamma, params, extra_atoms=()):
++    """局部见证增补池（三个启用组共用）：线性派生多项式（规范形）。
++
++    只含两两和/差与等式消元结果，不含原有简单项/线性见证；调用方
++    负责符号双份增补与去重。不走分类覆盖，结果只影响见证枚举。
++    界候选见 ``bound_witness_polys``，调用方按固定顺序合并两者。
++    """
++    out, seen = [], set()
++    for poly, _src in _derived_linear(tuple(gamma), list(extra_atoms),
++                                      tuple(params)):
++        if not poly or not set(poly_vars(poly)):
++            continue
++        try:
++            cp = canon_poly(checked(dict(poly)))
++        except ValueError:
++            continue
++        key = poly_key(cp)
++        if cp and key not in seen:
++            seen.add(key)
++            out.append(cp)
++        if len(out) >= MAX_DERIVED_CANDIDATES:
++            break
++    return out
++
++
++def _linear_in_var(body, var):
++    """正文顶层正向合取中对存在变量线性的一次原子：(k, A, 关系)。
++
++    原子形如 ``A(p) + k*x ▷ 0``，其中 ``A(p)`` 为不含 x 的任意参数
++    多项式（任意次）、``x`` 只以单项式形式出现。只展平顶层 ``And``：
++    量词内部、否定、蕴含（离开其前件语义）与析取支内的原子不是当前
++    作用域义务，一律不收集；被内层同名绑定遮蔽的出现亦不在顶层合取中。
++    最多取生成序前 12 个，避免重复枚举同一界（规范形去重在调用方）。
++    """
++    comps = []
++    _flatten_and(body, comps)
++    out = []
++    for a in comps:
++        if not isinstance(a, Atom) or a.modulus != 0 \
++                or a.op not in ('>=', '>', '<=', '<', '='):
++            continue
++        if any(var in m and m != var for m in a.p):
++            continue
++        k = a.p.get(var, Fraction(0))
++        if not k:
++            continue
++        rest = {m: c for m, c in a.p.items() if m != var}
++        out.append((k, rest, a.op))
++        if len(out) >= 12:
++            break
++    return out
++
++
++def bound_terms(body, var, params):
++    """由线性原子导出的界（原始多项式，不规范化）：
++
++    返回 (lowers, uppers, equals, midpoints, gaps)。界为 ``-A/k`` 的
++    精确有理商：k>0 的下界型、k<0 的上界型（`<=`/`<` 先翻为等价的
++    `>=`/`>` 形，界商不变、方向随符号）。严格与否由后续精确核验决定，
++    本函数只产出可行性候选点与间隙多项式 ``U-L``，不声称可行。
++    """
++    params_set = set(params)
++    lowers, uppers, equals = [], [], []
++
++    def push(lst, poly):
++        key = tuple(sorted(poly.items()))
++        if all(tuple(sorted(q.items())) != key for q in lst):
++            lst.append(poly)
++
++    for k, rest, op in _linear_in_var(body, var):
++        if set(poly_vars(rest)) - params_set:
++            continue
++        bound = {m: -c / k for m, c in rest.items() if c}
++        if op == '=':
++            push(equals, bound)
++            continue
++        if op in ('<=', '<'):
++            k, op = -k, ('>=' if op == '<=' else '>')
++        if k > 0:
++            push(lowers, bound)
++        else:
++            push(uppers, bound)
++    midpoints, gaps = [], []
++    for lo in lowers:
++        for up in uppers:
++            push(midpoints, scale(add(lo, up), Fraction(1, 2)))
++            push(gaps, add(up, lo, -1))
++    return lowers, uppers, equals, midpoints, gaps
++
++
++def bound_witness_polys(body, var, params):
++    """界导出的见证候选（原始多项式）：等式点、中点、端点与端点修正。
++
++    顺序为等式候选、中点、每个下界、每个上界、下界+1、上界-1：
++    修正点对严格下界/上界是无条件可行方向（不依赖其余约束），其余
++    约束与域义务由枚举时的精确证明决定，失败仅丢弃该候选。
++    """
++    lowers, uppers, equals, midpoints, _gaps = bound_terms(body, var, params)
++    out, seen = [], set()
++    cands = list(equals) + list(midpoints) + list(lowers) + list(uppers)
++    cands += [add(lo, {'': Fraction(1)}) for lo in lowers]
++    cands += [add(up, {'': Fraction(-1)}) for up in uppers]
++    for p in cands:
++        key = tuple(sorted(p.items()))
++        if key not in seen:
++            seen.add(key)
++            out.append(p)
++        if len(out) >= MAX_DERIVED_CANDIDATES:
++            break
++    return out
++
++
++def bound_split_polys(body, var, params):
++    """界间隙/中点/端点作为分裂子候选：(原始多项式, 来源)。
++
++    间隙 ``U-L`` 的符号恰区分“两界相容/不相容”：不相容支的界原子
++    互相冲突、相容支可由中点见证闭合（由实际分支搜索判定）。
++    """
++    lowers, uppers, _equals, midpoints, gaps = bound_terms(body, var, params)
++    out = [(p, 'bound_gap') for p in gaps]
++    out += [(p, 'bound_mid') for p in midpoints]
++    out += [(p, 'bound') for p in lowers + uppers]
++    return out[:MAX_DERIVED_CANDIDATES]
++
++
++def _generic_candidates(gamma, params, goal):
++    """通用候选池（生成序即无引导模式的试错序）。"""
++    out, seen = [], {}
++    params_set = set(params)
++    bound = set(bound_vars(goal))
++
++    def push(poly, source):
++        if not poly or set(poly_vars(poly)) - params_set:
++            return False
++        if set(poly_vars(poly)) & bound:
++            return False
++        cp = canon_poly(checked(dict(poly)))
++        if not cp or not set(poly_vars(cp)):
++            return False
++        key = poly_key(cp)
++        if key not in seen:
++            seen[key] = len(out)
++            out.append(_new_candidate(cp, source, len(out)))
++            return True
++        return False
++
++    if isinstance(goal, Or):
++        for leaf in flatten_or(goal):
++            if isinstance(leaf, Atom):
++                push(leaf.p, 'goal_or')
++    for g in gamma:
++        if isinstance(g, Atom) and g.op in ('>=', '>', '='):
++            push(g.p, 'gamma_atom')
++    atoms = []
++    collect_atoms(goal, atoms)
++    for a in atoms:
++        if a.op in ('>=', '>', '='):
++            push(a.p, 'goal_atom')
++    for v in params:
++        from .statement import mono
++        push(mono(v), 'param')
++    plist = list(params)
++    for i in range(len(plist)):
++        for j in range(len(plist)):
++            if i != j:
++                from .statement import mono
++                push(add(mono(plist[i]), mono(plist[j]), -1), 'pair_diff')
++    derived_added = 0
++    for poly, src in _derived_linear(gamma, atoms, params):
++        if derived_added >= MAX_DERIVED_CANDIDATES:
++            break
++        try:
++            if push(poly, src):
++                derived_added += 1
++        except ValueError:
++            continue
++    if hasattr(goal, 'body') and hasattr(goal, 'var'):
++        for poly, src in bound_split_polys(goal.body, goal.var, params):
++            try:
++                push(poly, src)
++            except ValueError:
++                continue
++    return out, seen
++
++
++def propose_candidates(gamma, params, goal, witnesses=None, guidance=True,
++                       domain='real', domain_satisfied=None, deadline=None):
++    """返回 (候选列表, 存在平凡见证)。
++
++    ``guidance=True`` 按 ``score`` 降序（同分保持生成序）；``False``
++    保持生成序。两种模式的候选池、上限调用方一致，区别仅在排序。
++    ``residual`` 保留旧单一义务口径（域残余计入其中）；``score`` 由
++    ``candidate_score`` 以 sole/多义务支持/域支持/等式支持/析取支
++    共同构成。所有来源先滤去常数多项式并按规范形去重，调用方再对
++    去重、可用后的列表取上限，常数不会争抢名额。域满足回调在同一次
++    提议内按见证缓存，避免新旧两套统计重复求域证明。
++    """
++    gamma = tuple(gamma)
++    params = tuple(params)
++    out, seen = _generic_candidates(gamma, params, goal)
++    trivial = False
++    residual = Counter()
++    domain_residual = Counter()
++    report = {}
++    goal_or_keys = set()
++    dom_cache = {}
++
++    def _cached_domain(w):
++        key = tuple(sorted(w.items()))
++        if key not in dom_cache:
++            dom_cache[key] = bool(domain_satisfied(w))
++        return dom_cache[key]
++
++    cached_domain = _cached_domain if domain_satisfied is not None else None
++    if witnesses is not None and hasattr(goal, 'body') and hasattr(goal, 'var'):
++        residual, trivial, domain_residual = residual_candidates(
++            goal.body, goal.var, params, gamma, witnesses,
++            domain=domain, domain_satisfied=cached_domain)
++        report, trivial2 = obligation_report(
++            goal.body, goal.var, params, gamma, witnesses,
++            domain=domain, domain_satisfied=cached_domain)
++        trivial = trivial or trivial2
++    if isinstance(goal, Or):
++        for leaf in flatten_or(goal):
++            if isinstance(leaf, Atom) and leaf.p and poly_vars(leaf.p) \
++                    and not (set(poly_vars(leaf.p)) - set(params)):
++                key = poly_key(canon_poly(leaf.p))
++                residual[key] += 1
++                goal_or_keys.add(key)
++
++    def merge(counter, source):
++        for key, n in counter.items():
++            poly = dict(key)
++            if not poly_vars(poly):
++                continue
++            if key in seen:
++                out[seen[key]]['residual'] += n
++            else:
++                seen[key] = len(out)
++                out.append(_new_candidate(poly, source, len(out), residual=n))
++
++    merge(residual, 'residual')
++    merge(domain_residual, 'residual_domain')
++    for key, rep in report.items():
++        poly = dict(key)
++        if not poly_vars(poly):
++            continue
++        if key in seen:
++            cand = out[seen[key]]
++        else:
++            src = 'residual_domain' if rep['domain_sole'] and not rep['sole'] \
++                else ('residual_eq' if rep['eq_sole'] and not rep['sole']
++                      and not rep['domain_sole'] else 'obligation')
++            cand = _new_candidate(poly, src, len(out))
++            seen[key] = len(out)
++            out.append(cand)
++        for field in ('sole', 'support', 'order_support', 'domain_sole',
++                      'domain_support', 'eq_sole', 'eq_support',
++                      'strict_support', 'frac', 'eq_frac'):
++            cand[field] = cand.get(field, 0) + rep[field]
++    for key in goal_or_keys:
++        if key in seen:
++            cand = out[seen[key]]
++            cand['goal_or'] = cand.get('goal_or', 0) + 1
++            cand['support'] = max(cand.get('support', 0), 1)
++    for c in out:
++        c['score'] = candidate_score(c)
++    if witnesses is not None and report and guidance:
++        # 分支覆盖预估只影响 guided 排序（unguided 同池生成序不变）；
++        # 检查总数与键数均有硬顶，deadline 到期即停评（见 branch_coverage）。
++        prelim = sorted((c for c in out
++                         if poly_key(c['poly']) in report),
++                        key=lambda c: (-c['score'], c['gen']))
++        cov_keys = [poly_key(c['poly']) for c in prelim[:MAX_BRANCH_KEYS]]
++        coverage, _checks = branch_coverage(
++            goal.body, goal.var, params, gamma, witnesses, cov_keys,
++            domain=domain, domain_satisfied=cached_domain,
++            deadline=deadline)
++        for key, cov in coverage.items():
++            if key in seen:
++                cand = out[seen[key]]
++                cand['branches_covered'] = cov['branches']
++                cand['closing_witnesses'] = cov['closing']
++                cand['complementary'] = cov['complementary']
++                cand['score_checks'] = cov['checks']
++                cand['score'] = candidate_score(cand)
++    if guidance:
++        out.sort(key=lambda c: (-c['score'], -c['residual'], c['gen']))
++    else:
++        out.sort(key=lambda c: c['gen'])
++    return out, trivial
+--- a/descent/whitelist.py
++++ b/descent/whitelist.py
+@@ -25,0 +26 @@ RULES = {
++    'order_cover': ('E1', '有序环全序：同一非零多项式 P 的每个值必为正、零或负，故其比例倍序原子的符号并集覆盖三者时析取成立（二分严格互补或标准三分均可，叶可重叠，只证覆盖不宣称互斥）；证书仅含 rule，覆盖公式由目标叶在核验端重算'),
+--- /dev/null
++++ b/tests/test_qsplit.py
+@@ -0,0 +1,575 @@
++"""order_cover 叶子规则与序分裂搜索的定向测试。
++
++覆盖：严格互补二分/标准三分/重叠叶/缩放/翻向的正例，漏零、非比例、
++零多项式、整除叶、额外字段、域外变量、四叶与错结构的拒绝；
++off/guided/unguided 三模式、整数/自然域、改名缩放、零边界、
++方向翻转、假命题不冒充，篡改证书与预算、历史兼容。
++"""
++import copy
++import os
++import time
++import unittest
++from fractions import Fraction
++
++from descent import frozen, qcheck, qsearch, qsplit
++from descent.qformula import parse_formula
++from descent.whitelist import RULES
++
++
++def _cover(goal, params=('x',), domain='real'):
++    return qcheck._Verifier(domain, None, False).verify_node(
++        {'rule': 'order_cover'}, (), tuple(params), goal)
++
++
++class OrderCoverRuleTests(unittest.TestCase):
++    def test_binary_and_trichotomy(self):
++        self.assertIs(_cover(parse_formula('x>=0 or -x>0')), True)
++        self.assertIs(_cover(parse_formula('x>0 or x=0 or -x>0')), True)
++        self.assertIs(_cover(parse_formula('x>0 or -x>=0')), True)
++
++    def test_overlap_still_covers(self):
++        self.assertIs(_cover(parse_formula('x>=0 or -x>=0')), True)
++
++    def test_scaled_and_flipped(self):
++        self.assertIs(_cover(parse_formula('2*x>=0 or -3*x>0')), True)
++        self.assertIs(_cover(parse_formula('-x>=0 or x>0')), True)
++        self.assertIs(_cover(parse_formula('-2*x>0 or 3*x=0 or x>0')), True)
++
++    def test_missing_sign_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>0 or -x>0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or x=0'))
++
++    def test_non_proportional_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or -x+y>0'), params=('x', 'y'))
++
++    def test_zero_poly_and_wrong_ops_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('0>=0 or x>=0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x!=0 or x=0'))
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>=0 or 2|x'))
++
++    def test_shape_and_fields_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('x>0 or x=0 or -x>0 or x>=0'))
++        with self.assertRaises(ValueError):
++            qcheck._Verifier('real', None, False).verify_node(
++                {'rule': 'order_cover', 'poly': {}},
++                (), ('x',), parse_formula('x>=0 or -x>0'))
++        with self.assertRaises(ValueError):
++            qcheck._Verifier('real', None, False).verify_node(
++                {'rule': 'order_cover'}, (), ('x',), parse_formula('x>=0'))
++
++    def test_out_of_scope_rejected(self):
++        with self.assertRaises(ValueError):
++            _cover(parse_formula('y>=0 or -y>0'), params=('x',))
++
++    def test_whitelist_and_frozen(self):
++        self.assertEqual(RULES['order_cover'][0], 'E1')
++        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8')
++        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++        self.assertEqual(frozen.verify_frozen(root), [])
++
++
++class SplitResidualUnitTests(unittest.TestCase):
++    def test_constant_residual_filtered(self):
++        goal = parse_formula('exists y. y>=1 and y*y=x*x')
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), [{}])
++        self.assertEqual(dict(counts), {})
++        self.assertEqual(dict(dcounts), {})
++        self.assertFalse(trivial)
++
++    def test_natural_domain_residual_and_not_trivial(self):
++        goal = parse_formula('exists y. y*y=(x-1)*(x-1)')
++        witnesses = [{'x': Fraction(1), '': Fraction(-1)},
++                     {'x': Fraction(-1), '': Fraction(1)}]
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), witnesses, domain='natural')
++        self.assertFalse(trivial)
++        self.assertEqual(dict(counts), {})
++        key = (('', Fraction(1)), ('x', Fraction(-1)))
++        self.assertEqual(dcounts[key], 2)
++        cands, trivial2 = qsplit.propose_candidates(
++            (), ('x',), goal, witnesses=witnesses, domain='natural')
++        self.assertFalse(trivial2)
++        self.assertTrue(any(c['source'] == 'residual_domain'
++                            and c['poly'] == {'': Fraction(1), 'x': Fraction(-1)}
++                            for c in cands))
++        self.assertTrue(all(c['poly'] for c in cands))
++
++    def test_unrecognized_connective_not_trivial(self):
++        goal = parse_formula('exists y. y*y=x*x and not(y<0)')
++        counts, trivial, dcounts = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), (), [{'x': Fraction(1)}], domain='real')
++        self.assertFalse(trivial)
++        self.assertEqual(dict(counts), {})
++
++    def test_leaf_trial_cap_is_strict(self):
++        prov = qsearch._Prover('real', time.monotonic() + 20, order_splits=True)
++        prov.splits_stats['branch_trials'] = 23
++        cover = qsplit.trichotomy_cover({'x': Fraction(1)})
++        then = prov._proof_for_cover(
++            (cover,), ('x',), parse_formula('x>0'), cover, 0, 0, frozenset())
++        self.assertIsNone(then)
++        self.assertEqual(prov.splits_stats['branch_trials'], 24)
++
++
++class OrderSplitSearchTests(unittest.TestCase):
++    def prove(self, goal, given='', domain='real', **kw):
++        return qsearch.prove(goal, given, domain, 5.0, qrep=False, **kw)
++
++    def assert_guided_proved(self, goal, given='', domain='real', mode=None):
++        r = self.prove(goal, given, domain, order_splits=True, split_guidance=True)
++        self.assertEqual(r['status'], 'proved', r['stats'].get('reason'))
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain=domain, qrep=False), True)
++        sp = r['stats']['splits']
++        self.assertTrue(sp['enabled'] and sp['guidance'])
++        self.assertGreaterEqual(len(sp['final']), 1)
++        if mode:
++            self.assertIn(mode, [f['mode'] for f in sp['final']])
++        return r
++
++    def test_abs_guided_and_default_off(self):
++        goal = 'exists y. y>=0 and y*y=x*x'
++        off = qsearch.prove(goal, '', 'real', 5.0, qrep=False)
++        self.assertEqual(off['status'], 'unknown')
++        self.assertFalse(off['stats']['splits']['enabled'])
++        self.assertEqual(off['stats']['splits']['attempts'], 0)
++        self.assert_guided_proved(goal, mode='dichotomy')
++
++    def test_max_guided_vs_unguided(self):
++        goal = 'exists m. m>=a and m>=b and (m=a or m=b)'
++        guided = self.assert_guided_proved(goal, mode='dichotomy')
++        ung = self.prove(goal, order_splits=True, split_guidance=False)
++        self.assertNotEqual(ung['status'], 'proved')
++        self.assertTrue(ung['stats']['splits']['records'])
++        # 第三轮加强：无引导失败原因是单一全局 witness 预算被失败
++        # 尝试真实耗尽（不退款，candidates 恰达 96 硬顶），而非另起
++        # 账本——guided 以 att1/tr2 首试闭合，差异仅在排序。
++        usp = ung['stats']['splits']
++        self.assertLessEqual(ung['stats']['candidates'], 96)
++        self.assertLess(guided['stats']['splits']['attempts'], usp['attempts'])
++
++    def test_trichotomy_and_zero_boundary(self):
++        self.assert_guided_proved('x>0 or x=0 or -x>0', mode='trichotomy')
++        self.assert_guided_proved('x-1>0 or x-1=0 or 1-x>0', mode='trichotomy')
++
++    def test_flipped_or(self):
++        self.assert_guided_proved('-x>=0 or x>0', mode='trichotomy')
++
++    def test_domains_and_scaling(self):
++        self.assert_guided_proved('exists y. y>=0 and y*y=x*x', domain='integer')
++        self.assert_guided_proved(
++            'exists m. m>=a and m>=b and (m=a or m=b)', domain='natural')
++        self.assert_guided_proved(
++            'exists m. 2*m>=2*u and 2*m>=2*v and (m=u or m=v)')
++
++    def test_false_goal_not_proved(self):
++        r = self.prove('a-b>=0 or a-b=0', order_splits=True, split_guidance=True)
++        self.assertNotEqual(r['status'], 'proved')
++        self.assertEqual(r['stats']['splits']['final'], [])
++
++    def test_tampered_certificate_rejected(self):
++        goal = 'exists y. y>=0 and y*y=x*x'
++        r = self.assert_guided_proved(goal)
++        cert = r['certificate']
++
++        def find_cover(node):
++            if isinstance(node, dict):
++                if node.get('rule') == 'cut' and isinstance(node.get('proof'), dict) \
++                        and node['proof'].get('rule') == 'order_cover':
++                    return node
++                for v in node.values():
++                    hit = find_cover(v)
++                    if hit is not None:
++                        return hit
++            elif isinstance(node, list):
++                for v in node:
++                    hit = find_cover(v)
++                    if hit is not None:
++                        return hit
++            return None
++
++        bad = copy.deepcopy(cert)
++        find_cover(bad)['proof'] = {'rule': 'order_cover', 'poly': {}}
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad, domain='real', qrep=False)
++        bad2 = copy.deepcopy(cert)
++        node = find_cover(bad2)
++        node['formula']['left']['op'] = '>'
++        with self.assertRaises(ValueError):
++            qcheck.verify(goal, bad2, domain='real', qrep=False)
++
++    def test_budget_and_kwarg_validation(self):
++        r = qsearch.prove('exists y. y>=0 and y*y=x*x', '', 'real', 5.0,
++                          qrep=False, order_splits=True, split_guidance=True,
++                          witness_budget=1)
++        self.assertLessEqual(r['stats']['candidates'], 1)
++        bad = qsearch.prove('x>=0', '', 'real', 5.0, qrep=False,
++                            order_splits='yes')
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertIn('splits', bad['stats'])
++
++    def test_root_given_not_expanded_without_classification(self):
++        # 普通 given 前提 1-x>=0 不得在根层扩大见证池：off 未知；
++        # on 必须经真实分类（final 非空）才可证，不得无分类直证。
++        goal = 'exists y. y>=0 and y*y=(x-1)*(x-1)'
++        off = self.prove(goal, given='1-x>=0', order_splits=False)
++        self.assertEqual(off['status'], 'unknown')
++        r = self.assert_guided_proved(goal, given='1-x>=0', mode='dichotomy')
++        self.assertTrue(all(rec.get('layer') == 0
++                            for rec in r['stats']['splits']['records']))
++
++    def test_natural_domain_obligation_uses_split(self):
++        goal = 'exists y. y*y=(x-1)*(x-1)'
++        r = self.assert_guided_proved(goal, domain='natural', mode='dichotomy')
++        self.assertTrue(any(rec['source'] == 'residual_domain'
++                            for rec in r['stats']['splits']['records']))
++        self.assert_guided_proved(
++            'exists y. y>=0 and y*y=(x-1)*(x-1)', domain='natural')
++
++    def test_trivial_witness_skips_splits(self):
++        goal = 'exists y. y*y=x*x and (y=x or y=-x)'
++        r = self.prove(goal, order_splits=True, split_guidance=True)
++        self.assertEqual(r['status'], 'proved')
++        self.assertEqual(r['stats']['splits']['final'], [])
++        self.assertEqual(r['stats']['splits']['attempts'], 0)
++
++    def test_branch_trials_never_exceed_cap(self):
++        for goal in ('a-b>=0 or a-b=0', 'x-1>0 or x-1=0 or 1-x>0'):
++            r = self.prove(goal, order_splits=True, split_guidance=True)
++            self.assertLessEqual(r['stats']['splits']['branch_trials'], 24)
++
++    def test_history_compat_without_splits(self):
++        goal = 'a*a+b*b>=a*b'
++        r = qsearch.prove(goal, '', 'real', 5.0, qrep=False)
++        self.assertEqual(r['status'], 'proved')
++        self.assertIs(qcheck.verify(goal, r['certificate'], domain='real',
++                                     qrep=False), True)
++        self.assertEqual(r['stats']['splits']['final'], [])
++
++
++class ChoiceRound2Tests(unittest.TestCase):
++    """第二轮：多义务证据、线性派生、预算隔离与 compose 对照。"""
++
++    def prove(self, goal, given='', domain='real', **kw):
++        return qsearch.prove(goal, given, domain, 5.0, qrep=False, **kw)
++
++    def test_multi_obligation_report(self):
++        goal = parse_formula('exists y. y>=a and y>=b')
++        witnesses = [{'a': Fraction(1)}, {'b': Fraction(1)}, {}]
++        report, trivial = qsplit.obligation_report(
++            goal.body, goal.var, ('a', 'b'), (), witnesses)
++        self.assertFalse(trivial)
++        ab = qsplit.poly_key({'a': Fraction(1), 'b': Fraction(-1)})
++        self.assertEqual(report[ab]['sole'], 2)
++        self.assertEqual(report[ab]['frac'], Fraction(2))
++        ka = qsplit.poly_key({'a': Fraction(1)})
++        # 常数见证同时失败 a、b 两义务：各得均分 1/2，不冒充 sole。
++        self.assertEqual(report[ka]['sole'], 0)
++        self.assertEqual(report[ka]['frac'], Fraction(1, 2))
++        self.assertEqual(report[ka]['order_support'], 1)
++
++    def test_strict_and_eq_obligations(self):
++        goal = parse_formula('exists y. y>a and y*y=b*b')
++        report, _ = qsplit.obligation_report(
++            goal.body, goal.var, ('a', 'b'), (), [{'b': Fraction(1)}])
++        key = qsplit.poly_key({'a': Fraction(1), 'b': Fraction(-1)})
++        self.assertEqual(report[key]['strict_support'], 1)
++        self.assertEqual(report[key]['sole'], 1)
++        goal2 = parse_formula('exists y. y>=0 and y*y=a*a')
++        report2, _ = qsplit.obligation_report(
++            goal2.body, goal2.var, ('a',), (), [{}])
++        key2 = qsplit.poly_key({'aa': Fraction(1)})
++        self.assertEqual(report2[key2]['eq_sole'], 1)
++
++    def test_evidence_gate(self):
++        goal = parse_formula('exists y. y>=a')
++        cands, _ = qsplit.propose_candidates(
++            (), ('a',), goal, witnesses=[{}], guidance=True)
++        self.assertTrue(qsplit.has_evidence(cands))
++        top = cands[0]
++        self.assertEqual(top['poly'], {'a': Fraction(1)})
++        self.assertGreater(top['score'], 0)
++        cands2, _ = qsplit.propose_candidates(
++            (), ('a',), goal, witnesses=[], guidance=True)
++        self.assertFalse(qsplit.has_evidence(cands2))
++        # 析取支本身即证据（goal_or），与见证无关。
++        cands3, _ = qsplit.propose_candidates(
++            (), ('x',), parse_formula('x>0 or x=0'), guidance=True)
++        self.assertTrue(qsplit.has_evidence(cands3))
++        # guided/unguided 同池同上限，仅排序不同（集合不变）。
++        self.assertEqual(
++            {qsplit.poly_key(c['poly']) for c in cands},
++            {qsplit.poly_key(c['poly']) for c in qsplit.propose_candidates(
++                (), ('a',), goal, witnesses=[{}], guidance=False)[0]})
++
++    def test_derived_linear_and_elimination(self):
++        from descent.qformula import parse_given
++        gamma = parse_given('a+2*b>=0 and 2*a-b>=0')
++        derived = qsplit._derived_linear(gamma, [], ('a', 'b'))
++        sums = [p for p, s in derived if s == 'lin_sum']
++        # 原始和为 2a+3/2b，规范形（witness 池口径）为 a+3/4b。
++        self.assertIn({'a': Fraction(2), 'b': Fraction(3, 2)}, sums)
++        self.assertIn({'a': Fraction(1), 'b': Fraction(3, 4)},
++                      qsplit.derived_witness_polys(gamma, ('a', 'b')))
++        gamma2 = parse_given('a-b=0\n' + 'a>=0')
++        derived2 = qsplit._derived_linear(gamma2, [], ('a', 'b'))
++        elims = [p for p, s in derived2 if s == 'eq_elim']
++        self.assertIn({'b': Fraction(1)}, elims)
++        wit = qsplit.derived_witness_polys(
++            parse_given('a+b>=0 and b+c>=0'), ('a', 'b', 'c'))
++        self.assertIn(
++            {'a': Fraction(1), 'b': Fraction(2), 'c': Fraction(1)}, wit)
++
++    def test_global_single_budget_no_refund(self):
++        # 第三轮替换第二轮快照专属测试：快照/双账本已删除，失败消耗
++        # 不退款。无引导 max 的失败尝试真实耗尽单一全局预算（96），
++        # _Budget 上抛终结主搜索；不存在第二份 96。
++        prov = qsearch._Prover('real', time.monotonic() + 20)
++        self.assertFalse(hasattr(prov, '_split_restore'))
++        self.assertFalse(hasattr(prov, '_split_snapshot'))
++        self.assertNotIn('speculative_candidates', prov.splits_stats)
++        goal = 'exists m. m>=a and m>=b and (m=a or m=b)'
++        ung = self.prove(goal, order_splits=True, split_guidance=False)
++        self.assertEqual(ung['status'], 'unknown')
++        self.assertEqual(ung['stats']['candidates'], 96)
++        self.assertTrue(any(rec.get('reason') == '_Budget'
++                            for rec in ung['stats']['splits']['records']))
++
++    def test_bound_terms_midpoint_and_gap(self):
++        goal = parse_formula('exists y. y>a and y<2*b')
++        lowers, uppers, equals, mids, gaps = qsplit.bound_terms(
++            goal.body, goal.var, ('a', 'b'))
++        self.assertEqual(lowers, [{'a': Fraction(1)}])
++        self.assertEqual(uppers, [{'b': Fraction(2)}])
++        self.assertEqual(mids, [{'a': Fraction(1, 2), 'b': Fraction(1)}])
++        self.assertEqual(gaps, [{'a': Fraction(-1), 'b': Fraction(2)}])
++        goal2 = parse_formula('exists y. 2*y=a+b')
++        _l, _u, eqs, _m, _g = qsplit.bound_terms(
++            goal2.body, goal2.var, ('a', 'b'))
++        self.assertEqual(eqs, [{'a': Fraction(1, 2), 'b': Fraction(1, 2)}])
++        wit = qsplit.bound_witness_polys(goal.body, goal.var, ('a', 'b'))
++        self.assertIn({'a': Fraction(1), '': Fraction(1)}, wit)
++        self.assertIn({'b': Fraction(2), '': Fraction(-1)}, wit)
++        splits = qsplit.bound_split_polys(goal.body, goal.var, ('a', 'b'))
++        self.assertIn(({'a': Fraction(-1), 'b': Fraction(2)}, 'bound_gap'),
++                      splits)
++
++    def test_no_evidence_skips_classification(self):
++        # 非 Exists/∨ 的原子目标不进入分类（attempts=0），假下界不冒充。
++        # 池级无证据整池跳过由 test_evidence_gate 在 propose 层pin住，
++        # 并在 C 组回归的 skip_reasons['no_evidence'] 中实测出现。
++        r = self.prove('a>=1', order_splits=True, split_guidance=True)
++        self.assertNotEqual(r['status'], 'proved')
++        # Exists 目标在简单项池中确有近失见证时证据非零、门开：
++        r2 = self.prove('exists y. y>=0 and y*y=x*x',
++                        order_splits=True, split_guidance=True)
++        self.assertEqual(r2['status'], 'proved')
++        self.assertTrue(r2['stats']['splits']['final'])
++
++    def test_compose_false_control(self):
++        goal = 'exists y. y>=0 and y*y=(a+2*b+c)*(a+2*b+c)'
++        given = 'a+b>=0 and b+c>=0'
++        off = self.prove(goal, given, order_splits=False)
++        self.assertEqual(off['status'], 'unknown')
++        nc = self.prove(goal, given, order_splits=True, split_compose=False)
++        self.assertEqual(nc['status'], 'proved')
++        self.assertIs(qcheck.verify(goal, nc['certificate'], given=given,
++                                     domain='real', qrep=False), True)
++        sp = nc['stats']['splits']
++        # 只增加局部见证、不用分类：无尝试、无最终分类叶。
++        self.assertFalse(sp['compose'])
++        self.assertEqual(sp['attempts'], 0)
++        self.assertEqual(sp['final'], [])
++        # 三组同池同序：compose 开/关的见证池逐项一致；
++        # 分类组不禁用直接证——同批局部动作先行闭合时 guided 亦证
++        # 且 final 为空（不得把局部收益冒充分类增益）。
++        from descent.qformula import parse_given as _pg
++        _gamma = tuple(_pg('a+b>=0\n' + 'b+c>=0'))
++        _goal = parse_formula(goal)
++        _pools = []
++        for _comp in (True, False):
++            _prov = qsearch._Prover('real', time.monotonic() + 20,
++                                    order_splits=True, split_compose=_comp)
++            _pools.append(_prov.witness_candidates(
++                _goal.body, _goal.var, ('a', 'b', 'c'), _gamma))
++        self.assertEqual(_pools[0], _pools[1])
++        guided = self.prove(goal, given, order_splits=True,
++                            split_guidance=True)
++        self.assertEqual(guided['status'], 'proved')
++        self.assertEqual(guided['stats']['splits']['final'], [])
++        self.assertEqual(guided['stats']['splits']['attempts'], 0)
++        bad = self.prove(goal, given, order_splits=True, split_compose='yes')
++        self.assertEqual(bad['status'], 'unknown')
++        self.assertIn('splits', bad['stats'])
++
++    def test_large_gamma_derived_bounded(self):
++        from descent.qformula import parse_given
++        params = tuple('abcdefghij')
++        lines = []
++        for i in range(16):
++            lines.append(f'{params[i % 10]}+{params[(i + 3) % 10]}>=0')
++        gamma = parse_given('\n'.join(lines))
++        wit = qsplit.derived_witness_polys(gamma, params)
++        self.assertLessEqual(len(wit), qsplit.MAX_DERIVED_CANDIDATES)
++        goal = parse_formula('exists y. y>=a and y*y=b*b')
++        cands, _ = qsplit.propose_candidates(gamma, params, goal,
++                                             witnesses=[{}], guidance=True)
++        self.assertTrue(all(set(qsplit.poly_vars(c['poly'])) <= set(params)
++                            for c in cands))
++
++    def test_gamma_proportional_strict_entailment(self):
++        from descent.qformula import parse_given
++        goal = parse_formula('exists y. y>=0 and y*y=x*x')
++        gamma = tuple(parse_given('2*x>=0'))
++        _c, trivial, _d = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), gamma, [{'x': Fraction(1)}])
++        self.assertTrue(trivial)
++        goal2 = parse_formula('exists y. y>0 and y*y=x*x')
++        gamma2 = tuple(parse_given('x>=0'))
++        report, trivial2 = qsplit.obligation_report(
++            goal2.body, goal2.var, ('x',), gamma2, [{'x': Fraction(1)}])
++        self.assertFalse(trivial2)
++        key = qsplit.poly_key({'x': Fraction(1)})
++        self.assertEqual(report[key]['strict_support'], 1)
++        self.assertEqual(report[key]['sole'], 1)
++        gamma3 = tuple(parse_given('x>0'))
++        _c3, trivial3, _d3 = qsplit.residual_candidates(
++            goal.body, goal.var, ('x',), gamma3, [{'x': Fraction(1)}])
++        self.assertTrue(trivial3)
++
++    def test_fractional_witness_not_trivial_in_integer_domain(self):
++        from descent.qformula import parse_given
++        goal = parse_formula('exists y. y>=0')
++        gamma = tuple(parse_given('x>=0'))
++        report, trivial = qsplit.obligation_report(
++            goal.body, goal.var, ('x',), gamma,
++            [{'x': Fraction(1, 2)}], domain='integer')
++        self.assertFalse(trivial)
++        key = qsplit.poly_key({'x': Fraction(1)})
++        self.assertEqual(report[key]['domain_support'], 1)
++
++    def test_between_complementary_guided(self):
++        goal = 'exists y. y>a and y>b and y<c'
++        given = 'a<c and b<c'
++        r = self.prove(goal, given, order_splits=True, split_guidance=True)
++        self.assertEqual(r['status'], 'proved')
++        self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                     domain='real', qrep=False), True)
++        sp = r['stats']['splits']
++        self.assertEqual(len(sp['final']), 1)
++        self.assertEqual(sp['final'][0]['mode'], 'trichotomy')
++        self.assertLessEqual(r['stats']['candidates'], 96)
++
++    def test_simple_terms_not_crowded_out(self):
++        from descent.qformula import parse_given
++        params = ('a', 'b', 'c', 'd')
++        lines = [f'{params[i % 4]}+{params[(i + 1) % 4]}>=0' for i in range(16)]
++        gamma = tuple(parse_given('\n'.join(lines)))
++        goal = parse_formula('exists y. y>=0 and y*y=a*a')
++        prov = qsearch._Prover('real', time.monotonic() + 20,
++                               order_splits=True)
++        pool = prov.witness_candidates(goal.body, goal.var, params, gamma)
++        keys = [tuple(sorted(w.items())) for w in pool]
++        self.assertEqual(len(keys), len(set(keys)))
++        head = pool[:48]
++        self.assertIn({}, head)
++        self.assertIn({'a': Fraction(1)}, head)
++        self.assertIn({'aa': Fraction(1)}, head)
++
++    def test_branch_closed_vs_chosen_and_domain_probes(self):
++        r = self.prove('exists y. y>=0 and y*y=x*x',
++                       order_splits=True, split_guidance=True)
++        sp = r['stats']['splits']
++        self.assertGreaterEqual(len(sp['branch_closed']), 1)
++        self.assertEqual(sp['chosen'], sp['final'])
++        ung = self.prove('exists m. m>=a and m>=b and (m=a or m=b)',
++                         order_splits=True, split_guidance=False)
++        usp = ung['stats']['splits']
++        self.assertEqual(ung['status'], 'unknown')
++        # chosen 只认最终证书：失败时必空（branch_closed 为局部计数，
++        # 其数值受尝试顺序影响，不在此 pin 死）。
++        self.assertEqual(usp['chosen'], [])
++        self.assertEqual(usp['final'], [])
++        nat = self.prove('exists y. y*y=(x-1)*(x-1)', domain='natural',
++                         order_splits=True, split_guidance=True)
++        self.assertIn('domain_probes', nat['stats']['splits'])
++        self.assertGreaterEqual(nat['stats']['splits']['domain_probes'], 1)
++        # 单次证明共享上限（非每节点一份）
++        self.assertLessEqual(nat['stats']['splits']['domain_probes'], 64)
++
++    def test_irrelevant_eq_does_not_crowd_pure_combo(self):
++        # #11 触发一：无关等式在场时，纯非neg组合须在 128 上限内可达
++        # （基线顺序）；覆盖 off/on/local 三组（atom_proof 直调计数开启）。
++        from descent.qformula import atom
++        gamma = (atom({'a': Fraction(1)}, '>='),
++                 atom({'b': Fraction(1)}, '>='),
++                 atom({'a': Fraction(1), 'b': Fraction(1)}, '>='),
++                 atom({'a': Fraction(1), '': Fraction(1)}, '>='),
++                 atom({'b': Fraction(1), '': Fraction(1)}, '>='),
++                 atom({'a': Fraction(2), 'b': Fraction(1)}, '>='),
++                 atom({'c': Fraction(1)}, '='))
++        params = ('a', 'b', 'c')
++        target = atom({'a': Fraction(2), 'b': Fraction(2)}, '>=')
++        for kw in (dict(order_splits=False), dict(order_splits=True),
++                   dict(order_splits=True, split_compose=False)):
++            prov = qsearch._Prover('real', time.monotonic() + 20, **kw)
++            prov.candidates = 1
++            self.assertIsNotNone(prov.atom_proof(gamma, params, target), kw)
++
++    def test_noisy_premises_keep_original_witness_reachable(self):
++        # #11 触发二（g_noisy 结构）：原第 43 位见证 a+b 在噪声前提下
++        # 须在四组中均可达并闭合（后置策略，不得被新项挤出 48）。
++        goal = 'exists y. y>=0 and y*y=(a+b)*(a+b)'
++        given = ('a+b>=0\na>=0\nb>=0\na+c>=0\na+d>=0\na+e>=0\na+f>=0\n'
++                 'b+c>=0\nb+d>=0\nc+d>=0\nc+e>=0\nc+f>=0\nd+e>=0\n'
++                 'd+f>=0\ne+f>=0\nc>=0')
++        for kw in (dict(order_splits=False), dict(order_splits=True),
++                   dict(order_splits=True, split_guidance=False),
++                   dict(order_splits=True, split_compose=False)):
++            r = self.prove(goal, given, **kw)
++            self.assertEqual(r['status'], 'proved', kw)
++            self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
++                                         domain='real', qrep=False), True)
++
++    def test_linear_in_var_top_level_only(self):
++        goal = parse_formula('exists y. (y>a and y<b) and (y>c or y<d)')
++        terms = qsplit._linear_in_var(goal.body, goal.var)
++        ops = sorted(op for _k, _a, op in terms)
++        # 公式内部将 y<b 归一为 -y+b>0，故两边均为 '>'
++        self.assertEqual(ops, ['>', '>'])
++        goal2 = parse_formula('exists y. y>a -> y<b')
++        self.assertEqual(qsplit._linear_in_var(goal2.body, goal2.var), [])
++        goal3 = parse_formula('exists y. not(y<a) and y<b')
++        terms3 = qsplit._linear_in_var(goal3.body, goal3.var)
++        self.assertEqual([op for _k, _a, op in terms3], ['>'])
++        from descent.qformula import Exists, atom as _atom
++        shadowed = Exists('y', _atom({'y': Fraction(1), 'a': Fraction(-1)}, '>'))
++        self.assertEqual(qsplit._linear_in_var(shadowed, 'y'), [])
++
++    def test_failed_splits_retain_global_counts(self):
++        # 失败尝试保留计数：无引导 max 失败分支真实计费至 96 硬顶，
++        # records 标注 _Budget/branch_not_closed，无第二份额度。
++        goal = 'exists m. m>=a and m>=b and (m=a or m=b)'
++        ung = self.prove(goal, order_splits=True, split_guidance=False)
++        sp = ung['stats']['splits']
++        self.assertNotIn('speculative_candidates', sp)
++        self.assertTrue(
++            any(rec.get('outcome') == 'failed' for rec in sp['records']))
++        self.assertTrue(
++            any(rec.get('reason') in ('_Budget', '_Timeout', '_SubtreeBudget')
++                or 'branch_not_closed' in rec.get('reasons', [])
++                for rec in sp['records']))
++        self.assertLessEqual(ung['stats']['candidates'], 96)
++        self.assertLessEqual(ung['stats']['nodes'], 2048)
++
++
++if __name__ == '__main__':
++    unittest.main()

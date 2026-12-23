@@ -1,0 +1,226 @@
+[
+  {
+    "case_id": "sp-01",
+    "goal": "(x + y >= 7) & (x + y <= 13)",
+    "given": [
+      "x*y = 12"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-02",
+    "goal": "(x*x*x >= x) & (x*x >= x*x*x)",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-03",
+    "goal": "(8 | (x*x - 4)) & (x*x >= 4)",
+    "given": [
+      "4 | (x + 2)"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-04",
+    "goal": "(x*x + 2*y*y > (x+y)*(x+y)) ∨ (x*x + 2*y*y = (x+y)*(x+y))",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-05",
+    "goal": "(x*x = y*y) & (x*x*x + y*y*y = 0)",
+    "given": [
+      "x + y = 0"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-06",
+    "goal": "(4 | (x*x)) & (x*x >= 2*x)",
+    "given": [
+      "2 | x"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-07",
+    "goal": "((x > y) => (x*x*x > y*y*y)) & ((x < y) => (x*x*x < y*y*y))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-08",
+    "goal": "((x+1)*(x+2) > x*x) & ((x+2)*(x+3) > (x+1)*(x+2))",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-09",
+    "goal": "(x*x + y*y >= 18) & (x*x + y*y <= 36)",
+    "given": [
+      "x + y = 6"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-10",
+    "goal": "(3 | (x*x + y*y)) & !(3 | (x*x - y*y))",
+    "given": [
+      "3 | (x + y)"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-11",
+    "goal": "(x*x - y*y = (x-y)*(x+y)) & (((x >= y) & (x*x >= y*y)) ∨ ((x < y) & (x*x < y*y)))",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-12",
+    "goal": "(x*x >= 4*y*y) & (x*x*x >= 8*y*y*y)",
+    "given": [
+      "x >= 2*y"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-13",
+    "goal": "(6 | (x*y)) & (2 | (x*x)) & (3 | (y*y))",
+    "given": [
+      "2 | x",
+      "3 | y"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-14",
+    "goal": "(y*y = x*x*x*x) & (y >= x*x*x)",
+    "given": [
+      "y = x*x"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-15",
+    "goal": "(9 | (x*x)) & !(2 | (x*x + x + 1))",
+    "given": [
+      "3 | x"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-16",
+    "goal": "(x*x - x >= 0) & (2 | (x*x - x))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-17",
+    "goal": "(4 | x) & (x*x >= 6*x)",
+    "given": [
+      "6 | x"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-18",
+    "goal": "((x+2*y)*(x+2*y) > x*x + 4*y*y) & ((x+2*y)*(x+2*y) = x*x + 4*x*y + 4*y*y)",
+    "given": [],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-19",
+    "goal": "(6 | (x*x*x - x)) & (x*x >= 3*x)",
+    "given": [
+      "x >= 3"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-20",
+    "goal": "(x*y*z >= x) & (x*y*z >= y) & (x*y*z >= z)",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-21",
+    "goal": "(4 | (x*x)) & (x*x < y*y) & (4 | (y*y - x*x))",
+    "given": [
+      "2 | x",
+      "2 | y",
+      "x < y"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-22",
+    "goal": "(2 | (x*x - 1)) & (x*x >= x) & !(4 | x)",
+    "given": [
+      "4 | (x - 1)"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-23",
+    "goal": "((3 | x) ∨ (3 | (x*x - 1))) & !(3 | (x*x + 1))",
+    "given": [],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-24",
+    "goal": "(3 | (x*x*y*y)) & (x + y >= 5) & !(2 | ((x+y)*(x+y)))",
+    "given": [
+      "x*y = 6"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-25",
+    "goal": "(4 | (x*x - y*y)) & (x*x >= y*y)",
+    "given": [
+      "2 | (x + y)"
+    ],
+    "domain": "natural"
+  },
+  {
+    "case_id": "sp-26",
+    "goal": "(x*x + y*y >= 2*x*y) & ((x+y)*(x+y) > x*x + y*y) & (x*x + y*y > x*y)",
+    "given": [],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-27",
+    "goal": "(3 | x) & (3 | (x*x*y)) & (x*y >= 3)",
+    "given": [
+      "3 | (x*y)"
+    ],
+    "domain": "positive"
+  },
+  {
+    "case_id": "sp-28",
+    "goal": "(x*x = 9) & (y*y = 1)",
+    "given": [
+      "x*x - y*y = 8"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-29",
+    "goal": "(x*x >= y*y) & (x*x*x >= y*y*y)",
+    "given": [
+      "x >= y"
+    ],
+    "domain": "integer"
+  },
+  {
+    "case_id": "sp-30",
+    "goal": "(3 | (x*x - y*y)) & (x*x >= y*y)",
+    "given": [
+      "x >= y",
+      "3 | (x - y)"
+    ],
+    "domain": "natural"
+  }
+]
