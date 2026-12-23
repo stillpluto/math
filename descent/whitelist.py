@@ -44,6 +44,9 @@ RULES = {
     'embed_nat': ('E0', 'qrep 嵌入节点：子形式权重逐项等于大形式映射坐标权重、映射单射且维数严格更小，嵌入向量代入 Q_big=Q_sub'),
     'embed_int': ('E0', 'qrep 嵌入节点（整数域结论版）：同 embed_nat 的逐项权重相等与单射代入'),
     'embed_prime': ('E0', 'qrep 嵌入节点（素数结论版）：同 embed_nat 的逐项权重相等与单射代入'),
+    'qspec_goal': ('E2', '通用实例化透明容器（等级由内层决定）：仅顶层全称原题、仅 natural/integer 域；核验器显式传入当前 wrapped AST、given 列表与 domain 给 qspec_check.verify_goal，内部强制全称实例化（t:=P(n)）+域包含+等式替换，基证书须恰为 all_rep_nat/all_rep_int 全称引理并经 qrep 图完整重放，positive 见证域拒绝；与 qrep_goal 同受 qrep 消融开关控制（见 descent/qcheck.py 与 descent/qspec_check.py）'),
+    'poly_nonneg_nat': ('E1', '整系数一元多项式在自然数域非负：有限前缀逐点精确求值全非负 + 从移位点 S 开始按 m 的二项式展开系数全非负（m>=0 时非负单项和），见 descent/qspec_check.py'),
+    'poly_nonneg_int': ('E1', '整系数一元多项式在整数域非负：正半轴同 poly_nonneg_nat，且负半轴代入 P(-m)（m>=0）同法覆盖，两半轴缺一不可，见 descent/qspec_check.py'),
     'residue_obstruction': ('E2', '互素二次型的模四或模八非剩余因子障碍'),
     'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
     'recursive_witness': ('E2', '自然数良序归纳（stride 步长归纳/radix 强归纳，含 n=l 自环步）+仿射矩阵传播的精确等式线性组合与非负组合（平移非负余量、旧不等式含上界原子）；仅自然/正域，基例精确代入，步步形式证明，见 descent/qrecurrence.py'),
@@ -234,9 +237,25 @@ def rules_used(node):
             found.update(_tree_actions(node.get('certificate', {}).get('tree', {})))
         if rule == 'descent':
             found.update(_tree_actions(node.get('cert', {}).get('tree', {})))
-        if rule == 'qrep_goal':
+        if rule in ('qrep_goal', 'qspec_goal'):
             # 透明容器：内层图节点规则逐个计入（等级由内层实际规则决定）
             found.update(rules_used(node.get('cert', {})))
+        if rule == 'qspec_goal':
+            # poly_cert.kind 无 'rule' 字段，须在此合法路径定向采集：
+            # 仅当 qspec_goal 容器、cert.domain 与 poly_cert.domain/kind
+            # 三者按域精确对应时计入 poly_nonneg_nat/int，任意其他
+            # 字符串（错域 kind、伪造 kind、域字段不符）一律不收。
+            cert = node.get('cert', {})
+            if isinstance(cert, dict):
+                poly_cert = cert.get('poly_cert')
+                _dom = cert.get('domain')
+                want = {'natural': 'poly_nonneg_nat',
+                        'integer': 'poly_nonneg_int'}.get(_dom) \
+                    if type(_dom) is str else None
+                if (want is not None and isinstance(poly_cert, dict)
+                        and poly_cert.get('kind') == want
+                        and poly_cert.get('domain') == cert.get('domain')):
+                    found.add(want)
         for value in node.values():
             found.update(rules_used(value))
     elif isinstance(node, list):

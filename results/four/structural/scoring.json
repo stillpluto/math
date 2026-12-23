@@ -1,0 +1,266 @@
+{
+  "key_sha256": "3844a27b8dd464d51958f5d1a9c0aeb6ae14a999678fa7e95b685484456b8a12",
+  "input_sha256": "7016fbda85d8282015c6b571b2f25efe352b263439eb9c8bc7273e206ee433d2",
+  "key_case_count": 9,
+  "key_undecided": [],
+  "truth_counts": {
+    "PROVED": 7,
+    "DISPROVED": 2
+  },
+  "strata": [
+    "false_counterexample",
+    "out_of_class_positive",
+    "transfer_lagrange_applicable"
+  ],
+  "trees": {
+    "baseline": {
+      "aggregate": {
+        "undecided_UNKNOWN": 6,
+        "correct_proved": 3
+      },
+      "by_stratum": {
+        "out_of_class_positive": {
+          "undecided_UNKNOWN": 2,
+          "n": 2
+        },
+        "transfer_lagrange_applicable": {
+          "undecided_UNKNOWN": 2,
+          "n": 5,
+          "correct_proved": 3
+        },
+        "false_counterexample": {
+          "undecided_UNKNOWN": 2,
+          "n": 2
+        }
+      },
+      "per_case": {
+        "rep-01": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "out_of_class_positive",
+          "elapsed_s": 0.168
+        },
+        "rep-02": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 2.998
+        },
+        "rep-03": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "false_counterexample",
+          "elapsed_s": 1.694
+        },
+        "rep-04": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.07
+        },
+        "rep-05": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.494
+        },
+        "rep-06": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "false_counterexample",
+          "elapsed_s": 0.065
+        },
+        "rep-07": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 1.664
+        },
+        "rep-08": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "out_of_class_positive",
+          "elapsed_s": 0.062
+        },
+        "rep-09": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.062
+        }
+      },
+      "invalid_cases": [],
+      "search_elapsed_total_s": 7.277
+    },
+    "final": {
+      "aggregate": {
+        "undecided_UNKNOWN": 4,
+        "correct_proved": 5
+      },
+      "by_stratum": {
+        "out_of_class_positive": {
+          "undecided_UNKNOWN": 2,
+          "n": 2
+        },
+        "transfer_lagrange_applicable": {
+          "correct_proved": 5,
+          "n": 5
+        },
+        "false_counterexample": {
+          "undecided_UNKNOWN": 2,
+          "n": 2
+        }
+      },
+      "per_case": {
+        "rep-01": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "out_of_class_positive",
+          "elapsed_s": 0.174
+        },
+        "rep-02": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 3.076
+        },
+        "rep-03": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "false_counterexample",
+          "elapsed_s": 1.745
+        },
+        "rep-04": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.069
+        },
+        "rep-05": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.535
+        },
+        "rep-06": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "false_counterexample",
+          "elapsed_s": 0.06
+        },
+        "rep-07": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 1.539
+        },
+        "rep-08": {
+          "status": "UNKNOWN",
+          "truth": "PROVED",
+          "verdict": "undecided_UNKNOWN",
+          "stratum": "out_of_class_positive",
+          "elapsed_s": 0.094
+        },
+        "rep-09": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "stratum": "transfer_lagrange_applicable",
+          "elapsed_s": 0.073
+        }
+      },
+      "invalid_cases": [],
+      "search_elapsed_total_s": 7.365
+    }
+  },
+  "diff": [
+    {
+      "case_id": "rep-01",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.168,
+      "final_elapsed_s": 0.174
+    },
+    {
+      "case_id": "rep-02",
+      "baseline_status": "UNKNOWN",
+      "final_status": "PROVED",
+      "changed": true,
+      "baseline_elapsed_s": 2.998,
+      "final_elapsed_s": 3.076
+    },
+    {
+      "case_id": "rep-03",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 1.694,
+      "final_elapsed_s": 1.745
+    },
+    {
+      "case_id": "rep-04",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.07,
+      "final_elapsed_s": 0.069
+    },
+    {
+      "case_id": "rep-05",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.494,
+      "final_elapsed_s": 0.535
+    },
+    {
+      "case_id": "rep-06",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.065,
+      "final_elapsed_s": 0.06
+    },
+    {
+      "case_id": "rep-07",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 1.664,
+      "final_elapsed_s": 1.539
+    },
+    {
+      "case_id": "rep-08",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.062,
+      "final_elapsed_s": 0.094
+    },
+    {
+      "case_id": "rep-09",
+      "baseline_status": "UNKNOWN",
+      "final_status": "PROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.062,
+      "final_elapsed_s": 0.073
+    }
+  ]
+}

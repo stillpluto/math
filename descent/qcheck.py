@@ -270,6 +270,32 @@ class _Verifier:
         _req(verify_goal(goal, list(gamma), self.domain, node['cert']) is True,
              'qrep 事实图核验无效')
 
+    def _r_qspec_goal(self, node, gamma, params, goal, depth):
+        # 通用实例化透明容器：与 qrep_goal 同受 qrep 消融开关控制（独立
+        # 于 descent_rules）。仅顶层、仅 natural/integer 域全称原题；
+        # 显式传入当前 wrapped AST、given 列表与 domain 给
+        # qspec_check.verify_goal，其内部再强制基证书为全称表示引理、
+        # P 整系数且已独立证明非负（整数域须覆盖负半轴）。positive
+        # 见证域在此拒绝（基引理不给正见证）。
+        _req(self.qrep, 'qspec_goal 已禁用（qrep 消融）')
+        _req(depth == 0, 'qspec_goal 只允许证明顶层原题')
+        _req(self.domain in ('natural', 'integer'),
+             'qspec_goal 只允许 natural/integer 域（positive 拒绝）')
+        head = goal
+        while isinstance(head, Imp):
+            head = head.right
+        _req(isinstance(head, ForAll), 'qspec_goal 只允许全称原题结论')
+        _req(set(node) == {'rule', 'cert'} and isinstance(node['cert'], dict),
+             'qspec_goal 字段不合法')
+        try:
+            from . import qspec_check
+        except Exception:
+            _req(False, 'qspec 核验模块缺失')
+        verify_goal = getattr(qspec_check, 'verify_goal', None)
+        _req(callable(verify_goal), 'qspec 核验模块缺少 verify_goal')
+        _req(verify_goal(goal, list(gamma), self.domain, node['cert']) is True,
+             'qspec 实例化证书核验无效')
+
     def _r_kernel_descent(self, node, gamma, params, goal, depth):
         # kernel_route.verify 从节点 eigen 重建分支，独立重放 gdcheck 子证书，
         # 并受调用方 descent_rules 约束 (禁用规则不得绕开)。
@@ -768,8 +794,8 @@ def verify(goal, certificate, given='', domain='integer', *, descent_rules=None,
     """成功返回 True；任何不符/篡改/不支持情形抛 ValueError。
 
     qrep 是与 descent_rules 独立的消融开关（须为 bool）：False 时任何
-    qrep_goal 节点一律拒绝；默认 True 仅表示允许分派，老证书无该规则、
-    行为不变，qrep 模块缺失时该规则仍 fail-closed。"""
+    qrep_goal / qspec_goal 节点一律拒绝；默认 True 仅表示允许分派，
+    老证书无该规则、行为不变，qrep/qspec 模块缺失时该规则仍 fail-closed。"""
     try:
         _req(type(qrep) is bool, 'qrep 应为 bool')
         _req(isinstance(goal, str) and isinstance(given, str), 'goal/given 应为文本')

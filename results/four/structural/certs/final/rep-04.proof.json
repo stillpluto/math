@@ -1,0 +1,45 @@
+{
+  "goal": "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^4-2*t^2+3",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "e",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {},
+        "proof": {
+          "rule": "exists_intro",
+          "witness": {},
+          "proof": {
+            "rule": "exists_intro",
+            "witness": {
+              "": "1"
+            },
+            "proof": {
+              "rule": "exists_intro",
+              "witness": {
+                "": "-1"
+              },
+              "proof": {
+                "rule": "exists_intro",
+                "witness": {
+                  "": "-1",
+                  "ee": "1"
+                },
+                "proof": {
+                  "rule": "atom",
+                  "evidence": {
+                    "method": "identity"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

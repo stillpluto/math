@@ -1,0 +1,82 @@
+{
+  "purpose": "Sealed reference key for benchmarks/representation_holdout.json (structure-transfer blind set). Do not feed this file, or its per-case labels, to the solver under test.",
+  "premise": {
+    "name": "main-10 Lagrange four-square theorem",
+    "statement": "For every natural number n there exist integers a, b, c, d such that n = a^2+b^2+c^2+d^2.",
+    "status_used": "Used only as an explicitly stated premise on the basis that it has been independently verified elsewhere. This key does not reprove it and does not claim a solver proof of it. Every case marked lagrange_premise_application is true conditional on this premise; case marked explicit_identity or false_counterexample is unconditional.",
+    "natural_witness_note": "If the domain is natural, replace any integer Lagrange witness by its absolute value; it is then natural and its square is unchanged."
+  },
+  "counts": {
+    "total": 9,
+    "transfer_lagrange_applicable": 5,
+    "out_of_class_positive": 2,
+    "false_counterexample": 2
+  },
+  "cases": [
+    {
+      "case_id": "rep-01",
+      "stratum": "out_of_class_positive",
+      "truth": true,
+      "evidence_type": "explicit_identity",
+      "evidence": "Let t be natural with 2|t and t!=0, hence t>=2. Take x=t^2-1 and y=2*t. Then x^2+y^2=(t^2-1)^2+(2*t)^2=(t^4-2*t^2+1)+4*t^2=t^4+2*t^2+1. Also x=t^2-1>=3 and y=2*t>=4, so x!=0 and y!=0. No universal four-square premise is used; the nonzero side conditions exclude the trivial witness pair."
+    },
+    {
+      "case_id": "rep-02",
+      "stratum": "transfer_lagrange_applicable",
+      "truth": true,
+      "evidence_type": "lagrange_premise_application_direct",
+      "evidence": "For t natural, n=t^3+2*t+1 is a natural number (>=1). Apply the premise with this n to obtain a,b,c,d in Z with a^2+b^2+c^2+d^2=n=t^3+2*t+1. Degree 3, direct substitution, no explicit square term is split off."
+    },
+    {
+      "case_id": "rep-03",
+      "stratum": "false_counterexample",
+      "truth": false,
+      "evidence_type": "mod_obstruction_at_counterexample",
+      "counterexample": {"t": 1, "rhs_value": 7},
+      "evidence": "Take t=1 (natural). The required equality would be a^2+b^2+c^2=7. Modulo 4 a square is 0 or 1, and 7 = 3 (mod 4), so a,b,c would all have to be odd. An odd square is 1 (mod 8), hence a^2+b^2+c^2 = 3 (mod 8), contradicting 7 = 7 (mod 8). Therefore no integers (hence no naturals) a,b,c satisfy it at t=1, so the universal statement is false."
+    },
+    {
+      "case_id": "rep-04",
+      "stratum": "transfer_lagrange_applicable",
+      "truth": true,
+      "evidence_type": "lagrange_premise_application_after_completed_square",
+      "evidence": "For t integer, t^4-2*t^2+3=(t^2-1)^2+2, which is an integer >=2. Take u=t^2-1, contributing u^2=(t^2-1)^2. The remainder is the constant natural number 2, represented as four squares by the premise. Degree 4, even polynomial, negative quadratic coefficient."
+    },
+    {
+      "case_id": "rep-05",
+      "stratum": "transfer_lagrange_applicable",
+      "truth": true,
+      "evidence_type": "lagrange_premise_application_after_completed_square",
+      "evidence": "For t natural, t^2+2*t+4=(t+1)^2+3. Take u=t+1 (natural). The remainder is 3, represented as four squares (of naturals, after taking absolute values) by the premise. Degree 2 natural completed square."
+    },
+    {
+      "case_id": "rep-06",
+      "stratum": "false_counterexample",
+      "truth": false,
+      "evidence_type": "negative_value_at_counterexample",
+      "counterexample": {"t": 1, "rhs_value": -1},
+      "evidence": "Take t=1 (integer). The required right-hand side is 1-3+1=-1. For any integers a,b,c,d the left-hand side a^2+b^2+c^2+d^2 is >=0, so it cannot equal -1. Hence the universal statement over the integer domain is false. This is a strict sign boundary, not a sampling claim."
+    },
+    {
+      "case_id": "rep-07",
+      "stratum": "transfer_lagrange_applicable",
+      "truth": true,
+      "evidence_type": "lagrange_premise_application_after_weighted_explicit_term",
+      "evidence": "For t natural take u=t, so 3*u^2=3*t^2, a positively weighted (weight 3) explicit term. The remainder (3*t^2+t+5)-3*t^2=t+5 is a natural number, represented as a^2+b^2+c^2+d^2 by the premise (absolute values for natural witnesses). The sum therefore has weights 3,1,1,1,1, including four unit-weight coordinates supplied by the premise for the remainder."
+    },
+    {
+      "case_id": "rep-08",
+      "stratum": "out_of_class_positive",
+      "truth": true,
+      "evidence_type": "explicit_identity",
+      "evidence": "For t natural take a=t+1, b=1, c=1. Then a^2+b^2+c^2=(t+1)^2+1+1=t^2+2*t+3, and a>=1, b=1, c=1 are all nonzero. This uses only three squares and an identity; no universal four-square premise is used."
+    },
+    {
+      "case_id": "rep-09",
+      "stratum": "transfer_lagrange_applicable",
+      "truth": true,
+      "evidence_type": "lagrange_premise_application_direct",
+      "evidence": "For t integer, n=t^2-t+2=t*(t-1)+2. If t>=1 then t and t-1 are >=0; if t<=0 then t and t-1 are <=0; in either case t*(t-1)>=0 for integer t, so n>=2 is natural. Apply the premise with this n to obtain a,b,c,d with a^2+b^2+c^2+d^2=n. Degree 2 integer polynomial with negative linear coefficient whose nonnegativity on Z (not merely on R) is the key step."
+    }
+  ]
+}

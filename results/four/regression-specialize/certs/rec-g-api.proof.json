@@ -1,0 +1,29 @@
+{
+  "goal": "exists x: exists y: exists z: x^2+y^2=z^2 ∧ z=n^2+2*n+2",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "difference_induction",
+      "k": 1,
+      "branches": [
+        [
+          [
+            0
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            2,
+            3,
+            2
+          ]
+        ]
+      ]
+    }
+  }
+}

@@ -1716,7 +1716,16 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     小于默认值时不启动；候选仍须经 qcheck.verify 的 qrep_goal 容器按原题
     复核才可 proved。qrep_search 模块/接口缺失时 fail-closed 记
     unavailable，搜索失败只是 UNKNOWN 侧信息。qrep 与 descent_rules
-    独立：后者只约束 kernel_descent 内递降规则，不开关本路线。"""
+    独立：后者只约束 kernel_descent 内递降规则，不开关本路线。
+
+    qspec 为通用实例化补救（与 qrep 同开关、共用 qrep_budget 时间池
+    按已耗扣减，qrep=False 即消融）：qrep 路线未闭合后，从原式自动
+    抽取正定对角二次型 Q 与
+    整系数一元多项式 P，搜索 P 非负证书并经 qrep 规划基引理
+    ∀t∈N ∃w Q(w)=t，再由 qspec_goal 容器（见 qspec_check：全称实例化
+    + 域包含 + 等式替换）独立重放。仅 natural/integer 域（整数域须
+    覆盖负半轴，positive 见证域拒绝）；时间片由 qrep_budget 与剩余
+    总截止共同限定，模块缺失 fail-closed，失败只是 UNKNOWN 侧信息。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
              'invariants': {'attempted': False, 'reason': 'not_started',
@@ -1742,6 +1751,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                             'time': 0.0},
              'qrep': {'attempted': False, 'reason': 'not_started',
                       'time': 0.0},
+             'qspec': {'attempted': False, 'reason': 'not_started',
+                       'time': 0.0},
              'exists_nodes': 0,
              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
                                if exists_budget is None else exists_budget),
@@ -1964,6 +1975,11 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     _head = wrapped
     while isinstance(_head, Imp):
         _head = _head.right
+    # qrep/qspec 两条补救共用同一 qrep_budget 时间池：qrep 实际启动
+    # 时记起点，其后 qspec 的切片 = 水池上限减去已耗（含 qrep 用时），
+    # 再与总截止共同取小，避免两次补救各得一份满额切片。
+    _rescue_cap = 3.0 if qrep_budget is None else float(qrep_budget)
+    _rescue_start = None
     if not qrep:
         qr['reason'] = 'disabled'
     elif time.monotonic() >= deadline:
@@ -1979,9 +1995,10 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
               and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
         qr['reason'] = 'explicit_budget_small'
     else:
-        _cap = 3.0 if qrep_budget is None else float(qrep_budget)
+        _cap = _rescue_cap
         _budget_s = min(_cap, deadline - time.monotonic())
         _qrep_start = time.monotonic()
+        _rescue_start = _qrep_start
         if _budget_s <= 0:
             qr['reason'] = 'no_time_remaining'
         else:
@@ -2057,6 +2074,113 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 qr['attempted'] = True
                 qr['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
             qr['time'] = time.monotonic() - _qrep_start
+    # qspec 通用实例化补救：qrep 未闭合后尝试 Q(w)=P(n) 形状；与 qrep
+    # 同开关且共用 qrep_budget 时间池（按 qrep 已耗扣减、与总截止取
+    # 小）。恒等代换 P(n)=n（自然域）与 qrep 整题请求同一搜索：qrep
+    # 已实际尝试同一规划且未证时不重复调用（仅限本补救入口，qspec
+    # 模块直调不受影响）。抽取/规划失败快速跳过，候选须经
+    # qcheck.verify 的 qspec_goal 容器按原题复核。
+    qs = stats['qspec']
+    if not qrep:
+        qs['reason'] = 'disabled'
+    elif time.monotonic() >= deadline:
+        qs['reason'] = 'no_time_remaining'
+    elif domain not in ('natural', 'integer'):
+        qs['reason'] = 'inapplicable:domain'
+    elif not isinstance(_head, ForAll):
+        qs['reason'] = 'inapplicable:not_universal'
+    elif (node_budget < 2048 or witness_budget < 96
+          or (exists_budget is not None
+              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
+          or (quantifier_budget is not None
+              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
+        qs['reason'] = 'explicit_budget_small'
+    else:
+        _spent = (0.0 if _rescue_start is None
+                  else time.monotonic() - _rescue_start)
+        _cap = _rescue_cap - _spent
+        _budget_s = min(_cap, deadline - time.monotonic())
+        _qspec_start = time.monotonic()
+        if _budget_s <= 0:
+            qs['reason'] = 'no_time_remaining'
+        else:
+            try:
+                from . import qspec_search
+                from .qspec_check import parse_spec_goal_ast, validate_weights
+                _discover = getattr(qspec_search, 'discover', None)
+                if not callable(_discover):
+                    qs['reason'] = 'unavailable:qspec_search_missing_discover'
+                else:
+                    _weights = None
+                    _spec_poly = None
+                    try:
+                        _spec = parse_spec_goal_ast(
+                            wrapped, list(gamma), domain)
+                        _raw_weights = _spec['weights']
+                        _spec_poly = _spec['poly']
+                    except ValueError as _err:
+                        qs['reason'] = (f'inapplicable:statement_shape:{_err}')[:500]
+                    else:
+                        try:
+                            _weights = validate_weights(_raw_weights)
+                        except ValueError as _err:
+                            qs['reason'] = (
+                                f'inapplicable:weights_not_supported'
+                                f'(dim={len(_raw_weights)}):{_err}')[:500]
+                    if (_weights is not None and domain == 'natural'
+                            and _spec_poly == [0, 1] and qr.get('attempted')):
+                        # 恒等代换：qrep 已对同一整题结论实际规划未证，
+                        # qspec 内部将重复同一基引理搜索，本入口跳过；
+                        # qspec_search.discover 直调仍可处理恒等式。
+                        qs['reason'] = 'duplicate_of_qrep_identity'
+                    elif _weights is not None:
+                        qs['attempted'] = True
+                        _sub_stats = {}
+                        _found = _discover(
+                            _weights, goal_ast=wrapped,
+                            given_ast=list(gamma), domain=domain,
+                            time_budget_s=_budget_s, stats=_sub_stats)
+                        qs['discover'] = {
+                            k: _sub_stats[k] for k in
+                            ('reason', 'poly_reason', 'shifts',
+                             'base_request') if k in _sub_stats}
+                        if _found is None:
+                            qs['reason'] = 'not_found'
+                        else:
+                            _snode = _found if (isinstance(_found, dict)
+                                                 and _found.get('rule') == 'qspec_goal') \
+                                else {'rule': 'qspec_goal', 'cert': _found}
+                            _scert = {'goal': goal, 'given': given,
+                                      'domain': domain,
+                                      'proof': {'kind': 'proved', 'tree': _snode}}
+                            try:
+                                if qcheck.verify(goal, _scert, given=given,
+                                                 domain=domain,
+                                                 descent_rules=descent_rules,
+                                                 qrep=qrep) is True:
+                                    qs['reason'] = 'found'
+                                    qs['time'] = time.monotonic() - _qspec_start
+                                    _sync()
+                                    stats.update(
+                                        {'time': time.monotonic() - start,
+                                         'reason': 'proved'})
+                                    return {'status': 'proved',
+                                            'certificate': _scert,
+                                            'stats': stats}
+                                qs['reason'] = 'verify_failed:内部核验未通过'
+                            except ValueError as _err:
+                                qs['reason'] = f'verify_failed:{_err}'
+                            if not stats['reason']:
+                                stats['reason'] = '内部核验未通过，放弃该证书（qspec）'
+            except ImportError:
+                qs['reason'] = 'unavailable:qspec_module_missing'
+            except TooLarge as _err:
+                qs['attempted'] = True
+                qs['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
+            except TypeError as _err:
+                qs['attempted'] = True
+                qs['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
+            qs['time'] = time.monotonic() - _qspec_start
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

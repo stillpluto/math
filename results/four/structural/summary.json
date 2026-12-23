@@ -1,0 +1,853 @@
+{
+  "schema": "four-transfer/1",
+  "preregistration": {
+    "entry": "descent.qsearch.prove(goal, given, domain) with library default budgets (no budget arguments passed)",
+    "verify_entry": "python -m descent verify (independent subprocess in the producing worktree)",
+    "process_timeout_s": 90.0,
+    "budget_policy": "search called with library defaults; no per-problem budget arguments",
+    "selection": "single registered entry per tree; no best-of selection; answer metadata never passed to search",
+    "sealed_input_sha256": "611b7cf427ce7762a16ca7affb74d74b791045c54882b64baa176ec7512deab8",
+    "local": {
+      "enabled": false,
+      "time_budget_s": 10.0,
+      "enum_budget": 25000,
+      "scope": "local_guarded_lift_only (separate budget, never merged into whole-problem status)"
+    }
+  },
+  "input": {
+    "path": "/Users/pluto/math-foursealed/benchmarks/representation_holdout.json",
+    "file_sha256": "7016fbda85d8282015c6b571b2f25efe352b263439eb9c8bc7273e206ee433d2",
+    "problems_sha256": "843a244f95a0bb1ead09e171f7fed24161bb4825f9d95c1d80d10c9f23ab2b66",
+    "n_entries": 9,
+    "n_valid": 9
+  },
+  "worktrees": {
+    "baseline": {
+      "path": "/Users/pluto/math-fourstudy",
+      "head": "05eb3fe03234dcae9624783ffca613bd5765a88a"
+    },
+    "final": {
+      "path": "/Users/pluto/math-foursubst",
+      "head": "05eb3fe03234dcae9624783ffca613bd5765a88a"
+    }
+  },
+  "runs": {
+    "baseline": [
+      {
+        "case_id": "rep-01",
+        "elapsed_s": 0.168,
+        "problem": {
+          "goal": "exists x: exists y: x^2+y^2=t^4+2*t^2+1 ∧ x!=0 ∧ y!=0",
+          "given": [
+            "2|t",
+            "t!=0"
+          ],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.168,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.12179458403261378,
+          "nodes": 178,
+          "candidates": 96,
+          "exists_nodes": 4
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-02",
+        "elapsed_s": 2.998,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^3+2*t+1",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 2.998,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 2.9522259160294197,
+          "nodes": 11,
+          "candidates": 96,
+          "exists_nodes": 10
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-03",
+        "elapsed_s": 1.694,
+        "problem": {
+          "goal": "exists a: exists b: exists c: a^2+b^2+c^2=4*t+3",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 1.694,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 1.639766292006243,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-04",
+        "elapsed_s": 0.07,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^4-2*t^2+3",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.07,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 0.018614083994179964,
+          "nodes": 12,
+          "candidates": 82,
+          "exists_nodes": 10
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-04.proof.json",
+          "kind": "proved",
+          "sha256": "7cc7a5af31d4e7803e4c875d23a473e3c7ab0cce4668a5e50fa599b27346ae39"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^4-2*t^2+3",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-04.proof.json"
+          ],
+          "elapsed_s": 0.046,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-05",
+        "elapsed_s": 0.494,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^2+2*t+4",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.494,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 0.4448419999680482,
+          "nodes": 12,
+          "candidates": 96,
+          "exists_nodes": 11
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-05.proof.json",
+          "kind": "proved",
+          "sha256": "88958449cd1bf9b77f0110480132524916ff1248d39bdc3341abd72b93e71fcf"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^2+2*t+4",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-05.proof.json"
+          ],
+          "elapsed_s": 0.047,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-06",
+        "elapsed_s": 0.065,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-3*t+1",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.065,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.01614616601727903,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-07",
+        "elapsed_s": 1.664,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: 3*u^2+a^2+b^2+c^2+d^2=3*t^2+t+5",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 1.664,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 1.6167969580274075,
+          "nodes": 11,
+          "candidates": 96,
+          "exists_nodes": 10
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-07.proof.json",
+          "kind": "proved",
+          "sha256": "a7ff3130a106eec9f7a108c23cf1a6f77b54b68aaee0293e61c4c9d7c2eb4109"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: 3*u^2+a^2+b^2+c^2+d^2=3*t^2+t+5",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/structural/certs/baseline/rep-07.proof.json"
+          ],
+          "elapsed_s": 0.046,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-08",
+        "elapsed_s": 0.062,
+        "problem": {
+          "goal": "exists a: exists b: exists c: a^2+b^2+c^2=t^2+2*t+3 ∧ a!=0 ∧ b!=0 ∧ c!=0",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.062,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.013216041959822178,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-09",
+        "elapsed_s": 0.062,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-t+2",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.062,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.01424070802750066,
+          "nodes": 12,
+          "candidates": 96,
+          "exists_nodes": 11
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      }
+    ],
+    "final": [
+      {
+        "case_id": "rep-01",
+        "elapsed_s": 0.174,
+        "problem": {
+          "goal": "exists x: exists y: x^2+y^2=t^4+2*t^2+1 ∧ x!=0 ∧ y!=0",
+          "given": [
+            "2|t",
+            "t!=0"
+          ],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.174,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.12408162502106279,
+          "nodes": 178,
+          "candidates": 96,
+          "exists_nodes": 4
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-02",
+        "elapsed_s": 3.076,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^3+2*t+1",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 3.076,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 3.0237976670032367,
+          "nodes": 11,
+          "candidates": 96,
+          "exists_nodes": 10
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-02.proof.json",
+          "kind": "proved",
+          "sha256": "74bd0a95de07aa52a9953d4c5e45aaf0793dcb88f52d553376ea403ffa6c4ff1"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^3+2*t+1",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-02.proof.json"
+          ],
+          "elapsed_s": 0.052,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-03",
+        "elapsed_s": 1.745,
+        "problem": {
+          "goal": "exists a: exists b: exists c: a^2+b^2+c^2=4*t+3",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 1.745,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 1.6908270410494879,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-04",
+        "elapsed_s": 0.069,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^4-2*t^2+3",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.069,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 0.016945708950515836,
+          "nodes": 12,
+          "candidates": 82,
+          "exists_nodes": 10
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-04.proof.json",
+          "kind": "proved",
+          "sha256": "7cc7a5af31d4e7803e4c875d23a473e3c7ab0cce4668a5e50fa599b27346ae39"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^4-2*t^2+3",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-04.proof.json"
+          ],
+          "elapsed_s": 0.048,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-05",
+        "elapsed_s": 0.535,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^2+2*t+4",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.535,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 0.4868559169699438,
+          "nodes": 12,
+          "candidates": 96,
+          "exists_nodes": 11
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-05.proof.json",
+          "kind": "proved",
+          "sha256": "88958449cd1bf9b77f0110480132524916ff1248d39bdc3341abd72b93e71fcf"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: u^2+a^2+b^2+c^2+d^2=t^2+2*t+4",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-05.proof.json"
+          ],
+          "elapsed_s": 0.045,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-06",
+        "elapsed_s": 0.06,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-3*t+1",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.06,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.013706500001717359,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-07",
+        "elapsed_s": 1.539,
+        "problem": {
+          "goal": "exists u: exists a: exists b: exists c: exists d: 3*u^2+a^2+b^2+c^2+d^2=3*t^2+t+5",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 1.539,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 1.4945275000063702,
+          "nodes": 11,
+          "candidates": 96,
+          "exists_nodes": 10
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-07.proof.json",
+          "kind": "proved",
+          "sha256": "a7ff3130a106eec9f7a108c23cf1a6f77b54b68aaee0293e61c4c9d7c2eb4109"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists u: exists a: exists b: exists c: exists d: 3*u^2+a^2+b^2+c^2+d^2=3*t^2+t+5",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-07.proof.json"
+          ],
+          "elapsed_s": 0.082,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "rep-08",
+        "elapsed_s": 0.094,
+        "problem": {
+          "goal": "exists a: exists b: exists c: a^2+b^2+c^2=t^2+2*t+3 ∧ a!=0 ∧ b!=0 ∧ c!=0",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.094,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "witness_budget",
+          "time": 0.014501083991490304,
+          "nodes": 10,
+          "candidates": 96,
+          "exists_nodes": 9
+        },
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "rep-09",
+        "elapsed_s": 0.073,
+        "problem": {
+          "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-t+2",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.073,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "reason": "proved",
+          "time": 0.017217500018887222,
+          "nodes": 12,
+          "candidates": 96,
+          "exists_nodes": 11
+        },
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-09.proof.json",
+          "kind": "proved",
+          "sha256": "01581b70db23e72788455bb46c6d6de3e2c370c6c4db24a408a9f4c617ac39f7"
+        },
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-t+2",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/structural/certs/final/rep-09.proof.json"
+          ],
+          "elapsed_s": 0.047,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      }
+    ]
+  },
+  "diff": [
+    {
+      "case_id": "rep-01",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.168,
+      "final_elapsed_s": 0.174
+    },
+    {
+      "case_id": "rep-02",
+      "baseline_status": "UNKNOWN",
+      "final_status": "PROVED",
+      "changed": true,
+      "baseline_elapsed_s": 2.998,
+      "final_elapsed_s": 3.076
+    },
+    {
+      "case_id": "rep-03",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 1.694,
+      "final_elapsed_s": 1.745
+    },
+    {
+      "case_id": "rep-04",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.07,
+      "final_elapsed_s": 0.069
+    },
+    {
+      "case_id": "rep-05",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.494,
+      "final_elapsed_s": 0.535
+    },
+    {
+      "case_id": "rep-06",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.065,
+      "final_elapsed_s": 0.06
+    },
+    {
+      "case_id": "rep-07",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 1.664,
+      "final_elapsed_s": 1.539
+    },
+    {
+      "case_id": "rep-08",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.062,
+      "final_elapsed_s": 0.094
+    },
+    {
+      "case_id": "rep-09",
+      "baseline_status": "UNKNOWN",
+      "final_status": "PROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.062,
+      "final_elapsed_s": 0.073
+    }
+  ],
+  "problems": []
+}
