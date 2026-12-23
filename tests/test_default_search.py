@@ -7,7 +7,7 @@ import sys
 import textwrap
 import unittest
 
-from benchmarks.witness_benchmark import MAIN_PROBLEMS
+from tests.witness_data import MAIN_PROBLEMS
 from descent import frozen, qcheck, qsearch, qspec_check, qspec_search, whitelist
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,12 +64,12 @@ class SearchBoundaryTests(unittest.TestCase):
             modules = [m for m in sys.modules if m.startswith('descent.q') and
                        (m.endswith('search') or m.endswith('experiment'))]
             assert not modules, modules
-        """, 'results/four/kernel-api.json',
-             'results/four/structural/certs/final/rep-02.proof.json',
-             'results/four/structural/certs/final/rep-09.proof.json')
+        """, 'tests/fixtures/kernel-api.json',
+             'tests/fixtures/rep-02.proof.json',
+             'tests/fixtures/rep-09.proof.json')
 
     def test_specialization_needs_a_valid_source(self):
-        path = ROOT / 'results/four/kernel-api.json'
+        path = ROOT / 'tests/fixtures/kernel-api.json'
         base = json.loads(path.read_text(encoding='utf-8'))['proof']['tree']['cert']
         stats = {}
         weights = [1] * 4

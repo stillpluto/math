@@ -154,9 +154,9 @@ class IntegrationTests(unittest.TestCase):
             code, out, summary = self._run_cases(td)
             self.assertEqual(code, 0, summary["problems"])
             by_id = {r["case_id"]: r for r in summary["records"]}
-            self.assertEqual(by_id["t-ordinary"]["status"], "PROVED")
-            self.assertEqual(by_id["t-quantified"]["status"], "PROVED")
-            self.assertEqual(by_id["t-counter"]["status"], "DISPROVED")
+            self.assertEqual(by_id["t-ordinary"]["status"], "PROOF_CANDIDATE")
+            self.assertEqual(by_id["t-quantified"]["status"], "PROOF_CANDIDATE")
+            self.assertEqual(by_id["t-counter"]["status"], "COUNTEREXAMPLE_CANDIDATE")
             # 普通证书只走 proofcheck；量化（kind 形）两核验都走且都通过。
             self.assertEqual(by_id["t-ordinary"]["checkers"],
                              {"proofcheck": "verified", "qcheck": "not_required"})

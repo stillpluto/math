@@ -429,63 +429,10 @@ class NormStateIntegrationTests(unittest.TestCase):
         self.assertTrue(any(str(f).startswith(str(rep.images[0].text(rep.axes))) for f in values))
 
 
-class NormReportTests(unittest.TestCase):
-    def test_old_flt3_report_keeps_classic_lemma_and_legacy_distribute(self):
-        from descent.report import NORM_LEMMA, markdown
-        md = markdown(search('x^3+y^3=z^3'))
-        self.assertIn(NORM_LEMMA, md)
-        self.assertNotIn('单位模式、对角型', md)
-        self.assertIn('底数和为正，余因子也为正', md)
-        self.assertIn('枚举 $Q(a,b) = 3$ 的整数解，将总负号吸收到奇次幂中，需要检查 3 种系数。', md)
-
-    def _norm_report(self, state, i):
-        from descent.facts import Conflict
-        from descent.report import _tree
-        children = apply(state, ('NORM', i))
-        branches = {}
-        for label, child in children.items():
-            cid = child.add(Conflict('报告测试矛盾'), 'MOD', child.start + 1)
-            branches[label] = {'facts': child.trace(), 'action': ['FALSE', cid], 'branches': {}}
-        root = {'facts': state.trace(), 'action': ['NORM', i], 'branches': branches}
-        lines, modes = [], set()
-        _tree(root, {}, lines, 3, state, modes)
-        return '\n'.join(lines), modes
-
-    def test_report_diag3_scale1_uses_new_lemma_mode(self):
-        state, i = ordinary_state((1, 0, 3), 1, 3, away=(2, 3))
-        text, modes = self._norm_report(state, i)
-        self.assertEqual(modes, {'new'})
-        self.assertIn('Eisenstein 坐标', text)
-        self.assertIn('不使用 Z[√-3] 次序的乘法', text)
-        self.assertIn(r'\gcd(f,6) = 1', text)
-        self.assertIn('整数像约束', text)
-
-    def test_report_scale1_uses_new_lemma_mode(self):
-        state, i = ordinary_state((1, 0, 1), 1, 2, away=(2,))
-        text, modes = self._norm_report(state, i)
-        self.assertEqual(modes, {'new'})
-        self.assertIn('单位模式', text)
-        self.assertIn(r'\gcd(f,2) = 1', text)
-
-    def test_report_distribution_ops_when_available(self):
-        import descent.binary as binary_module
-        if not hasattr(binary_module, 'value_from_equation'):
-            self.skipTest('VALUE/PDIVIDE 只在 distribution 工作树中（临时副本联合验证）')
-        from descent.report import markdown
-        rules = RULES - {'SQ', 'PY'}
-        result = search('x^3+y^3=z^3', reverse=True, generalize=False, rules=rules)
-        self.assertEqual(result['status'], 'proved')
-        md = markdown(result)
-        self.assertIn('按定义读成齐次式', md)
-        self.assertIn('∤', md)
-        self.assertIn('伪除恒等式', md)
-        self.assertIn('一次因子分配（伪除与赋值）', md)
-
-
 class OldCertificateTests(unittest.TestCase):
     def test_flt3_certificate_preserved(self):
         goal = 'x^3+y^3=z^3'
-        with open('results/flt3.json') as fh:
+        with open('tests/fixtures/flt3.json') as fh:
             cert = json.load(fh)
         self.assertEqual(verify(goal, cert), 10)
         node = next(n for n in nodes(cert['tree']) if n['action'][0] == 'NORM')

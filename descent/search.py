@@ -162,31 +162,10 @@ def _priority(state, action):
     return action[0] in BRANCH or action[0] == 'VALUE', not square, action
 
 
-class _Trace:
-    """跟踪实际访问的状态，成功子树的编号随回溯撤销。"""
-    def __init__(self, emit):
-        self.emit = emit
-        self.last_id = 0
-        self.kept = []
-
-    def event(self, kind, **fields):
-        self.emit({'type': kind, **fields})
-
-    def visit(self, state, parent, op, branch, depth, closing):
-        self.last_id += 1
-        self.event('visit', id=self.last_id, parent=parent, op=op, branch=branch,
-                   depth=depth, facts=state.trace(), closure=closing[0] if closing else None)
-        return self.last_id
-
-
-def _visit(state, remaining, counters, reverse, failed, blockers,
-           trace=None, parent=None, op='ROOT', branch='root', depth=0):
+def _visit(state, remaining, counters, reverse, failed, blockers):
     counters['visited'] += 1
     closing = _closure(state)
-    visit_id = trace.visit(state, parent, op, branch, depth, closing) if trace else None
     if closing:
-        if trace:
-            trace.kept.append(visit_id)
         return {'facts': state.trace(), 'action': closing, 'branches': {}}
     if not remaining:
         counters['cutoffs'] += 1
@@ -205,35 +184,25 @@ def _visit(state, remaining, counters, reverse, failed, blockers,
         except InvalidProof as error:
             blockers[f'{action[0]}：{error}'] += 1
             counters['blocked'] += 1
-            if trace:
-                trace.event('blocked', id=visit_id, op=action[0], reason=str(error))
             continue
         counters['tried'] += 1
-        mark = len(trace.kept) if trace else 0
         proofs = {}
         for branch, child in children.items():
             if isinstance(child, str):
                 proofs[branch] = {'mirror': child}
                 continue
-            proof = _visit(child, remaining - 1, counters, reverse, failed, blockers,
-                           trace, visit_id, action[0], branch, depth + 1)
+            proof = _visit(child, remaining - 1, counters, reverse, failed, blockers)
             if proof is None:
                 break
             proofs[branch] = proof
         else:
-            if trace:
-                trace.kept.append(visit_id)
             return {'facts': state.trace(), 'action': list(action), 'branches': proofs}
         counters['backtracks'] += 1
-        if trace:
-            del trace.kept[mark:]
-            trace.event('backtrack', id=visit_id, op=action[0])
     failed[key] = remaining
     return None
 
 
-def search(source, *, max_depth=DEFAULT_DEPTH, rules=RULES, generalize=True, reverse=False,
-           on_event=None):
+def search(source, *, max_depth=DEFAULT_DEPTH, rules=RULES, generalize=True, reverse=False):
     # NTRES 在默认 RULES 内：每分支经 facts.saturate 回流（浅层门控
     # 避免放慢常用路径）。旧证书未声明 NTRES，回放时不产生新记录。
     original = parse(source)
@@ -242,9 +211,6 @@ def search(source, *, max_depth=DEFAULT_DEPTH, rules=RULES, generalize=True, rev
     options = list(candidates(original, generalize))
     result = {'status': 'unknown', 'candidates': [str(eq) for eq, _ in options],
               'attempts': [], 'certificate': None, 'blockers': Counter()}
-    trace = _Trace(on_event) if on_event is not None else None
-    if trace:
-        trace.event('start', goal=str(original), candidates=result['candidates'])
     if 'MIN' not in rules:
         return result
     exhausted = set()
@@ -252,23 +218,16 @@ def search(source, *, max_depth=DEFAULT_DEPTH, rules=RULES, generalize=True, rev
         for target, mapping in options:
             if target in exhausted:
                 continue
-            if trace:
-                trace.kept.clear()
-                trace.event('round', limit=limit, target=str(target))
             state = saturate(State(target, rules, original.names))
             counts = Counter(visited=0, tried=0, backtracks=0, blocked=0, cache=0, cutoffs=0)
-            tree = _visit(state, limit, counts, reverse, {}, result['blockers'], trace)
+            tree = _visit(state, limit, counts, reverse, {}, result['blockers'])
             result['attempts'].append(dict(limit=limit, target=str(target), **counts))
             if tree:
                 certificate = {'goal': str(original), 'candidate': str(target), 'map': mapping,
                                'rules': sorted(rules), 'tree': tree}
                 depth = verify(source, certificate, rules=rules)
                 result.update(status='proved', depth=depth, certificate=certificate)
-                if trace:
-                    trace.event('round_end', counts=dict(counts), kept=sorted(trace.kept))
                 return result
-            if trace:
-                trace.event('round_end', counts=dict(counts), kept=[])
             # 如果没有未闭合节点因深度用尽而停止，再放宽上限也不会出现新动作。
             if not counts['cutoffs']:
                 exhausted.add(target)

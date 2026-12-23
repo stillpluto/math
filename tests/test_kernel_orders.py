@@ -12,9 +12,6 @@ import unittest
 from fractions import Fraction
 
 from descent import qcheck, qroots
-from descent.logic import ALL_RULES, InvalidProof
-from descent.logic import verify as legacy_verify
-from descent.prover import prove as legacy_prove
 from descent.qdescent import verify as well_order_verify
 from descent.qdescent_search import propose as well_order_propose
 from descent.qformula import FalseF, parse_formula, poly_from_json
@@ -238,37 +235,6 @@ class TestMainProverEntryPoints(unittest.TestCase):
             result = qsearch_prove(goal, given, 'integer', time_budget=5)
             self.assertEqual(result['status'], 'proved', goal)
             self.assertIs(qcheck.verify(goal, result['certificate'], given, 'integer'), True)
-
-    def test_legacy_prover_proves_composite_and_replays(self):
-        for goal, given in [
-            ("a+b>0", "(a+b)*(c+d)=e;c+d>0;e>0"),
-            ("a+b<c+d", "(a+b)*(c+d)=e;c+d>0;e>0;e<(c+d)^2"),
-            ("a<b+1", "a*(b+1)=c;b+1>0;c>0;c<=(b+1)*b"),
-        ]:
-            result = legacy_prove(goal, given=given, domain='integer')
-            self.assertEqual(result['status'], 'proved', goal)
-            self.assertEqual(result['certificate']['method'], 'PRODUCT')
-            self.assertEqual(legacy_verify(goal, result['certificate'],
-                                           given=given, domain='integer'), 1)
-
-    def test_legacy_tampered_node_and_ablation(self):
-        goal, given = "a+b>0", "(a+b)*(c+d)=e;c+d>0;e>0"
-        result = legacy_prove(goal, given=given, domain='integer')
-        self.assertEqual(result['status'], 'proved')
-        bad = copy.deepcopy(result['certificate'])
-        bad['steps'][-1]['node']['y'] = {'c': '1'}
-        with self.assertRaises(InvalidProof):
-            legacy_verify(goal, bad, given=given, domain='integer')
-        off = legacy_prove(goal, given=given, domain='integer', rules=ALL_RULES - {'PRODUCT'})
-        self.assertEqual(off['status'], 'unknown')
-        off2 = legacy_prove(goal, given=given, domain='integer', rules=ALL_RULES - {'COMBINE'})
-        self.assertEqual(off2['status'], 'unknown')  # 符号证据是前提组合，须组合规则在场
-
-    def test_legacy_weak_bound_not_strict(self):
-        result = legacy_prove("a<b", given="a*b=c;b>0;c>0;c<=b^2", domain='integer',
-                              rules=ALL_RULES - {'WITNESS'}, max_depth=1)
-        self.assertEqual(result['status'], 'unknown')
-
 
 if __name__ == '__main__':
     unittest.main()

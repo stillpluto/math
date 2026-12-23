@@ -1,18 +1,17 @@
-"""三核桥接：qshift 偏移/整除障碍接入 prover/logic 与 ntkernel/ntcheck。
+"""qshift 偏移/整除障碍接入 ntkernel/ntcheck。
 
-真证书重放（prover 的 logic.replay、NT 的 ntcheck.verify、qshift.verify）、
+真证书重放（NT 的 ntcheck.verify、qshift.verify）、
 篡改拒绝、禁用规则拒绝与无障碍反例拒绝。数学依据见
 descent/qshift_bridge.py 与 descent/qshift.py 模块文档。
 """
 import copy
-import json
 import subprocess
 import sys
 import unittest
 from fractions import Fraction
 from pathlib import Path
 
-from descent import geometry, logic, ntcheck, ntkernel, prover, qshift, qshift_bridge as bridge
+from descent import ntcheck, ntkernel, qshift_bridge as bridge
 from descent.proofcheck import encode_poly as P
 from descent.qformula import FalseF, atom
 from descent.statement import mono
@@ -50,76 +49,13 @@ class TestBridgeGates(unittest.TestCase):
         self.assertIsNone(bridge.nt_domain({}, ['x']))
 
     def test_verifier_imports_no_search(self):
-        code = ("import sys; import descent.logic, descent.ntcheck, descent.qshift_bridge; "
+        code = ("import sys; import descent.qcheck, descent.ntcheck, descent.qshift_bridge; "
                 "assert 'descent.qshift_search' not in sys.modules, '核验端导入了搜索'; "
                 "assert 'descent.qsearch' not in sys.modules; print('ok')")
         out = subprocess.run([sys.executable, '-c', code], cwd=str(ROOT),
                              capture_output=True, text=True, timeout=60)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn('ok', out.stdout)
-
-
-class TestProverBridge(unittest.TestCase):
-    def assertQshiftProved(self, goal, given, domain):
-        result = prover.prove(goal, given=given, domain=domain)
-        self.assertEqual(result['status'], 'proved', f'{goal}: {result}')
-        cert = result['certificate']
-        self.assertEqual(cert['method'], 'NTRES')
-        step = cert['steps'][-1]
-        self.assertEqual(step['op'], 'NTRES')
-        self.assertEqual(step['mode'], 'qshift')
-        self.assertEqual(step['node']['rule'], 'residue_obstruction')
-        self.assertEqual(logic.verify(goal, cert, given=given, domain=domain), 1)
-        return cert
-
-    def test_cube_shift_and_renamed_fifth(self):
-        self.assertQshiftProved('x^3!=y^2-7', '4|x-1', 'positive')
-        self.assertQshiftProved('p^5!=q^2-31', '4|p-1', 'positive')
-
-    def test_empty_premises_goal_inequality(self):
-        # 空前提：模信息来自目标不等式假定等式自身的常数项（x^3-y^2+7=0 模 4）
-        self.assertQshiftProved('x^3!=y^2-7', '', 'positive')
-        self.assertQshiftProved('x^3!=y^2-7', '', 'integer')
-
-    def test_homogeneous_goal_skips_qshift(self):
-        # 无常数项的齐次目标（如既有递降的 x^2+y^2!=z^2）不触发障碍搜索
-        problem = geometry.parse_math('x^2+y^2!=z^2', '', 'positive')
-        self.assertIsNone(prover._qshift_step(problem))
-
-    def test_node_replays_against_original_givens(self):
-        cert = self.assertQshiftProved('x^3!=y^2-7', '4|x-1', 'positive')
-        node = cert['steps'][-1]['node']
-        gamma = (dvd(4, {'x': Fraction(1), '': Fraction(-1)}),)
-        goal = atom({'xxx': Fraction(1), 'yy': Fraction(-1), '': Fraction(7)}, '!=')
-        self.assertIs(qshift.verify(json.loads(json.dumps(node)), gamma, 'positive', goal), True)
-
-    def test_disabled_ntres_cannot_be_bypassed(self):
-        result = prover.prove('x^3!=y^2-7', given='4|x-1', domain='positive',
-                              rules=logic.ALL_RULES - {'NTRES'})
-        self.assertEqual(result['status'], 'unknown')
-
-    def test_independent_of_residue_rule(self):
-        result = prover.prove('x^3!=y^2-7', given='4|x-1', domain='positive',
-                              rules=logic.ALL_RULES - {'RESIDUE'})
-        self.assertEqual(result['status'], 'proved', f'{result}')
-        self.assertEqual(result['certificate']['method'], 'NTRES')
-
-    def test_no_obstruction_unknown(self):
-        # x^3 = y^2+1 在该同余下没有非剩余障碍因子，桥接不得假证明
-        result = prover.prove('x^3!=y^2+1', given='4|x-1', domain='positive')
-        self.assertEqual(result['status'], 'unknown')
-
-    def test_tampered_node_rejected_on_replay(self):
-        cert = self.assertQshiftProved('x^3!=y^2-7', '4|x-1', 'positive')
-        for mutate in (
-                lambda n: n.update(shift='99'),
-                lambda n: n.update(source=0),
-                lambda n: n.update(factor_a={'x': '1', '': '3'}),
-                lambda n: n.update(basis=n['basis'] + ' (tampered)')):
-            bad = copy.deepcopy(cert)
-            mutate(bad['steps'][-1]['node'])
-            with self.assertRaises(logic.InvalidProof):
-                logic.verify('x^3!=y^2-7', bad, given='4|x-1', domain='positive')
 
 
 class TestNtKernelBridge(unittest.TestCase):

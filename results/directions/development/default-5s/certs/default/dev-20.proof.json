@@ -1,9 +1,0 @@
-{
-  "goal": "exists y: y^2+1=0",
-  "given": "",
-  "domain": "real",
-  "proof": {
-    "kind": "counterexample",
-    "env": {}
-  }
-}

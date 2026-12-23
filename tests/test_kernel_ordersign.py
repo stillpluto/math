@@ -1,4 +1,4 @@
-"""乘积序隐式等式消元与正整数域平方严格性：迁移样例、双入口重放、篡改与零边界。
+"""乘积序隐式等式消元与正整数域平方严格性：迁移样例、量化重放、篡改与零边界。
 
 数学依据（有序环）：等式 E 的任意有理倍 kE 仍为零，故 XY-kE 可作乘积
 右侧 Z；正整数域中非零单项式必非零（正变量之积倍非零常数），其平方
@@ -12,9 +12,6 @@ import json
 import unittest
 
 from descent import qcheck
-from descent.logic import InvalidProof
-from descent.logic import verify as legacy_verify
-from descent.prover import prove as legacy_prove
 from descent.qformula import parse_formula
 from descent.qorder import verify as qorder_verify
 from descent.qorder_search import propose, propose_composite
@@ -142,31 +139,16 @@ class TestTamperAndMainEntries(unittest.TestCase):
         with self.assertRaises(ValueError):  # 正域节点不能在自然域重放（平方和可为零）
             qorder_verify(copy.deepcopy(node), gamma, 'natural', goal)
 
-    def test_legacy_and_qsearch_prove_and_replay(self):
+    def test_qsearch_prove_and_replay(self):
         cases = [
             ("a-b>0", "(a-b)*(c+d)-e^2-f^2=0"),
             ("3*a-2*b>0", "5*(3*a-2*b)*(c+d)-e^2-3*f^2=0"),
             ("a-2*b>0", "(a-2*b)*(c+3*d)=4*e^2;c+3*d>0"),
         ]
         for goal, given in cases:
-            result = legacy_prove(goal, given=given, domain='positive')
-            self.assertEqual(result['status'], 'proved', goal)
-            self.assertEqual(result['certificate']['method'], 'PRODUCT')
-            self.assertEqual(legacy_verify(goal, result['certificate'],
-                                             given=given, domain='positive'), 1, goal)
             qresult = qsearch_prove(goal, given, 'positive', time_budget=5)
             self.assertEqual(qresult['status'], 'proved', goal)
             self.assertIs(qcheck.verify(goal, qresult['certificate'], given, 'positive'), True)
-
-    def test_legacy_tampered_certificate_rejected(self):
-        goal, given = "a-b>0", "(a-b)*(c+d)-e^2-f^2=0"
-        result = legacy_prove(goal, given=given, domain='positive')
-        self.assertEqual(result['status'], 'proved')
-        bad = copy.deepcopy(result['certificate'])
-        bad['steps'][-1]['node']['product_terms'][0]['coeff'] = '2'
-        with self.assertRaises(InvalidProof):
-            legacy_verify(goal, bad, given=given, domain='positive')
-
 
 if __name__ == '__main__':
     unittest.main()

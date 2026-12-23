@@ -28,7 +28,7 @@ HARD = 'forall n: exists a: a^2=n'
 Q10 = 'forall n: exists a,b,c,d: a^2+b^2+c^2+d^2=n'
 Q10_IMPLICIT = 'exists a,b,c,d: a^2+b^2+c^2+d^2=n'
 # 第10题原串：直接取 MAIN_PROBLEMS 冻结条目，不手写、不加 forall、不改语法
-from benchmarks.witness_benchmark import MAIN_PROBLEMS as _MAIN
+from tests.witness_data import MAIN_PROBLEMS as _MAIN
 ORIG = next(p for p in _MAIN if p['id'] == 10)
 ORIG_GOAL = ORIG['goal']
 ORIG_GIVEN = '\n'.join(ORIG['given'])
@@ -329,7 +329,7 @@ class TestQrepRealIntegration(unittest.TestCase):
     def test_rules_used_all_classified_on_actual_certificates(self):
         self.assertEqual(whitelist.class_of('prime_multiple_collision'), 'E2')
         certs = [self.result['certificate']]
-        saved = ROOT / 'results' / 'four' / 'kernel-api.json'
+        saved = ROOT / 'tests/fixtures' / 'kernel-api.json'
         if saved.is_file():
             certs.append(json.loads(saved.read_text(encoding='utf-8')))
         for cert in certs:
@@ -456,14 +456,14 @@ class TestQrepRealIntegration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'prove', ORIG_GOAL,
+                [sys.executable, '-m', 'descent', 'candidate', ORIG_GOAL,
                  '--experimental-qrep',
                  '--domain', ORIG_DOMAIN, '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
             self.assertIn('预设表示法实验，不计入自主发现', out.stdout)
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', ORIG_GOAL,
+                [sys.executable, '-m', 'descent', 'inspect', ORIG_GOAL,
                  str(cert_path), '--domain', ORIG_DOMAIN],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
@@ -474,7 +474,7 @@ class TestQrepRealIntegration(unittest.TestCase):
             bad_path = Path(td) / 'bad.json'
             bad_path.write_text(json.dumps(bad), encoding='utf-8')
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', ORIG_GOAL,
+                [sys.executable, '-m', 'descent', 'inspect', ORIG_GOAL,
                  str(bad_path), '--domain', ORIG_DOMAIN],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)

@@ -5,7 +5,6 @@ from copy import deepcopy
 from descent.algebra import Equation, Term, parse, var
 from descent.check import verify
 from descent.facts import RULES, Common, InvalidProof, State
-from descent.report import markdown
 from descent.rules import apply
 from descent.search import search
 from tests.test_descent import nodes
@@ -24,7 +23,6 @@ class MixedSearchTests(unittest.TestCase):
         self.assertEqual(self.result['status'], 'proved')
         self.assertEqual(verify(GOAL, self.cert), 11)
         self.assertEqual(list(self.cert['map'].values()), ['z'])
-        self.assertIn('平方差', markdown(self.result))
         other = search(GOAL, generalize=False, reverse=True)
         self.assertEqual(verify(GOAL, other['certificate']), 11)
         self.assertNotEqual(other['certificate']['tree']['action'], self.cert['tree']['action'])

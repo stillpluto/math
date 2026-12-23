@@ -1,8 +1,0 @@
-[
-  {
-    "id": "smoke-01",
-    "goal": "exists x: x=x",
-    "given": [],
-    "domain": "integer"
-  }
-]

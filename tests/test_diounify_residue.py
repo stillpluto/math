@@ -119,20 +119,20 @@ class TestDiscoverCli(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             proof = Path(tmp) / 'cert.json'
             shown = subprocess.run(
-                [sys.executable, '-m', 'descent', 'prove', 'x^2+y^2!=n',
+                [sys.executable, '-m', 'descent', 'candidate', 'x^2+y^2!=n',
                  '--given', '4|n-3', '--domain', 'integer',
                  '--discover', '--proof', str(proof)],
                 cwd=ROOT, capture_output=True, text=True, timeout=120)
             self.assertEqual(shown.returncode, 0, shown.stdout + shown.stderr)
-            self.assertIn('已证明并核验', shown.stdout)
+            self.assertIn('证明候选，未经 Lean 核验', shown.stdout)
             self.assertTrue(proof.exists())
             checked = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', 'x^2+y^2!=n',
+                [sys.executable, '-m', 'descent', 'inspect', 'x^2+y^2!=n',
                  str(proof), '--given', '4|n-3', '--domain', 'integer',
                  '--discover'],
                 cwd=ROOT, capture_output=True, text=True, timeout=60)
             self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
-            self.assertIn('核验通过', checked.stdout)
+            self.assertIn('预检通过', checked.stdout)
 
 
 if __name__ == '__main__':

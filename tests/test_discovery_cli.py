@@ -36,7 +36,7 @@ class DiscoverCliTests(unittest.TestCase):
 
     def prove_discover(self, goal, *extra, name='proof.json'):
         cert = self.dir / name
-        out = self.run_cli('prove', goal, *extra, '--discover',
+        out = self.run_cli('candidate', goal, *extra, '--discover',
                            '--proof', str(cert))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
         self.assertTrue(cert.exists())
@@ -49,7 +49,7 @@ class DiscoverCliTests(unittest.TestCase):
         return args
 
     def test_help_mentions_quantified_polynomial_syntax(self):
-        for cmd in ('prove', 'verify'):
+        for cmd in ('candidate', 'inspect'):
             with self.subTest(cmd=cmd):
                 out = self.run_cli(cmd, '--help')
                 self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
@@ -60,11 +60,11 @@ class DiscoverCliTests(unittest.TestCase):
     def test_quantified_branch_prove_verify_and_final_line(self):
         cert_path = self.dir / 'quant.json'
         md_path = self.dir / 'quant.md'
-        out = self.run_cli('prove', QUANT_GOAL, '--discover',
+        out = self.run_cli('candidate', QUANT_GOAL, '--discover',
                            '--proof', str(cert_path),
                            '--markdown', str(md_path))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('已证明并核验', out.stdout)
+        self.assertIn('证明候选，未经 Lean 核验', out.stdout)
         # 分类条件与各支见证按语义核对：同一特征量的非负支取其本身，
         # 负支取其相反数；内部特征字母与原题不同，须注明按证书记号。
         self.assertIn('按证书记号，', out.stdout)
@@ -80,19 +80,19 @@ class DiscoverCliTests(unittest.TestCase):
         self.assertNotIn('自动动作', out.stdout)
         self.assertNotIn('预设表示法实验', out.stdout)
         self.assertTrue(md_path.exists())
-        self.assertIn('已证明并核验', md_path.read_text(encoding='utf-8'))
+        self.assertIn('证明候选，未经 Lean 核验', md_path.read_text(encoding='utf-8'))
         cert = json.loads(cert_path.read_text(encoding='utf-8'))
         self.assertEqual(set(cert), {'goal', 'given', 'domain', 'proof'})
         self.assertEqual((cert['goal'], cert['given'], cert['domain']),
                          (QUANT_GOAL, '', 'real'))
-        replay = self.run_cli('verify', QUANT_GOAL, str(cert_path), '--discover')
+        replay = self.run_cli('inspect', QUANT_GOAL, str(cert_path), '--discover')
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-        self.assertIn('核验通过。命题成立。', replay.stdout)
+        self.assertIn('Python 预检通过。证明候选，未经 Lean 核验。', replay.stdout)
 
     def test_ordinary_atom_repeated_given_and_verify(self):
         cert_path, out = self.prove_discover(
             ORD_GOAL, *self.given_args(*ORD_GIVEN), name='ordinary.json')
-        self.assertIn('已证明并核验', out.stdout)
+        self.assertIn('证明候选，未经 Lean 核验', out.stdout)
         # 输出的是实际进入证明的中间关系本身，不是内部标签。
         self.assertIn('s^2 - 2*s*t + t^2>=0', out.stdout)
         self.assertIn('s*t - t^2>=0', out.stdout)
@@ -102,18 +102,18 @@ class DiscoverCliTests(unittest.TestCase):
         # 重复 --given 按换行拼接，证书如实记录用户给出的条件串。
         self.assertEqual(cert['given'], 's>=t\nt>=0')
         self.assertEqual(set(cert), {'goal', 'given', 'domain', 'proof'})
-        replay = self.run_cli('verify', ORD_GOAL, str(cert_path),
+        replay = self.run_cli('inspect', ORD_GOAL, str(cert_path),
                               *self.given_args(*ORD_GIVEN), '--discover')
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-        self.assertIn('核验通过。命题成立。', replay.stdout)
+        self.assertIn('Python 预检通过。证明候选，未经 Lean 核验。', replay.stdout)
         # 改条件：少给一条条件时按用户输入核验必须拒绝（不得用证书自带条件）。
-        changed = self.run_cli('verify', ORD_GOAL, str(cert_path),
+        changed = self.run_cli('inspect', ORD_GOAL, str(cert_path),
                                '--given', 's>=t', '--discover')
         self.assertEqual(changed.returncode, 2, changed.stdout + changed.stderr)
         self.assertIn('错误', changed.stderr)
-        self.assertNotIn('核验通过', changed.stdout)
+        self.assertNotIn('预检通过', changed.stdout)
         # 改域：变量范围与证书不一致同样拒绝。
-        wrong_domain = self.run_cli('verify', ORD_GOAL, str(cert_path),
+        wrong_domain = self.run_cli('inspect', ORD_GOAL, str(cert_path),
                                     *self.given_args(*ORD_GIVEN),
                                     '--domain', 'integer', '--discover')
         self.assertEqual(wrong_domain.returncode, 2,
@@ -133,7 +133,7 @@ class DiscoverCliTests(unittest.TestCase):
                 self.assertIn(f'{p}=0 时与前提矛盾', out.stdout)
                 self.assertNotIn(f'{p}=0 时取', out.stdout)
                 self.assertIn(f'{p}<0 时取 -{p}', out.stdout)
-                replay = self.run_cli('verify', goal, str(cert_path),
+                replay = self.run_cli('inspect', goal, str(cert_path),
                                       '--given', f'{p}!=0', '--discover')
                 self.assertEqual(replay.returncode, 0,
                                  replay.stdout + replay.stderr)
@@ -156,7 +156,7 @@ class DiscoverCliTests(unittest.TestCase):
                 bad_path = self.dir / f'trichotomy-{p}-bad.json'
                 bad_path.write_text(json.dumps(cert, ensure_ascii=False),
                                     encoding='utf-8')
-                bad = self.run_cli('verify', goal, str(bad_path),
+                bad = self.run_cli('inspect', goal, str(bad_path),
                                    '--given', f'{p}!=0', '--discover')
                 self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
                 self.assertIn('错误', bad.stderr)
@@ -166,7 +166,7 @@ class DiscoverCliTests(unittest.TestCase):
         goal = 'p*r>=q*r'
         _, out = self.prove_discover(goal, '--given', 'p>=q', '--given', 'r>=0',
                                      '--domain', 'integer', name='direct.json')
-        self.assertIn('已证明并核验', out.stdout)
+        self.assertIn('证明候选，未经 Lean 核验', out.stdout)
         self.assertNotIn('中间关系', out.stdout)
         self.assertNotIn('按证书记号', out.stdout)
 
@@ -178,7 +178,7 @@ class DiscoverCliTests(unittest.TestCase):
         self.assertNotIn('中间关系', out.stdout)
         self.assertNotIn('局部见证', out.stdout)
         self.assertNotIn('按证书记号', out.stdout)
-        replay = self.run_cli('verify', goal, str(cert_path),
+        replay = self.run_cli('inspect', goal, str(cert_path),
                               '--given', 'a<b', '--discover')
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
 
@@ -186,32 +186,32 @@ class DiscoverCliTests(unittest.TestCase):
         # 原题为假：实数域下该命题有反例，生成并复验反例证书。
         goal = 'n^2>=n'
         cert_path, out = self.prove_discover(goal, name='false.json')
-        self.assertIn('已核验反例', out.stdout)
+        self.assertIn('反例候选', out.stdout)
         cert = json.loads(cert_path.read_text(encoding='utf-8'))
         self.assertEqual(cert['proof']['kind'], 'counterexample')
-        replay = self.run_cli('verify', goal, str(cert_path), '--discover')
+        replay = self.run_cli('inspect', goal, str(cert_path), '--discover')
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-        self.assertIn('核验通过。反例成立。', replay.stdout)
+        self.assertIn('Python 预检通过。反例候选，未经 Lean 核验。', replay.stdout)
         # 改域：同一原式在整数域成立。
         _, out_int = self.prove_discover(goal, '--domain', 'integer',
                                          name='int.json')
-        self.assertIn('已证明并核验', out_int.stdout)
+        self.assertIn('证明候选，未经 Lean 核验', out_int.stdout)
         # 改条件：去掉非负条件后同一结论变为可否证，不沿用已证结论。
         _, out_changed = self.prove_discover(ORD_GOAL, '--given', 's>=t',
                                              name='changed.json')
-        self.assertIn('已核验反例', out_changed.stdout)
+        self.assertIn('反例候选', out_changed.stdout)
 
     def test_discover_rejected_request_exit2_default_keeps_unknown(self):
         # 显式 --discover 收到 qsearch 的“拒绝：”无效请求走错误通道退出 2，
         # 不冒充普通 UNKNOWN；默认量化入口保持原来的 UNKNOWN 退出 1。
         goal = 'forall x. foo(x)>=0'
         cert_path = self.dir / 'rejected.json'
-        out = self.run_cli('prove', goal, '--discover', '--proof', str(cert_path))
+        out = self.run_cli('candidate', goal, '--discover', '--proof', str(cert_path))
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
         self.assertIn('错误：拒绝：', out.stderr)
         self.assertNotIn('UNKNOWN', out.stdout + out.stderr)
         self.assertFalse(cert_path.exists())
-        default = self.run_cli('prove', goal, '--proof', str(cert_path))
+        default = self.run_cli('candidate', goal, '--proof', str(cert_path))
         self.assertEqual(default.returncode, 1, default.stdout + default.stderr)
         self.assertIn('UNKNOWN，拒绝：', default.stdout)
         self.assertFalse(cert_path.exists())
@@ -221,35 +221,35 @@ class DiscoverCliTests(unittest.TestCase):
         # 参数上限外、旧搜索亦无证明）：退出 1、不宣称已解、不写证书。
         goal = 'exists x: x>=a+b+c+d+2 and x<=a+b+c+d+1'
         cert_path = self.dir / 'unknown.json'
-        out = self.run_cli('prove', goal, '--discover',
+        out = self.run_cli('candidate', goal, '--discover',
                            '--proof', str(cert_path))
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn('UNKNOWN', out.stdout)
         self.assertNotIn('已证明', out.stdout)
-        self.assertNotIn('已核验反例', out.stdout)
+        self.assertNotIn('反例候选', out.stdout)
         self.assertFalse(cert_path.exists())
 
     def test_discover_conflict_counterexample_end_to_end(self):
         # 原精确例：b<=a 时不存在严格介于 a,b 之间的 y。--discover 下
-        # 联合矛盾反证给出已核验反例（退出 0、写证书），verify 子命令
+        # 联合矛盾反证给出反例候选（退出 0、写证书），inspect 子命令
         # 与新进程 qcheck(qrep=False) 均须通过；默认（无 --discover）
         # 保持旧 UNKNOWN 行为。
         goal = 'exists y. y>a and y<b'
         cert_path = self.dir / 'conflict.json'
-        out = self.run_cli('prove', goal, '--given', 'b<=a', '--discover',
+        out = self.run_cli('candidate', goal, '--given', 'b<=a', '--discover',
                            '--proof', str(cert_path))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('已核验反例', out.stdout)
+        self.assertIn('反例候选', out.stdout)
         self.assertTrue(cert_path.exists())
         cert = json.loads(cert_path.read_text(encoding='utf-8'))
         self.assertEqual((cert['goal'], cert['given'], cert['domain']),
                          (goal, 'b<=a', 'real'))
         self.assertEqual(cert['proof']['kind'], 'counterexample')
         self.assertIn('tree', cert['proof'])
-        replay = self.run_cli('verify', goal, str(cert_path),
+        replay = self.run_cli('inspect', goal, str(cert_path),
                               '--given', 'b<=a', '--discover')
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-        self.assertIn('核验通过', replay.stdout)
+        self.assertIn('预检通过', replay.stdout)
         # 新进程独立复验（不导入搜索器、qrep=False）。
         verify_code = (
             "import json,sys;"
@@ -265,24 +265,24 @@ class DiscoverCliTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn('ok', proc.stdout)
         # 错域拒绝：证书声明域与 --domain 不一致。
-        wrong = self.run_cli('verify', goal, str(cert_path),
+        wrong = self.run_cli('inspect', goal, str(cert_path),
                              '--given', 'b<=a', '--domain', 'integer',
                              '--discover')
         self.assertEqual(wrong.returncode, 2, wrong.stdout + wrong.stderr)
-        self.assertNotIn('核验通过', wrong.stdout)
+        self.assertNotIn('预检通过', wrong.stdout)
         # 篡改 env（使已知条件地面为假）拒绝。
         bad = copy.deepcopy(cert)
         bad['proof']['env']['b'] = '1'
         bad_path = self.dir / 'conflict-bad.json'
         bad_path.write_text(json.dumps(bad), encoding='utf-8')
-        tampered = self.run_cli('verify', goal, str(bad_path),
+        tampered = self.run_cli('inspect', goal, str(bad_path),
                                 '--given', 'b<=a', '--discover')
         self.assertEqual(tampered.returncode, 2,
                          tampered.stdout + tampered.stderr)
-        self.assertNotIn('核验通过', tampered.stdout)
+        self.assertNotIn('预检通过', tampered.stdout)
         # 旧默认行为：不加 --discover 仍 UNKNOWN、不写证书。
         default_path = self.dir / 'conflict-default.json'
-        default = self.run_cli('prove', goal, '--given', 'b<=a',
+        default = self.run_cli('candidate', goal, '--given', 'b<=a',
                                '--proof', str(default_path))
         self.assertEqual(default.returncode, 1,
                          default.stdout + default.stderr)
@@ -310,11 +310,11 @@ class DiscoverCliTests(unittest.TestCase):
         self.assertTrue(tamper(bad['proof']['tree']))
         bad_path = self.dir / 'bad.json'
         bad_path.write_text(json.dumps(bad, ensure_ascii=False), encoding='utf-8')
-        out = self.run_cli('verify', ORD_GOAL, str(bad_path),
+        out = self.run_cli('inspect', ORD_GOAL, str(bad_path),
                            *self.given_args(*ORD_GIVEN), '--discover')
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
         self.assertIn('错误', out.stderr)
-        self.assertNotIn('核验通过', out.stdout)
+        self.assertNotIn('预检通过', out.stdout)
         # 证书自称的原题/条件与用户输入不符时，不得按证书声明核验。
         for field, value in (('goal', 's*s>=t*t+1'), ('given', 's>=t')):
             with self.subTest(field=field):
@@ -323,7 +323,7 @@ class DiscoverCliTests(unittest.TestCase):
                 path = self.dir / f'declared-{field}.json'
                 path.write_text(json.dumps(declared, ensure_ascii=False),
                                 encoding='utf-8')
-                out = self.run_cli('verify', ORD_GOAL, str(path),
+                out = self.run_cli('inspect', ORD_GOAL, str(path),
                                    *self.given_args(*ORD_GIVEN), '--discover')
                 self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
                 self.assertIn('错误', out.stderr)
@@ -332,55 +332,55 @@ class DiscoverCliTests(unittest.TestCase):
         cases = [
             (['--experimental-qrep'], '--discover 不能与 --experimental-qrep'),
             (['--library', str(self.dir)], '--library'),
-            (['--reverse'], '不支持旧入口'),
-            (['--original-only'], '不支持旧入口'),
-            (['--depth', '5'], '不支持旧入口'),
-            (['--disable', 'COMBINE'], '不支持裁剪'),
+            (['--reverse'], '--reverse'),
+            (['--original-only'], '--original-only'),
+            (['--depth', '5'], '--depth'),
+            (['--disable', 'COMBINE'], 'COMBINE'),
         ]
         for index, (extra, fragment) in enumerate(cases):
             with self.subTest(extra=extra):
                 cert_path = self.dir / f'incompat-{index}.json'
-                out = self.run_cli('prove', 'x*x>=0', *extra, '--discover',
+                out = self.run_cli('candidate', 'x*x>=0', *extra, '--discover',
                                    '--proof', str(cert_path))
                 self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
                 self.assertIn(fragment, out.stderr)
                 self.assertFalse(cert_path.exists())
-        # verify 侧同样拒绝被裁剪的旧规则（PY/SQ 除外见下）。
+        # inspect 侧同样拒绝被裁剪的旧规则（PY/SQ 除外见下）。
         cert_path, _ = self.prove_discover(
             ORD_GOAL, *self.given_args(*ORD_GIVEN), name='禁用.json')
-        out = self.run_cli('verify', ORD_GOAL, str(cert_path),
+        out = self.run_cli('inspect', ORD_GOAL, str(cert_path),
                            *self.given_args(*ORD_GIVEN),
                            '--disable', 'COMBINE', '--discover')
         self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
-        self.assertIn('不支持裁剪', out.stderr)
+        self.assertIn('COMBINE', out.stderr)
         # PY/SQ 属于递降规则集，允许并透传，不误伤不依赖它们的证明。
         py_path, _ = self.prove_discover('x*x>=0', '--disable', 'PY',
                                          name='py.json')
-        out = self.run_cli('verify', 'x*x>=0', str(py_path),
+        out = self.run_cli('inspect', 'x*x>=0', str(py_path),
                            '--disable', 'PY', '--discover')
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_default_behavior_unchanged(self):
-        # 默认 prove 不开启 discovery：同一量化题不经显式开关仍 UNKNOWN。
+        # 默认 candidate 不开启 discovery：同一量化题不经显式开关仍 UNKNOWN。
         cert_path = self.dir / 'default-quant.json'
-        out = self.run_cli('prove', QUANT_GOAL, '--proof', str(cert_path))
+        out = self.run_cli('candidate', QUANT_GOAL, '--proof', str(cert_path))
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn('UNKNOWN', out.stdout)
         self.assertFalse(cert_path.exists())
-        # 默认普通证明与历史证书核验保持原行为（elementary 记录）。
+        # 普通候选使用统一多项式证书。
         old_path = self.dir / 'old.json'
-        out = self.run_cli('prove', 'x^2>=0', '--proof', str(old_path))
+        out = self.run_cli('candidate', 'x^2>=0', '--proof', str(old_path))
         self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-        self.assertIn('已证明并核验', out.stdout)
+        self.assertIn('证明候选，未经 Lean 核验', out.stdout)
         self.assertNotIn('中间关系', out.stdout)
         self.assertNotIn('按证书记号', out.stdout)
         self.assertEqual(json.loads(old_path.read_text(
-            encoding='utf-8'))['schema'], 'elementary/1')
-        replay = self.run_cli('verify', 'x^2>=0', str(old_path))
+            encoding='utf-8'))['proof']['rule'], 'sos')
+        replay = self.run_cli('inspect', 'x^2>=0', str(old_path))
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
-        self.assertIn('核验通过', replay.stdout)
-        # --discover 核验只接受 qcheck 证书形状，历史记录如实拒绝。
-        strict = self.run_cli('verify', 'x^2>=0', str(old_path), '--discover')
+        self.assertIn('预检通过', replay.stdout)
+        # --discover 核验只接受 qcheck 证书形状，多项式记录如实拒绝。
+        strict = self.run_cli('inspect', 'x^2>=0', str(old_path), '--discover')
         self.assertEqual(strict.returncode, 2, strict.stdout + strict.stderr)
         self.assertIn('错误', strict.stderr)
 

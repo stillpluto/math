@@ -66,6 +66,18 @@ class ClassificationTest(unittest.TestCase):
                                _cinfo(kind="counterexample"),
                                _vr(stdout="核验通过。反例成立。"))[0], "DISPROVED")
 
+    def test_lean_verdict_requires_matching_certificate(self):
+        for rule, verdict, text in [('sos', 'PROVED', '命题成立'),
+                                    ('counterexample', 'DISPROVED', '反例成立')]:
+            _, conclusion = db.cert_kind_conclusion({'proof': {'rule': rule}})
+            info = dict(_cinfo(), conclusion=conclusion)
+            message = f'{verdict}，Lean 4 核验通过。{text}。'
+            status, _ = db.classify_result(PROB1, _pr(stdout=message), info, _vr(stdout=message))
+            self.assertEqual(status, verdict)
+            info['conclusion'] = 'disproved' if verdict == 'PROVED' else 'proved'
+            status, _ = db.classify_result(PROB1, _pr(stdout=message), info, _vr(stdout=message))
+            self.assertEqual(status, 'REJECTED')
+
     def test_unknown_not_success(self):
         cinfo = {"exists": False, "binding_matches": False, "conclusion": None}
         status, _ = db.classify_result(

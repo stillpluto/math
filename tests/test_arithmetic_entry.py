@@ -122,23 +122,16 @@ class TestCliArithmetic(unittest.TestCase):
 
     def test_cli_prove_example(self):
         code, out = self.run_cli(
-            ['prove', GOAL, '--given', 'a*b=c', '--given', 'b>0', '--given', 'c>0',
+            ['candidate', GOAL, '--given', 'a*b=c', '--given', 'b>0', '--given', 'c>0',
              '--domain', 'integer'])
         self.assertEqual(code, 0, out)
-        self.assertIn('已证明并核验', out)
+        self.assertIn('证明候选，未经 Lean 核验', out)
 
     def test_cli_prove_well_order_positive(self):
         code, out = self.run_cli(
-            ['prove', WELL_ORDER_GOAL, '--domain', 'positive'])
+            ['candidate', WELL_ORDER_GOAL, '--domain', 'positive'])
         self.assertEqual(code, 0, out)
-        self.assertIn('已证明并核验', out)
-
-    def test_cli_disable_skips_arithmetic(self):
-        code, out = self.run_cli(
-            ['prove', GOAL, '--given', 'a*b=c', '--given', 'b>0', '--given', 'c>0',
-             '--domain', 'integer', '--disable', 'COMBINE'])
-        self.assertEqual(code, 1, out)
-        self.assertIn('未能证明或否证', out)
+        self.assertIn('证明候选，未经 Lean 核验', out)
 
     def test_cli_verify_arithmetic_certificate(self):
         cert = arith_cert()
@@ -146,10 +139,10 @@ class TestCliArithmetic(unittest.TestCase):
             path = Path(td) / 'proof.json'
             path.write_text(json.dumps(cert), encoding='utf-8')
             code, out = self.run_cli(
-                ['verify', GOAL, str(path), '--given', 'a*b=c', '--given', 'b>0',
+                ['inspect', GOAL, str(path), '--given', 'a*b=c', '--given', 'b>0',
                  '--given', 'c>0', '--domain', 'integer'])
         self.assertEqual(code, 0, out)
-        self.assertIn('核验通过', out)
+        self.assertIn('预检通过', out)
 
     def test_cli_verify_well_order_certificate(self):
         cert = arith_cert(WELL_ORDER_GOAL, '', 'positive')
@@ -157,9 +150,9 @@ class TestCliArithmetic(unittest.TestCase):
             path = Path(td) / 'proof.json'
             path.write_text(json.dumps(cert), encoding='utf-8')
             code, out = self.run_cli(
-                ['verify', WELL_ORDER_GOAL, str(path), '--domain', 'positive'])
+                ['inspect', WELL_ORDER_GOAL, str(path), '--domain', 'positive'])
         self.assertEqual(code, 0, out)
-        self.assertIn('核验通过', out)
+        self.assertIn('预检通过', out)
 
     def test_cli_verify_tampered_rejected(self):
         cert = copy.deepcopy(arith_cert())
@@ -169,7 +162,7 @@ class TestCliArithmetic(unittest.TestCase):
             path.write_text(json.dumps(cert), encoding='utf-8')
             with mock.patch.object(
                     sys, 'argv',
-                    ['descent', 'verify', GOAL, str(path), '--given', 'a*b=c',
+                    ['descent', 'inspect', GOAL, str(path), '--given', 'a*b=c',
                      '--given', 'b>0', '--given', 'c>0', '--domain', 'integer']):
                 with self.assertRaises(ValueError):
                     cli.main()

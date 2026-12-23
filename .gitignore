@@ -2,3 +2,6 @@ __pycache__/
 *.py[cod]
 *.so
 .DS_Store
+/lean_replay/.lake/
+/results/
+/logs/

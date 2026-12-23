@@ -12,12 +12,10 @@ from unittest import mock
 
 from descent import branches, gdescent
 from descent.algebra import Term, parse, var
-from descent.facts import RULES, Conflict, Coprime, Parity, State, saturate
+from descent.facts import RULES, InvalidProof, Conflict, Coprime, Parity, State, saturate
 from descent.gdcheck import verify as gd_verify
-from descent.logic import ALL_RULES, InvalidProof, nt_guidance, verify
-from descent.prover import prove
 from descent.qformula import parse_given, predicate
-from descent.statement import ONE, mono, parse_problem
+from descent.statement import ONE, mono
 
 
 def _gcd(a, b):
@@ -126,65 +124,6 @@ class SaturateRefluxTests(unittest.TestCase):
         conflicts = [r for r in state.records if isinstance(r.fact, Conflict)]
         self.assertTrue(conflicts)
         self.assertEqual(conflicts[0].rule, 'NTRES')
-
-
-class ProverBranchTests(unittest.TestCase):
-    GOAL = '2|b'
-    GIVEN = '2|a,2|a+b'
-
-    def test_guidance_matches_goal(self):
-        problem = parse_problem(self.GOAL, self.GIVEN, 'positive')
-        guidance = nt_guidance(problem)
-        self.assertTrue(any(a.op == '|' and a.modulus == 2
-                            and a.p == {'b': Fraction(1)} for a in guidance))
-
-    def test_true_certificate_replays(self):
-        result = prove(self.GOAL, given=self.GIVEN, domain='positive')
-        self.assertEqual(result['status'], 'proved')
-        cert = json.loads(json.dumps(result['certificate']))
-        self.assertEqual(cert['method'], 'RESIDUE')
-        depth = verify(self.GOAL, cert, given=self.GIVEN, domain='positive')
-        self.assertEqual(depth, result['depth'])
-
-    def test_tampered_certificate_rejected(self):
-        result = prove(self.GOAL, given=self.GIVEN, domain='positive')
-        bad = copy.deepcopy(result['certificate'])
-        bad['steps'][0]['refs'] = [1]
-        with self.assertRaises(InvalidProof):
-            verify(self.GOAL, bad, given=self.GIVEN, domain='positive')
-
-    def test_bogus_counterexample_rejected(self):
-        cert = {**parse_problem(self.GOAL, self.GIVEN, 'positive').header(),
-                'method': 'WITNESS', 'counterexample': {'a': '2', 'b': '1'}}
-        with self.assertRaises(InvalidProof):
-            verify(self.GOAL, cert, given=self.GIVEN, domain='positive')
-
-    def test_disabled_residue_and_ntres(self):
-        no_residue = prove(self.GOAL, given=self.GIVEN, domain='positive',
-                           rules=ALL_RULES - {'RESIDUE'})
-        self.assertEqual(no_residue['status'], 'unknown')
-        no_nt = prove(self.GOAL, given=self.GIVEN, domain='positive',
-                      rules=ALL_RULES - {'NTRES'})
-        self.assertEqual(no_nt['status'], 'proved')
-        self.assertEqual(
-            verify(self.GOAL, no_nt['certificate'], given=self.GIVEN,
-                   domain='positive', rules=ALL_RULES - {'NTRES'}), 1)
-
-    def test_ntres_step_proves_arbitrary_goal_from_contradiction(self):
-        given = '2|a,2|a+b,2|b-1'
-        result = prove('a>=b', given=given, domain='positive')
-        self.assertEqual(result['status'], 'proved', result['blockers'])
-        cert = json.loads(json.dumps(result['certificate']))
-        self.assertEqual(cert['method'], 'NTRES')
-        self.assertEqual(
-            verify('a>=b', cert, given=given, domain='positive'), result['depth'])
-        bad = copy.deepcopy(cert)
-        bad['steps'][0]['refs'] = bad['steps'][0]['refs'][:2]
-        with self.assertRaises(InvalidProof):
-            verify('a>=b', bad, given=given, domain='positive')
-        disabled = prove('a>=b', given=given, domain='positive',
-                         rules=ALL_RULES - {'NTRES'})
-        self.assertEqual(disabled['status'], 'unknown')
 
 
 class GdescentNtresTests(unittest.TestCase):

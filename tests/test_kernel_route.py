@@ -290,11 +290,11 @@ class TestKernelRouteCli(unittest.TestCase):
                 cert, _node = proved_cert(goal)
                 path = Path(td) / 'proof.json'
                 path.write_text(json.dumps(cert, ensure_ascii=False), encoding='utf-8')
-                ok = self.run_cli('verify', goal, str(path), '--domain', 'positive')
+                ok = self.run_cli('inspect', goal, str(path), '--domain', 'positive')
                 self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
-                self.assertIn('核验通过', ok.stdout)
+                self.assertIn('预检通过', ok.stdout)
                 for rule in ('PY', 'SQ'):
-                    bad = self.run_cli('verify', goal, str(path), '--domain', 'positive',
+                    bad = self.run_cli('inspect', goal, str(path), '--domain', 'positive',
                                        '--disable', rule)
                     self.assertEqual(bad.returncode, 2, bad.stdout + bad.stderr)
                     self.assertIn('错误', bad.stdout + bad.stderr)
@@ -303,14 +303,14 @@ class TestKernelRouteCli(unittest.TestCase):
         goal = 'forall x,y,z: x^4+y^4!=z^4'
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'proof.json'
-            ok = self.run_cli('prove', goal, '--domain', 'positive',
+            ok = self.run_cli('candidate', goal, '--domain', 'positive',
                               '--proof', str(path))
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertTrue(path.exists())
-            replay = self.run_cli('verify', goal, str(path), '--domain', 'positive')
+            replay = self.run_cli('inspect', goal, str(path), '--domain', 'positive')
             self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
             path2 = Path(td) / 'forbidden.json'
-            bad = self.run_cli('prove', goal, '--domain', 'positive',
+            bad = self.run_cli('candidate', goal, '--domain', 'positive',
                                '--proof', str(path2), '--disable', 'PY')
             self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
             self.assertIn('UNKNOWN', bad.stdout + bad.stderr)
@@ -320,7 +320,7 @@ class TestKernelRouteCli(unittest.TestCase):
         # 旧行为保持：算术入口 (well_order) 不经递降内核，禁 PY 不误伤
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / 'proof.json'
-            ok = self.run_cli('prove', 'x^2+y^2+1!=4*x*y', '--domain', 'positive',
+            ok = self.run_cli('candidate', 'x^2+y^2+1!=4*x*y', '--domain', 'positive',
                               '--proof', str(path), '--disable', 'PY')
             self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
             self.assertTrue(path.exists())

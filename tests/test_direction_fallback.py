@@ -284,13 +284,13 @@ class TestTamperScopeAndProcess(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
-                [sys.executable, '-B', '-m', 'descent', 'prove', self.goal,
+                [sys.executable, '-B', '-m', 'descent', 'candidate', self.goal,
                  '--domain', 'integer', '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-            self.assertIn('已核验反例', out.stdout)
+            self.assertIn('反例候选', out.stdout)
             out = subprocess.run(
-                [sys.executable, '-B', '-m', 'descent', 'verify', self.goal,
+                [sys.executable, '-B', '-m', 'descent', 'inspect', self.goal,
                  str(cert_path), '--domain', 'integer'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
@@ -299,7 +299,7 @@ class TestTamperScopeAndProcess(unittest.TestCase):
             bad_path = Path(td) / 'bad.json'
             bad_path.write_text(json.dumps(cert), encoding='utf-8')
             out = subprocess.run(
-                [sys.executable, '-B', '-m', 'descent', 'verify', self.goal,
+                [sys.executable, '-B', '-m', 'descent', 'inspect', self.goal,
                  str(bad_path), '--domain', 'integer'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)

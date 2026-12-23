@@ -262,7 +262,7 @@ class CertificateReplayTests(unittest.TestCase):
         self.assertEqual(verify(GOAL, self.cert), 10)
 
     def test_stored_old_certificate_still_replays(self):
-        path = Path(__file__).resolve().parents[1] / 'results' / 'flt3.json'
+        path = Path(__file__).resolve().parents[1] / 'tests/fixtures' / 'flt3.json'
         cert = json.loads(path.read_text(encoding='utf-8'))
         self.assertEqual(verify(GOAL, cert), 10)
 

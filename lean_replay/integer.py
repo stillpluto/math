@@ -1,8 +1,8 @@
-"""整数分类、平移与整除证书的 Lean 4 重放（11.8）。
+"""整数分类、平移与整除证书的 Lean 4 重放。
 
 只支持无前提的 integer/natural/positive 命题与显式多项式：Lean 中变量
 均为 ℤ，natural/positive 分别以 0 ≤ x、0 < x 为假设。仅翻译真实证书
-规则 residue_divide、case_split（zero_int/sign_int）、shift 与
+规则 identity、sos、residue_divide、case_split（zero_int/sign_int）、shift 与
 coeff（multiplier=None，子节点可递归同类规则）；residue_divide 的
 identity 子节点逐支化为具体商。分类、平移用 obtain 引入证书新变量并以
 等式消去原变量，余数覆盖用 Int.ediv_add_emod 与 omega，系数叶由本模块
@@ -21,6 +21,7 @@ from .emit import (
     _Parser,
     _check_name,
     _tokenize,
+    _sos_body,
     _variables,
 )
 
@@ -366,7 +367,10 @@ class _Builder:
         if rule == "residue_divide":
             return self._residue(node, st, indent)
         if rule == "identity":
-            raise Unsupported("identity 仅支持作为 residue_divide 子节点")
+            self._fields(node, {"rule"}, "identity 节点")
+            if st.op != "=":
+                raise Rejected("identity 只用于等式目标")
+            return [" " * indent + "ring"]
         raise Unsupported(f"不支持的证明规则：{rule!r}")
 
     def _coeff(self, node, st: _State, indent: int) -> list:
@@ -591,8 +595,12 @@ def _emit(goal, certificate, name, domain) -> str:
     st = _State(op, lhs[1] if op == "|" else None, lhs, rhs, poly,
                 {v: initial for v in variables}, lean, nn)
 
-    builder = _Builder()
-    body = builder.gen(certificate["proof"], st, 2)
+    left, right = _render(lhs, lean), _render(rhs, lean)
+    proof = certificate["proof"]
+    if isinstance(proof, dict) and proof.get("rule") == "sos":
+        body = _sos_body(proof, op, left, right, variables, "ℤ")
+    else:
+        body = _Builder().gen(proof, st, 2)
 
     binders = []
     for var in variables:
@@ -602,7 +610,6 @@ def _emit(goal, certificate, name, domain) -> str:
         elif domain == "positive":
             binders.append(f"(hpos_{var} : (0 : ℤ) < x_{var})")
     binder_text = (" " + " ".join(binders)) if binders else ""
-    left, right = _render(lhs, lean), _render(rhs, lean)
     if op == "|":
         stmt = f"{left} ∣ {right}"
     elif op == "=":

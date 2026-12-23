@@ -1222,7 +1222,7 @@ class MainEntryTests(unittest.TestCase):
             self.assertIsNone(pre["integer_budgets"]["witness_budget"])
             self.assertEqual(pre["sealed_input_sha256"], actual)
             self.assertIn("benchmark_sha256", summary["code"])
-            self.assertIn("four_transfer_sha256", summary["code"])
+            self.assertIn("cases_sha256", summary["code"])
             snap = summary["target"]["descent_snapshot"]
             self.assertIn("descent/qsearch.py",
                           [e["path"] for e in snap["descent_py"]])
@@ -1716,7 +1716,7 @@ class CutProbeTests(unittest.TestCase):
     def test_used_cut_sensitive_to_replacement(self):
         with tempfile.TemporaryDirectory() as td:
             problem, cert, status = self._verified(td, _USED_TREE, "u.json")
-            self.assertEqual(status, "PROVED")
+            self.assertEqual(status, "PROOF_CANDIDATE")
             self.assertEqual(db.find_cuts(cert),
                              [{"path": ["proof", "tree"], "formula": _XGE0}])
             probe = db.probe_cuts(problem, cert, "proved", REPO, status)
@@ -1729,7 +1729,7 @@ class CutProbeTests(unittest.TestCase):
     def test_unused_cut_still_verified_not_necessary(self):
         with tempfile.TemporaryDirectory() as td:
             problem, cert, status = self._verified(td, _UNUSED_TREE, "n.json")
-            self.assertEqual(status, "PROVED")
+            self.assertEqual(status, "PROOF_CANDIDATE")
             probe = db.probe_cuts(problem, cert, "proved", REPO, status)
             self.assertEqual(probe["results"][0]["outcome"],
                              "still_verified_not_necessary")
@@ -1738,7 +1738,7 @@ class CutProbeTests(unittest.TestCase):
     def test_nested_cuts_outer_unused_inner_used(self):
         with tempfile.TemporaryDirectory() as td:
             problem, cert, status = self._verified(td, _NESTED_TREE, "nest.json")
-            self.assertEqual(status, "PROVED")
+            self.assertEqual(status, "PROOF_CANDIDATE")
             probe = db.probe_cuts(problem, cert, "proved", REPO, status)
             self.assertEqual(probe["appearance_count"], 2)
             by_path = {tuple(r["path"]): r for r in probe["results"]}
@@ -1754,7 +1754,7 @@ class CutProbeTests(unittest.TestCase):
                 tree = {"rule": "cut", "formula": db.TAUTOLOGY_FORMULA,
                         "proof": db.IDENTITY_PROOF, "then": tree}
             problem, cert, status = self._verified(td, tree, "six.json")
-            self.assertEqual(status, "PROVED")
+            self.assertEqual(status, "PROOF_CANDIDATE")
             probe = db.probe_cuts(problem, cert, "proved", REPO, status)
             self.assertEqual(probe["appearance_count"], 6)
             self.assertIs(probe["truncated"], True)
@@ -1784,17 +1784,17 @@ class DiffRecordsTests(unittest.TestCase):
             {"path": ["proof", "tree"], "formula": {"kind": "atom"},
              "outcome": "rejected_sensitive_to_replacement", "sensitive": True}]}
         base = [{"case_id": "a", "status": "UNKNOWN", "elapsed_s": 1.0},
-                {"case_id": "b", "status": "PROVED", "elapsed_s": 1.0},
-                {"case_id": "c", "status": "PROVED", "elapsed_s": 1.0},
+                {"case_id": "b", "status": "PROOF_CANDIDATE", "elapsed_s": 1.0},
+                {"case_id": "c", "status": "PROOF_CANDIDATE", "elapsed_s": 1.0},
                 {"case_id": "d", "status": "ERROR", "elapsed_s": 1.0}]
-        fin = [{"case_id": "a", "status": "PROVED", "elapsed_s": 2.0,
+        fin = [{"case_id": "a", "status": "PROOF_CANDIDATE", "elapsed_s": 2.0,
                 "cut_appearances": appear, "cut_probe": sensitive,
                 "directions": [{"dir": 1}]},
                {"case_id": "b", "status": "UNKNOWN", "elapsed_s": 2.0,
                 "cut_appearances": [], "cut_probe": {"results": []}, "directions": []},
-               {"case_id": "c", "status": "PROVED", "elapsed_s": 2.0,
+               {"case_id": "c", "status": "PROOF_CANDIDATE", "elapsed_s": 2.0,
                 "cut_appearances": [], "cut_probe": {"results": []}, "directions": []},
-               {"case_id": "d", "status": "PROVED", "elapsed_s": 2.0,
+               {"case_id": "d", "status": "PROOF_CANDIDATE", "elapsed_s": 2.0,
                 "cut_appearances": appear, "cut_probe": sensitive, "directions": []}]
         rows = {r["case_id"]: r for r in db.diff_records(base, fin)}
         self.assertEqual(rows["a"]["change"], "net_new")
@@ -1818,12 +1818,12 @@ class DiffRecordsTests(unittest.TestCase):
             db.diff_records(
                 [{"case_id": "a", "status": "UNKNOWN",
                   "problem": {"goal": "x>=0", "given": [], "domain": "integer"}}],
-                [{"case_id": "a", "status": "PROVED",
+                [{"case_id": "a", "status": "PROOF_CANDIDATE",
                   "problem": {"goal": "x>0", "given": [], "domain": "integer"}}])
 
     def test_diff_carries_cut_truncated(self):
         base = [{"case_id": "a", "status": "UNKNOWN"}]
-        fin = [{"case_id": "a", "status": "PROVED",
+        fin = [{"case_id": "a", "status": "PROOF_CANDIDATE",
                 "cut_probe": {"truncated": True, "results": []}}]
         rows = db.diff_records(base, fin)
         self.assertIs(rows[0]["final_cut_truncated"], True)
@@ -1845,7 +1845,7 @@ class RealCertTests(unittest.TestCase):
         cls._td.cleanup()
 
     def test_real_case_proved_and_replayed_qrep_false(self):
-        self.assertEqual(self.measured["status"], "PROVED", self.measured)
+        self.assertEqual(self.measured["status"], "PROOF_CANDIDATE", self.measured)
         self.assertEqual(self.measured["cut_appearances"], [])
         self.assertEqual(self.measured["cut_probe"]["status"], "no_cut")
         cert = json.loads(self.cert_path.read_text(encoding="utf-8"))

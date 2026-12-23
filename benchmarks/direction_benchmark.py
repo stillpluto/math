@@ -1,6 +1,6 @@
 """证明方向公平对照测量器（轻量通用；只测量，不求解）。
 
-复用 ``benchmarks/four_transfer`` 的题单归一/哈希与分类辅助（主进程
+复用 ``benchmarks/cases`` 的题单归一/哈希与分类辅助（主进程
 按路径加载），差别仅在对照变量（接口已定）：``--component directions``
 （默认）下 ``default`` 不传 ``directions``、``on/off`` 传
 ``directions=True/False``、``ablation`` 另传
@@ -68,10 +68,10 @@ env：PYTHONPATH 仅目标树、清父变量与旧目标变量、`PYTHONHASHSEED
 每题新搜索子进程（``PYTHONHASHSEED=0``），导入的 ``descent`` 须位于
 ``--worktree`` 目标树内（自检+主进程复核）。声称解出时证书落盘，由
 独立新子进程以目标树 ``qcheck.verify(..., qrep=False)`` 重放并核对
-声称/kind 配对与原题绑定；通过才记 PROVED/DISPROVED，其余
+声称/kind 配对与原题绑定；通过才记 PROOF_CANDIDATE/COUNTEREXAMPLE_CANDIDATE，其余
 UNKNOWN/REJECTED/ERROR/TIMEOUT/VERIFY_FAILED/INVALID_CASE 单列。
 散列不符（INPUT_SHA_MISMATCH）或代码漂移（CODE_DRIFT，目标树全部
-`descent/**/*.py` 与本测量器/four_transfer 散列在每题前复核）时
+`descent/**/*.py` 与本测量器/cases 散列在每题前复核）时
 中止后续搜索、退出 2。
 
 cut 口径（勿混）：证书中 cut 节点只记为“出现”
@@ -105,7 +105,7 @@ import sys
 import time
 from pathlib import Path
 
-SCHEMA = "direction-benchmark/10"
+SCHEMA = "direction-benchmark/11"
 THIS_FILE = Path(__file__).resolve()
 REPO = THIS_FILE.parent.parent
 DEFAULT_TIME_BUDGET_S = 5.0
@@ -123,34 +123,34 @@ MAX_PROBED_CUTS = 5
 TAUTOLOGY_FORMULA = {"kind": "atom", "poly": {}, "op": "=", "modulus": 0}
 IDENTITY_PROOF = {"rule": "atom", "evidence": {"method": "identity"}}
 
-_four_transfer_mod = None
+_cases_mod = None
 
 
-def _four_transfer():
-    """主进程按路径复用同目录 four_transfer 的题单归一/哈希实现。
+def _cases():
+    """主进程按路径复用同目录 cases 的题单归一/哈希实现。
     工作线程不走此路径（子进程只需标准库与目标树 descent）。"""
-    global _four_transfer_mod
-    if _four_transfer_mod is None:
-        path = THIS_FILE.parent / "four_transfer.py"
+    global _cases_mod
+    if _cases_mod is None:
+        path = THIS_FILE.parent / "cases.py"
         spec = importlib.util.spec_from_file_location(
-            "_direction_reused_four_transfer", path)
+            "_direction_reused_cases", path)
         mod = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
-        _four_transfer_mod = mod
-    return _four_transfer_mod
+        _cases_mod = mod
+    return _cases_mod
 
 
 def normalise_case(raw, index):
-    return _four_transfer().normalise_case(raw, index)
+    return _cases().normalise_case(raw, index)
 
 
 def load_cases(path):
-    return _four_transfer().load_cases(path)
+    return _cases().load_cases(path)
 
 
 def problems_sha256(entries):
-    return _four_transfer().problems_sha256(entries)
+    return _cases().problems_sha256(entries)
 
 
 def search_payload(problem, control):
@@ -160,7 +160,7 @@ def search_payload(problem, control):
             "domain": problem["domain"], "control": dict(control)}
 
 
-# 子进程隔离自备 env（不复用 four_transfer.env_for：后者透传父 PYTHONPATH）：
+# 子进程隔离自备 env：
 # 只放指定目标树、清旧目标变量，PYTHONHASHSEED=0（不用 -I）。
 def env_for(worktree):
     env = dict(os.environ)
@@ -193,11 +193,11 @@ def run_process(cmd, *, cwd, worktree, input_text=None, timeout_s):
 
 
 def compact(res, with_stdout=True):
-    return _four_transfer().compact(res, with_stdout=with_stdout)
+    return _cases().compact(res, with_stdout=with_stdout)
 
 
 def _last_json_line(stdout):
-    return _four_transfer()._last_json_line(stdout)
+    return _cases()._last_json_line(stdout)
 
 
 def _target_imports():
@@ -665,11 +665,11 @@ def verify_worker():
 # ---------------- 证书绑定与独立重放 ----------------
 
 def cert_kind(cert):
-    return _four_transfer().cert_kind(cert)
+    return _cases().cert_kind(cert)
 
 
 def binding_error(problem, cert, claimed):
-    return _four_transfer().binding_error(problem, cert, claimed)
+    return _cases().binding_error(problem, cert, claimed)
 
 
 def find_cuts(cert):
@@ -719,8 +719,8 @@ def replaced_cut_cert(cert, path):
 
 def sensitive_cuts(record):
     """记录中经干预标为“对替换敏感”的 cut（路径+原公式）；
-    仅正式解出且已探针的记录有此项。敏感 != 数学必要/新发现。"""
-    if not record or record.get("status") not in ("PROVED", "DISPROVED"):
+    仅获得候选且已探针的记录有此项。敏感 != 数学必要/新发现。"""
+    if not record or record.get("status") not in ("PROOF_CANDIDATE", "COUNTEREXAMPLE_CANDIDATE"):
         return []
     probe = record.get("cut_probe") or {}
     return [{"path": r["path"], "formula": r.get("formula")}
@@ -734,7 +734,7 @@ def diff_records(baseline_records, final_records):
     基线错误→解出记 ``recovered_from_bad_baseline``。cut 截断与
     敏感性单列，不直接作发现归因。"""
     def solved(s):
-        return s in ("PROVED", "DISPROVED")
+        return s in ("PROOF_CANDIDATE", "COUNTEREXAMPLE_CANDIDATE")
 
     def index(records, label):
         ids = [r["case_id"] for r in records]
@@ -845,8 +845,8 @@ def verify_certificate(problem, cert, claimed, worktree, cert_path,
     outcome, result, vseg = _run_verify_worker(problem, cert, claimed, worktree, timeout_s)
     seg.update(vseg)
     if outcome == "verified":
-        pair = ("PROVED", "prove+qcheck_verify_qrepFalse") if claimed == "proved" \
-            else ("DISPROVED", "prove+qcheck_verify_qrepFalse_counterexample")
+        pair = ("PROOF_CANDIDATE", "prove+qcheck_verify_qrepFalse") if claimed == "proved" \
+            else ("COUNTEREXAMPLE_CANDIDATE", "prove+qcheck_verify_qrepFalse_counterexample")
         return (pair[0], pair[1], seg)
     if outcome == "rejected":
         return ("VERIFY_FAILED", "qcheck_rejected:%s" % str(result.get("reason", ""))[:300], seg)
@@ -876,7 +876,7 @@ def probe_cuts(problem, cert, claimed, worktree, original_status,
                        "then unchanged; re-verify qcheck qrep=False in subprocess",
              "appearance_count": len(appearances),
              "truncated": len(appearances) > limit, "limit": limit, "results": []}
-    if original_status not in ("PROVED", "DISPROVED"):
+    if original_status not in ("PROOF_CANDIDATE", "COUNTEREXAMPLE_CANDIDATE"):
         probe.update(status="not_run_original_not_verified")
         return probe
     probe["status"] = "probed" if appearances else "no_cut"
@@ -931,7 +931,7 @@ def classify_worker_result(result):
     ERROR/entry_rejected，使本批在 problems 中呈现并退出 2，
     而非普通 UNKNOWN（底层对广义 '拒绝*' 的 REJECTED 与其余结果
     语义不变；历史正常 unknown 不受影响）。"""
-    status, substatus, cert = _four_transfer().classify_worker_result(result)
+    status, substatus, cert = _cases().classify_worker_result(result)
     if status in ("UNKNOWN", "REJECTED") and isinstance(result, dict):
         reason = _entry_rejection_reason(result.get("stats"))
         if reason is not None:
@@ -1044,7 +1044,7 @@ def measure_search(problem, worktree, certs_dir, *, mode="default",
             if Path(certs_dir).parent.name == "certs" else p.name
     # cut 只在原证书独立重放成功后探针；出现与敏感性不得写成依赖/新发现
     seg["cut_probe"] = probe_cuts(problem, cert, substatus, worktree, vstatus)
-    if vstatus in ("PROVED", "DISPROVED"):
+    if vstatus in ("PROOF_CANDIDATE", "COUNTEREXAMPLE_CANDIDATE"):
         seg["cut_appearances"] = find_cuts(cert)
     seg.update(status=vstatus, substatus=vsub, claimed=substatus)
     return seg
@@ -1095,7 +1095,7 @@ def descent_snapshot(worktree):
 
 def code_snapshot():
     return {"benchmark_sha256": _file_sha256(THIS_FILE),
-            "four_transfer_sha256": _file_sha256(THIS_FILE.parent / "four_transfer.py")}
+            "cases_sha256": _file_sha256(THIS_FILE.parent / "cases.py")}
 
 
 def _status_counts(records):

@@ -272,24 +272,24 @@ class TestRefuteCliAndProcess(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'prove', goal,
+                [sys.executable, '-m', 'descent', 'candidate', goal,
                  '--domain', 'natural', '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-            self.assertIn('已核验反例', out.stdout)
+            self.assertIn('反例候选', out.stdout)
             cert = json.loads(cert_path.read_text(encoding='utf-8'))
             self.assertIn('tree', cert['proof'])
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', goal,
+                [sys.executable, '-m', 'descent', 'inspect', goal,
                  str(cert_path), '--domain', 'natural'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=60)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
-            self.assertIn('反例成立', out.stdout)
+            self.assertIn('反例候选', out.stdout)
             cert['proof']['env']['n'] = '2'
             bad_path = Path(td) / 'bad.json'
             bad_path.write_text(json.dumps(cert), encoding='utf-8')
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', goal,
+                [sys.executable, '-m', 'descent', 'inspect', goal,
                  str(bad_path), '--domain', 'natural'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=60)
             self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)

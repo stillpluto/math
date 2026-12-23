@@ -7,12 +7,10 @@
 训练, 并有删库 (空库) 与错签名对照。
 """
 import itertools
-import json
 import time
 import unittest
 from copy import deepcopy
 from fractions import Fraction
-from pathlib import Path
 
 from descent import lemma_squares
 from descent.lemma_bank import LemmaBank, _canon_coeffs, ray, signature
@@ -230,39 +228,6 @@ class GrownBankTimingTests(LemmaMatchMixin, unittest.TestCase):
                              deadline=_deadline(), limit=200))
         self.assertIn(ray(desired), [ray(p) for p, _ in full])
         self.assert_candidates_ok(full, sources, domains)
-
-
-class RealGrownBankTests(LemmaMatchMixin, unittest.TestCase):
-    def test_real_grown_bank_d05_d08_within_011s(self):
-        # 真实增长库 (phase18_benchmark.build_grown_bank, 经核验学习)
-        # 与阶段17 D05/D08: lookup 后 deadline=0.11s 须有非空产出。
-        import phase18_benchmark as b18
-
-        from descent.lemma_search import _support
-        from descent.proofengine import _initial_domains
-
-        bank = b18.build_grown_bank()
-        cases = {c["id"]: c for c in json.loads(
-            (Path(__file__).parent / "phase17_hard.json").read_text())}
-        for cid in ("D05", "D08"):
-            case = cases[cid]
-            problem = parse_problem(case["goal"], case["given"],
-                                    case["domain"])
-            poly = problem.goal.fact.p
-            domains = _initial_domains(problem)
-            givens = [s.fact.p for s in problem.given if s.fact.op == "="]
-            _support_set, products = _support(poly, givens)
-            sources = bank.lookup(poly)
-            self.assertGreaterEqual(
-                sum(1 for kk in sources
-                    if kk[0].startswith("sos") and kk[0] != "sos"), 40)
-            start = time.monotonic()
-            results = list(transfer(poly, domains, givens, products,
-                                    sources, deadline=start + 0.11))
-            # deadline 本身为 0.11s, 只容忍调度 overshoot。
-            self.assertLess(time.monotonic() - start, 0.16)
-            self.assertTrue(results)
-            self.assert_candidates_ok(results, sources, domains)
 
 
 class ManyRootsTests(LemmaMatchMixin, unittest.TestCase):

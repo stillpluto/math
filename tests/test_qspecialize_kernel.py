@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 from descent import qcheck, qsearch, whitelist  # noqa: E402
-from benchmarks.witness_benchmark import MAIN_PROBLEMS  # noqa: E402
+from tests.witness_data import MAIN_PROBLEMS  # noqa: E402
 
 ORIG = next(p for p in MAIN_PROBLEMS if p['id'] == 10)
 ORIG_GOAL = ORIG['goal']
@@ -216,7 +216,7 @@ class TestOldQ10Unchanged(unittest.TestCase):
         self.assertEqual(r['status'], 'proved', r['stats'])
         self.assertEqual(r['certificate']['proof']['tree']['rule'],
                          'qrep_goal')
-        saved = json.loads((ROOT / 'results' / 'four'
+        saved = json.loads((ROOT / 'tests/fixtures'
                             / 'kernel-api.json').read_text(encoding='utf-8'))
         self.assertEqual(r['certificate'], saved)
         self.assertIs(qcheck.verify(ORIG_GOAL, r['certificate'],
@@ -230,15 +230,15 @@ class TestQspecCliAndProcess(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'prove', SPEC_GOAL,
+                [sys.executable, '-m', 'descent', 'candidate', SPEC_GOAL,
                  '--experimental-qrep',
                  '--domain', 'integer', '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
             self.assertIn('预设表示法实验，不计入自主发现', out.stdout)
-            self.assertIn('已证明', out.stdout)
+            self.assertIn('证明候选，未经 Lean 核验', out.stdout)
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', SPEC_GOAL,
+                [sys.executable, '-m', 'descent', 'inspect', SPEC_GOAL,
                  str(cert_path), '--domain', 'integer'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
@@ -248,7 +248,7 @@ class TestQspecCliAndProcess(unittest.TestCase):
             bad_path = Path(td) / 'bad.json'
             bad_path.write_text(json.dumps(bad), encoding='utf-8')
             out = subprocess.run(
-                [sys.executable, '-m', 'descent', 'verify', SPEC_GOAL,
+                [sys.executable, '-m', 'descent', 'inspect', SPEC_GOAL,
                  str(bad_path), '--domain', 'integer'],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)

@@ -432,7 +432,7 @@ class TestEvaluateCertificate(unittest.TestCase):
         # 归档的本次递归证书可直接经公开入口复现构造。
         for case_id, nv, expected in (
                 ('rec-f', 13, (91,)), ('rec-c', 17, (3, 2))):
-            path = ROOT / 'results/recursive-witnesses/certs' \
+            path = ROOT / 'tests/fixtures' \
                 / f'{case_id}-api.proof.json'
             cert = json.loads(path.read_text(encoding='utf-8'))
             self.assertEqual(qrecsearch.evaluate_certificate(cert, nv),

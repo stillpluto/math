@@ -1,8 +1,0 @@
-已证明并核验。
-核验记录已写入 /Users/pluto/math-dioval/results/dioval/before/default/certs/q07.proof.json
-# 已证明并核验
-
-变量取整数。
-
-命题 `y^2!=x^3+7`
-

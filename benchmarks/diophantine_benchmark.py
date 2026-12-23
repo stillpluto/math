@@ -13,12 +13,11 @@ inputs/、certs/、logs/、summary.json。
 EXPECTED_BENCH_SHA256 比对，不一致（题面漂移）即在测量前报错退出，
 不创建输出、不调用搜索。默认模式的量化证书（{goal,given,domain,proof}
 形状）在正常 CLI verify 之外，另以新进程 descent.qcheck.verify(...,
-qrep=False) 复核；不通过记 REJECTED。基线版本与差异见
-results/dioval/CHANGELOG_measurer.md（基线结果不覆盖、不重跑）。
+qrep=False) 复核；不通过记 REJECTED。清理前的测量记录见标签 pre-lean4-cleanup-20261224。
 
 用法示例：
-  python3 benchmarks/diophantine_benchmark.py --repo /Users/pluto/math --out results/dioval/before/default
-  python3 benchmarks/diophantine_benchmark.py --repo /Users/pluto/math --out results/dioval/before/discover --discover
+  python3 benchmarks/diophantine_benchmark.py --repo . --out results/dioval/before/default
+  python3 benchmarks/diophantine_benchmark.py --repo . --out results/dioval/before/discover --discover
 """
 from __future__ import annotations
 
@@ -99,7 +98,7 @@ PROBLEMS = [
     },
 ]
 
-MEASURER_VERSION = "dioval-2-bench-hash+qrep-false"
+MEASURER_VERSION = "dioval-3-lean4"
 # 源题库文件散列（main@518dd25 的 benchmarks/diophantine.json）。
 # 题面若漂移必须先停机并同步复核 PROBLEMS 转写，不得静默继续测量。
 EXPECTED_BENCH_SHA256 = "365eee89d2bb21c9db39c6738217d3c551800f7972674a0df1cc34c5494e7a00"
@@ -153,14 +152,9 @@ def cert_kind_conclusion(data):
             return kind, "disproved"
         if isinstance(kind, str) and kind:
             return kind, None
-    method = data.get("method")
-    if method == "WITNESS":
-        return "WITNESS", "disproved"
-    if isinstance(method, str) and method:
-        return method, "proved"
-    schema = data.get("schema")
-    if isinstance(schema, str) and schema:
-        return schema, "proved"
+        rule = proof.get("rule")
+        if isinstance(rule, str) and rule:
+            return rule, "disproved" if rule == "counterexample" else "proved"
     return None, None
 
 
@@ -271,11 +265,11 @@ def verify_conclusion(stdout):
 
 
 def prove_conclusion(stdout):
-    if "已核验反例" in stdout or "已核验反例。" in stdout:
+    if stdout.startswith("DISPROVED，") or "已核验反例" in stdout:
         return "disproved"
     if "反例成立" in stdout and "已证明" not in stdout:
         return "disproved"
-    if "已证明并核验" in stdout or "已证明" in stdout:
+    if stdout.startswith("PROVED，") or "已证明" in stdout:
         return "proved"
     return None
 
@@ -353,12 +347,11 @@ def file_sha256(path):
 
 
 def worktree_hashes(repo):
-    """被测源码散列：descent/**/*.py + benchmarks/diophantine.json。"""
+    """测量同时记录搜索器、正式重放器与工具链版本。"""
     files = {}
-    descent = repo / "descent"
-    if descent.is_dir():
-        for p in sorted(descent.rglob("*.py")):
-            if p.is_file():
+    for folder in ("descent", "lean_replay"):
+        for p in (repo / folder).glob("*"):
+            if p.is_file() and (p.suffix in (".py", ".lean") or p.name in ("lean-toolchain", "lakefile.toml")):
                 files[p.relative_to(repo).as_posix()] = file_sha256(p)
     bench = repo / "benchmarks" / "diophantine.json"
     if bench.is_file():
@@ -486,7 +479,7 @@ def main(argv=None):
         "benchmark_script_sha256": script_sha,
         "source_sha256": script_sha,
         "worktree_hash": tree_hash,
-        "worktree_hash_scope": "descent/**/*.py + benchmarks/diophantine.json, sorted relative paths",
+        "worktree_hash_scope": "descent/*.py + lean_replay source/toolchain + benchmarks/diophantine.json, sorted relative paths",
         "source_file_sha256": source_files,
         "timeout_s_per_call": args.timeout,
         "env_extra": {"PYTHONHASHSEED": "0", "PYTHONDONTWRITEBYTECODE": "1"},

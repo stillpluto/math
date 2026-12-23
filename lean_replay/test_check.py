@@ -1,7 +1,8 @@
-"""从真实搜索结果验收双核验入口，独立变异原题、步骤和工具链。"""
+"""从真实搜索结果验收 Lean 入口，独立变异原题、步骤和工具链。"""
 import json
 import shutil
 import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -66,4 +67,22 @@ class CheckTests(unittest.TestCase):
         with patch('subprocess.run', return_value=subprocess.CompletedProcess(
                 'lean', 0, "checked_candidate : True\n'checked_candidate' depends on axioms: [sorryAx]", '')):
             self.assertEqual(check(query)['stage'], 'audit')
-        self.assertEqual(check(request('x^2=x^3', '', 'real'))['status'], 'unsupported')
+        self.assertEqual(check(request('forall x. x=x', '', 'real'))['status'], 'unsupported')
+
+    @unittest.skipUnless(shutil.which('lean'), '须有 Lean 和 Mathlib')
+    def test_counterexample_requires_domain_and_premises(self):
+        for query, changes in [(request('x^2>=4', '', 'natural'), {'x': '-1'}),
+                               (request('x^2>=y^2', 'x>=y', 'real'), {'x': '0', 'y': '1'})]:
+            self.assertEqual(check(query).get('verdict'), 'DISPROVED')
+            query['certificate']['proof']['values'].update(changes)
+            self.assertEqual(check(query).get('stage'), 'lean')
+
+    def test_text_replay_loads_no_search_or_python_kernel(self):
+        program = """
+import sys
+from lean_replay.check import translate
+cert = dict(goal='x=x', domain='real', given=[], proof={'rule': 'identity'})
+translate(dict(goal='x=x', domain='real', given='', certificate=cert))
+assert not any(m.startswith('descent.') for m in sys.modules)
+"""
+        subprocess.run([sys.executable, '-c', program], check=True)

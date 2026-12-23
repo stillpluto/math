@@ -90,7 +90,7 @@ class ConstructiveTests(unittest.TestCase):
         cmd = [sys.executable, '-m', 'descent']
         with tempfile.TemporaryDirectory() as tmp:
             path = str(Path(tmp) / 'proof.json')
-            for args in (['prove', goal, '--proof', path], ['verify', goal, path]):
+            for args in (['candidate', goal, '--proof', path], ['inspect', goal, path]):
                 proc = subprocess.run(cmd + args + ['--domain', 'integer'],
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)

@@ -1,6 +1,0 @@
-[ablation] smoke6-01 start
-[ablation] smoke6-01 -> PROVED (0.096s)
-[ablation] smoke6-02 start
-[ablation] smoke6-02 -> UNKNOWN (0.110s)
-[ablation] smoke6-03 start
-[ablation] smoke6-03 -> UNKNOWN (0.102s)

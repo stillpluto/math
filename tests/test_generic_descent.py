@@ -6,7 +6,6 @@ from pathlib import Path
 from descent import gdescent
 from descent.facts import InvalidProof
 from descent.gdcheck import GENERIC_OPS, GENERIC_RULES, verify as gd_verify
-from descent.prover import prove
 
 
 def _actions(node):
@@ -17,15 +16,6 @@ def _actions(node):
 
 
 class GenericDescentTests(unittest.TestCase):
-    def test_small_cases_by_generic_scaling(self):
-        # 前两级由通用证明器的 RESIDUE+SCALE_DOWN 解决，方法不是旧递降搜索器。
-        for goal in ('x^2!=2*y^2', 'x^2+y^2!=3*z^2'):
-            with self.subTest(goal=goal):
-                result = prove(goal, domain='positive')
-                self.assertEqual(result['status'], 'proved')
-                self.assertEqual(result['certificate']['method'], 'SCALE_DOWN')
-                self.assertEqual(len(result['attempts']), 1)
-
     def test_fourth_powers_equal_square(self):
         result = gdescent.search('x^4+y^4=z^2', max_depth=11,
                                  max_states=200_000, time_limit=60)

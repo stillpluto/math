@@ -1,7 +1,7 @@
 """从独立提供的实数命题和候选 JSON 证书生成 Lean 4 源码。
 
 分类约定：
-- ``Unsupported``：超出本最小原型支持范围（题面语法、原题含前提、非 real 域、
+- ``Unsupported``：超出支持范围（题面语法、原题含前提、非 real 域、
   identity/sos 之外的规则、非 None 乘子、不合法的定理名）。
 - ``Rejected``：证书结构非法或与目标不绑定（字段集合不符、goal 不一致、
   系数/权重非法、单项式含目标外变量、规则与题面关系不匹配）。
@@ -155,7 +155,10 @@ class _Parser:
         if self._accept("^"):
             if self._peek() != "num":
                 raise Unsupported("幂指数必须是显式非负整数")
-            return ("pow", base, _int(self._next()[1]))
+            exponent = _int(self._next()[1])
+            if not 1 <= exponent <= 100:
+                raise Unsupported("仅翻译 1 至 100 的指数，避免接受未定义的 0^0")
+            return ("pow", base, exponent)
         return base
 
     def _atom(self):
@@ -297,6 +300,21 @@ def _sos(squares, variables, var_set: frozenset, typ="ℝ"):
     return expr, proof
 
 
+def _sos_body(proof, rel, left, right, variables, typ):
+    if set(proof) != {"rule", "squares", "multiplier"} or proof["rule"] != "sos":
+        raise Rejected("sos 证书字段必须恰为 rule、squares、multiplier")
+    if proof["multiplier"] is not None:
+        raise Unsupported("sos 只支持 multiplier=None")
+    if rel != ">=":
+        raise Rejected("sos 只用于 >= 目标")
+    expr, nonneg = _sos(proof["squares"], variables, frozenset(variables), typ)
+    return [
+        f"  have h_eq : ({left} - {right}) = {expr} := by ring",
+        f"  have h_nonneg : (0 : {typ}) ≤ {expr} := {nonneg}",
+        "  exact sub_nonneg.mp (h_eq.symm ▸ h_nonneg)",
+    ]
+
+
 def _check_name(name) -> None:
     if (
         not isinstance(name, str)
@@ -345,7 +363,6 @@ def _emit(goal: str, certificate: dict, name: str) -> str:
     variables: list[str] = []
     _variables(lhs, variables)
     _variables(rhs, variables)
-    var_set = frozenset(variables)
     left, right = _render(lhs), _render(rhs)
 
     proof = certificate["proof"]
@@ -362,19 +379,7 @@ def _emit(goal: str, certificate: dict, name: str) -> str:
             raise Rejected("identity 只用于等式目标")
         body = ["  ring"]
     else:
-        if set(proof) != {"rule", "squares", "multiplier"}:
-            raise Rejected("sos 证书字段必须恰为 rule、squares、multiplier")
-        if proof["multiplier"] is not None:
-            raise Unsupported("sos 只支持 multiplier=None")
-        if rel != ">=":
-            raise Rejected("sos 只用于 >= 目标")
-        sos_expr, nonneg = _sos(proof["squares"], variables, var_set)
-        body = [
-            f"  have h_eq : ({left} - {right}) = {sos_expr} := by ring",
-            f"  have h_nonneg : (0 : ℝ) ≤ {sos_expr} := {nonneg}",
-            f"  have h_sub : (0 : ℝ) ≤ ({left} - {right}) := h_eq ▸ h_nonneg",
-            "  exact sub_nonneg.mp h_sub",
-        ]
+        body = _sos_body(proof, rel, left, right, variables, "ℝ")
 
     binders = f" ({' '.join('x_' + v for v in variables)} : ℝ)" if variables else ""
     stmt = f"{left} = {right}" if rel == "=" else f"{left} ≥ {right}"

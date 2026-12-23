@@ -8,12 +8,13 @@ from itertools import groupby
 from math import prod
 from string import ascii_letters
 
+from . import DOMAINS
+
 try:
     from . import _fastpoly
 except ImportError:  # 未编译可选 C 加速模块时走纯 Python 路径，结果相同。
     _fastpoly = None
 
-DOMAINS = {'real': '实数', 'integer': '整数', 'natural': '非负整数', 'positive': '正整数'}
 SUM_NAMES = 'ΣΦΨΩ'
 Poly = dict[str, Fraction]
 ONE = {'': Fraction(1)}
@@ -260,10 +261,6 @@ class Statement:
     # 否则 x/x>0 之类会在分母为零点被误证/误否（11.7）。
     nonzero: tuple = ()
 
-    def matches(self, text):
-        # 允许网页和命令行使用不同的空格与上标，数字、变量、运算符必须逐个相同。
-        return same_source(self.source, text)
-
 
 @dataclass
 class Problem:
@@ -274,13 +271,8 @@ class Problem:
     sums: dict[str, FiniteSum]
 
     def header(self):
-        return {'schema': 'elementary/1', 'domain': self.domain,
+        return {'domain': self.domain,
                 'given': [s.source for s in self.given], 'goal': self.goal.source}
-
-    def display(self, text):
-        for symbol, series in self.sums.items():
-            text = text.replace(symbol, str(series))
-        return text
 
     def defined(self, env):
         """env 是否落在全部前提与目标的原始定义域内（各分母非零）。"""
@@ -303,11 +295,6 @@ _CHARS = str.maketrans({'≥': '>=', '≤': '<=', '≠': '!=', '∣': '|', '＝'
 def _normalize(s):
     return re.sub('[' + _SUP + ']+', lambda m: '^' + ''.join(str(_SUP.index(c)) for c in m[0]),
                   s.translate(_CHARS).replace('**', '^')).strip()
-
-
-def same_source(source, text):
-    return (isinstance(text, str) and len(text) <= 256
-            and _TOKENS.findall(source) == _TOKENS.findall(_normalize(text)))
 
 
 def nonzero_monomial_var(poly):

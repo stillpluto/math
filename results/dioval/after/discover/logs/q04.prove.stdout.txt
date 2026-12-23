@@ -1,8 +1,0 @@
-已证明并核验。
-核验记录已写入 /Users/pluto/math-dioval/results/dioval/after/discover/certs/q04.proof.json
-# 已证明并核验
-
-变量取正整数。
-
-命题 `x^4+y^4!=z^4`
-

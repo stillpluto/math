@@ -1,1 +1,0 @@
-{"goal": "(x^2+y^2+(3*x*y-z)^2=3*x*y*(3*x*y-z))", "given": "x<=y\ny<=z\nx^2+y^2+z^2=3*x*y*z\nx!=1 ∨ y!=1 ∨ z!=1", "domain": "positive", "proof": {"kind": "proved", "tree": {"rule": "assumption", "index": 2}}}

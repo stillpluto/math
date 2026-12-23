@@ -23,17 +23,11 @@ class AuditTests(unittest.TestCase):
             verify('x^2+y^2!=3*z^2', cert, '', 'integer')
 
     def test_flt4_audit_certificate_rules_whitelisted(self):
-        path = Path(__file__).parent.parent / 'results' / 'audit-flt4.json'
+        path = Path(__file__).parent.parent / 'tests/fixtures' / 'audit-flt4.json'
         cert = json.loads(path.read_text(encoding='utf-8'))
         used = whitelist.rules_used(cert['proof'])
         self.assertLessEqual(used, set(whitelist.RULES))
         self.assertTrue({'PY', 'SQ', 'MIN'} <= used)
-
-    def test_deduped_case_count(self):
-        import phase6_benchmark as bench
-        keys = {(c['goal'], c.get('given', ''), c['domain']) for c in bench.ALL_CASES}
-        self.assertEqual(len(keys), 62)
-
 
 if __name__ == '__main__':
     unittest.main()

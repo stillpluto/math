@@ -18,7 +18,7 @@ def examples():
     for case in CASES:
         if case['domain'] == 'real' and not case.get('given') and case['expect'] == 'proved':
             yield case['name'], case['goal']
-    yield 'plain_square', 'x^2>=0'  # tests/test_prover.py
+    yield 'plain_square', 'x^2>=0'
 
 
 def search(goal):

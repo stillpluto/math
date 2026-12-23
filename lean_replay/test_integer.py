@@ -15,6 +15,8 @@ from lean_replay.emit import Rejected, Unsupported
 from lean_replay.integer import emit_integer
 
 CASES = [
+    ("int_identity", "n*n=n^2", "integer"),
+    ("int_sos", "n^2>=0", "integer"),
     ("int_dvd6", "6|n^3-n", "integer"),
     ("int_dvd8", "8|(2*n+1)^2-1", "integer"),
     ("int_sq", "n^2>=n", "integer"),
@@ -154,7 +156,8 @@ class MutationTests(unittest.TestCase):
             ("subst const", lambda c: c["proof"]["cases"][1]["subst"].__setitem__("", "2"), Rejected),
             ("subst fraction", lambda c: c["proof"]["cases"][1]["subst"].__setitem__("a", "3/2"), Rejected),
             ("child coeff", lambda c: c["proof"]["cases"][0].__setitem__("child", dict(COEFF)), Unsupported),
-            ("unknown rule", lambda c: c["proof"].__setitem__("rule", "sos"), Unsupported),
+            ("unknown rule", lambda c: c["proof"].__setitem__("rule", "unregistered"), Unsupported),
+            ("sos for divisibility", lambda c: c["proof"].__setitem__("rule", "sos"), Rejected),
             ("fresh reuse", lambda c: c["proof"]["cases"][0].__setitem__("new_var", "n"), Rejected),
         ]
         for label, edit, error in cases:

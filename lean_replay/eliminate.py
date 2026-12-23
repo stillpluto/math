@@ -23,7 +23,7 @@ from .emit import (
     _MAX_GOAL_LEN,
     _Parser,
     _check_name,
-    _raw_poly, _poly_render, _rat, _render, _sos,
+    _raw_poly, _poly_render, _rat, _render, _sos_body,
     _tokenize,
     _variables,
 )
@@ -163,23 +163,11 @@ def _emit(goal, certificate, name, domain, given: str) -> str:
             raise Rejected("identity 只用于等式目标")
         body.append("  ring")
     else:
-        if set(child) != {"rule", "squares", "multiplier"}:
-            raise Rejected("sos 证书字段必须恰为 rule、squares、multiplier")
-        if child["multiplier"] is not None:
-            raise Unsupported("sos 只支持 multiplier=None")
-        if rel != ">=":
-            raise Rejected("sos 只用于 >= 目标")
         expr_vars = [v for v in scope_vars if any(v in mono for mono in expr)]
         sub_vars = [v for v in goal_vars if v != var] + [
             v for v in expr_vars if v not in goal_vars
         ]
-        sos_expr, nonneg = _sos(child["squares"], sub_vars, frozenset(sub_vars), typ)
-        body += [
-            f"  have h_eq : ({sub_left} - {sub_right}) = {sos_expr} := by ring",
-            f"  have h_nonneg : (0 : {typ}) ≤ {sos_expr} := {nonneg}",
-            f"  have h_goal : (0 : {typ}) ≤ ({sub_left} - {sub_right}) := h_eq ▸ h_nonneg",
-            "  exact sub_nonneg.mp h_goal",
-        ]
+        body += _sos_body(child, rel, sub_left, sub_right, sub_vars, typ)
 
     binders = f" ({' '.join('x_' + v for v in scope_vars)} : {typ})" if scope_vars else ""
     binders += f" (h_given : {given_l} = {given_r})"

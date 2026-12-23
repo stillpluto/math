@@ -1,1 +1,0 @@
-{"input_file_sha256": "fa1b9eac345f1c19be36b8343bb89d12aec63b8ec4714081398a2704a9b1b097", "mode": "ablation", "counts": {"ablation": {"PROVED": 3, "DISPROVED": 2, "UNKNOWN": 13}}, "problems": []}

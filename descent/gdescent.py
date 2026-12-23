@@ -300,32 +300,3 @@ def search(source, **options):
 def search_equation(original, **options):
     """直接对结构化 Equation 对象搜索（不经字符串识别）。"""
     return _search_parsed(original, str(original), **options)
-
-
-if __name__ == '__main__':
-    import argparse
-    import json as _json
-
-    parser = argparse.ArgumentParser(description='通用无限递降搜索（实验组）')
-    parser.add_argument('equation')
-    parser.add_argument('--depth', type=int, default=DEFAULT_DEPTH)
-    parser.add_argument('--states', type=int, default=200_000)
-    parser.add_argument('--seconds', type=float, default=120.0)
-    parser.add_argument('--proof')
-    parser.add_argument('--constructive', action='store_true',
-                        help='禁用 PY、SQ，搜索并核验正整数根的构造')
-    parser.add_argument('--verify', metavar='FILE', help='只重放指定证书')
-    args = parser.parse_args()
-    selected = CONSTRUCTIVE_RULES if args.constructive else GENERIC_RULES
-    if args.verify:
-        with open(args.verify, encoding='utf-8') as fh:
-            depth = verify(args.equation, _json.load(fh), selected)
-        print(f'核验通过，最大递降深度 {depth}。')
-        sys.exit(0)
-    found = search(args.equation, rules=selected, max_depth=args.depth,
-                   max_states=args.states, time_limit=args.seconds)
-    print(_json.dumps({k: found[k] for k in ('status', 'depth', 'stats', 'attempts')},
-                      ensure_ascii=False, indent=1, default=str))
-    if found['certificate'] and args.proof:
-        with open(args.proof, 'w', encoding='utf-8') as fh:
-            _json.dump(found['certificate'], fh, ensure_ascii=False, indent=1)

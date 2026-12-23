@@ -30,7 +30,7 @@ def _sha(rel):
 
 class InstalledKernelTests(unittest.TestCase):
     def test_audit_kernel_hashes(self):
-        # 与交付授权的审计版逐字一致（安装时核对的 SHA-256）。
+        # 核对原审计文件与含正式 Lean 重放入口的冻结清单。
         self.assertEqual(_sha('descent/qcheck.py'),
                          'e46373a81e74fc69245c7215ed80147b292c40d'
                          '9561dc983dfafdce41fcaffb8')
@@ -38,10 +38,9 @@ class InstalledKernelTests(unittest.TestCase):
                          'a43253040ef7acbead0a28476a883facbc8747bfa'
                          '0688dc5181a6e9ab35cb447')
         self.assertEqual(_sha('descent/frozen.py'),
-                         '30973009c360f4c2c43f681193bc18ab285f226a'
-                         'c9a1dae3add5f5e1c8ee90a8')
+                         '6336520765bdfe3d5ce0b798689dd3f8501d6ce4e4aebfa4c14ef9e1bd7e0197')
         self.assertEqual(RULES['order_cover'][0], 'E1')
-        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.1')
+        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.2')
         self.assertEqual(frozen.verify_frozen(ROOT), [])
 
 

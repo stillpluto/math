@@ -1,6 +1,0 @@
-[eqproj] smoke6-01 start
-[eqproj] smoke6-01 -> PROVED (0.103s)
-[eqproj] smoke6-02 start
-[eqproj] smoke6-02 -> PROVED (0.102s)
-[eqproj] smoke6-03 start
-[eqproj] smoke6-03 -> UNKNOWN (0.101s)

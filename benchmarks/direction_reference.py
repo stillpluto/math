@@ -14,13 +14,13 @@
   全新核验子进程以原始 goal/given/domain 独立重放：恒用目标树
   ``descent.proofcheck.verify``；仅当证书是 kind 形（proved/
   counterexample/roots）时另恒加 ``descent.qcheck.verify(...,
-  qrep=False)``，两者都通过才计 PROVED/DISPROVED。普通 rule 形证书
+  qrep=False)``，两者都通过才计 PROOF_CANDIDATE/COUNTEREXAMPLE_CANDIDATE。普通 rule 形证书
   （含 rule=counterexample 的反例）不走 qcheck（其形状本就要求 kind），
   避免套用 qsearch 专用分类误判普通证书。
 - 主进程纯检查（不作数学判断）：证书字段集、形状与声称真值配对、
   goal/domain 精确绑定、given 列表拼接后精确绑定；绑定或配对不符记
   VERIFY_FAILED（证书仍落盘）。
-- 状态分列：PROVED/DISPROVED（声称+独立重放通过）；UNKNOWN（程序常规
+- 状态分列：PROOF_CANDIDATE/COUNTEREXAMPLE_CANDIDATE（声称+独立重放通过）；UNKNOWN（程序常规
   未解出）；REJECTED（程序以 “拒绝…” 为由的 unknown）；ERROR（子进程
   异常/退出非 0/坏输出/导入越界/协议矛盾，含 worker 报的依赖导入错误，
   子状态保留异常名）；TIMEOUT（搜索子进程超过进程上限，或墙钟/stat
@@ -30,7 +30,7 @@
   运行期代码漂移，未搜索或中止后续搜索）。
 
 复用口径：题单解析/规范散列与进程输出精简经路径复用同目录稳定的
-``benchmarks/four_transfer``（主进程按文件加载，工作子进程不走此路）；
+``benchmarks/cases``（主进程按文件加载，工作子进程不走此路）；
 目标树源代码快照沿用 direction_benchmark 的规范合并散列定义
 （``descent/**/*.py`` 相对路径+逐文件 sha 的规范 JSON 散列），但在本
 文件内自带实现，避免随 v5 更新漂移。子进程自备 env：PYTHONPATH 仅
@@ -64,7 +64,7 @@ import sys
 import time
 from pathlib import Path
 
-SCHEMA = "direction-reference/1"
+SCHEMA = "direction-reference/2"
 THIS_FILE = Path(__file__).resolve()
 REPO = THIS_FILE.parent.parent
 TIME_BUDGET_S = 5.0
@@ -83,30 +83,30 @@ _VERIFY_ENTRY = ("descent.proofcheck.verify(goal, cert, given, domain) in an "
                  "qrep=False) iff the certificate proof is kind-shaped "
                  "(proved/counterexample/roots); both must pass")
 
-_four_transfer_mod = None
+_cases_mod = None
 
 
-def _four_transfer():
-    """主进程按路径复用同目录 four_transfer 的稳定老接口（题单解析、
+def _cases():
+    """主进程按路径复用同目录 cases 的稳定老接口（题单解析、
     规范散列、输出精简）。工作子进程不走此路径。"""
-    global _four_transfer_mod
-    if _four_transfer_mod is None:
-        path = THIS_FILE.parent / "four_transfer.py"
+    global _cases_mod
+    if _cases_mod is None:
+        path = THIS_FILE.parent / "cases.py"
         spec = importlib.util.spec_from_file_location(
-            "_direction_reference_reused_four_transfer", path)
+            "_direction_reference_reused_cases", path)
         mod = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = mod
         spec.loader.exec_module(mod)
-        _four_transfer_mod = mod
-    return _four_transfer_mod
+        _cases_mod = mod
+    return _cases_mod
 
 
 def load_cases(path):
-    return _four_transfer().load_cases(path)
+    return _cases().load_cases(path)
 
 
 def problems_sha256(entries):
-    return _four_transfer().problems_sha256(entries)
+    return _cases().problems_sha256(entries)
 
 
 def given_text(problem):
@@ -153,11 +153,11 @@ def run_process(cmd, *, cwd, worktree, input_text=None, timeout_s):
 
 
 def compact(res, with_stdout=True):
-    return _four_transfer().compact(res, with_stdout=with_stdout)
+    return _cases().compact(res, with_stdout=with_stdout)
 
 
 def _last_json_line(stdout):
-    return _four_transfer()._last_json_line(stdout)
+    return _cases()._last_json_line(stdout)
 
 
 def _target_imports():
@@ -487,8 +487,8 @@ def verify_certificate(problem, cert, claimed, worktree, cert_path,
     outcome, result, vseg = _run_verify_worker(problem, cert, claimed, worktree, timeout_s)
     seg.update(vseg)
     if outcome == "verified":
-        pair = ("PROVED", "proofcheck_verified") if claimed == "proved" \
-            else ("DISPROVED", "proofcheck_verified_counterexample")
+        pair = ("PROOF_CANDIDATE", "proofcheck_verified") if claimed == "proved" \
+            else ("COUNTEREXAMPLE_CANDIDATE", "proofcheck_verified_counterexample")
         if (result or {}).get("checkers", {}).get("qcheck") == "verified":
             pair = (pair[0], pair[1] + "+qcheck_qrepFalse_verified")
         return (pair[0], pair[1], seg)
@@ -664,7 +664,7 @@ def descent_snapshot(worktree):
 
 def code_snapshot():
     return {"direction_reference_sha256": _file_sha256(THIS_FILE),
-            "four_transfer_sha256": _file_sha256(THIS_FILE.parent / "four_transfer.py")}
+            "cases_sha256": _file_sha256(THIS_FILE.parent / "cases.py")}
 
 
 def _status_counts(records):
@@ -724,7 +724,7 @@ def main(argv=None):
                           "input_cert_sha256": hashlib.sha256(cert_bytes).hexdigest(),
                           "certificate": seg.get("certificate"),
                           "checkers": seg.get("checkers")}, ensure_ascii=False))
-        return 0 if status in ("PROVED", "DISPROVED") else 2
+        return 0 if status in ("PROOF_CANDIDATE", "COUNTEREXAMPLE_CANDIDATE") else 2
 
     if not args.cases:
         ap.error("--cases 必填（或使用 --verify-cert 模式）")
