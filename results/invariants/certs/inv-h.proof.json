@@ -1,0 +1,25 @@
+{
+  "goal": "exists x: exists y: x^2+x*y+y^2=n^4+n^3+2*n^2+2*n+1 ∧ x>=n ∧ y>=n",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "difference_induction",
+      "k": 1,
+      "branches": [
+        [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      ]
+    }
+  }
+}

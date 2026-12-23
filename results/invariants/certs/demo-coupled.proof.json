@@ -1,0 +1,1 @@
+{"goal": "forall n. exists q,r,s. n=3*q+r and 3>r and 6*s=q*q*q-3*q*q+2*q", "given": "", "domain": "natural", "proof": {"kind": "proved", "tree": {"rule": "difference_induction", "k": 3, "branches": [[[0, 1], [0], [0, 0, 0, 1]], [[0, 1], [1], [0, 0, 0, 1]], [[0, 1], [2], [0, 0, 0, 1]]]}}}

@@ -473,11 +473,15 @@ class TestRecsearchProve(unittest.TestCase):
             'forall n. exists w. 2*w<=n+1 and n<=2*w', 'positive')
 
     def test_disabled_ablation(self):
+        # 两条补救策略均关闭才是递归消融；invariants 默认开启时同一
+        # 目标可由差分轨道证明（见 tests/test_qinvsearch.py）。
         r = qsearch.prove('forall n. exists w. n>=2*w and 2*w+1>=n',
-                          domain='natural', time_budget=6, recurrence=False)
+                          domain='natural', time_budget=6, recurrence=False,
+                          invariants=False)
         self.assertEqual(r['status'], 'unknown', r)
         self.assertFalse(r['stats']['recurrence']['attempted'])
         self.assertEqual(r['stats']['recurrence']['reason'], 'disabled')
+        self.assertEqual(r['stats']['invariants']['reason'], 'disabled')
 
     def test_explicit_small_budgets_block_recurrence(self):
         # 负测：调用者任一预算显式小于默认时，不得以附加递归搜索
@@ -534,7 +538,9 @@ class TestRecsearchProve(unittest.TestCase):
         goal = 'forall n. exists w. n>=2*w and 2*w+1>=n'
         with mock.patch.object(qrecsearch, 'search',
                                side_effect=TooLarge('too large')):
-            r = qsearch.prove(goal, domain='natural', time_budget=6)
+            # invariants=False 隔离递归补救本身的 TooLarge 语义。
+            r = qsearch.prove(goal, domain='natural', time_budget=6,
+                              invariants=False)
         self.assertEqual(r['status'], 'unknown', r)
         self.assertIsNone(r['certificate'])
         rec = r['stats']['recurrence']

@@ -30,6 +30,8 @@ RULES = {
     'residue_obstruction': ('E2', '互素二次型的模四或模八非剩余因子障碍'),
     'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
     'recursive_witness': ('E2', '自然数良序归纳（stride 步长归纳/radix 强归纳，含 n=l 自环步）+仿射矩阵传播的精确等式线性组合与非负组合（平移非负余量、旧不等式含上界原子）；仅自然/正域，基例精确代入，步步形式证明，见 descent/qrecurrence.py'),
+    'difference_induction': ('E2', '带余除法分类 n=l+k*t+r 全覆盖（k=1..12）+二项式基差分轨道：等式系数恒等判定、不等式平移后非负二项式系数（严格>用整值>=1），见 descent/qinvariant.py 与 reports/witness-invariants.md'),
+    'interval_induction': ('E2', '可变宽度区间分类 n∈[P(t),P(t+1)-1] 全覆盖：P(0)=l、ΔP>=1 保证区间首尾相接无遗漏，左/右端点差分轨道逐项核验后由原子对 n 至多一次的仿射性质推出区间内成立（严格>用整值>=1），见 descent/qinterval_check.py 与 reports/witness-invariants.md'),
     'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
     **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
         'assumption', 'false_elim', 'and_intro', 'and_elim_left', 'and_elim_right',

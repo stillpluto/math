@@ -1686,7 +1686,7 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
 def prove(goal, given='', domain='integer', time_budget=10.0, *,
           node_budget=2048, witness_budget=96, exists_budget=None,
           quantifier_budget=None, descent_rules=None,
-          recurrence=True, recurrence_budget=None):
+          recurrence=True, recurrence_budget=None, invariants=True):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -1699,9 +1699,32 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     补救（reason='explicit_budget_small'），候选计数独立记在
     stats['recurrence']。
     递归搜索失败只是 UNKNOWN 侧信息，不构成反例；候选证书仍须经
-    qcheck.verify 最终核对才可返回 proved。"""
+    qcheck.verify 最终核对才可返回 proved。
+
+    invariants 为辅助不变量补救（默认开启，False 同时关闭差分轨道与
+    可变宽度区间分类两条新路线）：原策略与反例搜索均未解决、且有剩余
+    总时间时触发，两条路线共用至多 2 秒的额外时间片且不越过总截止
+    （区间适用时先限时尝试，见 qinvsearch.search_both）；调用者任一
+    预算显式小于默认值时不启动；候选仍须经 qcheck.verify 按原题复核，
+    内部核验失败记入 stats['invariants'] 且不返回该证书。搜索失败
+    不构成反例。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
+             'invariants': {'attempted': False, 'reason': 'not_started',
+                            'rule': None,
+                            'k': None, 'classes': 0, 'trials': 0,
+                            'point_attempts': 0, 'enhance_attempts': 0,
+                            'tracks': 0, 'leaves': 0, 'time': 0.0,
+                            'interval': {'attempted': False,
+                                         'reason': 'not_started',
+                                         'trials': 0, 'time': 0.0},
+                            'difference': {'attempted': False,
+                                           'reason': 'not_started',
+                                           'k': None, 'classes': 0,
+                                           'trials': 0, 'point_attempts': 0,
+                                           'enhance_attempts': 0,
+                                           'tracks': 0, 'leaves': 0,
+                                           'time': 0.0}},
              'recurrence': {'attempted': False, 'reason': 'not_started',
                             'mode': None, 'k': None, 'transforms': 0,
                             'base_attempts': 0, 'fit_attempts': 0,
@@ -1739,6 +1762,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             raise ValueError('quantifier_budget 必须是正整数或 None')
         if type(recurrence) is not bool:
             raise ValueError('recurrence 应为 bool')
+        if type(invariants) is not bool:
+            raise ValueError('invariants 应为 bool')
         if recurrence_budget is not None:
             if type(recurrence_budget) is bool:
                 raise ValueError('recurrence_budget 应为正数或 None')
@@ -1857,6 +1882,58 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             _sync()
             stats.update({'time': time.monotonic() - start, 'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': ccert, 'stats': stats}
+    # 辅助不变量补救：原证明与反例均未解决且有剩余总时间时触发，
+    # 差分与区间两条路线共用至多 2 秒且不越过总截止；显式小预算与
+    # 不适用域/前提时快速跳过。
+    inv = stats['invariants']
+    if not invariants:
+        inv['reason'] = 'disabled'
+    elif time.monotonic() >= deadline:
+        inv['reason'] = 'no_time_remaining'
+    elif domain not in ('natural', 'positive'):
+        inv['reason'] = 'inapplicable:domain'
+    elif gamma or params:
+        inv['reason'] = 'inapplicable:params_present'
+    elif (node_budget < 2048 or witness_budget < 96
+          or (exists_budget is not None
+              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
+          or (quantifier_budget is not None
+              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
+        inv['reason'] = 'explicit_budget_small'
+    else:
+        from . import qinvsearch
+        _now = time.monotonic()
+        _sub_deadline = min(deadline, _now + 2.0)
+        _inv_stats = {}
+        _inv_start = time.monotonic()
+        try:
+            _inode = qinvsearch.search_both(wrapped, domain,
+                                            deadline=_sub_deadline,
+                                            stats=_inv_stats)
+        except TooLarge as _err:
+            inv.update(_inv_stats)
+            inv['attempted'] = True
+            inv['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
+            _inode = None
+        else:
+            inv.update(_inv_stats)
+        inv['time'] = time.monotonic() - _inv_start
+        if _inode is not None:
+            _icert = {'goal': goal, 'given': given, 'domain': domain,
+                      'proof': {'kind': 'proved', 'tree': _inode}}
+            try:
+                if qcheck.verify(goal, _icert, given=given, domain=domain,
+                                 descent_rules=descent_rules) is True:
+                    _sync()
+                    stats.update({'time': time.monotonic() - start,
+                                  'reason': 'proved'})
+                    return {'status': 'proved', 'certificate': _icert,
+                            'stats': stats}
+                inv['reason'] = 'verify_failed:内部核验未通过'
+            except ValueError as _err:
+                inv['reason'] = f'verify_failed:{_err}'
+            if not stats['reason']:
+                stats['reason'] = '内部核验未通过，放弃该证书（invariants）'
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

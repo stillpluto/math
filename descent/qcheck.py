@@ -230,6 +230,16 @@ class _Verifier:
         _req(verify(node, gamma, params, goal, self.domain) is True,
              '通用递归见证归纳无效')
 
+    def _r_difference_induction(self, node, gamma, params, goal, depth):
+        from .qinvariant import verify
+        _req(verify(node, gamma, params, goal, self.domain) is True,
+             '辅助差分不变量归纳无效')
+
+    def _r_interval_induction(self, node, gamma, params, goal, depth):
+        from .qinterval_check import verify
+        _req(verify(node, gamma, params, goal, self.domain) is True,
+             '可变宽度区间分类归纳无效')
+
     def _r_kernel_descent(self, node, gamma, params, goal, depth):
         # kernel_route.verify 从节点 eigen 重建分支，独立重放 gdcheck 子证书，
         # 并受调用方 descent_rules 约束 (禁用规则不得绕开)。
