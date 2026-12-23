@@ -49,10 +49,6 @@ def _mono_poly(mono_str):
     return mono(mono_str) if mono_str else {'': Fraction(1)}
 
 
-def _mono_mul(a, b):
-    return ''.join(sorted(a + b))
-
-
 def _substitute(poly, var, expr):
     """把 var 替换为 expr（多项式），返回新多项式。"""
     from .statement import replace

@@ -198,16 +198,6 @@ def prime_factors(n):
     return tuple(out)
 
 
-def prime_power_factors(n):
-    """返回 {p: e}（p^e 恰分 n）；n=0/±1 返回 {}。试除上限未分尽时
-    附剩余因子为单项（可能合数）。小整数结果精确。"""
-    factors, remainder = _factorize_bounded(n)
-    out = dict(factors)
-    if remainder > 1:
-        out[remainder] = out.get(remainder, 0) + 1
-    return out
-
-
 def divisors_descending(m):
     return [d for d in range(int(m), 1, -1) if m % d == 0]
 
@@ -343,11 +333,6 @@ def legal_assignments(descriptors, enum_modulus, var_names, *, deadline=None,
         if all(_check_ok(check, env) for check in checks):
             legal.append(env)
     return legal
-
-
-def env_ok(env, descriptors, enum_modulus):
-    return all(_check_ok(check, env)
-               for check in _prepare_checks(descriptors, enum_modulus, set(env)))
 
 
 def flatten_q(gamma):

@@ -67,7 +67,9 @@ class CheckTests(unittest.TestCase):
         with patch('subprocess.run', return_value=subprocess.CompletedProcess(
                 'lean', 0, "checked_candidate : True\n'checked_candidate' depends on axioms: [sorryAx]", '')):
             self.assertEqual(check(query)['stage'], 'audit')
-        self.assertEqual(check(request('forall x. x=x', '', 'real'))['status'], 'unsupported')
+        query = request('forall x. x=x', '', 'real')
+        with patch('subprocess.run', side_effect=FileNotFoundError()):
+            self.assertEqual(check(query)['status'], 'environment_error')
 
     @unittest.skipUnless(shutil.which('lean'), '须有 Lean 和 Mathlib')
     def test_counterexample_requires_domain_and_premises(self):

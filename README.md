@@ -9,7 +9,8 @@ Python 搜索候选，Lean 4 核验正式证明和反例。命令行的 `prove` 
 ```sh
 cd lean_replay
 lake update
-lake exe cache get Mathlib/Tactic/Ring.lean Mathlib/Data/Real/Basic.lean Mathlib/Tactic/NormNum/Ineq.lean Mathlib/Tactic/NormNum/Pow.lean
+lake exe cache get Mathlib/Tactic/Ring.lean Mathlib/Data/Real/Basic.lean Mathlib/Tactic/NormNum/Ineq.lean Mathlib/Tactic/NormNum/Pow.lean \
+  Mathlib/Tactic/NormNum/DivMod.lean Mathlib/Tactic/Linarith/Frontend.lean Mathlib/Tactic/Positivity/Basic.lean
 cd ..
 ```
 
@@ -36,9 +37,22 @@ python3 -m descent prove '6|n^3-n' --domain integer
 | `UNKNOWN` | 1 | 搜索未决、证书尚未支持或 Lean 超时 |
 | 错误 | 2 | 证书被拒绝、输入或运行环境出错。无法据此推断命题真假 |
 
+## 量化与构造
+
+量化公式支持全称、存在、合取、析取、否定与蕴含。下例中搜索器按参数的符号分类，Lean 对每个分支核对非负见证和平方等式。
+
+```sh
+out="$(mktemp -d)"
+goal='exists w. w>=0 and w*w=u*u'
+python3 -m descent prove "$goal" --discover --proof "$out/abs.json" --lean "$out/abs.lean"
+python3 -m descent verify "$goal" "$out/abs.json" --discover
+python3 -m descent prove '∀n. ∃m. m=n+1 ∧ m>n' --domain integer
+python3 -m descent prove 'exists x: exists y: a*x+b*y=d' --given 'gcd(a,b)=d' --domain integer
+```
+
 ## 查看 Python 候选
 
-量化、自然演绎、递降等证书暂未接入 Lean。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。
+目前仍有部分证书无法翻译，例如一般递降树和预设表示法。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。
 
 ```sh
 out="$(mktemp -d)"

@@ -10,6 +10,7 @@ from fractions import Fraction
 from itertools import combinations, product
 
 from . import ntcheck, ntresidue
+from .ntfacts import _canon, _normalize_fact
 from .proofcheck import decode_poly, encode_poly
 from .proofengine import (_coeff_ok, _monomials, _mono_of, _rref_solve,
                           _solve_unique, _vars_of)
@@ -18,18 +19,9 @@ from .statement import TooLarge, add, degree_in, mono, mul_unchecked, power, pse
 _INT_KINDS = ('int', 'nnint', 'posint')
 
 
-def _canon(fact):
-    import json
-    return json.dumps(fact, sort_keys=True)
-
-
 def _pair_key(a, b):
     import json
     return tuple(sorted([json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True)]))
-
-
-def _poly_of(fact, key='poly'):
-    return decode_poly(fact[key])
 
 
 class _State:
@@ -1497,6 +1489,21 @@ def _apply_ge_of_ge_eq(state):
                     added += 1
     return added
 
+def _missing_allocation_bound(state):
+    """只在目标因式所在的分解还缺常数 gcd 界时，调度欧几里得扩展。"""
+    pairs = {_pair_key(a, b)
+             for _, fact in state.find('eq_factored')
+             if state.target['expr'] in fact['factors']
+             for a, b in combinations(fact['factors'], 2)}
+    if not pairs:
+        return False
+    for _, fact in state.find('gcd_dvd'):
+        bound = decode_poly(fact['bound'])
+        if set(bound) == {''} and bound[''].denominator == 1:
+            pairs.discard(_pair_key(fact['a'], fact['b']))
+    return bool(pairs)
+
+
 def _apply_power_allocate(state):
     added = 0
     for fi, factored in state.find('eq_factored'):
@@ -1821,23 +1828,6 @@ def _apply_contradictions(state):
                         added += 1
     return added
 
-
-
-def _normalize_poly(poly):
-    return {''.join(sorted(k)): v for k, v in poly.items() if Fraction(v)}
-
-
-def _normalize_fact(fact):
-    out = {}
-    for key, value in fact.items():
-        if key in ('poly', 'expr', 'a', 'b', 'c', 'd', 'bound', 'divisor', 'value', 'modpoly') \
-                and isinstance(value, dict):
-            out[key] = _normalize_poly(value)
-        elif key in ('factors', 'exprs') and isinstance(value, list):
-            out[key] = [_normalize_poly(p) for p in value]
-        else:
-            out[key] = value
-    return out
 
 
 def _rename_vars(fact, mapping):
@@ -2326,6 +2316,22 @@ def _apply_coprime_bridges(state):
     return added
 
 
+def bidirectional_rules(kind):
+    """双向搜索所用的前向规则，按原调度次序生成。"""
+    return _euclid_applicators(kind) + [
+        _apply_factorization, _apply_gcd_bounds, _apply_gcd_reduce,
+        _apply_gcd_reduce_prime, _apply_ge_domain, _apply_nonzero_posint,
+        _apply_mod_enum, _apply_valuation_bridges, _apply_valuation_ge_bridges,
+        _apply_valuations, _apply_dvd_of_pow, _apply_valuation_mod, _apply_valuation_mod_bridges,
+        _apply_valuation_ge_of_dvd, _apply_perfect_powers,
+        _apply_power_allocate, _apply_extract_alloc, _apply_coprime_and_gcd_eq,
+        _apply_divides_congruent, _apply_substitutions, _apply_quotient_substitute,
+        _apply_perfect_power_of_pow, _apply_divides_congruent_bridges,
+        _apply_ge_square, _apply_ge_of_ge_eq, _apply_coprime_bridges,
+        _apply_contradictions,
+    ]
+
+
 def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A'):
     started = time.monotonic()
     deadline = started + time_budget
@@ -2426,6 +2432,11 @@ def prove_fact(target, givens, domains, time_budget=20.0, max_facts=800, mode='A
             order = sorted(applicators,
                            key=lambda fn: (-utility[fn.__name__], default_order[fn.__name__]))
         for applicator in order:
+            # alloc_power 直接消费因式对的常数界。无关的同余闭包会耗尽事实预算。
+            if (mode == 'C' and target.get('kind') == 'alloc_power'
+                    and applicator in (_apply_poly_euclid, _apply_coprime_euclid, _apply_gcd_elim)
+                    and not _missing_allocation_bound(state)):
+                continue
             if mode in ('B', 'C') and rounds % 3 != 0 \
                     and rounds - last_useful[applicator.__name__] > 2:
                 continue

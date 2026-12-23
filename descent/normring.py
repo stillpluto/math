@@ -109,13 +109,6 @@ def spec_for_form(form):
     return SPECS.get(form.coeffs) if form.degree == 2 else None
 
 
-def canonical_spec(d):
-    for spec in SPECS.values():
-        if spec.d == d and spec.coeffs[1] <= 0 and not spec.is_diag3:
-            return spec
-    return None
-
-
 def is_prime(n):
     return type(n) is int and n >= 2 and all(n % j for j in range(2, isqrt(n) + 1))
 
@@ -343,8 +336,3 @@ def build_local_proof(source):
         'axes': list(axes),
         'branches': branches,
     }
-
-
-def verify_local_proof(proof):
-    from .check import verify_norm_local
-    return verify_norm_local(proof)

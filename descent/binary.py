@@ -7,8 +7,7 @@ from .distribution import (DistributionEvidence, ENUMERATION_WORK_LIMIT, form_fr
                            is_prime, known_divisibility, plan_distribution)
 from .facts import Conflict, Coprime, require
 from .forms import (X, Y, ONE, Form, Multiple, PrimeTo, Representation, Value,
-                    factor, multiply, norm, pair_power, primitive_sign, signatures,
-                    spec_multiply, spec_norm, vectors)
+                    factor, signatures, spec_norm)
 from .normring import (NormStatement, branch_coeffs, checked_statement, find_divisor, images_for,
                        prime_factors, spec_for_coeffs, spec_for_form, statement_from_equation)
 
@@ -153,12 +152,6 @@ def distribute(state, i, ref_id):
     equation = Equation((Term((), plan.coeff_num) * var(s) * var(t),),
                         Term((), plan.coeff_den) * var(value.root))
     state.add(equation, 'POW', lhs, rhs, i)
-
-
-def _divisor(t, p):
-    # 若 N(x,y) 是 p 的倍数，寻找能整除所有相容整数对的范数 p 元素（旧 t 参数入口）。
-    spec = spec_for_coeffs((1, t, 1))
-    return find_divisor(spec, p) if spec else None
 
 
 def _prime_to_refs(state, root, modulus):

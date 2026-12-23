@@ -8,17 +8,17 @@ from __future__ import annotations
 import copy
 import json
 import time
-from collections import Counter
 from math import inf, isfinite, lcm
 from fractions import Fraction
 from itertools import combinations, product
 from string import ascii_letters
 
-from .qjoint import joint_witnesses
+from .qrefute import _counterexample, _fails_identity, _false_ok, _quantified_refutation
+from .qwitnesses import WitnessPool, WitnessTimeout as _Timeout
 from .qlinear import solve as _solve
 from .statement import DOMAINS, ONE, TooLarge, add, mono, mul, power, scale
 from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
-                       Predicate, bound_vars, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
+                       Predicate, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars,
                        parse_formula, parse_given, poly_to_json, poly_vars, prepare, subst)
 from . import qcheck
 
@@ -40,10 +40,6 @@ def _promotion_match(goal, promotions):
 
 
 class _Budget(Exception):
-    pass
-
-
-class _Timeout(Exception):
     pass
 
 
@@ -181,7 +177,7 @@ class _Prover:
                  discovery=False, discovery_compose=True,
                  discovery_omit=None):
         self.domain = domain
-        self.deadline = deadline
+        self.witnesses = WitnessPool(domain, lambda: time.monotonic(), deadline)
         self.descent_rules = descent_rules
         self.nodes = 0
         self.candidates = 0
@@ -213,11 +209,6 @@ class _Prover:
         self._kernel_tries = 0
         self._kernel_failed = set()
         self._quick_env_cache = {}
-        # 两类联合求解的缓存口径不同，须分开：_qjoint_cache 存 qjoint 的
-        # 纯恒等见证组（键为参数/存在链/正文），_linjoint_cache 存线性稿
-        # 模 gamma 等式理想的联合见证（键含 gamma）。
-        self._qjoint_cache = {}
-        self._linjoint_cache = {}
         # discovery 集成（默认关）：开关只接受严格 bool（prove 入口校验）；
         # 行动计数/tick 与全局 node 及量词子树预算共享，强引用只保留
         # 有界行动节点，供终局与成功证书按对象身份做交集。
@@ -258,6 +249,15 @@ class _Prover:
                       'skipped_budget': 0, 'nodes': 0, 'time': 0.0,
                       'reasons': {}}
         self._proj_env_cache = {}
+
+    @property
+    def deadline(self):
+        # 分类临时缩短的时限也约束见证生成，两者共用同一截止时间。
+        return self.witnesses.deadline
+
+    @deadline.setter
+    def deadline(self, value):
+        self.witnesses.deadline = value
 
     def _push_qt(self):
         self._qt_token += 1
@@ -714,7 +714,7 @@ class _Prover:
                         row[ei * len(basis) + bi] = v
             rows.append(row)
             rhs.append(target.get(u, Fraction(0)))
-        sol = self._solve_sparse(rows, rhs, nb)
+        sol = self.witnesses.solve_sparse(rows, rhs, nb)
         if sol is None:
             return None
         terms = []
@@ -744,441 +744,11 @@ class _Prover:
         return (proof is not None), proof
 
     # ---------- 见证候选 ----------
-    def _collect_atoms(self, f, out):
-        if isinstance(f, Atom):
-            out.append(f)
-        for c in children(f):
-            self._collect_atoms(c, out)
-
-    def _linear_witnesses(self, body, var, params):
-        atoms = []
-        self._collect_atoms(body, atoms)
-        out = []
-        for a in atoms:
-            if a.op != '=':
-                continue
-            coeff, rest = Fraction(0), {}
-            ok = True
-            for mono_key, c in a.p.items():
-                if var in mono_key:
-                    if mono_key != var:
-                        ok = False
-                        break
-                    coeff += c
-                else:
-                    rest[mono_key] = c
-            if not ok or coeff == 0:
-                continue
-            w = {k: -v / coeff for k, v in rest.items() if v}
-            if self._term_usable(w, params):
-                out.append(w)
-        return out
-
-    def _term_usable(self, w, params):
-        return set(poly_vars(w)) <= set(params)
-
-    @staticmethod
-    def _peel_exists(var, body, limit=3):
-        bound, cur = [var], body
-        while isinstance(cur, Exists) and len(bound) < limit:
-            bound.append(cur.var)
-            cur = cur.body
-        return bound, cur
-
-    @staticmethod
-    def _eq_atoms_of(f, out):
-        if isinstance(f, And):
-            _Prover._eq_atoms_of(f.left, out)
-            _Prover._eq_atoms_of(f.right, out)
-        elif isinstance(f, Atom) and f.op == '=' and f.modulus == 0:
-            out.append(f)
-
-    def _solve_sparse(self, rows, rhs, ncols):
-        """稀疏精确 Gauss-Jordan（自由变量取零）。不一致返回 None。"""
-        m = len(rows)
-        aug = [dict(r) for r in rows]
-        b = list(rhs)
-        piv = {}
-        r = 0
-        # 多趟 RREF：后续消元可能在先前自由列回填条目，直至无新主元
-        while r < m:
-            progress = False
-            for c in range(ncols):
-                if c in piv:
-                    continue
-                if c % 16 == 0 and time.monotonic() > self.deadline:
-                    raise _Timeout()
-                piv_i = None
-                for i in range(r, m):
-                    if c in aug[i] and (piv_i is None or len(aug[i]) < len(aug[piv_i])):
-                        piv_i = i
-                if piv_i is None:
-                    continue
-                aug[r], aug[piv_i] = aug[piv_i], aug[r]
-                b[r], b[piv_i] = b[piv_i], b[r]
-                pv = aug[r][c]
-                if pv != 1:
-                    aug[r] = {k: v / pv for k, v in aug[r].items()}
-                    b[r] = b[r] / pv
-                row_r = aug[r]
-                for i in range(m):
-                    if i != r and c in aug[i]:
-                        fac = aug[i][c]
-                        ri = aug[i]
-                        for k, v in row_r.items():
-                            nv = ri.get(k, Fraction(0)) - fac * v
-                            if nv:
-                                ri[k] = nv
-                            elif k in ri:
-                                del ri[k]
-                        b[i] -= fac * b[r]
-                piv[c] = r
-                r += 1
-                progress = True
-                if r >= m:
-                    break
-            if not progress:
-                break
-        for i in range(m):
-            if not aug[i] and b[i]:
-                return None
-        sol = [Fraction(0)] * ncols
-        for c, i in piv.items():
-            sol[c] = b[i]
-        return sol
+    def witness_candidates(self, body, var, params, gamma=()):
+        return self.witnesses.witness_candidates(body, var, params, gamma)
 
     def _joint_witnesses(self, gamma, params, body, var):
-        """嵌套 ∃ 等式体的联合线性见证（系数匹配，模 gamma 等式理想）。
-
-        未知量是每个见证多项式在参数单项式基上的系数，以及每个等式
-        对应的 gamma 等式乘子；代入后逐项系数方程用精确线性求解。
-        只产生候选：实例由后续 exists_intro/atom 重放核验，整数域要求
-        见证整系数。无 gamma 等式且只有一个见证变量时不做（已有线性
-        见证覆盖），避免无谓开销。
-        """
-        key = (gamma, params, body, var)
-        if key in self._linjoint_cache:
-            return self._linjoint_cache[key]
-        result = self._joint_witnesses_inner(gamma, params, body, var)
-        self._linjoint_cache[key] = result
-        return result
-
-    def _joint_witnesses_inner(self, gamma, params, body, var):
-        if time.monotonic() > self.deadline:
-            raise _Timeout()
-        bound, cur = self._peel_exists(var, body)
-        if isinstance(cur, Exists):
-            return None
-        eqs_gamma = [g.p for g in gamma if isinstance(g, Atom) and g.op == '='
-                     and g.modulus == 0 and set(poly_vars(g.p)) <= set(params)][:6]
-        if len(bound) < 2 and not eqs_gamma:
-            return None
-        atoms = []
-        self._eq_atoms_of(cur, atoms)
-        if not atoms or len(atoms) > 3:
-            return None
-        infos = []
-        for a in atoms:
-            coeffs = [dict() for _ in bound]
-            const = {}
-            ok = True
-            for mn, c in a.p.items():
-                hits = [(i, mn.count(v)) for i, v in enumerate(bound) if v in mn]
-                if not hits:
-                    const[mn] = c
-                elif len(hits) == 1 and hits[0][1] == 1:
-                    i = hits[0][0]
-                    rest = mn.replace(bound[i], '')
-                    coeffs[i][rest] = coeffs[i].get(rest, Fraction(0)) + c
-                else:
-                    ok = False
-                    break
-            if not ok:
-                return None
-            infos.append((coeffs, {k: v for k, v in const.items() if v}))
-        plist = list(dict.fromkeys(params))
-        # 相关等式闭包：从目标原子的非绑定变量出发，迭代纳入共享变量的等式
-        seed = {ch for a in atoms for mn in a.p for ch in mn if ch not in bound}
-        frontier = set(seed)
-        remaining = [(i, g.p) for i, g in enumerate(gamma)
-                     if isinstance(g, Atom) and g.op == '='
-                     and g.modulus == 0
-                     and set(poly_vars(g.p)) <= set(params)]
-        relevant = []
-        changed = True
-        while changed:
-            changed = False
-            for item in list(remaining):
-                if set(poly_vars(item[1])) & frontier:
-                    relevant.append(item)
-                    frontier |= set(poly_vars(item[1]))
-                    remaining.remove(item)
-                    changed = True
-        # 上限内优先最新等式（行约化事实在 gamma 末尾追加）
-        relevant.sort(key=lambda it: -it[0])
-        eqs_gamma = [p for _i, p in relevant[:6]]
-        frontier = set(seed)
-        for e in eqs_gamma:
-            frontier |= set(poly_vars(e))
-        if len(bound) < 2 and not eqs_gamma:
-            return None
-        if not eqs_gamma:
-            # 纯仿射恒等情形（无相关 gamma 等式介入）与 qjoint 的仿射路线
-            # 重叠：正文为纯等式合取且规模在 qjoint 门限内时复用共享缓存
-            # 的联合见证组，不再以本求解器重复求解同一恒等系统。qjoint
-            # 门限外或正文含非等式成分时仍走下方模 gamma 等式求解。
-            def _pure_eq_conj(f):
-                if isinstance(f, And):
-                    return _pure_eq_conj(f.left) and _pure_eq_conj(f.right)
-                return isinstance(f, Atom) and f.op == '=' and f.modulus == 0
-
-            if _pure_eq_conj(cur) and len(params) <= 6 \
-                    and sum(len(a.p) for a in atoms) <= 64:
-                tuples = self._qjoint_tuples(params, tuple(bound), cur)
-                # 调用方以 joint[0] 取单个见证多项式：只回首个联合见证
-                # 元组（多组共用同一首见证时天然去重），不得按组展开。
-                return list(tuples[0]) if tuples else None
-
-        def deg_basis(varlist, degree):
-            out = ['']
-            if degree >= 1:
-                out += list(varlist)
-            if degree >= 2:
-                for i in range(len(varlist)):
-                    for j in range(i, len(varlist)):
-                        out.append(''.join(sorted(varlist[i] + varlist[j])))
-            return out
-
-        def attempt(wbasis, mbasis):
-            nx = len(bound) * len(wbasis)
-            nm = len(atoms) * len(eqs_gamma) * len(mbasis)
-            if nx + nm > 400:
-                return None
-            xcols = [[mul(coeffs_i, mono(b)) for b in wbasis]
-                     for coeffs, _ in infos for coeffs_i in coeffs]
-            mcols = [[mul(e, mono(b)) for b in mbasis] for e in eqs_gamma]
-            rows, rhs = [], []
-            for ai, (coeffs, const) in enumerate(infos):
-                universe = set(const)
-                for ci in range(len(bound)):
-                    for p in xcols[ai * len(bound) + ci]:
-                        universe.update(p)
-                for p in mcols:
-                    for q in p:
-                        universe.update(q)
-                for u in sorted(universe):
-                    row = {}
-                    for ci in range(len(bound)):
-                        base_i = ci * len(wbasis)
-                        for bi, p in enumerate(xcols[ai * len(bound) + ci]):
-                            v = p.get(u)
-                            if v:
-                                row[base_i + bi] = v
-                    moff = nx + ai * len(eqs_gamma) * len(mbasis)
-                    for ei, p in enumerate(mcols):
-                        for bi, q in enumerate(p):
-                            v = q.get(u)
-                            if v:
-                                row[moff + ei * len(mbasis) + bi] = -v
-                    rows.append(row)
-                    rhs.append(-const.get(u, Fraction(0)))
-                if len(rows) > 700:
-                    return None
-            if time.monotonic() > self.deadline:
-                raise _Timeout()
-            sol = self._solve_sparse(rows, rhs, nx + nm)
-            if sol is None:
-                return None
-            witnesses = []
-            for ci in range(len(bound)):
-                w = {}
-                for bi, b in enumerate(wbasis):
-                    v = sol[ci * len(wbasis) + bi]
-                    if v:
-                        w[b] = v
-                witnesses.append({k: v for k, v in w.items() if v})
-            if self.domain != 'real' and any(v.denominator != 1
-                                             for w in witnesses for v in w.values()):
-                return None
-            # 直接代入复核（防线性求解装配错误）
-            for ai, (coeffs, const) in enumerate(infos):
-                total = dict(const)
-                for ci in range(len(bound)):
-                    total = add(total, mul(coeffs[ci], witnesses[ci]))
-                moff = nx + ai * len(eqs_gamma) * len(mbasis)
-                for ei, e in enumerate(eqs_gamma):
-                    mw = {}
-                    for bi, b in enumerate(mbasis):
-                        v = sol[moff + ei * len(mbasis) + bi]
-                        if v:
-                            mw[b] = v
-                    total = add(total, mul(e, mw), -1)
-                if total:
-                    return None
-            if not all(self._term_usable(w, params) for w in witnesses):
-                return None
-            return witnesses
-
-        got = attempt(deg_basis(plist, 2 if len(plist) <= 6 else 1),
-                      deg_basis(plist, 1))
-        if got is not None:
-            return got
-        # 第二层基：相关等式间共享变量的跨等式乘积（支持 s*l 型见证）
-        rvars = sorted(frontier)
-        if eqs_gamma and 0 < len(rvars) <= 16:
-            evars = [set(poly_vars(e)) for e in eqs_gamma]
-            cross = set()
-            for i in range(len(evars)):
-                for j in range(i + 1, len(evars)):
-                    if evars[i] & evars[j]:
-                        for p in evars[i] & set(rvars):
-                            for q in evars[j] & set(rvars):
-                                cross.add(''.join(sorted(p + q)))
-            wbasis_b = deg_basis(rvars, 1) + sorted(
-                cross - set(deg_basis(rvars, 1)))
-            return attempt(wbasis_b, deg_basis(rvars, 1))
-        return None
-
-    def _const_witnesses(self, body, var):
-        """常系数嵌套 ∃ 单等式的扩展欧几里得整数解候选（搜索侧提议）。"""
-        bound, cur = self._peel_exists(var, body, limit=4)
-        if isinstance(cur, Exists) or not isinstance(cur, Atom) \
-                or cur.op != '=' or cur.modulus != 0:
-            return []
-        coeffs = [Fraction(0)] * len(bound)
-        const = Fraction(0)
-        for mn, c in cur.p.items():
-            hits = [(i, mn.count(v)) for i, v in enumerate(bound) if v in mn]
-            if not hits:
-                if mn:
-                    return []
-                const += c
-            elif len(hits) == 1 and hits[0][1] == 1 and mn == bound[hits[0][0]]:
-                coeffs[hits[0][0]] += c
-            else:
-                return []
-        if any(c.denominator != 1 for c in coeffs) or const.denominator != 1:
-            return []
-
-        def egcd(a, b):
-            orr, r, os_, s, ot, t = a, b, 1, 0, 0, 1
-            while r:
-                q = orr // r
-                orr, r = r, orr - q * r
-                os_, s = s, os_ - q * s
-                ot, t = t, ot - q * t
-            if orr < 0:
-                orr, os_, ot = -orr, -os_, -ot
-            return orr, os_, ot
-
-        g, vec = 0, [0] * len(bound)
-        for idx, c in enumerate(coeffs):
-            g, x, y = egcd(g, int(c))
-            vec = [v * x for v in vec]
-            vec[idx] = y
-        rhs = -int(const)
-        if g == 0:
-            return [{}] if rhs == 0 else []
-        if rhs % g:
-            return []
-        sol0 = vec[0] * (rhs // g)
-        return [{'': Fraction(sol0)}] if sol0 else [{}]
-
-    def _simple_terms(self, params, extra_atoms=()):
-        terms, seen = [], set()
-
-        def push(p):
-            p = {k: Fraction(v) for k, v in p.items() if v}
-            key = tuple(sorted(p.items()))
-            if key not in seen and len(terms) < 48:
-                seen.add(key)
-                terms.append(p)
-
-        for c in (0, 1, -1, 2, -2, 3):
-            push({'': Fraction(c)} if c else {})
-        for v in params:
-            push(mono(v))
-        for v in params:
-            push(add(mono(v), {'': Fraction(1)}))
-            push(add(mono(v), {'': Fraction(1)}, -1))
-            push(scale(mono(v), -1))
-            push(scale(mono(v), 2))
-            push(power(mono(v), 2))
-        for a, b in combinations(params, 2):
-            push(add(mono(a), mono(b)))
-            push(add(mono(a), mono(b), -1))
-        for a in extra_atoms:
-            if isinstance(a, Atom):
-                for k, c in a.p.items():
-                    if c.denominator == 1 and abs(c) <= 5:
-                        push({'': Fraction(c)})
-                        push({'': Fraction(-c)})
-        return [t for t in terms if self._term_usable(t, params)]
-
-    def witness_candidates(self, body, var, params, gamma=()):
-        atoms = []
-        self._collect_atoms(body, atoms)
-        out, seen = [], set()
-        extra = []
-        if gamma:
-            joint = self._joint_witnesses(gamma, params, body, var)
-            if joint:
-                extra.append(joint[0])
-        extra += self._const_witnesses(body, var)
-        # gamma 谓词参数中的单项式参数优先作候选：与结论体中同名谓词
-        # 同一参数位置的单项式参数先行（如 gcd 的第三个参数），其余次之
-        def _preds_of(f, out):
-            if isinstance(f, Predicate):
-                out.append(f)
-            for c in children(f):
-                _preds_of(c, out)
-
-        body_preds = []
-        _preds_of(body, body_preds)
-        positional = []
-        for bp in body_preds:
-            for idx, p in enumerate(bp.polys):
-                if p == mono(var) and idx < 3:
-                    for g0 in gamma:
-                        if isinstance(g0, Predicate) and g0.name == bp.name \
-                                and len(g0.polys) > idx:
-                            gp = g0.polys[idx]
-                            if len(gp) == 1:
-                                (mn, cc), = gp.items()
-                                if cc == 1 and len(mn) == 1 and mn in params:
-                                    positional.append(mono(mn))
-        extra += positional
-        for g0 in gamma:
-            if isinstance(g0, Predicate):
-                for p in g0.polys:
-                    if len(p) == 1:
-                        (mn, cc), = p.items()
-                        if cc == 1 and len(mn) == 1 and mn in params:
-                            extra.append(mono(mn))
-        # 精确线性见证（变量单独出现时由等式直接解出）优先于 extra 中的
-        # 猜测参数（位置/谓词单项式等）：后者先行会耗尽全局候选预算，
-        # 使预算为 1 时精确见证不可达。失败仍按序回溯到 extra 与简单项。
-        for w in self._linear_witnesses(body, var, params) + extra + self._simple_terms(params, atoms):
-            key = tuple(sorted(w.items()))
-            if key not in seen:
-                seen.add(key)
-                out.append(w)
-        return out
-
-    def _qjoint_tuples(self, params, chain, body):
-        """qjoint 纯恒等联合见证组的共享缓存入口：同 (params, chain, body)
-        在回溯中至多实际求解一次（空结果同样缓存）。纯仿射恒等情形下
-        线性稿的联合候选与 _joint_proof 共用此入口，不重复求解。"""
-        jkey = (params, chain, body)
-        if jkey in self._qjoint_cache:
-            return self._qjoint_cache[jkey]
-        try:
-            tuples = joint_witnesses(params, chain, body, self.domain,
-                                     deadline=self.deadline)
-        except (ValueError, TypeError, RecursionError):
-            tuples = []
-        self._qjoint_cache[jkey] = tuples
-        return tuples
+        return self.witnesses.joint_witnesses(gamma, params, body, var)
 
     def _joint_proof(self, gamma, params, chain, body, depth, path, local_remaining):
         """联合见证尝试: 返回 (证明节点或 None, 已消耗的本节点候选数)。
@@ -1193,7 +763,7 @@ class _Prover:
         if cost > local_remaining or self.candidates + cost > self.witness_budget:
             # 额度不足整组 k 份：先跳过生成本身，直接回落原单变量枚举。
             return None, 0
-        tuples = self._qjoint_tuples(params, chain, body)
+        tuples = self.witnesses.qjoint_tuples(params, chain, body)
         used = 0
         for tup in tuples:
             if used + cost > local_remaining:
@@ -1481,7 +1051,7 @@ class _Prover:
     def _facts(self, gamma, params, goal, promotions=()):
         emitted = set()
         if isinstance(goal, Exists) and gamma and self.domain != 'real':
-            for w in self._linear_witnesses(goal.body, goal.var, params):
+            for w in self.witnesses.linear_witnesses(goal.body, goal.var, params):
                 modulus = lcm(*(c.denominator for c in w.values()))
                 if modulus > 1:
                     target = atom(scale(w, modulus), '|', modulus)
@@ -2350,7 +1920,7 @@ class _Prover:
                                     gamma, params, goal, self.domain,
                                     deadline=self.deadline):
                                 _lk = tuple(sorted(_lw.items()))
-                                if _lk in _seen_w or not self._term_usable(_lw, params):
+                                if _lk in _seen_w or not self.witnesses.term_usable(_lw, params):
                                     continue
                                 _seen_w.add(_lk)
                                 _local_keys.add(_lk)
@@ -2385,7 +1955,7 @@ class _Prover:
                             for _pw in _poly:
                                 _pk = tuple(sorted(_pw.items()))
                                 if _pk in _seen_pw \
-                                        or not self._term_usable(_pw, params):
+                                        or not self.witnesses.term_usable(_pw, params):
                                     continue
                                 _seen_pw.add(_pk)
                                 _local_keys.add(_pk)
@@ -2461,8 +2031,8 @@ class _Prover:
         # 全称实例化：结论中出现的参数单项式优先实例化（更易命中相关
         # 全称前提的实例，如展开素数定义的因子实例），其余顺序不变。
         atoms = []
-        self._collect_atoms(goal, atoms)
-        terms = self._simple_terms(params, atoms)
+        self.witnesses.collect_atoms(goal, atoms)
+        terms = self.witnesses.simple_terms(params, atoms)
         goal_monos = [mono(v) for v in free_vars(goal)]
         if goal_monos:
             terms.sort(key=lambda t: 0 if any(t == m for m in goal_monos) else 1)
@@ -2470,7 +2040,7 @@ class _Prover:
             if not isinstance(g, ForAll):
                 continue
             for term in terms:
-                if not self._term_usable(term, params):
+                if not self.witnesses.term_usable(term, params):
                     continue
                 ok, dproof = self.domain_proof_for(gamma, params, term)
                 if not ok:
@@ -2499,456 +2069,6 @@ class _Prover:
                 for tp in self.search(gamma + (g.right,), params, goal, depth + 1, path):
                     yield {'rule': 'cut', 'formula': formula_to_json(g.right), 'proof': elim, 'then': tp}
                     return
-
-
-def _fails_identity(f):
-    if isinstance(f, And):
-        return _fails_identity(f.left) or _fails_identity(f.right)
-    return isinstance(f, Atom) and f.op == '=' and bool(f.p)
-
-
-def _extra_binder(goal_f):
-    if isinstance(goal_f, ForAll):
-        return goal_f.var
-    if isinstance(goal_f, Not) and isinstance(goal_f.sub, (Exists, ForAll)):
-        return goal_f.sub.var
-    return None
-
-
-def _outer_forall_prefix(goal_f):
-    """顶层连续显式 ∀ 前缀的变量序列与剥离后的核心（仅搜索侧枚举名）。"""
-    prefix, cur = [], goal_f
-    while isinstance(cur, ForAll):
-        prefix.append(cur.var)
-        cur = cur.body
-    return prefix, cur
-
-
-def _refute_required(goal_f, given_fs):
-    """与 qcheck._tree_instance 同口径：(核心, 必需参数集, 内层绑定集)。"""
-    outer = goal_f.var if isinstance(goal_f, ForAll) else None
-    core = goal_f.body if outer is not None else goal_f
-    required = set(free_vars(core))
-    if outer is not None:
-        required.add(outer)
-    for g in given_fs:
-        required |= set(free_vars(g))
-    return core, required, set(bound_vars(core))
-
-
-def _refute_instance(goal_f, env):
-    """代入 env 并剥蕴含前件（须地面为真）；不合要求返回 None。
-
-    逐变量捕获避免代入与 qcheck._tree_instance 严格同口径。"""
-    outer = goal_f.var if isinstance(goal_f, ForAll) else None
-    core = goal_f.body if outer is not None else goal_f
-    inst = core
-    for v, val in env.items():
-        inst = subst(inst, v, {'': val})
-    while isinstance(inst, Imp):
-        if qcheck._truth(inst.left, {}) is not True:
-            return None
-        inst = inst.right
-    if free_vars(inst):
-        return None
-    return inst
-
-
-def _and_leaves(f):
-    if isinstance(f, And):
-        return _and_leaves(f.left) + _and_leaves(f.right)
-    if isinstance(f, (Atom, Predicate)):
-        return [f]
-    return []
-
-
-def _component_proof(formula, target, base):
-    """在当前 gamma 中由 base 证明 formula 时，取出 target 合取分量的证明。"""
-    if formula == target:
-        return base
-    if isinstance(formula, And):
-        if target in _and_leaves(formula.left):
-            return _component_proof(
-                formula.left, target,
-                {'rule': 'and_elim_left', 'formula': formula_to_json(formula),
-                 'proof': base})
-        if target in _and_leaves(formula.right):
-            return _component_proof(
-                formula.right, target,
-                {'rule': 'and_elim_right', 'formula': formula_to_json(formula),
-                 'proof': base})
-    return None
-
-
-def _false_ok(node, gamma, params, domain, descent_rules, goal=None):
-    # 搜索侧自检：候选构造异常只丢弃候选（核验端 qcheck 严格性不变）
-    try:
-        qcheck._Verifier(domain, descent_rules).verify_node(
-            node, gamma, params, FalseF() if goal is None else goal)
-        return True
-    except Exception:
-        return False
-
-
-def _mod_clash_node(gamma, domain, deadline):
-    """通用模穷尽候选：候选模数取自 ntresidue 的通用候选集（上下文整数
-    与默认模数闭包），首个合法剩余类为空的模数给出 residue_clash
-    节点；节点由调用方经 _Verifier 自检、最终由 qcheck 重算。"""
-    from . import ntresidue
-    try:
-        info = ntresidue.extract_q(gamma)
-    except (ValueError, TypeError, KeyError, AttributeError):
-        return None
-    descriptors = info['descriptors']
-    if not descriptors:
-        return None
-    var_names = tuple(sorted(info['constraint_vars']))
-    total = 0
-    for enum_modulus in ntresidue.candidate_moduli(info['context_ints'],
-                                                    deadline=deadline):
-        if time.monotonic() > deadline:
-            return None
-        cost, ok = 1, True
-        for _ in var_names:
-            cost *= enum_modulus
-            if cost > ntresidue.MAX_ENUM_ASSIGNMENTS:
-                ok = False
-                break
-        if not ok:
-            if var_names:
-                break  # 候选模数升序，更大模数成本只增
-            continue
-        if total + cost > 240000:
-            break
-        total += cost
-        try:
-            legal = ntresidue.legal_assignments(
-                descriptors, enum_modulus, var_names, deadline=deadline)
-        except ntresidue.BudgetExceeded:
-            continue
-        if not legal:
-            return {'rule': 'residue_clash', 'enum_modulus': enum_modulus,
-                    'vars': list(var_names),
-                    'premises': list(info['premises'])}
-    return None
-
-
-def _even_squares(poly, positive):
-    """多项式各单项式次数皆偶且同号时返回单项式平方证据（供符号否定）。"""
-    squares = []
-    for key in sorted(poly):
-        if not key:
-            continue
-        coeff = poly[key]
-        if positive and coeff <= 0:
-            return None
-        if not positive and coeff >= 0:
-            return None
-        counts = Counter(key)
-        if any(n % 2 for n in counts.values()):
-            return None
-        base = ''.join(ch * (n // 2) for ch, n in sorted(counts.items()))
-        squares.append({'poly': poly_to_json({base: Fraction(1)}),
-                        'coeff': str(abs(coeff))})
-    return squares
-
-
-def _sign_node(gamma, params, domain, descent_rules):
-    """符号候选：单项式平方底证据与单个原子前提的兼容性由核验器裁决，
-    本函数只生成至多四种通用模式并逐一自检（见 _false_ok）。"""
-    for idx, g in enumerate(gamma):
-        if not isinstance(g, Atom) or g.op == '|':
-            continue
-        const = g.p.get('', Fraction(0))
-        patterns = []
-        pos = _even_squares(g.p, True)
-        if pos is not None:
-            off = str(const) if const > 0 else '0'
-            patterns.append(([], pos, off))
-            if g.op == '=':
-                patterns.append(([{'ref': idx, 'coeff': '-1'}], pos, off))
-        neg = _even_squares(g.p, False)
-        if neg is not None:
-            off = str(-const) if const < 0 else '0'
-            patterns.append(([], neg, off))
-            if g.op == '=':
-                patterns.append(([{'ref': idx, 'coeff': '1'}], neg, off))
-        for terms, squares, off in patterns:
-            node = {'rule': 'atom', 'evidence': {
-                'method': 'combination', 'terms': terms,
-                'squares': squares, 'offset': off}}
-            if _false_ok(node, gamma, params, domain, descent_rules):
-                return node
-    return None
-
-
-def _refutation_tree(inst, domain, deadline, descent_rules, forbidden=()):
-    """为已地面化的多层 ∃ 实例构造 Not(实例) 证明树（搜索侧提议）。
-
-    骨架只用既有规则：not_intro + 逐层 exists_elim（特征变量避开实例
-    全部变量与 env 名），末端在 Atom/Predicate 合取体中依次尝试模
-    穷尽（residue_clash）与单项式平方符号证据（atom combination），
-    合公布体可经 and_elim cut 取单个分量。每步候选均经 _Verifier
-    自检，并以整树自检收尾；任一步失败只丢弃候选，不作否定结论。
-    """
-    if free_vars(inst):
-        return None, None
-    layers, cur = [], inst
-    while isinstance(cur, Exists):
-        layers.append(cur)
-        cur = cur.body
-    if len(layers) < 2:
-        return None, None
-    leaves = _and_leaves(cur)
-    if not leaves or len(leaves) > 8:
-        return None, None
-    avoid = set(all_vars(inst)) | set(forbidden)
-    eigens = []
-    for ch in ascii_letters:
-        if ch not in avoid and ch not in eigens:
-            eigens.append(ch)
-            if len(eigens) == len(layers):
-                break
-    if len(eigens) < len(layers):
-        return None, None
-    gamma, formulas, cur = [inst], [], inst
-    for e in eigens:
-        formulas.append(cur)
-        cur = subst(cur.body, cur.var, mono(e))
-        gamma.append(cur)
-    gamma_final, params = tuple(gamma), tuple(eigens)
-    contexts = [(gamma_final, None)]
-    if isinstance(cur, And):
-        base_idx = len(gamma_final) - 1
-        for leaf in _and_leaves(cur):
-            comp = _component_proof(cur, leaf,
-                                    {'rule': 'assumption', 'index': base_idx})
-            if comp is not None:
-                contexts.append((gamma_final + (leaf,),
-                                 {'rule': 'cut',
-                                  'formula': formula_to_json(leaf),
-                                  'proof': comp, 'then': None}))
-    final = kind = None
-    for ctx_gamma, cut_template in contexts:
-        if time.monotonic() > deadline:
-            return None, None
-        node = node_kind = None
-        if domain in ('integer', 'natural', 'positive'):
-            cand = _mod_clash_node(ctx_gamma, domain, deadline)
-            if cand is not None and _false_ok(cand, ctx_gamma, params,
-                                              domain, descent_rules):
-                node, node_kind = cand, 'modulus'
-        if node is None:
-            cand = _sign_node(ctx_gamma, params, domain, descent_rules)
-            if cand is not None:
-                node, node_kind = cand, 'sign'
-        if node is None:
-            continue
-        if cut_template is not None:
-            node = {**cut_template, 'then': node}
-        final, kind = node, node_kind
-        break
-    if final is None:
-        return None, None
-    body = final
-    for idx in reversed(range(len(layers))):
-        body = {'rule': 'exists_elim', 'formula': formula_to_json(formulas[idx]),
-                'premise': {'rule': 'assumption', 'index': idx},
-                'eigen': eigens[idx], 'body': body}
-    tree = {'rule': 'not_intro', 'proof': body}
-    if not _false_ok(tree, (), (), domain, descent_rules, goal=Not(inst)):
-        return None, None
-    return tree, kind
-
-
-def _quantified_refutation(goal, given, domain, goal_f, given_fs, deadline,
-                           descent_rules, info, qrep=False):
-    """多层存在量词的树反例搜索（严格限额，仅搜索侧提议）。
-
-    适用范围：至多一个全称参数（显式 ∀ 或隐式自由变量，零参数亦可）、
-    given 无量词、核心为至少两层 ∃ 且体为 Atom/Predicate 合取。
-    枚举域内小赋值（与 legacy 反例池同口径），given 须地面为真；
-    每 env 至多 0.75 秒、整体至多 2 秒且不越过总截止。候选证书
-    仍须经 qcheck.verify 按原题完整重放才返回。
-    """
-    start = time.monotonic()
-    try:
-        if any(not is_quantifier_free(g) for g in given_fs):
-            info['reason'] = 'inapplicable:given_quantified'
-            return None
-        core, required, bound_inner = _refute_required(goal_f, given_fs)
-        if len(required) > 1:
-            info['reason'] = 'inapplicable:params=%d' % len(required)
-            return None
-        if set(required) & bound_inner:
-            info['reason'] = 'inapplicable:capture'
-            return None
-        shape = core
-        while isinstance(shape, Imp):
-            shape = shape.right
-        chain, cur = 0, shape
-        while isinstance(cur, Exists):
-            chain += 1
-            cur = cur.body
-        if chain < 2 or not _and_leaves(cur):
-            info['reason'] = 'inapplicable:shape'
-            return None
-        # 池在 legacy 小值池基础上扩到覆盖 mod 8 全部剩余类的小整数
-        # （如自然域三平方和的首个反例 n=7）；仍为通用小值枚举，不
-        # 针对任何题型/模数，legacy 路径的池不变。
-        if domain == 'positive':
-            pool = [Fraction(v) for v in (1, 2, 3, 4, 5, 6, 7)]
-        elif domain == 'natural':
-            pool = [Fraction(v) for v in (0, 1, 2, 3, 4, 5, 6, 7)]
-        elif domain == 'real':
-            pool = [Fraction(v) for v in (-2, -1, 0, 1, 2, 3)]
-            pool.append(Fraction(1, 2))
-        else:
-            pool = [Fraction(v) for v in
-                    (-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, -3, -4)]
-        names = sorted(required)
-        info['attempted'] = True
-        tree_deadline = min(deadline, start + 2.0)
-        for values in ([()] if not names else [(v,) for v in pool]):
-            info['combos'] += 1
-            if info['tree_attempts'] >= 16 or time.monotonic() > tree_deadline:
-                info['reason'] = 'time_slice_exceeded'
-                return None
-            env = dict(zip(names, values))
-            if any(qcheck._truth(g, env) is not True for g in given_fs):
-                continue
-            inst = _refute_instance(goal_f, env)
-            if inst is None:
-                continue
-            info['tree_attempts'] += 1
-            sub_deadline = min(tree_deadline, time.monotonic() + 0.75)
-            try:
-                tree, kind = _refutation_tree(inst, domain, sub_deadline,
-                                              descent_rules, forbidden=env)
-            except (ValueError, TypeError, KeyError, IndexError,
-                    RecursionError, ArithmeticError):
-                continue
-            if tree is None:
-                continue
-            cert = {'goal': goal, 'given': given, 'domain': domain,
-                    'proof': {'kind': 'counterexample',
-                              'env': {k: str(v) for k, v in env.items()},
-                              'tree': tree}}
-            try:
-                if qcheck.verify(goal, cert, given=given, domain=domain,
-                                 descent_rules=descent_rules,
-                                 qrep=qrep) is True:
-                    info['reason'] = 'found'
-                    info['cert_kind'] = kind
-                    return cert
-            except ValueError:
-                continue
-        info['reason'] = 'not_found'
-        return None
-    finally:
-        info['time'] = time.monotonic() - start
-
-
-def _counterexample(goal, given, domain, goal_f, given_fs, deadline,
-                    info=None, max_combos=6000, slice_seconds=None):
-    """legacy env 反例枚举（搜索侧提议，证书须经核验器重放）。
-
-    默认口径与旧版一致：组合上限 6000、截止为总截止。耗尽后扩展
-    回退调用时传紧上限（slice_seconds/max_combos），不重开总时间。
-    info 非空时如实记账：调用次数、实际求值组合数、累计耗时与
-    退出原因（found/not_found/combo_cap/time_limit_exceeded/
-    inapplicable:*/error:*）。地面预筛不吞实现错误：求值异常照常
-    上抛（仅记账后重新抛出），核验器对单个候选的拒绝才是候选
-    淘汰（ValueError 后继续枚举）。
-    """
-    start = time.monotonic()
-    evaluated = 0
-    exit_reason = 'error'
-    try:
-        if any(not is_quantifier_free(g) for g in given_fs):
-            exit_reason = 'inapplicable:given_quantified'
-            return None
-        names = []
-        for f in list(given_fs) + [goal_f]:
-            for v in free_vars(f):
-                if v not in names:
-                    names.append(v)
-        # 多层显式外层 ∀：qcheck._falsity 依 env 递归进入每一层外层
-        # ∀，故前缀绑定变量须全部枚举（旧口径只枚举首层）。仅当顶层
-        # 连续 ∀ 前缀无重复且不与核心内层绑定相交时扩展；混合/复杂
-        # 式（Not 下绑定、内层 ∀ 等）保留 _extra_binder 的旧行为。
-        # 前缀变量与 given 自由变量同名时沿用旧口径去重（同一 env
-        # 赋值，最终仍由核验器按 _truth(given)/_falsity(goal) 重放）。
-        # 旧口径(含首层 extra)之外的变量才算扩展枚举：扩展时变量
-        # 数 >=4 只取原池前三个小值，把新枚举组合数紧压到 <=729。
-        legacy_extra = _extra_binder(goal_f)
-        legacy_names = list(names)
-        if legacy_extra and legacy_extra not in legacy_names:
-            legacy_names.append(legacy_extra)
-        prefix, core = _outer_forall_prefix(goal_f)
-        extended = False
-        if prefix and len(set(prefix)) == len(prefix) \
-                and not (set(prefix) & set(bound_vars(core))):
-            for v in prefix:
-                if v not in names:
-                    names.append(v)
-                    if v not in legacy_names:
-                        extended = True
-        elif legacy_extra and legacy_extra not in names:
-            names.append(legacy_extra)
-        if len(names) > 6:
-            exit_reason = 'inapplicable:names_over_limit'
-            return None
-        if domain == 'positive':
-            pool = [Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
-        elif domain == 'natural':
-            pool = [Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
-        else:
-            pool = [Fraction(-2), Fraction(-1), Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
-            if domain == 'real':
-                pool.append(Fraction(1, 2))
-        if len(names) > 4 or (extended and len(names) >= 4):
-            pool = pool[:3]
-        cap = min(max_combos, 1000) if extended else max_combos
-        # 地面预筛与核验器 legacy 分支同口径（given 全真、结论全
-        # 假）：仅在已解析公式上求值筛候选，避免每组合重复编译。
-        end = deadline if slice_seconds is None \
-            else min(deadline, start + slice_seconds)
-        for values in product(pool, repeat=len(names)):
-            if evaluated >= cap:
-                exit_reason = 'combo_cap'
-                return None
-            if time.monotonic() > end:
-                exit_reason = 'time_limit_exceeded'
-                return None
-            evaluated += 1
-            env_f = dict(zip(names, values))
-            if any(qcheck._truth(g, env_f) is not True for g in given_fs):
-                continue
-            if qcheck._falsity(goal_f, env_f) is not True:
-                continue
-            env = {k: str(v) for k, v in env_f.items()}
-            cert = {'goal': goal, 'given': given, 'domain': domain,
-                    'proof': {'kind': 'counterexample', 'env': env}}
-            try:
-                if qcheck.verify(goal, cert, given=given, domain=domain,
-                                 qrep=False) is True:
-                    exit_reason = 'found'
-                    return cert
-            except ValueError:
-                continue
-        exit_reason = 'not_found'
-        return None
-    except BaseException as err:  # 记账后照常抛出，不吞实现错误
-        exit_reason = 'error:%s' % type(err).__name__
-        raise
-    finally:
-        if info is not None:
-            info['attempted'] = True
-            info['calls'] = info.get('calls', 0) + 1
-            info['combos'] = info.get('combos', 0) + evaluated
-            info['time'] = info.get('time', 0.0) + (time.monotonic() - start)
-            info['reason'] = exit_reason
 
 
 def _special(gamma, goal, domain, deadline, params=()):

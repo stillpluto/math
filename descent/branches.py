@@ -17,7 +17,7 @@ RESIDUE/NTRES（禁用项在各入口先行检查，本层不绕过）。
 递降 saturate 不走完整 analyze：local_analysis 按模数升序、累计
 枚举量上限 LOCAL_BUDGET（每局部上下文）、按 gamma 元组 lru_cache，
 只收集奇偶推广与第一个空集 clash；同一合法集复用于两者，避免双
-枚举。完整 analyze_gamma 只供 prover 一次性引导（max_assignments 界）。
+枚举。完整 analyze_gamma 接口另受 max_assignments 限制。
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from functools import lru_cache
 
 from . import ntresidue
 from .qformula import Atom, FalseF, atom, free_vars, predicate
-from .statement import SUM_NAMES, mono
+from .statement import mono
 
 INTEGER_DOMAINS = frozenset(('integer', 'natural', 'positive'))
 LOCAL_BUDGET = 512
@@ -154,20 +154,6 @@ def clash_node_at(gamma, domain, enum_modulus):
     return node if _verified(node, gamma, domain, FalseF()) else None
 
 
-def gamma_from_facts(facts):
-    """statement.Fact 序列 -> qformula gamma；含求和符号等不可表达者跳过。"""
-    gamma = []
-    for fact in facts:
-        if isinstance(fact, Atom):
-            gamma.append(fact)
-            continue
-        p = getattr(fact, 'p', None)
-        if not isinstance(p, dict) or set(''.join(p)) & set(SUM_NAMES):
-            continue
-        gamma.append(atom(p, fact.op, fact.modulus))
-    return tuple(gamma)
-
-
 def _equation_poly(eq):
     out = {}
     for factors, coeff in eq.polynomial().items():
@@ -180,8 +166,7 @@ def state_gamma(state):
     """递降 State -> (gamma, refs)，refs 与 gamma 一一对应（记录编号）。
 
     只翻译可无损弱化表达的事实：等式、互素/公因数、奇偶、整除与
-    互素素数。Value/Representation/Conflict 跳过（弱化安全），无法
-    表达的推广不在此丢弃：它们在 prover 层以 statement.Fact 回流。
+    互素素数。Value/Representation/Conflict 跳过（弱化安全）。
     """
     from .facts import Common, Coprime, Equation, Parity
     from .forms import Multiple, PrimeTo
@@ -239,7 +224,7 @@ def nt_applicable(state):
 def parity_from_atom(goal):
     """偶数模 m | (x + c)（整数 c）-> Parity(x, (-c) mod 2)：m 的倍数
     投影到模 2 仍成立。其余推广无法用递降 State 的事实类型表达，
-    返回 None（prover 层仍可经 Fact 回流）。"""
+    返回 None。"""
     if not isinstance(goal, Atom) or goal.op != '|' or goal.modulus % 2:
         return None
     p = goal.p

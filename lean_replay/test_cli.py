@@ -30,14 +30,23 @@ class FormalCliTests(unittest.TestCase):
         self.assertFalse(self.source.exists())
         self.assertFalse(self.proof.exists())
 
-    def test_quantified_candidate_is_not_a_verdict(self):
+    def test_quantified_candidate_needs_lean(self):
         goal = 'forall x. x=x'
-        self.assertIn('UNKNOWN', self.cli('prove', goal, '--proof', self.proof, expected=1))
-        self.assertFalse(self.proof.exists())
         self.assertIn('未经 Lean 核验', self.cli('candidate', goal, '--proof', self.proof))
-        output = self.cli('verify', goal, self.proof, '--lean', self.source, expected=1)
-        self.assertIn('unsupported', output)
+        output = self.cli('verify', goal, self.proof, '--lean', self.source, expected=2,
+                          env=dict(os.environ, PATH=''))
+        self.assertIn('environment_error', output)
         self.assertFalse(self.source.exists())
+
+    @unittest.skipUnless(shutil.which('lean'), '须有 Lean 和 Mathlib')
+    def test_discovery_witness_and_refutation(self):
+        for goal, verdict in [('exists w. w>=0 and w*w=u*u', 'PROVED'),
+                              ('forall x. x>0', 'DISPROVED')]:
+            out = self.cli('prove', goal, '--proof', self.proof, '--discover')
+            self.assertTrue(out.startswith(verdict + '，'), out)
+            replay = self.cli('verify', goal, self.proof, '--discover')
+            self.assertEqual(out, replay)
+            self.cli('verify', goal, self.proof, '--discover', '--given', 'u>0', expected=2)
 
     @unittest.skipUnless(shutil.which('lean'), '须有 Lean 和 Mathlib')
     def test_positive_roundtrip_and_tampering(self):

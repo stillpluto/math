@@ -8,53 +8,17 @@
 分类拆分（每个分支局部推导 false，合起来由 case_false
 规则在核验器中复核覆盖完备性）。
 """
-import copy
 import time
 from fractions import Fraction
 from itertools import combinations
 
 from . import ntcheck
 from . import ntkernel as _ntk
-from .ntkernel import (_State, _apply_contradictions, _apply_coprime_and_gcd_eq,
-                       _apply_coprime_bridges, _apply_divides_congruent,
-                       _apply_divides_congruent_bridges, _apply_extract_alloc,
-                       _apply_factorization, _apply_gcd_bounds, _apply_gcd_reduce,
-                       _apply_ge_of_ge_eq, _apply_ge_square,
-                       _apply_gcd_reduce_prime, _apply_ge_domain,
-                       _apply_mod_enum, _apply_nonzero_posint, _apply_perfect_power_of_pow,
-                       _apply_perfect_powers, _apply_power_allocate,
-                       _apply_quotient_substitute, _apply_substitutions,
-                       _apply_valuation_bridges, _apply_valuation_ge_bridges,
-                       _apply_valuation_ge_of_dvd, _apply_valuation_mod,
-                       _apply_valuation_mod_bridges, _apply_valuations, _canon,
-                       _divide, _factor_poly, _normalize_fact, _poly_power_root,
-                       _vars_in_fact, _alpha_match)
+from .ntfacts import _canon, _normalize_fact
+from .ntkernel import _alpha_match, _divide, _factor_poly, _poly_power_root, _vars_in_fact
 from .proofcheck import decode_poly, encode_poly
-from .proofengine import _coeff_ok, _monomials, _mono_of, _rref_solve, _vars_of
-from .statement import add, mono, mul_unchecked, power, scale
-
-_FORWARD = [
-    _apply_factorization, _apply_gcd_bounds, _apply_gcd_reduce,
-    _apply_gcd_reduce_prime, _apply_ge_domain, _apply_nonzero_posint,
-    _apply_mod_enum, _apply_valuation_bridges, _apply_valuation_ge_bridges,
-    _apply_valuations, _apply_valuation_mod, _apply_valuation_mod_bridges,
-    _apply_valuation_ge_of_dvd, _apply_perfect_powers,
-    _apply_power_allocate, _apply_extract_alloc, _apply_coprime_and_gcd_eq,
-    _apply_divides_congruent, _apply_substitutions, _apply_quotient_substitute,
-    _apply_perfect_power_of_pow, _apply_divides_congruent_bridges,
-    _apply_ge_square, _apply_ge_of_ge_eq, _apply_coprime_bridges,
-    _apply_contradictions,
-]
-
-from .ntkernel import _apply_dvd_of_pow  # noqa: E402
-_FORWARD.insert(10, _apply_dvd_of_pow)
-
-
-def _fact_vars(fact):
-    return _vars_in_fact(fact)
-
-
-
+from .proofengine import _monomials, _mono_of, _rref_solve, _vars_of
+from .statement import add, mono, mul_unchecked
 
 
 def _extract_cert(state, givens, domains, target_index):
@@ -109,8 +73,8 @@ class _Solver:
         # applicator 内部循环同样受截止时间约束（严格预算）
         self.state.deadline = forward_deadline
         target = self.state.target
-        order = _ntk._euclid_applicators(target.get('kind')) + _FORWARD
-        key = _ntk._canon(target)
+        order = _ntk.bidirectional_rules(target.get('kind'))
+        key = _canon(target)
         for _round in range(6):
             self.state._saturate_round = _round
             added = 0
@@ -253,9 +217,6 @@ class _Solver:
             if len(self.open_goals) < 30 and goal not in self.open_goals:
                 self.open_goals.append(goal)
         return result
-
-    def _eq_facts(self):
-        return [(i, decode_poly(f['poly'])) for i, f in self.state.find('eq')]
 
     def _backward_candidates(self, goal):
         kind = goal['kind']
@@ -552,12 +513,12 @@ class _Solver:
                      'expr': eq_expr, 'bound': bound}],
                    {'expr': goal['expr']})
         for k in (2, 3):
-            root = _ntk._poly_power_root(expr, k) if hasattr(_ntk, '_poly_power_root') else None
+            root = _poly_power_root(expr, k)
             if root is not None and bound % k == 0:
                 yield ('valuation_pow',
                        [{'kind': 'valuation_eq', 'prime': prime,
                          'expr': encode_poly(root), 'bound': bound // k}], {'power': k})
-        factors = _ntk._factor_poly(expr)
+        factors = _factor_poly(expr)
         if factors and len(factors) >= 2:
             first, rest = factors[0], _poly_prod(factors[1:])
             for s1 in range(bound + 1):
@@ -769,8 +730,8 @@ class _Solver:
                         {'kind': 'divides', 'divisor': goal['divisor'],
                          'expr': encode_poly(mid)}], {})
         for k in (2, 3):
-            d_root = _ntk._poly_power_root(divisor, k) if hasattr(_ntk, '_poly_power_root') else None
-            e_root = _ntk._poly_power_root(expr, k) if hasattr(_ntk, '_poly_power_root') else None
+            d_root = _poly_power_root(divisor, k)
+            e_root = _poly_power_root(expr, k)
             if d_root is not None and e_root is not None:
                 yield ('dvd_of_pow_dvd',
                        [{'kind': 'divides', 'divisor': encode_poly(divisor),
@@ -962,7 +923,7 @@ class _Solver:
 
     def _bw_factored(self, goal):
         expr = decode_poly(goal['expr'])
-        factors = _ntk._factor_poly(expr)
+        factors = _factor_poly(expr)
         if factors:
             sorted_factors = sorted(factors, key=lambda f: str(sorted(encode_poly(f).items())))
             yield ('factor_eq', [], {'factors': [encode_poly(f) for f in sorted_factors],

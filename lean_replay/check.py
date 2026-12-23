@@ -36,7 +36,12 @@ def translate(request, name='checked_candidate'):
     if 'kind' in cert['proof']:
         if (cert['goal'], cert['given'], cert['domain']) != (goal, '\n'.join(premises), domain):
             raise Rejected('证书与原题、前提或变量域不一致')
-        raise Unsupported('量化或自然演绎证书尚无 Lean 翻译')
+        from .deduction import emit_deduction
+        return emit_deduction(goal, cert, name, domain=domain, given=premises)
+    if (cert['goal'], cert['given']) != (goal, premises):
+        # 与普通题的输入约定一致，只规整调用者的记号和分隔符。
+        from descent.statement import _normalize, _conditions
+        goal, premises = _normalize(goal), list(_conditions(premises))
     if (cert['goal'], cert['given'], cert['domain']) != (goal, premises, domain):
         raise Rejected('证书与原题、前提或变量域不一致')
     rule = cert['proof']['rule']
@@ -48,7 +53,11 @@ def translate(request, name='checked_candidate'):
         backend = emit
     else:
         backend = emit_integer
-    return backend(goal, cert, name, domain=domain, given=premises)
+    try:
+        return backend(goal, cert, name, domain=domain, given=premises)
+    except Unsupported:
+        from .algebra import emit_algebra
+        return emit_algebra(goal, cert, name, domain=domain, given=premises)
 
 
 def run_lean(source, timeout):
@@ -97,7 +106,8 @@ def check(request, *, timeout=30, out=None):
                 dest.write(source)
         except OSError as exc:
             return dict(status='environment_error', reason=str(exc))
-    negative = request['certificate'].get('proof', {}).get('rule') == 'counterexample'
+    proof = request['certificate'].get('proof', {})
+    negative = proof.get('kind', proof.get('rule')) == 'counterexample'
     return dict(status='verified', verdict='DISPROVED' if negative else 'PROVED',
                 axioms=used, log=log)
 

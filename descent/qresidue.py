@@ -10,40 +10,13 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import ntresidue
-from .ntresidue import (MAX_ENUM_ASSIGNMENTS, MAX_ENUM_MODULUS, BudgetExceeded,
-                        analyze)
+from .ntresidue import MAX_ENUM_MODULUS, BudgetExceeded
 from .qformula import Atom, Predicate, atom, check_domain, poly_from_json, poly_to_json, poly_vars
 from .statement import add, checked
 
-_BudgetExceeded = BudgetExceeded
 _INTEGER_DOMAINS = ntresidue._INTEGER_DOMAINS
 _FIELDS = frozenset(('rule', 'poly', 'modulus', 'residue', 'enum_modulus', 'vars', 'premises'))
 _CLASH_FIELDS = frozenset(('rule', 'enum_modulus', 'vars', 'premises'))
-
-
-def _flatten(gamma):
-    """旧口径兼容：只返回正向 Atom/Predicate 展平序列（前提紧凑口径见 ntresidue.flatten_q）。"""
-    return [node for node, neg in ntresidue.flatten_q(gamma) if not neg]
-
-
-def _poly_terms(poly):
-    return ntresidue.poly_terms(poly)
-
-
-def _const_value(poly):
-    return ntresidue.const_int(poly)
-
-
-def _eval_mod(terms, env, modulus):
-    return ntresidue.eval_mod(terms, env, modulus)
-
-
-def _prime_factors(n):
-    return ntresidue.prime_factors(n)
-
-
-def _cost_ok(enum_modulus, n_vars):
-    return ntresidue.cost_ok(enum_modulus, n_vars)
 
 
 def _extract(gamma):
@@ -52,18 +25,6 @@ def _extract(gamma):
     div_moduli = [desc[1] for desc in info['descriptors'] if desc[0] in ('div', 'ndiv')]
     return (info['descriptors'], info['constraint_vars'], div_moduli,
             info['premises'], info['candidates'])
-
-
-def _legal_assignments(descriptors, enum_modulus, var_names):
-    return ntresidue.legal_assignments(descriptors, enum_modulus, var_names)
-
-
-def _lcm(a, b):
-    return ntresidue.lcm_int(a, b)
-
-
-def _divisors_descending(m):
-    return ntresidue.divisors_descending(m)
 
 
 def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
@@ -76,7 +37,7 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
         return []
     if target is not None:
         if (not isinstance(target, Atom) or target.op != '|' or not poly_vars(target.p)
-                or _poly_terms(target.p) is None or not 2 <= target.modulus <= MAX_ENUM_MODULUS):
+                or ntresidue.poly_terms(target.p) is None or not 2 <= target.modulus <= MAX_ENUM_MODULUS):
             return []
         candidates = {target.poly: target.p}
         moduli = (target.modulus,) + tuple(m for m in moduli if m % target.modulus == 0)
@@ -90,7 +51,7 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
     for m in req:
         enum_modulus = m
         for d in div_moduli:
-            enum_modulus = _lcm(enum_modulus, d)
+            enum_modulus = ntresidue.lcm_int(enum_modulus, d)
         if enum_modulus > MAX_ENUM_MODULUS:
             continue
         for poly in candidates.values():
@@ -98,15 +59,15 @@ def promote(gamma, domain, moduli=(2, 4, 8), *, target=None):
             key = (enum_modulus, tuple(cand_vars))
             if key not in legal_cache:
                 try:
-                    legal_cache[key] = _legal_assignments(descriptors, enum_modulus, cand_vars)
+                    legal_cache[key] = ntresidue.legal_assignments(descriptors, enum_modulus, cand_vars)
                 except BudgetExceeded:
                     legal_cache[key] = None
             legal = legal_cache[key]
             if not legal:
                 continue
-            terms = _poly_terms(poly)
-            residues = {_eval_mod(terms, env, m) for env in legal}
-            for d in _divisors_descending(m):
+            terms = ntresidue.poly_terms(poly)
+            residues = {ntresidue.eval_mod(terms, env, m) for env in legal}
+            for d in ntresidue.divisors_descending(m):
                 projected = {r % d for r in residues}
                 if len(projected) != 1:
                     continue
@@ -140,7 +101,7 @@ def _goal_parts(goal):
             raise ValueError('同余事实的目标必须是整除原子')
         return goal.p, int(goal.modulus)
     if isinstance(goal, Predicate) and goal.name == 'divides' and len(goal.polys) >= 2:
-        divisor = _const_value({k: Fraction(v) for k, v in goal.polys[0].items() if v})
+        divisor = ntresidue.const_int({k: Fraction(v) for k, v in goal.polys[0].items() if v})
         if divisor is None or divisor <= 0:
             raise ValueError('divides 目标的除数必须是正整数常数')
         dividend = {k: Fraction(v) for k, v in goal.polys[1].items() if v}
@@ -167,9 +128,9 @@ def verify_clash(node, gamma, domain):
             raise ValueError('同余矛盾前提集与重算不符')
         if type(enum_modulus) is not int or enum_modulus < 2 or enum_modulus > MAX_ENUM_MODULUS:
             raise ValueError('枚举模数不合法')
-        if not _cost_ok(enum_modulus, len(cand_vars)):
+        if not ntresidue.cost_ok(enum_modulus, len(cand_vars)):
             raise ValueError('剩余类枚举成本超上限')
-        legal = _legal_assignments(descriptors, enum_modulus, cand_vars)
+        legal = ntresidue.legal_assignments(descriptors, enum_modulus, cand_vars)
         if legal:
             raise ValueError('合法剩余类非空，不能推出矛盾')
         return True
@@ -203,7 +164,7 @@ def verify(node, gamma, domain, goal):
         if type(enum_modulus) is not int or enum_modulus < m or enum_modulus % m:
             raise ValueError('枚举模数不合法')
         poly = poly_from_json(node['poly'])
-        if _poly_terms(poly) is None or not {k for k in poly if k}:
+        if ntresidue.poly_terms(poly) is None or not {k for k in poly if k}:
             raise ValueError('同余事实多项式不合法')
         expected_goal = add(poly, {'': Fraction(1)}, weight=-residue) if residue else dict(poly)
         if checked(dict(goal_poly)) != checked(expected_goal):
@@ -217,13 +178,13 @@ def verify(node, gamma, domain, goal):
         for d in div_moduli:
             if enum_modulus % d:
                 raise ValueError('枚举模数未覆盖整除约束的模数')
-        if enum_modulus > MAX_ENUM_MODULUS or not _cost_ok(enum_modulus, len(cand_vars)):
+        if enum_modulus > MAX_ENUM_MODULUS or not ntresidue.cost_ok(enum_modulus, len(cand_vars)):
             raise ValueError('剩余类枚举成本超上限')
-        legal = _legal_assignments(descriptors, enum_modulus, cand_vars)
+        legal = ntresidue.legal_assignments(descriptors, enum_modulus, cand_vars)
         if not legal:
             raise ValueError('合法剩余类为空，不晋升')
-        terms = _poly_terms(poly)
-        residues = {_eval_mod(terms, env, m) for env in legal}
+        terms = ntresidue.poly_terms(poly)
+        residues = {ntresidue.eval_mod(terms, env, m) for env in legal}
         if residues != {residue}:
             raise ValueError('该多项式在合法剩余类下余数不唯一或与节点不符')
         return True

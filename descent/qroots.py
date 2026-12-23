@@ -136,12 +136,6 @@ def _parse_given_full(given):
     return equations[0], coprimes, parities, given_vars, residue_gamma
 
 
-def _parse_given(given):
-    """返回 (源等式, 互素对, 奇偶事实, 给定变量顺序)。多于一个方程或未知条件即拒绝。"""
-    source_eq, coprimes, parities, given_vars, _gamma = _parse_given_full(given)
-    return source_eq, coprimes, parities, given_vars
-
-
 def _order_sides(node):
     """序原子多项式拆为 (左多项式, 右多项式, 严格?)；每侧至多一项。"""
     pos = [(k, v) for k, v in sorted(node.p.items()) if v > 0]

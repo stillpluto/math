@@ -1,0 +1,220 @@
+"""自然演绎树的 Lean 重放。每个 cut、分支和见证生成独立证明义务。"""
+from fractions import Fraction
+
+from descent import qcheck, qformula as q
+from .emit import Unsupported, _check_name, _rat
+from .formula import Formula
+from .tactics import IMPORTS, branch, close, indent, nonnegative, residue_cases
+
+
+class Deduction:
+    def __init__(self, domain):
+        self.form = Formula(domain)
+
+    def intro(self, var):
+        return f'intro x_{var}' + (f' domain_{var}' if self.form.order else '')
+
+    def euclid(self, node, count, variables):
+        u, v = (self.form.term(node[k]) for k in ('u', 'v'))
+        s, t, a, b = (node['fresh'][k] for k in ('s', 't', 'h', 'k'))
+        d = node['g'].get('fresh')
+        gcd = f'(Int.gcd {u} {v} : ℤ)'
+        steps = []
+        if d:
+            g = f'x_{d}'
+            steps.append(f'let {g} := {gcd}')
+            variables = (*variables, d)
+        else:
+            g = self.form.term(node['g']['poly'])
+        steps += [f'have h{count} : {gcd} = {g} := by first | rfl | (ring_nf at *; assumption)',
+                  f'obtain ⟨x_{s}, x_{t}, bezout⟩ := euclidRows {u} {v}',
+                  f'have h{count+1} : {g} = {u} * x_{s} + {v} * x_{t} := h{count}.symm.trans bezout',
+                  f'obtain ⟨x_{a}, h{count+2}⟩ := gcdLeft h{count}',
+                  f'obtain ⟨x_{b}, h{count+3}⟩ := gcdRight h{count}']
+        return steps + self.derive(node['then'], count+4, (*variables, s, t, a, b))
+
+    def derive(self, node, count, variables):
+        rule = node['rule']
+        hyp = f'h{count}'
+
+        def sub(key='proof', added=0, var=None):
+            scope = variables if var is None else (*variables, var)
+            return self.derive(node[key], count + added, scope)
+
+        def premise(key):
+            child = node[key]
+            if child['rule'] == 'assumption':
+                return [], f"h{child['index']}"
+            proposition = self.form.render(q.formula_from_json(node['formula']))
+            return [f'have major : {proposition} := by', *indent(sub(key))], 'major'
+
+        if rule == 'forall_intro':
+            v = node['eigen']
+            return [self.intro(v), *sub(var=v)]
+        if rule == 'exists_intro':
+            term = self.form.term(node['witness'])
+            if self.form.order:
+                domain = sub('domain_proof') if 'domain_proof' in node else [close()]
+                return [f'refine ⟨{term}, ?_, ?_⟩', *branch(domain), *branch(sub())]
+            return [f'refine ⟨{term}, ?_⟩', *sub()]
+        if rule in ('not_intro', 'imp_intro'):
+            return [f'intro {hyp}', *sub(added=1)]
+        if rule == 'and_intro':
+            return ['constructor', *branch(sub('left')), *branch(sub('right'))]
+        if rule in ('or_intro_left', 'or_intro_right'):
+            return [rule.split('_')[-1], *sub()]
+        if rule == 'false_elim':
+            return ['exfalso', *sub()]
+        if rule == 'cut':
+            f = self.form.render(q.formula_from_json(node['formula']))
+            return [f'have {hyp} : {f} := by', *indent(sub()), *sub('then', 1)]
+        if rule in ('or_elim', 'exists_elim'):
+            steps, h = premise('premise')
+            if rule == 'or_elim':
+                return [*steps, f'have splitOr := {h}', f'rcases splitOr with {hyp} | {hyp}',
+                        *branch(sub('left', 1)), *branch(sub('right', 1))]
+            v = node['eigen']
+            guard = f'domain_{v}, ' if self.form.order else ''
+            return [*steps, f'obtain ⟨x_{v}, {guard}{hyp}⟩ := {h}', *sub('body', 1, v)]
+        if rule in ('and_elim_left', 'and_elim_right'):
+            steps, h = premise('proof')
+            side = '1' if rule.endswith('left') else '2'
+            return [*steps, f'have part := {h}.{side}',
+                    'first | exact part | (ring_nf at part ⊢; exact part) | elementary_arith']
+        if rule in ('imp_elim', 'not_elim'):
+            steps, h = premise('major' if rule == 'imp_elim' else 'proof')
+            return [*steps, f'apply {h}', *sub('minor' if rule == 'imp_elim' else 'arg')]
+        if rule == 'forall_elim':
+            steps, h = premise('proof')
+            term = self.form.term(node['term'])
+            guard = ''
+            if self.form.order:
+                proof = sub('domain_proof') if 'domain_proof' in node else [close()]
+                steps += [f'have inDomain : 0 {self.form.order} {term} := by', *indent(proof)]
+                guard = ' inDomain'
+            return [*steps, f'have inst := {h} {term}{guard}', close()]
+        if rule == 'assumption':
+            return [f"first | exact h{node['index']} | (ring_nf at *; assumption) | elementary_arith"]
+        if rule == 'order_cover':
+            return ['by_contra neg', 'simp only [not_or, not_le, not_lt, not_not] at neg',
+                    'rcases neg with ⟨a, b⟩', 'try rcases a with ⟨a, c⟩',
+                    'try rcases b with ⟨b, d⟩',
+                    'first | linarith | omega | (apply a; linarith) | (apply b; linarith)'
+                    ' | (apply c; linarith) | (apply d; linarith)']
+        if rule == 'well_order':
+            from .induction import well_order
+            return well_order(node, self.form, count)
+        if rule == 'euclid_facts':
+            return self.euclid(node, count, variables)
+        if rule == 'gcd_divides':
+            lemma = ('gcdLeft', 'gcdRight')[node['index']]
+            return [f"have div := {lemma} h{node['ref']}", 'ring_nf at *', 'assumption']
+        if rule == 'prime_bound':
+            return [f"have bound := h{node['ref']}.1", close()]
+        if rule == 'prime_split':
+            a, b = map(self.form.term, node['factors'])
+            return [f"rcases h{node['ref']}.2 {a} {b} (by elementary_arith) (by elementary_arith)"
+                    " (by elementary_arith) with left | right",
+                    '· left; elementary_arith', '· right; elementary_arith']
+        if rule == 'divides_intro':
+            return [f"refine ⟨{self.form.term(node['quotient'])}, ?_⟩", *sub('equation')]
+        if rule == 'divides_elim':
+            steps = [f"obtain ⟨k, hk⟩ := h{node['ref']}"]
+            if not self.form.order:
+                return [*steps, 'refine ⟨k, ?_⟩', close()]
+            return [*steps, 'by_cases hk0 : k ≥ 0',
+                    '· refine ⟨k+1, by omega, 1, by omega, ?_⟩', '  ' + close(),
+                    '· refine ⟨1, by omega, 1-k, by omega, ?_⟩', '  ' + close()]
+        if rule == 'eq_combination':
+            hints = [f"congrArg (fun z => {self.form.term(t['multiplier'])} * z) h{t['ref']}"
+                     for t in node['terms']]
+            return [close(hints)]
+        if rule in ('residue_fact', 'residue_clash'):
+            return residue_cases(node['vars'], node['enum_modulus'])
+        if rule == 'atom':
+            squares = node['evidence'].get('squares', [])
+            hints = [f"sq_nonneg {self.form.term(t['poly'])}" for t in squares]
+            if count:
+                alternatives = ' | '.join(f'(exfalso; apply h{i}; linarith)' for i in range(count))
+                return ['first | (' + close(hints) + ') | ' + alternatives]
+            return [close(hints)]
+        if rule in ('poly_nonneg_int', 'poly_nonneg_nat'):
+            return nonnegative(variables, node['cert']['sides'])
+        if rule == 'residue_obstruction' and node.get('assumed_goal'):
+            if node['kind'] == 'shift':
+                raise Unsupported('偏移因式的素因子非剩余论证尚未接入 Lean')
+            modulus = 8 if 'mod8' in node else 4
+            return ['intro equality', *residue_cases(variables, modulus)]
+        if rule in ('product_order', 'incompatible', 'predicate_value'):
+            return [close()]
+        raise Unsupported(f'尚无 {rule} 的 Lean 重放')
+
+    def refute(self, proof, params, count, implicit, raw):
+        env = proof['env']
+        args = []
+
+        def assign(var):
+            value = Fraction(env.get(var, '1'))
+            args.append(_rat(value, self.form.typ))
+            if self.form.order:
+                args.append('(by norm_num)')
+
+        for v in params:
+            assign(v)
+        args.extend(['(by norm_num)'] * count)
+        for v in implicit:
+            assign(v)
+        while isinstance(raw, q.ForAll) and raw.var in env:
+            assign(raw.var)
+            raw = raw.body
+        if 'tree' in proof:
+            while isinstance(raw, q.Imp):
+                args.append('(by norm_num)')
+                raw = raw.right
+        lines = ['intro original', 'have h0 := ' + ' '.join(['original', *args])]
+        if 'tree' in proof:
+            tree = proof['tree']
+            if tree['rule'] != 'not_intro':
+                raise Unsupported('反例树须从否定引入开始')
+            return [*lines, *self.derive(tree['proof'], 1, ())]
+        while isinstance(raw, q.Exists):
+            v = raw.var
+            guard = f'domain_{v}, ' if self.form.order else ''
+            lines.append(f'obtain ⟨x_{v}, {guard}h0⟩ := h0')
+            raw = raw.body
+        return [*lines, 'norm_num at h0', 'all_goals ' + close()]
+
+
+def emit_deduction(goal, cert, name, *, given, domain):
+    _check_name(name)
+    text = '\n'.join(given)
+    proof = cert['proof']
+    if isinstance(proof.get('tree'), dict) and proof['tree'].get('rule') in ('qrep_goal', 'qspec_goal'):
+        raise Unsupported('预设表示法证书不计入正式重放')
+    # 预检保证证书中的每个引用、特征变量、枚举参数和系数合法。
+    # Lean 另证原始公式；不把预检结果或中间公式作为公理。
+    qcheck.verify(goal, cert, text, domain, qrep=False)
+    compiler = Deduction(domain)
+    target, params, count, implicit, raw, _ = compiler.form.statement(goal, text)
+    prelude = IMPORTS
+    if proof['kind'] == 'counterexample':
+        target = f'¬ ({target})'
+        steps = compiler.refute(proof, params, count, implicit, raw)
+    else:
+        steps = [compiler.intro(v) for v in params]
+        if count:
+            steps.append('intro ' + ' '.join(f'h{i}' for i in range(count)))
+        tree = proof.get('tree')
+        if proof['kind'] == 'roots':
+            from .roots import root_steps
+            from .tactics import ROOT_LEMMAS
+            prelude += ROOT_LEMMAS
+            _, encoded, _ = q.compile_context(goal, text)
+            steps += root_steps(proof, params, q.parse_given(encoded))
+        elif tree['rule'] in ('recursive_witness', 'difference_induction', 'interval_induction'):
+            from .induction import witnesses
+            steps += witnesses(tree, domain)
+        else:
+            steps += compiler.derive(tree, count, params)
+    return '\n'.join([prelude, f'theorem {name} : {target} := by', *indent(steps),
+                      f'#check {name}', f'#print axioms {name}', ''])

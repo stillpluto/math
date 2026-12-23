@@ -618,12 +618,6 @@ def compile_context(goal, given):
     return encoded[0], '\n'.join(encoded[1:]), mapping
 
 
-def compile_text(text):
-    """单文本编码，返回 (编码文本, 映射)。"""
-    encoded, mapping = _compile_texts([text])
-    return encoded[0], mapping
-
-
 def variable_mapping(text):
     """只计算单文本的标识符映射（不解析），供调用方在反解证书变量时使用。"""
     if not isinstance(text, str):

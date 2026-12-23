@@ -1,4 +1,4 @@
-"""三核共享的二次型非剩余障碍适配层（prover/logic、ntkernel/ntcheck 与 qsearch 共用）。
+"""数论与量化搜索共享的二次型非剩余障碍适配层。
 
 数学依据（初等数论，见 qshift 模块文档）：设 S = U^2 + c*V^2（c=1 或 2），
 A>0、A | S、gcd(U,V)=1，且 A=3 (mod 4)（c=1）或 A=5,7 (mod 8)（c=2）。
@@ -124,24 +124,6 @@ def gamma_from_nt_facts(facts, *, strict=False):
         gamma.append(formula)
         indices.append(i)
     return tuple(gamma), tuple(indices)
-
-
-def gamma_from_statement_facts(facts):
-    """statement.Fact 序列 -> qformula gamma；任一事实不可翻译返回 None。
-
-    含求和符号的事实不可翻译。此函数要求全量绑定（与来源下标一一对应），
-    供 prover/logic 以全部已知条件为 gamma 时使用。
-    """
-    gamma = []
-    for fact in facts:
-        poly = getattr(fact, 'p', None)
-        if not isinstance(poly, dict) or set(''.join(poly)) & set(SUM_NAMES):
-            return None
-        try:
-            gamma.append(atom(poly, fact.op, fact.modulus))
-        except Exception:
-            return None
-    return tuple(gamma)
 
 
 def nt_domain(domains, variables):

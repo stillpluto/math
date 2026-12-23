@@ -21,7 +21,7 @@ def parser():
         cmd.add_argument('--given', action='append', default=[], help='一个前提，可重复')
         cmd.add_argument('--domain', choices=DOMAINS, default='real')
         cmd.add_argument('--discover', action='store_true',
-                         help='使用参数量化/多项式语法的发现实验，证书尚未接入 Lean')
+                         help='使用参数量化/多项式语法的发现实验，禁用预设表示法')
         if name in ('prove', 'candidate'):
             cmd.add_argument('--proof', type=Path, help='保存 JSON 证书')
             cmd.add_argument('--markdown', type=Path, help='保存 Markdown 报告')
