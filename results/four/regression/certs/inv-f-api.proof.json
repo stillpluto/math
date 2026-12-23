@@ -1,0 +1,60 @@
+{
+  "goal": "exists q: exists r: exists x: n=4*q+r ∧ x=q^2+r ∧ 4>r ∧ x>=q",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "recursive_witness",
+      "mode": "stride",
+      "k": 4,
+      "base": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          3,
+          3
+        ]
+      ],
+      "steps": [
+        [
+          [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            2,
+            0,
+            1
+          ]
+        ]
+      ]
+    }
+  }
+}

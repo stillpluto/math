@@ -181,9 +181,12 @@ def _premise(node, gamma, name):
 
 
 class _Verifier:
-    def __init__(self, domain, descent_rules=None):
+    def __init__(self, domain, descent_rules=None, qrep=True):
         self.domain = domain
         self.descent_rules = descent_rules
+        # qrep 开关与 descent_rules 严格区分：前者只管 qrep_goal 量化容器
+        # 规则，后者只管 kernel_descent 内递降子规则；互不越权、互不代付。
+        self.qrep = qrep
         self.count = 0
 
     def verify_node(self, node, gamma, params, goal, depth=0):
@@ -239,6 +242,33 @@ class _Verifier:
         from .qinterval_check import verify
         _req(verify(node, gamma, params, goal, self.domain) is True,
              '可变宽度区间分类归纳无效')
+
+    def _r_qrep_goal(self, node, gamma, params, goal, depth):
+        # 透明容器：只允许在顶层对当前全称原题调用 qrep_check.verify_goal，
+        # 显式传入核验器实际在证的 wrapped goal、given 列表与 domain，绝不
+        # 传证书内嵌自报的 goal/given/domain；子目标、具体实例、子结论
+        # 请求与禁用开关一律拒绝。verify_goal 内部再强制 request 为整题
+        # all_rep_nat、自然数域与原式形状（恰一全称参数），适配层不以
+        # verify(weights, cert) 代替整题入口。老证书（无此规则）不受影响。
+        _req(self.qrep, 'qrep_goal 已禁用')
+        _req(depth == 0, 'qrep_goal 只允许证明顶层原题')
+        _req(self.domain == 'natural', 'qrep_goal 只允许自然数域')
+        head = goal
+        while isinstance(head, Imp):
+            head = head.right
+        _req(isinstance(head, ForAll), 'qrep_goal 只允许全称原题结论')
+        _req(set(node) == {'rule', 'cert'} and isinstance(node['cert'], dict),
+             'qrep_goal 字段不合法')
+        try:
+            from . import qrep_check
+        except Exception:
+            _req(False, 'qrep 核验模块缺失')
+        verify_goal = getattr(qrep_check, 'verify_goal', None)
+        _req(callable(verify_goal), 'qrep 核验模块缺少 verify_goal')
+        # given 上下文须为 list（verify_goal 严格类型）；goal 传 wrapped，
+        # 它已包含 prepare 隐含全称化后的原题结构。
+        _req(verify_goal(goal, list(gamma), self.domain, node['cert']) is True,
+             'qrep 事实图核验无效')
 
     def _r_kernel_descent(self, node, gamma, params, goal, depth):
         # kernel_route.verify 从节点 eigen 重建分支，独立重放 gdcheck 子证书，
@@ -733,9 +763,15 @@ def _verify_counterexample(proof, goal_f, given_fs, domain):
     return True
 
 
-def verify(goal, certificate, given='', domain='integer', *, descent_rules=None):
-    """成功返回 True；任何不符/篡改/不支持情形抛 ValueError。"""
+def verify(goal, certificate, given='', domain='integer', *, descent_rules=None,
+           qrep=True):
+    """成功返回 True；任何不符/篡改/不支持情形抛 ValueError。
+
+    qrep 是与 descent_rules 独立的消融开关（须为 bool）：False 时任何
+    qrep_goal 节点一律拒绝；默认 True 仅表示允许分派，老证书无该规则、
+    行为不变，qrep 模块缺失时该规则仍 fail-closed。"""
     try:
+        _req(type(qrep) is bool, 'qrep 应为 bool')
         _req(isinstance(goal, str) and isinstance(given, str), 'goal/given 应为文本')
         _req(isinstance(domain, str) and domain in DOMAINS, '未知变量范围')
         _req(isinstance(certificate, dict) and set(certificate) == {'goal', 'given', 'domain', 'proof'},
@@ -763,7 +799,7 @@ def verify(goal, certificate, given='', domain='integer', *, descent_rules=None)
             return _verify_counterexample(proof, goal_f, given_fs, domain)
         _req(proof['kind'] == 'proved' and set(proof) == {'kind', 'tree'}, '证明类型不合法')
         gamma, wrapped, params, _ = prepare(goal_f, given_fs)
-        _Verifier(domain, descent_rules).verify_node(proof['tree'], gamma, params, wrapped)
+        _Verifier(domain, descent_rules, qrep).verify_node(proof['tree'], gamma, params, wrapped)
         return True
     except _Bad as e:
         raise ValueError(str(e)) from None

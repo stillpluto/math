@@ -1,0 +1,607 @@
+{
+ "schema": "form_planning/2",
+ "cases": [
+  {
+   "label": "full-1111",
+   "kind": "full",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0024,
+   "nodes": 12,
+   "rules": [
+    "zero_rep",
+    "const_rep",
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep",
+    "mul_closed",
+    "all_rep_int",
+    "sign_return"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "full-11111-embed",
+   "kind": "full",
+   "weights": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.2477,
+   "nodes": 13,
+   "rules": [
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep",
+    "zero_rep",
+    "const_rep",
+    "mul_closed",
+    "all_rep_int",
+    "embed_int",
+    "sign_return"
+   ],
+   "embed_mappings": [
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "full-11111-noembed",
+   "kind": "full",
+   "weights": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0003,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "balance_instance_not_generic",
+   "capabilities": [
+    "balance",
+    "collision",
+    "compose",
+    "direct",
+    "range_lemma",
+    "trivial",
+    "zero"
+   ]
+  },
+  {
+   "label": "full-21111-embed",
+   "kind": "full",
+   "weights": [
+    2,
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.1111,
+   "nodes": 13,
+   "rules": [
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep",
+    "zero_rep",
+    "const_rep",
+    "mul_closed",
+    "all_rep_int",
+    "embed_int",
+    "sign_return"
+   ],
+   "embed_mappings": [
+    [
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "full-11",
+   "kind": "full",
+   "weights": [
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0001,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "collision_fact_missing",
+   "capabilities": null
+  },
+  {
+   "label": "full-111",
+   "kind": "full",
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "request": "all_rep_nat",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0026,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "compose_fact_missing",
+   "capabilities": null
+  },
+  {
+   "label": "full-12",
+   "kind": "full",
+   "weights": [
+    1,
+    2
+   ],
+   "request": "all_rep_nat",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0002,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "collision_fact_missing",
+   "capabilities": null
+  },
+  {
+   "label": "full-2222",
+   "kind": "full",
+   "weights": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "request": "all_rep_nat",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0002,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "const_rep_missing",
+   "capabilities": null
+  },
+  {
+   "label": "sub-compose-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "compose",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0007,
+   "nodes": 1,
+   "rules": [
+    "compose_fact"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-collision_all-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "collision_all",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0002,
+   "nodes": 1,
+   "rules": [
+    "collision_fact"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-balance_bound-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "balance_bound",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0001,
+   "nodes": 1,
+   "rules": [
+    "balance_fact"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-mul_closed-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "mul_closed",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0011,
+   "nodes": 2,
+   "rules": [
+    "compose_fact",
+    "mul_closed"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-div_quotient-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "div_quotient",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0008,
+   "nodes": 2,
+   "rules": [
+    "compose_fact",
+    "div_quotient"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-strict_descent-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "strict_descent",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0009,
+   "nodes": 5,
+   "rules": [
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-prime_rep_int-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "prime_rep_int",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0008,
+   "nodes": 7,
+   "rules": [
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-rep_const_1-1111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "rep_const_1",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "nodes": 1,
+   "rules": [
+    "const_rep"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-prime-11111-embedprime",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "prime_rep_int",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0012,
+   "nodes": 8,
+   "rules": [
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep",
+    "embed_prime"
+   ],
+   "embed_mappings": [
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ],
+   "reason": null,
+   "capabilities": null
+  },
+  {
+   "label": "sub-rep_const_2-22-direct",
+   "kind": "sub",
+   "weights": [
+    2,
+    2
+   ],
+   "request": "rep_const_2",
+   "closed": true,
+   "verified": true,
+   "elapsed_s": 0.0,
+   "nodes": 1,
+   "rules": [
+    "const_rep"
+   ],
+   "embed_mappings": [],
+   "reason": null,
+   "capabilities": [
+    "direct"
+   ]
+  },
+  {
+   "label": "sub-balance-1112",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    2
+   ],
+   "request": "balance_bound",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "balance_instance_not_generic",
+   "capabilities": null
+  },
+  {
+   "label": "sub-compose-111",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1
+   ],
+   "request": "compose",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0022,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "compose_fact_missing",
+   "capabilities": null
+  },
+  {
+   "label": "sub-collision-11",
+   "kind": "sub",
+   "weights": [
+    1,
+    1
+   ],
+   "request": "collision_all",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "collision_fact_missing",
+   "capabilities": null
+  },
+  {
+   "label": "sub-prime-1111-norange",
+   "kind": "sub",
+   "weights": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "request": "prime_rep_int",
+   "closed": false,
+   "verified": false,
+   "elapsed_s": 0.0031,
+   "nodes": 0,
+   "rules": [],
+   "embed_mappings": [],
+   "reason": "range_lemma_disabled",
+   "capabilities": [
+    "balance",
+    "collision",
+    "compose",
+    "direct",
+    "embed",
+    "trivial",
+    "zero"
+   ]
+  }
+ ],
+ "ablations": [
+  {
+   "label": "remove-compose_fact",
+   "rejected": true
+  },
+  {
+   "label": "remove-mul_closed",
+   "rejected": true
+  },
+  {
+   "label": "remove-div_quotient",
+   "rejected": true
+  },
+  {
+   "label": "remove-balance_fact",
+   "rejected": true
+  },
+  {
+   "label": "remove-k_not_dvd_prime",
+   "rejected": true
+  },
+  {
+   "label": "remove-strict_descent",
+   "rejected": true
+  },
+  {
+   "label": "remove-collision_fact",
+   "rejected": true
+  },
+  {
+   "label": "remove-prime_rep",
+   "rejected": true
+  },
+  {
+   "label": "remove-all_rep_int",
+   "rejected": true
+  },
+  {
+   "label": "remove-sign_return",
+   "rejected": true
+  },
+  {
+   "label": "balance-instance-as-bound",
+   "rejected": true
+  },
+  {
+   "label": "statement-coefficient-tamper",
+   "rejected": true
+  },
+  {
+   "label": "cross-weights",
+   "rejected": true
+  },
+  {
+   "label": "verify_goal-wrong-external",
+   "rejected": true
+  },
+  {
+   "label": "verify_goal-subcert-downgrade",
+   "rejected": true
+  }
+ ],
+ "summary": {
+  "full_closed": 3,
+  "full_failed": 5,
+  "sub_closed": 10,
+  "sub_failed": 4,
+  "ablations_rejected": 15,
+  "ablations_total": 15
+ },
+ "note": "full_* 只计整题 all_rep_nat；sub_* 只计子结论请求，两者分开报告。闭合仅指符号化图经独立核验重放；失败是模板族内缺叶，不作不存在结论，不签发 PROVED。"
+}

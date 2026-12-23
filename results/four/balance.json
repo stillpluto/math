@@ -1,0 +1,912 @@
+{
+  "module": "descent.qbalance_search / descent.qbalance_check",
+  "lemma": "Q(w)=k*n, k>1, k∤n -> exists u==w (mod k) with Q(u)=k*k', 0<k'<k, via symmetric least residues; generic bound sufficient iff sum(weights)<=4 (A=4 all-half equality excluded by k^2|Q(w) -> k|n)",
+  "elapsed_s": 0.017,
+  "weight_sets": [
+    {
+      "weights": [
+        1
+      ],
+      "sum_weights": 1,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        4
+      ],
+      "sum_weights": 4,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "sum_weights": 3,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        2,
+        1,
+        1
+      ],
+      "sum_weights": 4,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "sum_weights": 4,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        3,
+        1
+      ],
+      "sum_weights": 4,
+      "discover_kind": "qbalance_bound",
+      "discover_verified": true,
+      "counterexample_in_range": null,
+      "counterexample_search": {
+        "max_k": 6,
+        "max_candidates": 20000,
+        "result": "none_found_within_budget"
+      }
+    },
+    {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "sum_weights": 5,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "w": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "k": 4,
+        "n": 5,
+        "u": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "q_w": 20,
+        "q_u": 20,
+        "k_prime_candidate": 5,
+        "sum_weights": 5,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 958,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 958,
+        "max_candidates": 20000
+      }
+    },
+    {
+      "weights": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "sum_weights": 5,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          2,
+          1,
+          1,
+          1
+        ],
+        "w": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "k": 4,
+        "n": 5,
+        "u": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "q_w": 20,
+        "q_u": 20,
+        "k_prime_candidate": 5,
+        "sum_weights": 5,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 268,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 268,
+        "max_candidates": 20000
+      }
+    },
+    {
+      "weights": [
+        5
+      ],
+      "sum_weights": 5,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          5
+        ],
+        "w": [
+          2
+        ],
+        "k": 4,
+        "n": 5,
+        "u": [
+          2
+        ],
+        "q_w": 20,
+        "q_u": 20,
+        "k_prime_candidate": 5,
+        "sum_weights": 5,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 8,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 8,
+        "max_candidates": 20000
+      }
+    },
+    {
+      "weights": [
+        1,
+        2,
+        3
+      ],
+      "sum_weights": 6,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          1,
+          2,
+          3
+        ],
+        "w": [
+          1,
+          1,
+          1
+        ],
+        "k": 2,
+        "n": 3,
+        "u": [
+          1,
+          1,
+          1
+        ],
+        "q_w": 6,
+        "q_u": 6,
+        "k_prime_candidate": 3,
+        "sum_weights": 6,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 8,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 8,
+        "max_candidates": 20000
+      }
+    },
+    {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "sum_weights": 6,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "w": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "k": 2,
+        "n": 3,
+        "u": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "q_w": 6,
+        "q_u": 6,
+        "k_prime_candidate": 3,
+        "sum_weights": 6,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 64,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 64,
+        "max_candidates": 20000
+      }
+    },
+    {
+      "weights": [
+        3,
+        3
+      ],
+      "sum_weights": 6,
+      "discover_kind": "qbalance_instance",
+      "discover_verified": true,
+      "counterexample_in_range": {
+        "status": "no_descent_q_u_gt_k2",
+        "weights": [
+          3,
+          3
+        ],
+        "w": [
+          1,
+          1
+        ],
+        "k": 2,
+        "n": 3,
+        "u": [
+          1,
+          1
+        ],
+        "q_w": 6,
+        "q_u": 6,
+        "k_prime_candidate": 3,
+        "sum_weights": 6,
+        "all_half": true,
+        "generic_bound_sufficient": false,
+        "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步",
+        "search": {
+          "max_k": 6,
+          "candidates_searched": 4,
+          "max_candidates": 20000
+        }
+      },
+      "counterexample_search": {
+        "max_k": 6,
+        "candidates_searched": 4,
+        "max_candidates": 20000
+      }
+    }
+  ],
+  "instances": [
+    {
+      "label": "a4_k_odd_strict",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        6,
+        2,
+        -6,
+        12
+      ],
+      "k": 5,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        1,
+        2,
+        -1,
+        2
+      ],
+      "q_w": 220,
+      "q_u": 10,
+      "n": 44,
+      "k_prime_candidate": 2,
+      "all_half": false,
+      "q_w_mod_k_sq": 20,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；通用界 A<=4 保证"
+    },
+    {
+      "label": "a4_k_even_some_lt_half",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        7,
+        1,
+        -4,
+        6
+      ],
+      "k": 6,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        1,
+        1,
+        2,
+        0
+      ],
+      "q_w": 102,
+      "q_u": 6,
+      "n": 17,
+      "k_prime_candidate": 1,
+      "all_half": false,
+      "q_w_mod_k_sq": 30,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；通用界 A<=4 保证"
+    },
+    {
+      "label": "a_lt4_sum3",
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "w": [
+        2,
+        -2,
+        4
+      ],
+      "k": 4,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        2,
+        2,
+        0
+      ],
+      "q_w": 24,
+      "q_u": 8,
+      "n": 6,
+      "k_prime_candidate": 2,
+      "all_half": false,
+      "q_w_mod_k_sq": 8,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；通用界 A<=4 保证"
+    },
+    {
+      "label": "weighted_a4",
+      "weights": [
+        2,
+        1,
+        1
+      ],
+      "w": [
+        4,
+        1,
+        3
+      ],
+      "k": 3,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        1,
+        1,
+        0
+      ],
+      "q_w": 42,
+      "q_u": 3,
+      "n": 14,
+      "k_prime_candidate": 1,
+      "all_half": false,
+      "q_w_mod_k_sq": 6,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；通用界 A<=4 保证"
+    },
+    {
+      "label": "a5_direct_residues",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        6,
+        2,
+        -1,
+        2,
+        0
+      ],
+      "k": 5,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        1,
+        2,
+        -1,
+        2,
+        0
+      ],
+      "q_w": 45,
+      "q_u": 10,
+      "n": 9,
+      "k_prime_candidate": 2,
+      "all_half": false,
+      "q_w_mod_k_sq": 20,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；A>4 时仅靠实际余数直接验算"
+    },
+    {
+      "label": "weighted_a6_direct",
+      "weights": [
+        1,
+        2,
+        3
+      ],
+      "w": [
+        2,
+        2,
+        6
+      ],
+      "k": 5,
+      "n_given": null,
+      "status": "descent",
+      "expected_status": "descent",
+      "u": [
+        2,
+        2,
+        1
+      ],
+      "q_w": 120,
+      "q_u": 15,
+      "n": 24,
+      "k_prime_candidate": 3,
+      "all_half": false,
+      "q_w_mod_k_sq": 20,
+      "certificate_kind": "qbalance_instance",
+      "certificate_verified": true,
+      "reason": "前提全满足，0<Q(u)<k^2 且 k|Q(u)：取 k'=Q(u)/k 得 0<k'<k；A>4 时仅靠实际余数直接验算"
+    },
+    {
+      "label": "a4_all_half_equality",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "k": 4,
+      "n_given": null,
+      "status": "premise_k_dvd_n",
+      "expected_status": "premise_k_dvd_n",
+      "u": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "q_w": 16,
+      "q_u": 16,
+      "n": 4,
+      "k_prime_candidate": 4,
+      "all_half": true,
+      "q_w_mod_k_sq": 0,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "k 整除 n，前提 P4 失败（全半等号与零情形由此混入）"
+    },
+    {
+      "label": "u_zero",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        3,
+        6,
+        0,
+        -3
+      ],
+      "k": 3,
+      "n_given": null,
+      "status": "u_zero_no_positive_kprime",
+      "expected_status": "u_zero_no_positive_kprime",
+      "u": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "q_w": 54,
+      "q_u": 0,
+      "n": 18,
+      "k_prime_candidate": 0,
+      "all_half": false,
+      "q_w_mod_k_sq": 0,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "u=0 给 k'=0；且 k|w_i 全分量蕴含 k^2|Q(w)=k*n 故 k|n，与前提 k∤n 矛盾；同类非零代表 Q>=k^2，亦无缩小"
+    },
+    {
+      "label": "a5_counterexample",
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "k": 4,
+      "n_given": null,
+      "status": "no_descent_q_u_gt_k2",
+      "expected_status": "no_descent_q_u_gt_k2",
+      "u": [
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "q_w": 20,
+      "q_u": 20,
+      "n": 5,
+      "k_prime_candidate": 5,
+      "all_half": true,
+      "q_w_mod_k_sq": 4,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步"
+    },
+    {
+      "label": "weighted_a5_counterexample",
+      "weights": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "k": 4,
+      "n_given": null,
+      "status": "no_descent_q_u_gt_k2",
+      "expected_status": "no_descent_q_u_gt_k2",
+      "u": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "q_w": 20,
+      "q_u": 20,
+      "n": 5,
+      "k_prime_candidate": 5,
+      "all_half": true,
+      "q_w_mod_k_sq": 4,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步"
+    },
+    {
+      "label": "dim1_a5_counterexample",
+      "weights": [
+        5
+      ],
+      "w": [
+        2
+      ],
+      "k": 4,
+      "n_given": null,
+      "status": "no_descent_q_u_gt_k2",
+      "expected_status": "no_descent_q_u_gt_k2",
+      "u": [
+        2
+      ],
+      "q_w": 20,
+      "q_u": 20,
+      "n": 5,
+      "k_prime_candidate": 5,
+      "all_half": true,
+      "q_w_mod_k_sq": 4,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "Q(u)>k^2；对称代表元逐分量最小，故同类任何 代表 Q>=Q(u)>k^2，无缩小一步"
+    },
+    {
+      "label": "premise_qw_not_divisible",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "k": 5,
+      "n_given": null,
+      "status": "premise_Qw_not_divisible_by_k",
+      "expected_status": "premise_Qw_not_divisible_by_k",
+      "u": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "q_w": 1,
+      "q_u": 1,
+      "n": null,
+      "k_prime_candidate": null,
+      "all_half": false,
+      "q_w_mod_k_sq": 1,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "Q(w) 不被 k 整除，前提 Q(w)=k*n 不可满足"
+    },
+    {
+      "label": "premise_n_mismatch",
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "w": [
+        6,
+        2,
+        -6,
+        12
+      ],
+      "k": 5,
+      "n_given": 43,
+      "status": "premise_n_mismatch",
+      "expected_status": "premise_n_mismatch",
+      "u": [
+        1,
+        2,
+        -1,
+        2
+      ],
+      "q_w": 220,
+      "q_u": 10,
+      "n": 43,
+      "k_prime_candidate": 2,
+      "all_half": false,
+      "q_w_mod_k_sq": 20,
+      "certificate_kind": null,
+      "certificate_verified": null,
+      "reason": "给定 n 使 Q(w) != k*n"
+    }
+  ],
+  "instance_status_counts": {
+    "descent": 6,
+    "premise_k_dvd_n": 1,
+    "u_zero_no_positive_kprime": 1,
+    "no_descent_q_u_gt_k2": 3,
+    "premise_Qw_not_divisible_by_k": 1,
+    "premise_n_mismatch": 1
+  },
+  "all_half_enumeration": [
+    {
+      "k": 2,
+      "m": 1,
+      "checked": 81,
+      "q_w_0_mod_k_sq": 81,
+      "k_dvd_n": 81
+    },
+    {
+      "k": 4,
+      "m": 2,
+      "checked": 81,
+      "q_w_0_mod_k_sq": 81,
+      "k_dvd_n": 81
+    },
+    {
+      "k": 6,
+      "m": 3,
+      "checked": 81,
+      "q_w_0_mod_k_sq": 81,
+      "k_dvd_n": 81
+    },
+    {
+      "k": 8,
+      "m": 4,
+      "checked": 81,
+      "q_w_0_mod_k_sq": 81,
+      "k_dvd_n": 81
+    }
+  ],
+  "tamper": [
+    {
+      "mutation": "k_prime+1",
+      "rejected": true
+    },
+    {
+      "mutation": "n+1",
+      "rejected": true
+    },
+    {
+      "mutation": "k+1",
+      "rejected": true
+    },
+    {
+      "mutation": "w[0]+1",
+      "rejected": true
+    },
+    {
+      "mutation": "u[0]+k",
+      "rejected": true
+    },
+    {
+      "mutation": "bound.four_q_u+1",
+      "rejected": true
+    },
+    {
+      "mutation": "bound.mode",
+      "rejected": true
+    },
+    {
+      "mutation": "bound.all_half_to_0",
+      "rejected": true
+    },
+    {
+      "mutation": "bound.four_q_u_float",
+      "rejected": true
+    },
+    {
+      "mutation": "extra_field",
+      "rejected": true
+    },
+    {
+      "mutation": "missing_k_prime",
+      "rejected": true
+    }
+  ],
+  "tamper_rejected": 11,
+  "problems": [],
+  "ok": true
+}

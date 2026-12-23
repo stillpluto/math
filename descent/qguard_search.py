@@ -1,10 +1,24 @@
 """从递推残差自动发现分类条件的搜索器（研究性诊断，不作整题结论）。
 
-可证伪假设：对任意原方程，先用上一轮通用算法找到并核验一个参数
+可证伪假设：对任意原方程，先用上一轮通用算法找到并核验参数
 变换 n -> K*n（基变换，余数 0，禁止读取既有目标证书），再枚举新
-余数 0<r<K 与任意小平移向量：按支撑大小递增流式枚举每个分量取
--1、0、1 的稀疏向量（默认覆盖全维，硬限与阶段 deadline 保护；
-support_max=1 即保留单分量消融模式）。用基变换的
+余数 0<r<K 与任意小平移向量：按支撑大小递增流式枚举稀疏向量
+（默认每分量取 -1、0、1，覆盖全维，硬限与阶段 deadline 保护；
+support_max=1 即保留单分量消融模式）。显式扩展（默认均关闭，
+保持旧行为）：translation_bound>1 允许每分量绝对值不超过该界的
+非零平移（上限 3，与独立核验器的接受界一致）；bases_per_k>1 对
+同倍率保留多个非等价基变换（按分量符号/顺序规范化去重，见
+_base_canonical_key；此去重只是搜索截断启发式，不作排除结论）；
+feedback 传入已核验分支表（仅作候选排序信号，见下）。
+
+缺口反馈（feedback，显式启用）：调用方须先用独立核验器验证
+feedback 分支；本模块按通用规则由其 (K,r,G) 与旧等式导出旧参
+数侧模缺口——对由现有倍率素因子幂导出的旧模数 m，枚举满足旧
+等式组的 (n,见证) 余数解，统计每组 (K,r) 已有 G 支持的 n 余数
+集合，其补集即信号。同组候选按其 G 新支持的缺口余数数降序先做
+例子搜索，分数相同保持原枚举序；零分后排但不剪除，截止时未处
+理者记为 deferred（截断），绝不解释为不存在。模数由倍率导出，
+不写死任何具体模数、余数或目标。
 原乘子消去旧等式后，若残余是非零仿射函数且各方程残余成比例，则
 规范化后的残余即候选附加条件 G=0：新变换只对原域中满足旧等式且
 满足 G=0 的旧解有效；不满足条件时尚不知，条件是否可始终保持亦不
@@ -19,9 +33,11 @@ support_max=1 即保留单分量消融模式）。用基变换的
 本模块只产生候选证书，最终结论须由独立检查端重放。时间/基数/
 例子搜索预算耗尽只记为 unknown，绝不解释为不存在有条件分支。
 不改既有模块；解析复用既有语法层与上一轮的 _parse_problem，
-多项式运算复用 statement 稀疏字典。基变换至多保留按发现顺序的
-前 3 个不同倍率 K 的首个已核验者，以控制规模（局限见 stats）。
-每组 (K, r, 规范化条件) 只保留首个已核验分支，避免平移向量膨胀。
+多项式运算复用 statement 稀疏字典。基变换默认（bases_per_k=1）
+至多保留按发现顺序的前 3 个不同倍率 K 的首个已核验者，以控制
+规模（局限见 stats）；bases_per_k>1 时每倍率至多保留该数目的
+规范化互异已核验者，不同倍率数仍至多 3。每组 (K, r, 规范化
+条件) 只保留首个已核验分支，避免平移向量膨胀。
 """
 from __future__ import annotations
 
@@ -42,6 +58,8 @@ from descent.statement import ONE, add, evaluate, mono, mul, power, scale
 
 _MAX_BASES = 3
 _MAX_BASE_CANDIDATES = 64
+_MAX_BASE_CANDIDATES_EXTENDED = 8192
+_MAX_TRANSLATION_BOUND = 3
 
 
 class _Unverifiable(ValueError):
@@ -52,12 +70,106 @@ def _is_positive_finite(value):
     return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
-def _iter_translation_vectors(width, support_max):
-    """按支撑大小递增流式产生平移支撑元组 ((下标, 平移), ...)。"""
+def _iter_translation_vectors(width, support_max, translation_bound=1):
+    """按支撑大小递增流式产生平移支撑元组 ((下标, 平移), ...)。
+
+    平移取值按绝对值递增排列 [−1, 1, −2, 2, ...]；translation_bound=1
+    时与旧版枚举顺序完全一致。
+    """
+    choices = [d for a in range(1, translation_bound + 1) for d in (-a, a)]
     for size in range(1, min(width, support_max) + 1):
         for indices in combinations(range(width), size):
-            for deltas in product((-1, 1), repeat=size):
+            for deltas in product(choices, repeat=size):
                 yield tuple(zip(indices, deltas))
+
+
+def _base_canonical_key(cert, order):
+    """基变换的规范键：abs 分量按首项为正定向、整体分量排序。
+
+    仅在 natural 域且标 abs 的分量上定向符号（检查端独立核对），
+    其余分量原样；分量排序把输出分量置换视为同一类。此键只用于
+    同倍率多基选择时的搜索去重截断，不参与任何证书结论。
+    """
+    parts = []
+    for f_json, pos in zip(cert.get("F") or [], cert.get("positivity") or []):
+        poly = poly_from_json(f_json)
+        if isinstance(pos, dict) and pos.get("abs_value") is True and poly:
+            first = next((m for m in order if poly.get(m)), None)
+            if first is not None and poly[first] < 0:
+                poly = {m: -v for m, v in poly.items()}
+        parts.append(tuple(sorted(poly.items())))
+    return tuple(sorted(parts))
+
+
+def _lcm(a, b):
+    return a * b // gcd(a, b)
+
+
+def _prime_factors(n):
+    out, x, p = set(), n, 2
+    while p * p <= x:
+        while x % p == 0:
+            out.add(p)
+            x //= p
+        p += 1 if p == 2 else 2
+    if x > 1:
+        out.add(x)
+    return out
+
+
+def _affine_coeffs(poly, param_int, witnesses_int):
+    """把整数仿射多项式拆为 (常数, 参数系数, 见证系数元组)；否则 None。"""
+    g0, gn = 0, 0
+    gw = [0] * len(witnesses_int)
+    if not poly:
+        return None
+    for mono_str, coeff in poly.items():
+        if coeff.denominator != 1:
+            return None
+        coeff = int(coeff)
+        if mono_str == "":
+            g0 += coeff
+        elif len(mono_str) == 1 and mono_str == param_int:
+            gn += coeff
+        elif len(mono_str) == 1 and mono_str in witnesses_int:
+            gw[witnesses_int.index(mono_str)] += coeff
+        else:
+            return None
+    return g0, gn, tuple(gw)
+
+
+def _mod_solutions(eqs, variables_int, m):
+    """枚举满足全部旧等式 (mod m) 的 (参数余数, 见证元组) 列表。
+
+    调用方已以工作量上限把关；等式系数须为整数（解析层保证）。
+    """
+    terms = []
+    for eq in eqs:
+        eq_terms = []
+        for mono_str, coeff in eq.items():
+            if coeff.denominator != 1:
+                return None
+            eq_terms.append((int(coeff), tuple(mono_str.count(v)
+                                                 for v in variables_int)))
+        terms.append(eq_terms)
+    out = []
+    for vals in product(range(m), repeat=len(variables_int)):
+        env = dict(zip(variables_int, vals))
+        ok = True
+        for eq_terms in terms:
+            total = 0
+            for coeff, exps in eq_terms:
+                term = coeff % m
+                for v, e in zip(variables_int, exps):
+                    if e:
+                        term = term * pow(env[v], e, m) % m
+                total = (total + term) % m
+            if total != 0:
+                ok = False
+                break
+        if ok:
+            out.append((vals[0], vals[1:]))
+    return out
 
 
 def _perturbation_json(support):
@@ -223,8 +335,17 @@ def _find_example(spec, parsed, eqs, g_poly, f_prime, positivity, k, r,
 
 def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
                  example_bound=4, support_max=None, translation_limit=8192,
-                 guarded_time_budget_s=None, stats=None):
-    """按确定性顺序产生有条件提升候选证书；stats 原地更新。"""
+                 guarded_time_budget_s=None, stats=None,
+                 translation_bound=1, bases_per_k=1, feedback=None,
+                 feedback_old_cap=16, feedback_work_cap=250000):
+    """按确定性顺序产生有条件提升候选证书；stats 原地更新。
+
+    新增参数均为显式扩展，默认值与旧版完全一致：
+    translation_bound=1（每分量平移绝对值上限，1..3）、bases_per_k=1
+    （同倍率保留基变换数）、feedback=None（已核验分支表，元素为
+    {"k", "r", "condition"} 且 condition 为证书多项式 JSON；非空时
+    同组候选按缺口余数信号降序做例子搜索，零分后排不剪除）。
+    """
     if stats is None:
         stats = {}
     start = time.monotonic()
@@ -241,6 +362,10 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
         "example_bound": example_bound, "support_max": support_max,
         "translation_limit": translation_limit,
         "guarded_time_budget_s": guarded_time_budget_s,
+        "translation_bound": translation_bound, "bases_per_k": bases_per_k,
+        "base_canonical_duplicates_skipped": 0, "base_per_k_skipped": 0,
+        "bases_selected_by_k": {}, "feedback_deferred": 0,
+        "feedback_scored": 0, "feedback": {"enabled": feedback is not None},
         "time_budget_scope": "overall"})
     try:
         try:
@@ -257,6 +382,16 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
             if guarded_time_budget_s is not None \
                     and not _is_positive_finite(guarded_time_budget_s):
                 raise ValueError("有条件阶段时间预算不合法")
+            if type(translation_bound) is not int \
+                    or not (1 <= translation_bound <= _MAX_TRANSLATION_BOUND):
+                raise ValueError("平移绝对值上限不合法")
+            if type(bases_per_k) is not int or not (1 <= bases_per_k <= 16):
+                raise ValueError("同倍率基变换数不合法")
+            for _cap in (feedback_old_cap, feedback_work_cap):
+                if type(_cap) is not int or _cap <= 0:
+                    raise ValueError("反馈预算上限不合法")
+            if feedback is not None and not isinstance(feedback, (list, tuple)):
+                raise ValueError("feedback 须为分支表列表或 None")
             spec = _norm_problem(problem)
             parsed = _parse_problem(spec)
             _, encoded_given, _ = compile_context(spec["goal"], list(spec["given"]))
@@ -278,38 +413,97 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
             else min(len(witnesses), support_max)
         stats["support_max_effective"] = support_eff
 
-        # 基变换：调用上一轮通用算法，只取首个已核验的 r=0 变换（每 K 一个）；
+        # 反馈分支表结构校验（仅排序信号；调用方须先独立核验，
+        # 本模块不导入核验器，校验失败按不支持处理而非静默忽略）。
+        feedback_branches = []
+        if feedback is not None:
+            try:
+                allowed_fb = set(variables_int) | {""}
+                for entry in feedback:
+                    if not isinstance(entry, dict) \
+                            or set(entry) != {"k", "r", "condition"}:
+                        raise ValueError("feedback 分支字段不合法")
+                    fk, fr = entry["k"], entry["r"]
+                    if type(fk) is not int or type(fr) is not int \
+                            or not (2 <= fk <= 10 ** 6) or not (0 <= fr < fk):
+                        raise ValueError("feedback 分支 k/r 不合法")
+                    f_poly = poly_from_json(entry["condition"])
+                    if _affine_coeffs(f_poly, param_int, witnesses_int) is None \
+                            or not set(f_poly) <= allowed_fb:
+                        raise ValueError("feedback 分支条件非整数仿射或含未知变量")
+                    feedback_branches.append((fk, fr, f_poly))
+            except Exception as exc:
+                stats.update({"status": "unsupported", "reason": str(exc)[:300]})
+                return
+            stats["feedback"] = {"enabled": True,
+                                 "branch_count": len(feedback_branches)}
+
+        # 基变换：调用上一轮通用算法，取已核验的 r=0 变换（默认每 K
+        # 首个；bases_per_k>1 时每 K 至多该数目的规范化互异者）；
         # 基阶段只消耗全程预算的剩余部分，与后续阶段共用同一截止时间。
         base_stats = {}
-        bases = {}
+        bases = {}  # k -> [已核验基证书（发现序）]
+        base_keys = {}  # k -> {规范键}
         base_truncated = False
+        if bases_per_k == 1:
+            _layer_cap, _total_cap = 1, _MAX_BASE_CANDIDATES
+        else:
+            _total_cap = min(_MAX_BASE_CANDIDATES_EXTENDED,
+                             max(_MAX_BASE_CANDIDATES, bases_per_k * 1024))
+            _layer_cap = _total_cap
         remaining = overall_deadline - time.monotonic()
         if remaining > 0:
             gen = iter_candidates(
                 spec, time_budget_s=remaining, enum_budget=int(enum_budget),
-                stats=base_stats, max_per_branch_layer=1,
-                max_total_candidates=_MAX_BASE_CANDIDATES)
+                stats=base_stats, max_per_branch_layer=_layer_cap,
+                max_total_candidates=_total_cap)
             for base_cert in gen:
                 stats["base_candidates_seen"] += 1
                 if base_cert.get("r") != 0:
                     stats["base_nonzero_r_skipped"] += 1
                     continue
                 bk = base_cert.get("k")
-                if bk in bases:
+                if type(bk) is not int or bk < 2:
+                    stats["base_rejected"] += 1
+                    continue
+                if len(bases.get(bk, ())) >= bases_per_k:
+                    stats["base_per_k_skipped"] += 1
+                    continue
+                try:
+                    ckey = _base_canonical_key(base_cert, order)
+                except Exception:
+                    stats["base_rejected"] += 1
+                    continue
+                if ckey in base_keys.get(bk, set()):
+                    stats["base_canonical_duplicates_skipped"] += 1
                     continue
                 if _verify_base(spec, base_cert).get("status") != "verified":
                     stats["base_rejected"] += 1
                     continue
-                bases[bk] = base_cert
-                if len(bases) >= _MAX_BASES:
+                bases.setdefault(bk, []).append(base_cert)
+                base_keys.setdefault(bk, set()).add(ckey)
+                if len(bases) >= _MAX_BASES and all(
+                        len(v) >= bases_per_k for v in bases.values()):
                     base_truncated = True
                     gen.close()
                     break
         else:
             stats["deadline_exceeded"] = True
             base_stats = {"status": "deadline"}
+        # 传播底层截断：底层搜索撞总候选上限会自行停止且其 status 可能
+        # 误标 complete（见 qlift_search 结尾归一化），本层按已见候选数
+        # 核对；底层 deadline 同样传播。任一成立都使整体不得称完备。
+        if base_stats.get("status") == "deadline":
+            base_truncated = True
+            stats["deadline_exceeded"] = True
+        if stats["base_candidates_seen"] >= _total_cap:
+            base_truncated = True
         stats["base_truncated"] = base_truncated
         stats["bases_k"] = sorted(bases)
+        stats["bases_selected_by_k"] = {
+            str(bk): len(bases[bk]) for bk in sorted(bases)}
+        stats["base_candidate_cap"] = (
+            _MAX_BASE_CANDIDATES if bases_per_k == 1 else _total_cap)
         stats["base_status"] = base_stats.get("status")
         stats["base_elapsed_s"] = base_stats.get("elapsed_s")
         stats["base_coverage_counts"] = dict(sorted(Counter(
@@ -321,10 +515,92 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
         if not bases:
             if time.monotonic() >= overall_deadline:
                 stats["deadline_exceeded"] = True
-                stats["status"] = "truncated"
-            else:
-                stats["status"] = "unknown"
+            stats["status"] = "truncated" if (
+                stats["deadline_exceeded"] or base_truncated) else "unknown"
             return
+
+        # 缺口反馈上下文：由反馈分支倍率导出旧模数（素因子幂，封顶
+        # feedback_old_cap），逐模数枚举旧等式余数解并统计每 (K,r)
+        # 已支持的旧参数余数；补集只是排序信号。工作量超上限的模数
+        # 直接跳过（记录，不作排除），全部跳过时分数恒 0、保持原序。
+        fb_ctx = None
+        if feedback is not None:
+            fb_ctx = {"sols_by_m": {}, "missing": {}, "tried": [],
+                      "skipped": [], "cache": {}}
+            try:
+                big_l = 1
+                for _k in sorted({b[0] for b in feedback_branches} | set(bases)):
+                    big_l = _lcm(big_l, _k)
+                old_moduli = {1}
+                for _p in _prime_factors(big_l):
+                    _v = _p
+                    while _v <= feedback_old_cap:
+                        old_moduli.add(_v)
+                        if _v > feedback_old_cap // _p:
+                            break
+                        _v *= _p
+                for _m in sorted(old_moduli):
+                    if _m == 1:
+                        continue
+                    if _m ** (len(variables_int)) > feedback_work_cap:
+                        fb_ctx["skipped"].append(_m)
+                        continue
+                    _sols = _mod_solutions(eqs, variables_int, _m)
+                    if _sols is None:
+                        fb_ctx["skipped"].append(_m)
+                        continue
+                    fb_ctx["sols_by_m"][_m] = _sols
+                    fb_ctx["tried"].append(_m)
+                for _m, _sols in fb_ctx["sols_by_m"].items():
+                    for (_fk, _fr, _fpoly) in feedback_branches:
+                        _ac = _affine_coeffs(_fpoly, param_int, witnesses_int)
+                        _sup = fb_ctx["missing"].setdefault((_fk, _fr, _m), set())
+                        # 先收集支持集再取补，避免边写边读
+                        _hit = set()
+                        for (_a, _w) in _sols:
+                            if (_ac[0] + _ac[1] * _a
+                                    + sum(c * x for c, x in zip(_ac[2], _w))) % _m == 0:
+                                _hit.add(_a)
+                        _sup.update(_hit)
+                    for _key in list(fb_ctx["missing"]):
+                        if _key[2] == _m:
+                            fb_ctx["missing"][_key] = set(range(_m)) - fb_ctx["missing"][_key]
+                stats["feedback"].update({
+                    "old_moduli_tried": fb_ctx["tried"],
+                    "old_moduli_skipped_work_cap": fb_ctx["skipped"],
+                    "missing_by_old_modulus": [
+                        [kk, rr, mm, len(vv)]
+                        for (kk, rr, mm), vv in sorted(fb_ctx["missing"].items())],
+                    "semantics": ("旧参数侧模缺口（排序信号）；零分后排不剪除，"
+                                  "跳过模数不作排除")})
+            except Exception as exc:  # 反馈计算失败只降级为无信号排序
+                fb_ctx = None
+                stats["feedback"].update({"enabled": True,
+                                          "error": str(exc)[:200],
+                                          "old_moduli_tried": [],
+                                          "old_moduli_skipped_work_cap": [],
+                                          "missing_by_old_modulus": []})
+
+        def _feedback_score(kk, rr, g_poly):
+            if fb_ctx is None:
+                return 0
+            key = (kk, rr, tuple(sorted(poly_to_json(g_poly).items())))
+            if key in fb_ctx["cache"]:
+                return fb_ctx["cache"][key]
+            ac = _affine_coeffs(g_poly, param_int, witnesses_int)
+            total = 0
+            if ac is not None:
+                for _m, _sols in fb_ctx["sols_by_m"].items():
+                    _hit = set()
+                    for (_a, _w) in _sols:
+                        if (ac[0] + ac[1] * _a
+                                + sum(c * x for c, x in zip(ac[2], _w))) % _m == 0:
+                            _hit.add(_a)
+                    _missing = fb_ctx["missing"].get((kk, rr, _m),
+                                                      set(range(_m)))
+                    total += len(_hit & _missing)
+            fb_ctx["cache"][key] = total
+            return total
 
         seen = set()
         guarded_start = time.monotonic()
@@ -335,11 +611,41 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
                 guarded_start + float(guarded_time_budget_s))
         stats["guarded_time_budget_s"] = round(
             max(0.0, guarded_deadline - guarded_start), 6)
+        def _build_cert(base_cert, kk, rr, support, f_prime, cond_scales,
+                        g_poly, positivity, example):
+            return {
+                "kind": "guarded_lift",
+                "problem": {"goal": spec["goal"],
+                            "given": list(spec["given"]),
+                            "domain": spec["domain"]},
+                "param": param, "witnesses": list(witnesses),
+                "k": kk, "r": rr,
+                "base": copy.deepcopy(base_cert),
+                "perturbation": _perturbation_json(support),
+                "F": [poly_to_json(f) for f in f_prime],
+                "multipliers": copy.deepcopy(base_cert["multipliers"]),
+                "condition": {
+                    "poly": poly_to_json(g_poly),
+                    "multipliers": [poly_to_json(_const_poly(c))
+                                    for c in cond_scales]},
+                "positivity": [{
+                    "poly": poly_to_json(e["poly"]),
+                    "multipliers": [poly_to_json(q)
+                                    for q in e["multipliers"]],
+                    "condition_multiplier": poly_to_json(
+                        e["condition_multiplier"]),
+                    "abs_value": bool(e["abs_value"])}
+                    for e in positivity],
+                "example": example,
+                "external_premises_not_propagated": list(spec["given"]),
+                "conclusion": "guarded_lift",
+            }
+
         stop = False
-        for k in sorted(bases):
+        for k, base_cert in ((kk, bc) for kk in sorted(bases)
+                             for bc in bases[kk]):
             if stop:
                 break
-            base_cert = bases[k]
             try:
                 base_f = [poly_from_json(f) for f in base_cert["F"]]
                 base_pos = [(poly_from_json(e["poly"]),
@@ -354,8 +660,9 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
             for r_new in range(1, k):
                 if stop:
                     break
-                for support in _iter_translation_vectors(len(witnesses),
-                                                         support_eff):
+                group, group_seen = [], set()
+                for support in _iter_translation_vectors(
+                        len(witnesses), support_eff, translation_bound):
                         if stats["translation_evaluated"] >= translation_limit:
                             stats["translation_truncated"] = True
                             stop = True
@@ -427,7 +734,8 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
                             continue
                         g_json = tuple(sorted(poly_to_json(g_poly).items()))
                         dedupe_key = (k, r_new, g_json)
-                        if dedupe_key in seen:
+                        if dedupe_key in seen or (
+                                fb_ctx is not None and dedupe_key in group_seen):
                             stats["duplicates_skipped"] += 1
                             continue
                         positivity = []
@@ -442,6 +750,16 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
                         if len(positivity) != len(witnesses):
                             stats["positivity_missing"] += 1
                             continue
+                        if fb_ctx is not None:
+                            group_seen.add(dedupe_key)
+                            group.append({
+                                "order": len(group), "support": support,
+                                "f_prime": f_prime, "cond_scales": cond_scales,
+                                "g_poly": g_poly, "positivity": positivity,
+                                "dedupe_key": dedupe_key, "size_key": size_key,
+                                "score": _feedback_score(k, r_new, g_poly)})
+                            stats["feedback_scored"] += 1
+                            continue
                         example = _find_example(
                             spec, parsed, eqs, g_poly, f_prime, positivity,
                             k, r_new, given_fs, example_bound,
@@ -450,42 +768,47 @@ def iter_guarded(problem, *, time_budget_s=10.0, enum_budget=25000,
                             stats["example_missing"] += 1
                             continue
                         seen.add(dedupe_key)
-                        cert = {
-                            "kind": "guarded_lift",
-                            "problem": {"goal": spec["goal"],
-                                        "given": list(spec["given"]),
-                                        "domain": spec["domain"]},
-                            "param": param, "witnesses": list(witnesses),
-                            "k": k, "r": r_new,
-                            "base": copy.deepcopy(base_cert),
-                            "perturbation": _perturbation_json(support),
-                            "F": [poly_to_json(f) for f in f_prime],
-                            "multipliers": copy.deepcopy(
-                                base_cert["multipliers"]),
-                            "condition": {
-                                "poly": poly_to_json(g_poly),
-                                "multipliers": [_const_poly(c) and
-                                                poly_to_json(_const_poly(c))
-                                                for c in cond_scales]},
-                            "positivity": [{
-                                "poly": poly_to_json(e["poly"]),
-                                "multipliers": [poly_to_json(q)
-                                                for q in e["multipliers"]],
-                                "condition_multiplier": poly_to_json(
-                                    e["condition_multiplier"]),
-                                "abs_value": bool(e["abs_value"])}
-                                for e in positivity],
-                            "example": example,
-                            "external_premises_not_propagated": list(
-                                spec["given"]),
-                            "conclusion": "guarded_lift",
-                        }
+                        cert = _build_cert(base_cert, k, r_new, support,
+                                           f_prime, cond_scales, g_poly,
+                                           positivity, example)
                         stats["candidates_yielded"] += 1
                         stats["support_emitted_by_size"][size_key] = \
                             stats["support_emitted_by_size"].get(size_key, 0) + 1
                         yield cert
+                if fb_ctx is not None and group:
+                    if stats["deadline_exceeded"]:
+                        stats["feedback_deferred"] += len(group)
+                    else:
+                        ordered = sorted(
+                            group, key=lambda e: (-e["score"], e["order"]))
+                        for _pos, _item in enumerate(ordered):
+                            if time.monotonic() >= guarded_deadline:
+                                stats["deadline_exceeded"] = True
+                                stats["feedback_deferred"] += \
+                                    len(ordered) - _pos
+                                stop = True
+                                break
+                            _example = _find_example(
+                                spec, parsed, eqs, _item["g_poly"],
+                                _item["f_prime"], _item["positivity"], k,
+                                r_new, given_fs, example_bound,
+                                deadline=guarded_deadline)
+                            if _example is None:
+                                stats["example_missing"] += 1
+                                continue
+                            seen.add(_item["dedupe_key"])
+                            cert = _build_cert(
+                                base_cert, k, r_new, _item["support"],
+                                _item["f_prime"], _item["cond_scales"],
+                                _item["g_poly"], _item["positivity"], _example)
+                            stats["candidates_yielded"] += 1
+                            _sk = _item["size_key"]
+                            stats["support_emitted_by_size"][_sk] = \
+                                stats["support_emitted_by_size"].get(_sk, 0) + 1
+                            yield cert
         stats["guarded_elapsed_s"] = round(time.monotonic() - guarded_start, 3)
-        if stats["translation_truncated"] or stats["deadline_exceeded"]:
+        if stats["translation_truncated"] or stats["deadline_exceeded"] \
+                or base_truncated:
             stats["status"] = "truncated"
         else:
             stats["status"] = "complete" if stats["candidates_yielded"] else "unknown"

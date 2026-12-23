@@ -9,7 +9,9 @@
     若已知原域中一个旧解 (n, w) 满足旧等式组且满足附加仿射条件
     G(n, w) = 0，则 (K*n+r, F'(n, w)) 是新参数下同一方程组在原域中
     的一个解，其中 0<r<K，F' 相对某个已核验基变换按一个稀疏支撑
-    向量逐分量平移（每分量 -1、0 或 1，单分量旧式仍兼容）。
+    向量逐分量平移（每分量非零小整数，绝对值上限 3，见
+    _MAX_ABS_DELTA；旧版每分量 -1、0 或 1 的单分量/多分量证书仍
+    兼容，其平移是新允许集的子集）。
 
 逐方程恒等式必须形如
     E_j(K*n+r, F') = sum_t M_{j,t} E_t(n, w) + C_j * G(n, w)，
@@ -36,6 +38,12 @@ from descent.qlift_check import (_cert_poly, _is_int, _norm_problem,
                                  _parse_problem)
 from descent.qlift_check import verify as _verify_base
 from descent.statement import ONE, add, evaluate, mono, mul, power, scale
+
+
+# 平移分量绝对值上限：基变换 F 系数绝对值上限 2（本模块按 2 校验），
+# 故有条件 F 的系数绝对值上限取 2+3=5；超出任一上限一律拒绝。
+_MAX_ABS_DELTA = 3
+_MAX_GUARDED_F_COEFF = 5
 
 
 class _Bad(ValueError):
@@ -120,15 +128,19 @@ def _substituted(eq, param_int, witnesses_int, k, r, f_polys):
 def _perturbation_support(pert, nw):
     """严格解析扰动描述，返回 {分量下标: 非零平移}。
 
-    接受单分量旧式 {"index", "delta"} 与多分量新式
+    接受单分量旧式 {"index", "delta"} 与多分量式
     {"support": [[index, delta], ...]}；下标须严格递增，每项须为
     长度 2 的列表，整数须过类型严格判定（bool 不算整数），平移
-    只能取 -1 或 1（0 只表示不在支撑中，不得显式出现）。
+    须为非零整数且绝对值不超过 _MAX_ABS_DELTA（0 只表示不在支撑
+    中，不得显式出现；上限外平移即使与 F 一致也拒绝）。
     """
+    def _delta_ok(delta):
+        return _is_int(delta) and 1 <= abs(delta) <= _MAX_ABS_DELTA
+
     _req(isinstance(pert, dict), "扰动描述不合法")
     if set(pert) == {"index", "delta"}:
-        _req(_is_int(pert["index"]) and _is_int(pert["delta"])
-             and 0 <= pert["index"] < nw and pert["delta"] in (1, -1),
+        _req(_is_int(pert["index"]) and _delta_ok(pert["delta"])
+             and 0 <= pert["index"] < nw,
              "扰动描述不合法")
         return {pert["index"]: pert["delta"]}
     _req(set(pert) == {"support"}, "扰动描述不合法")
@@ -141,7 +153,7 @@ def _perturbation_support(pert, nw):
              and _is_int(item[0]) and _is_int(item[1]),
              "扰动支撑项不合法")
         idx, delta = item
-        _req(prev < idx < nw and delta in (1, -1), "扰动支撑项不合法")
+        _req(prev < idx < nw and _delta_ok(delta), "扰动支撑项不合法")
         out[idx] = delta
         prev = idx
     return out
@@ -191,7 +203,8 @@ def _verify_inner(problem, cert):
     _req(all(base_f), "基证书 F 不得为零多项式")
 
     _req(isinstance(cert["F"], list) and len(cert["F"]) == nw, "F 条数不合法")
-    f_polys = [_cert_poly(f, allowed, max_terms=3, max_degree=2, max_coeff=4)
+    f_polys = [_cert_poly(f, allowed, max_terms=3, max_degree=2,
+                          max_coeff=_MAX_GUARDED_F_COEFF)
                for f in cert["F"]]
     _req(all(f_polys), "F 不得为零多项式")
     for i in range(nw):

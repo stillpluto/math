@@ -1686,7 +1686,8 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
 def prove(goal, given='', domain='integer', time_budget=10.0, *,
           node_budget=2048, witness_budget=96, exists_budget=None,
           quantifier_budget=None, descent_rules=None,
-          recurrence=True, recurrence_budget=None, invariants=True):
+          recurrence=True, recurrence_budget=None, invariants=True,
+          qrep=True, qrep_budget=None):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -1707,7 +1708,15 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     （区间适用时先限时尝试，见 qinvsearch.search_both）；调用者任一
     预算显式小于默认值时不启动；候选仍须经 qcheck.verify 按原题复核，
     内部核验失败记入 stats['invariants'] 且不返回该证书。搜索失败
-    不构成反例。"""
+    不构成反例。
+
+    qrep 为事实图补救（默认开启，False 消融）：原搜索、递归/不变量补救与
+    反例搜索均未解决、且有剩余总时间时触发；仅自然数域全称原题，时间片
+    不超过剩余时间与 qrep_budget（默认 3 秒）的较小者，调用者任一预算显式
+    小于默认值时不启动；候选仍须经 qcheck.verify 的 qrep_goal 容器按原题
+    复核才可 proved。qrep_search 模块/接口缺失时 fail-closed 记
+    unavailable，搜索失败只是 UNKNOWN 侧信息。qrep 与 descent_rules
+    独立：后者只约束 kernel_descent 内递降规则，不开关本路线。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
              'invariants': {'attempted': False, 'reason': 'not_started',
@@ -1731,6 +1740,8 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                             'relation_attempts': 0,
                             'relation_status': 'not_run',
                             'time': 0.0},
+             'qrep': {'attempted': False, 'reason': 'not_started',
+                      'time': 0.0},
              'exists_nodes': 0,
              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
                                if exists_budget is None else exists_budget),
@@ -1764,6 +1775,17 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             raise ValueError('recurrence 应为 bool')
         if type(invariants) is not bool:
             raise ValueError('invariants 应为 bool')
+        if type(qrep) is not bool:
+            raise ValueError('qrep 应为 bool')
+        if qrep_budget is not None:
+            if type(qrep_budget) is bool:
+                raise ValueError('qrep_budget 应为正数或 None')
+            try:
+                _qb = float(qrep_budget)
+            except (TypeError, ValueError):
+                raise ValueError('qrep_budget 应为正数或 None') from None
+            if not isfinite(_qb) or _qb <= 0:
+                raise ValueError('qrep_budget 应为正数或 None')
         if recurrence_budget is not None:
             if type(recurrence_budget) is bool:
                 raise ValueError('recurrence_budget 应为正数或 None')
@@ -1934,6 +1956,107 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 inv['reason'] = f'verify_failed:{_err}'
             if not stats['reason']:
                 stats['reason'] = '内部核验未通过，放弃该证书（invariants）'
+    # qrep 事实图补救：仅自然数域全称原题；模块/接口缺失 fail-closed，
+    # 候选须经 qcheck.verify 的 qrep_goal 容器按原题复核。权重由当前
+    # wrapped 原 AST 抽取，discover 显式传入 wrapped/given 列表，
+    # 时间片由 qrep_budget 与剩余总截止共同限定。
+    qr = stats['qrep']
+    _head = wrapped
+    while isinstance(_head, Imp):
+        _head = _head.right
+    if not qrep:
+        qr['reason'] = 'disabled'
+    elif time.monotonic() >= deadline:
+        qr['reason'] = 'no_time_remaining'
+    elif domain != 'natural':
+        qr['reason'] = 'inapplicable:domain'
+    elif not isinstance(_head, ForAll):
+        qr['reason'] = 'inapplicable:not_universal'
+    elif (node_budget < 2048 or witness_budget < 96
+          or (exists_budget is not None
+              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
+          or (quantifier_budget is not None
+              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
+        qr['reason'] = 'explicit_budget_small'
+    else:
+        _cap = 3.0 if qrep_budget is None else float(qrep_budget)
+        _budget_s = min(_cap, deadline - time.monotonic())
+        _qrep_start = time.monotonic()
+        if _budget_s <= 0:
+            qr['reason'] = 'no_time_remaining'
+        else:
+            try:
+                from . import qrep_search
+                from .qrep_check import parse_universal_goal_ast, validate_weights
+                _discover = getattr(qrep_search, 'discover', None)
+                if not callable(_discover):
+                    qr['reason'] = 'unavailable:qrep_search_missing_discover'
+                else:
+                    _weights = None
+                    try:
+                        _raw_weights = parse_universal_goal_ast(
+                            wrapped, list(gamma), domain)['weights']
+                    except ValueError as _err:
+                        qr['reason'] = (f'inapplicable:statement_shape:{_err}')[:500]
+                    else:
+                        try:
+                            # 共用约束（维数 1..6 等须与核验端一致）：超界是
+                            # 本路线不适用，窄捕获 ValueError 后安全跳过，
+                            # 不宽泛吞错、也不放行未知权重。
+                            _weights = validate_weights(_raw_weights)
+                        except ValueError as _err:
+                            qr['reason'] = (
+                                f'inapplicable:weights_not_supported'
+                                f'(dim={len(_raw_weights)}):{_err}')[:500]
+                    if _weights is not None:
+                        qr['attempted'] = True
+                        _sub_stats = {}
+                        _found = _discover(
+                            _weights, goal_ast=wrapped,
+                            given_ast=list(gamma), domain=domain,
+                            request='all_rep_nat', time_budget_s=_budget_s,
+                            stats=_sub_stats)
+                        qr['discover'] = {
+                            k: _sub_stats[k] for k in
+                            ('reason', 'failed_branch_reason', 'nodes',
+                             'final_rules') if k in _sub_stats}
+                        if _found is None:
+                            qr['reason'] = 'not_found'
+                        else:
+                            _qnode = _found if (isinstance(_found, dict)
+                                                 and _found.get('rule') == 'qrep_goal') \
+                                else {'rule': 'qrep_goal', 'cert': _found}
+                            _qcert = {'goal': goal, 'given': given,
+                                      'domain': domain,
+                                      'proof': {'kind': 'proved', 'tree': _qnode}}
+                            try:
+                                if qcheck.verify(goal, _qcert, given=given,
+                                                 domain=domain,
+                                                 descent_rules=descent_rules,
+                                                 qrep=qrep) is True:
+                                    qr['reason'] = 'found'
+                                    qr['time'] = time.monotonic() - _qrep_start
+                                    _sync()
+                                    stats.update(
+                                        {'time': time.monotonic() - start,
+                                         'reason': 'proved'})
+                                    return {'status': 'proved',
+                                            'certificate': _qcert,
+                                            'stats': stats}
+                                qr['reason'] = 'verify_failed:内部核验未通过'
+                            except ValueError as _err:
+                                qr['reason'] = f'verify_failed:{_err}'
+                            if not stats['reason']:
+                                stats['reason'] = '内部核验未通过，放弃该证书（qrep）'
+            except ImportError:
+                qr['reason'] = 'unavailable:qrep_module_missing'
+            except TooLarge as _err:
+                qr['attempted'] = True
+                qr['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
+            except TypeError as _err:
+                qr['attempted'] = True
+                qr['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
+            qr['time'] = time.monotonic() - _qrep_start
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

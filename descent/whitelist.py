@@ -27,6 +27,23 @@ RULES = {
     'residue_clash': ('E2', '当前整数分支必要同余条件无相容剩余类'),
     'half_obstruction': ('E2', '同奇偶整数半和差、展开约分和剩余类全覆盖'),
     'kernel_descent': ('E2', '分支中正整数方程的通用递降子证书'),
+    'qrep_goal': ('E2', '透明容器（不新增推理）：仅顶层全称原题（verify_goal 强制 request=all_rep_nat 与自然数域）；内层事实图逐节点规则见下方 qrep_* 登记，等级由实际节点规则决定；核验器显式传入当前 wrapped AST、given 列表与 domain，不信任证书自报（见 descent/qcheck.py 与 descent/qrep_check.py）'),
+    'compose_fact': ('E0', 'qrep 叶事实：qcompose_check 逐系数展开重算 Q(B(x,y))=Q(x)Q(y) 与 B_i(x,x)=λ_i·Q(x) 双线性恒等式'),
+    'collision_fact': ('E2', 'qrep 叶事实：qcollision_check 重放素数初始倍数：平方映射单射（素整除+差分因式）、两集合鸽巢、阈值下逐素见证'),
+    'prime_multiple_collision': ('E2', 'qrep 嵌套叶证书规则（qcollision_cert 的 rule 字段，pair 族）：仅当 weights 为 1..6 维正整数、恰两变坐标、固定部分 C0>0、threshold>=变坐标权最大值且不大于上限、阈值下每个素数（含 2）均有直接见证时，结论为对每个素数 p 存在整数向量 w 与 k、1<=k<p 且 Q(w)=k*p；依据为平方映射在 [0,(p-1)/2] 单射（素整除+差分因式 (x-y)(x+y)）与两集合鸽巢 |A|+|B|=p+1>p 及二次严格上界；非 pair 族（如 sumset）拒绝'),
+    'balance_fact': ('E2', 'qrep 叶事实：qbalance_check 通用界 kind=qbalance_bound（实例证书拒作通用引理）：对称最小余数、正定型 4Q(u)<=A·k² 且 A<=4、k∤n 排除全半等号与 u=0'),
+    'mul_closed': ('E0', 'qrep 节点：compose_fact 的代入恒等式 Q(B(x,y))=Q(x)Q(y)，整数双线性值给出表示数乘法闭合'),
+    'div_quotient': ('E2', 'qrep 节点：compose 对角/反对称系数重算给出 B(u,w)≡λ·Q(w) (mod k)，商向量 z=B(u,w)/k 为整数且 Q(z)=k′·n（整除商）'),
+    'k_not_dvd_prime': ('E2', 'qrep 原子节点：素数定义（正因子恰 1 与 p）给出 1<k<p 时 k∤p'),
+    'strict_descent': ('E2', 'qrep 节点：deps 须逐项精确绑定 balance_bound(W)+div_quotient(W)+k_not_dvd_prime（余数缩小给 0<k′<k、整除商给 Q(z)=k′·p），良序严格递降一步'),
+    'prime_rep': ('E2', 'qrep 节点：deps 须逐项绑定 collision_all(W)+strict_descent(W)；对 k 强归纳（良序：k=1 基例、1<k<p 用递降步与归纳假设）得素数表示'),
+    'all_rep_int': ('E2', 'qrep 节点：deps 须逐项绑定 rep_const(W,0)+rep_const(W,1)+prime_rep_int(W)+mul_closed(W)；对自然数 n 强归纳（0/1 基例、素数用 prime_rep、合数 a·b 分解复合），见证为整数向量'),
+    'const_rep': ('E0', 'qrep 基例节点：具体见证向量直接重算 Q(w)=m'),
+    'zero_rep': ('E0', 'qrep 基例节点：零向量见证 Q(0)=0 直接重算'),
+    'sign_return': ('E1', 'qrep 节点：all_rep_int 后逐坐标取绝对值；Q 只依赖平方且权重为正，|x|²=x² 回自然数域'),
+    'embed_nat': ('E0', 'qrep 嵌入节点：子形式权重逐项等于大形式映射坐标权重、映射单射且维数严格更小，嵌入向量代入 Q_big=Q_sub'),
+    'embed_int': ('E0', 'qrep 嵌入节点（整数域结论版）：同 embed_nat 的逐项权重相等与单射代入'),
+    'embed_prime': ('E0', 'qrep 嵌入节点（素数结论版）：同 embed_nat 的逐项权重相等与单射代入'),
     'residue_obstruction': ('E2', '互素二次型的模四或模八非剩余因子障碍'),
     'well_order': ('E2', '良序极小性、整数另一根与严格递降'),
     'recursive_witness': ('E2', '自然数良序归纳（stride 步长归纳/radix 强归纳，含 n=l 自环步）+仿射矩阵传播的精确等式线性组合与非负组合（平移非负余量、旧不等式含上界原子）；仅自然/正域，基例精确代入，步步形式证明，见 descent/qrecurrence.py'),
@@ -217,6 +234,9 @@ def rules_used(node):
             found.update(_tree_actions(node.get('certificate', {}).get('tree', {})))
         if rule == 'descent':
             found.update(_tree_actions(node.get('cert', {}).get('tree', {})))
+        if rule == 'qrep_goal':
+            # 透明容器：内层图节点规则逐个计入（等级由内层实际规则决定）
+            found.update(rules_used(node.get('cert', {})))
         for value in node.values():
             found.update(rules_used(value))
     elif isinstance(node, list):

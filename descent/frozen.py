@@ -9,6 +9,19 @@
 左、右端点族逐项核验后由原子对 n 至多一次的仿射性质推出区间内成立，
 不作有限抽样外推。
 
+解冻（表示事实图 qrep）：qcheck 新增 qrep_goal 透明容器规则，核验实现
+qrep_check.py 逐节点分派至 qcompose_check/qcollision_check/qbalance_check
+三叶独立核验器（四文件纳入 KERNEL_FILES）；whitelist 逐图节点规则登记
+依据与适用条件（compose_fact/collision_fact/balance_fact/mul_closed/
+div_quotient/k_not_dvd_prime/strict_descent/prime_rep/all_rep_int/
+const_rep/zero_rep/sign_return/embed_*），容器本身不新增推理。适配层
+仅在顶层传入当前 wrapped 原 AST、given 列表（list）与 domain，强制
+verify_goal 的整题 all_rep_nat 请求与自然数域，不信任 cert 内嵌自报；
+qrep 消融开关与 descent_rules 严格独立。解冻理由与复测见
+reports/form-kernel.md；依据见 qrep_check.py 模块 docstring 与
+tests/test_qrep_kernel.py。搜索快照 qrep_search/qcompose_search/
+qcollision_search/qbalance_search 不入可信闭包。
+
 解冻（辅助差分不变量）：qcheck 新增 difference_induction 规则，核验实现在
 新模块 qinvariant.py（纳入 KERNEL_FILES）；whitelist 同步登记 E2。
 解冻理由见 reports/witness-invariants.md；
@@ -73,7 +86,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/interval-induction-1.3'
+KERNEL_VERSION = 'nt-kernel/qrep-graph-1.4'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
@@ -112,6 +125,10 @@ KERNEL_FILES = [
     'descent/qdescent.py',
     'descent/power_check.py',
     'descent/valuation_proof.py',
+    'descent/qcompose_check.py',
+    'descent/qcollision_check.py',
+    'descent/qbalance_check.py',
+    'descent/qrep_check.py',
 ]
 PLANNER_FILES = ['descent/proofplan.py', 'descent/planner_interface.py']
 KERNEL_HASHES = {
@@ -136,13 +153,13 @@ KERNEL_HASHES = {
     'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
     'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
     'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
-    'descent/whitelist.py': '8d90ed3111fec024e00f18d19407d95739e6bd69a0105d02bc78fd27cd316ac7',
+    'descent/whitelist.py': 'f409ddf28759ff7450b6aa522ea428ba130abaabb0aa5462f539c0f4458833c2',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': 'a2a98558258d384d1e7c96053e50cb7564c17e9a2621b45937e712e1468a1796',
+    'descent/qcheck.py': '7232123ac5c8b7153273bc70bc96b8ad0c9b117039c7eb94a9cd72cf857460f2',
     'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
     'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
     'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',
@@ -151,6 +168,10 @@ KERNEL_HASHES = {
     'descent/qroots.py': '9b94d6c839a1bb6691aeb5f076679dcdbbcfb7d1eba711465190783a3901b43a',
     'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',
+    'descent/qcompose_check.py': '36913f2bc1158ba7451b4801a0ddf0e92fcd3c151e07e3ac661bcddba16853d2',
+    'descent/qcollision_check.py': 'fa00d7f82de4c20983f028b51ac19d6fa576b7bcd6d3cdc90864046b06b0ef15',
+    'descent/qbalance_check.py': '1ea516259a5ea488672c28a4352676759c50d899b1fb57f07ac27f2977580552',
+    'descent/qrep_check.py': '3374a2c25a53e2575b5e136c63fd6e851a2ca3ba2752664986643f2c15c031fb',
 }
 PLANNER_HASHES = {
     'descent/proofplan.py': '84b2d8fd375071f9b137f4f37772de165fb4338aa28dea73a688999a11ecac7b',

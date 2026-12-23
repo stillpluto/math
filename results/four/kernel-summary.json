@@ -1,0 +1,100 @@
+{
+  "status": "proved_local_pending_independent_review",
+  "note": "本地 API/CLI 与独立进程复核通过；未经 lead 独立复核前结果待验。主证书使用 MAIN_PROBLEMS 第10题原串（隐含全称化），显式 forall 改写版仅另列 kernel-explicit-*。#94 修订：登记嵌套规则 prime_multiple_collision=E2（实际证书 rules_used 全部分级）；qrep 权重经共用 validate_weights 门禁，7 维安全跳过 inapplicable:weights_not_supported(dim=7)，6 维边界可证。重新生成的主/显式 API 与 CLI 证书与修订前哈希逐一相同。",
+  "original_problem": {
+    "case_id": "main-10",
+    "id": 10,
+    "name": "拉格朗日四平方和定理",
+    "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n",
+    "given": [],
+    "domain": "natural",
+    "source": "benchmarks/witness_benchmark.py MAIN_PROBLEMS"
+  },
+  "certificate_goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n",
+  "certificate_given": "",
+  "certificate_domain": "natural",
+  "request": [
+    "all_rep_nat",
+    [
+      1,
+      1,
+      1,
+      1
+    ]
+  ],
+  "weights": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "node_rules": [
+    "zero_rep",
+    "const_rep",
+    "collision_fact",
+    "balance_fact",
+    "compose_fact",
+    "div_quotient",
+    "k_not_dvd_prime",
+    "strict_descent",
+    "prime_rep",
+    "mul_closed",
+    "all_rep_int",
+    "sign_return"
+  ],
+  "node_deps": {
+    "n0": [],
+    "n1": [],
+    "n2": [],
+    "n3": [],
+    "n4": [],
+    "n5": [
+      "n4"
+    ],
+    "n6": [],
+    "n7": [
+      "n3",
+      "n5",
+      "n6"
+    ],
+    "n8": [
+      "n2",
+      "n7"
+    ],
+    "n9": [
+      "n4"
+    ],
+    "n10": [
+      "n0",
+      "n1",
+      "n8",
+      "n9"
+    ],
+    "n11": [
+      "n10"
+    ]
+  },
+  "files": {
+    "results/four/kernel-api.json": "864227809fbbd419bfbaf06ba98cc1b1b11d471122e7cf935e2b2242441f66ad",
+    "results/four/kernel-cli.json": "864227809fbbd419bfbaf06ba98cc1b1b11d471122e7cf935e2b2242441f66ad",
+    "results/four/kernel-explicit-api.json": "142d15f753bab2c1f6b2a1144a3734d6064c20cd35013f0e20ef51d552ab5416",
+    "results/four/kernel-explicit-cli.json": "142d15f753bab2c1f6b2a1144a3734d6064c20cd35013f0e20ef51d552ab5416",
+    "descent/qrep_check.py": "3374a2c25a53e2575b5e136c63fd6e851a2ca3ba2752664986643f2c15c031fb",
+    "descent/qrep_search.py": "0745bf3823ee9dfd31bcea005d938d975738c1943523247ab238b2525082378c",
+    "descent/qcompose_check.py": "36913f2bc1158ba7451b4801a0ddf0e92fcd3c151e07e3ac661bcddba16853d2",
+    "descent/qcompose_search.py": "ceec89d04b7f5c3a36f4aa1ddc53beefd0120eaf2c7283ff0f31cbb7d4d38ba9",
+    "descent/qcollision_check.py": "fa00d7f82de4c20983f028b51ac19d6fa576b7bcd6d3cdc90864046b06b0ef15",
+    "descent/qcollision_search.py": "1f121b7623e060a613483b55212e5fd32cf4b75b86560d782a31694c2ff0f6f1",
+    "descent/qbalance_check.py": "1ea516259a5ea488672c28a4352676759c50d899b1fb57f07ac27f2977580552",
+    "descent/qbalance_search.py": "e2bec5e38c630a0b365e82d9b958fc9eebc42ae36c64eaf4023be2e339f481b5",
+    "descent/qcheck.py": "7232123ac5c8b7153273bc70bc96b8ad0c9b117039c7eb94a9cd72cf857460f2",
+    "descent/qsearch.py": "2c61a6f256b36fb2aa37613fd299221eeedb0055b2bce8fa42c9d2c8e8fa0c87",
+    "descent/whitelist.py": "f409ddf28759ff7450b6aa522ea428ba130abaabb0aa5462f539c0f4458833c2",
+    "descent/frozen.py": "ff9a867a3952c2f85bffa48958919df989dda0481f7491a7f914f98ed5925f41"
+  },
+  "kernel_version": "nt-kernel/qrep-graph-1.4",
+  "verify_commands": [
+    "python3 -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-cli.json --domain natural",
+    "python3 -m unittest tests.test_qrep_kernel tests.test_frozen tests.test_quantified"
+  ]
+}

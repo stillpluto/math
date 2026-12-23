@@ -104,7 +104,9 @@ def _original_spec(case):
 
 def run_problem(case, *, time_budget_s=10.0, enum_budget=25000, example_bound=4,
                 support_max=None, translation_limit=8192,
-                guarded_time_budget_s=None):
+                guarded_time_budget_s=None, translation_bound=1,
+                bases_per_k=1, feedback=None,
+                feedback_old_cap=16, feedback_work_cap=250000):
     spec = _original_spec(case)
     stats = {}
     branches = {}
@@ -120,6 +122,10 @@ def run_problem(case, *, time_budget_s=10.0, enum_budget=25000, example_bound=4,
                              support_max=support_max,
                              translation_limit=translation_limit,
                              guarded_time_budget_s=guarded_time_budget_s,
+                             translation_bound=translation_bound,
+                             bases_per_k=bases_per_k, feedback=feedback,
+                             feedback_old_cap=feedback_old_cap,
+                             feedback_work_cap=feedback_work_cap,
                              stats=stats):
         result = verify(spec, cert)
         # 每组 (k, r, 规范化条件) 至多一分支（搜索端亦按此去重）
@@ -297,6 +303,10 @@ def main(argv=None):
                     help="平移向量评估硬限（默认 8192）")
     ap.add_argument("--guarded-time-budget-s", type=float, default=None,
                     help="有条件阶段附加时间上限秒数（默认无附加上限，仍受全程截止限制）")
+    ap.add_argument("--translation-bound", type=int, default=1,
+                    help="显式扩展：每分量平移绝对值上限 1..3（默认 1 即旧版）")
+    ap.add_argument("--bases-per-k", type=int, default=1,
+                    help="显式扩展：同倍率保留的规范化互异基变换数（默认 1 即旧版）")
     args = ap.parse_args(argv)
     if args.verify_path:
         if args.out:
@@ -320,7 +330,9 @@ def main(argv=None):
                             example_bound=args.example_bound,
                             support_max=args.support_max,
                             translation_limit=args.translation_limit,
-                            guarded_time_budget_s=args.guarded_time_budget_s)
+                            guarded_time_budget_s=args.guarded_time_budget_s,
+                            translation_bound=args.translation_bound,
+                            bases_per_k=args.bases_per_k)
         results.append(entry)
         if entry["stats"].get("status") == "unsupported":
             failures.append({"case_id": case.get("case_id"),
@@ -339,7 +351,9 @@ def main(argv=None):
                    "enum_budget_per_branch_layer": args.enum_budget,
                    "example_bound": args.example_bound,
                    "guarded_time_budget_s": args.guarded_time_budget_s,
-                   "base_transform": "每 K 首个已核验 r=0 变换，至多 3 个不同 K",
+                   "base_transform": "每 K 首个已核验 r=0 变换，至多 3 个不同 K（bases_per_k>1 时每 K 至多该数目的规范化互异者）",
+                   "translation_bound": args.translation_bound,
+                   "bases_per_k": args.bases_per_k,
                    "new_remainder": "0<r<K",
                    "perturbation": ("支撑大小递增的 {-1,0,1} 平移向量"
                                     "（support_max=%r，1 为单项消融）" % args.support_max),

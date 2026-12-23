@@ -1,0 +1,1778 @@
+{
+ "branches_total": 64,
+ "candidate_edges_verified": 0,
+ "case": "main-10",
+ "discrepancies": [],
+ "distinct_guard_states": 60,
+ "distinct_state_pairs": 0,
+ "edges": [],
+ "elapsed_s": 0.206,
+ "fallback_hash_branches": [],
+ "graph": {
+  "has_directed_cycle": false,
+  "indegree_by_display": {},
+  "longest_path_edges": 0,
+  "nodes": 60,
+  "outdegree_by_display": {},
+  "pairs": [],
+  "scc_sizes": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "self_loops": []
+ },
+ "guard_states": [
+  {
+   "branch_indices": [
+    35
+   ],
+   "coeffs": [
+    "0",
+    "0",
+    "0",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "d = 0",
+   "key": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    31,
+    47
+   ],
+   "coeffs": [
+    "0",
+    "0",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "c - d = 0",
+   "key": [
+    0,
+    0,
+    1,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    34
+   ],
+   "coeffs": [
+    "0",
+    "0",
+    "1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "c = 0",
+   "key": [
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    30,
+    46
+   ],
+   "coeffs": [
+    "0",
+    "0",
+    "1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "c + d = 0",
+   "key": [
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    63
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "b - c - d = 0",
+   "key": [
+    0,
+    1,
+    -1,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    44
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "-1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "b - c = 0",
+   "key": [
+    0,
+    1,
+    -1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    62
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "b - c + d = 0",
+   "key": [
+    0,
+    1,
+    -1,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    45
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "0",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "b - d = 0",
+   "key": [
+    0,
+    1,
+    0,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    33
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "0",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "b = 0",
+   "key": [
+    0,
+    1,
+    0,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    43
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "0",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "b + d = 0",
+   "key": [
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    61
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "b + c - d = 0",
+   "key": [
+    0,
+    1,
+    1,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    42
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "b + c = 0",
+   "key": [
+    0,
+    1,
+    1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    60
+   ],
+   "coeffs": [
+    "0",
+    "1",
+    "1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "b + c + d = 0",
+   "key": [
+    0,
+    1,
+    1,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    12
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*b - c - d + 1 = 0",
+   "key": [
+    0,
+    2,
+    -1,
+    -1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "0",
+    "-1/3",
+    "1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    13
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*b - c - d - 1 = 0",
+   "key": [
+    0,
+    2,
+    -1,
+    -1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "0",
+    "1/3",
+    "-1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    10
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*b - c + d + 1 = 0",
+   "key": [
+    0,
+    2,
+    -1,
+    1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "0",
+    "-1/3",
+    "1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    11
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*b - c + d - 1 = 0",
+   "key": [
+    0,
+    2,
+    -1,
+    1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "0",
+    "1/3",
+    "-1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    8
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*b + c - d + 1 = 0",
+   "key": [
+    0,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "0",
+    "-1/3",
+    "-1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    9
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*b + c - d - 1 = 0",
+   "key": [
+    0,
+    2,
+    1,
+    -1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "0",
+    "1/3",
+    "1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    7
+   ],
+   "coeffs": [
+    "0",
+    "2",
+    "1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*b + c + d - 1 = 0",
+   "key": [
+    0,
+    2,
+    1,
+    1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "0",
+    "1/3",
+    "1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    25
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "-2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b - 2*c + 1 = 0",
+   "key": [
+    1,
+    -1,
+    -2,
+    0,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "1/6",
+    "1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    26
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "-2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b - 2*c - 1 = 0",
+   "key": [
+    1,
+    -1,
+    -2,
+    0,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "-1/6",
+    "-1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    56
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "-1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b - c = 0",
+   "key": [
+    1,
+    -1,
+    -1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    27
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "-2"
+   ],
+   "dimension": 3,
+   "display": "a - b - 2*d + 1 = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    -2,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "1/6",
+    "0",
+    "1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    28
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "-2"
+   ],
+   "dimension": 3,
+   "display": "a - b - 2*d - 1 = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    -2,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "-1/6",
+    "0",
+    "-1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    57
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "a - b - d = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    29,
+    39
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    55
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "a - b + d = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    23
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "2"
+   ],
+   "dimension": 3,
+   "display": "a - b + 2*d + 1 = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    2,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "1/6",
+    "0",
+    "-1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    24
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "0",
+    "2"
+   ],
+   "dimension": 3,
+   "display": "a - b + 2*d - 1 = 0",
+   "key": [
+    1,
+    -1,
+    0,
+    2,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "-1/6",
+    "0",
+    "1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    54
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b + c = 0",
+   "key": [
+    1,
+    -1,
+    1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    21
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b + 2*c + 1 = 0",
+   "key": [
+    1,
+    -1,
+    2,
+    0,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "1/6",
+    "-1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    22
+   ],
+   "coeffs": [
+    "1",
+    "-1",
+    "2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - b + 2*c - 1 = 0",
+   "key": [
+    1,
+    -1,
+    2,
+    0,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "-1/6",
+    "1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    59
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "a - c - d = 0",
+   "key": [
+    1,
+    0,
+    -1,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    40
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "-1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a - c = 0",
+   "key": [
+    1,
+    0,
+    -1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    58
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "a - c + d = 0",
+   "key": [
+    1,
+    0,
+    -1,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    41
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "0",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "a - d = 0",
+   "key": [
+    1,
+    0,
+    0,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    32
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "0",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a = 0",
+   "key": [
+    1,
+    0,
+    0,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    38
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "0",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "a + d = 0",
+   "key": [
+    1,
+    0,
+    0,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    53
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "a + c - d = 0",
+   "key": [
+    1,
+    0,
+    1,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    37
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + c = 0",
+   "key": [
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    52
+   ],
+   "coeffs": [
+    "1",
+    "0",
+    "1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "a + c + d = 0",
+   "key": [
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    16
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "-2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b - 2*c + 1 = 0",
+   "key": [
+    1,
+    1,
+    -2,
+    0,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "-1/6",
+    "1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    17
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "-2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b - 2*c - 1 = 0",
+   "key": [
+    1,
+    1,
+    -2,
+    0,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "1/6",
+    "-1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    50
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "-1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b - c = 0",
+   "key": [
+    1,
+    1,
+    -1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    18
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "-2"
+   ],
+   "dimension": 3,
+   "display": "a + b - 2*d + 1 = 0",
+   "key": [
+    1,
+    1,
+    0,
+    -2,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/6",
+    "-1/6",
+    "0",
+    "1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    19
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "-2"
+   ],
+   "dimension": 3,
+   "display": "a + b - 2*d - 1 = 0",
+   "key": [
+    1,
+    1,
+    0,
+    -2,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "1/6",
+    "0",
+    "-1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    51
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "a + b - d = 0",
+   "key": [
+    1,
+    1,
+    0,
+    -1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    20,
+    36
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b = 0",
+   "key": [
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    49
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "a + b + d = 0",
+   "key": [
+    1,
+    1,
+    0,
+    1,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    15
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "0",
+    "2"
+   ],
+   "dimension": 3,
+   "display": "a + b + 2*d - 1 = 0",
+   "key": [
+    1,
+    1,
+    0,
+    2,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "1/6",
+    "0",
+    "1/3"
+   ]
+  },
+  {
+   "branch_indices": [
+    48
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "1",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b + c = 0",
+   "key": [
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   "minimum_Q": "0",
+   "rhs": "0",
+   "stationary_point": [
+    "0",
+    "0",
+    "0",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    14
+   ],
+   "coeffs": [
+    "1",
+    "1",
+    "2",
+    "0"
+   ],
+   "dimension": 3,
+   "display": "a + b + 2*c - 1 = 0",
+   "key": [
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/6",
+    "1/6",
+    "1/3",
+    "0"
+   ]
+  },
+  {
+   "branch_indices": [
+    5
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*a - c - d + 1 = 0",
+   "key": [
+    2,
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/3",
+    "0",
+    "1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    6
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "-1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*a - c - d - 1 = 0",
+   "key": [
+    2,
+    0,
+    -1,
+    -1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/3",
+    "0",
+    "-1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    3
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*a - c + d + 1 = 0",
+   "key": [
+    2,
+    0,
+    -1,
+    1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/3",
+    "0",
+    "1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    4
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "-1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*a - c + d - 1 = 0",
+   "key": [
+    2,
+    0,
+    -1,
+    1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/3",
+    "0",
+    "-1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    1
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*a + c - d + 1 = 0",
+   "key": [
+    2,
+    0,
+    1,
+    -1,
+    -1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "-1",
+   "stationary_point": [
+    "-1/3",
+    "0",
+    "-1/6",
+    "1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    2
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "1",
+    "-1"
+   ],
+   "dimension": 3,
+   "display": "2*a + c - d - 1 = 0",
+   "key": [
+    2,
+    0,
+    1,
+    -1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/3",
+    "0",
+    "1/6",
+    "-1/6"
+   ]
+  },
+  {
+   "branch_indices": [
+    0
+   ],
+   "coeffs": [
+    "2",
+    "0",
+    "1",
+    "1"
+   ],
+   "dimension": 3,
+   "display": "2*a + c + d - 1 = 0",
+   "key": [
+    2,
+    0,
+    1,
+    1,
+    1
+   ],
+   "minimum_Q": "1/6",
+   "rhs": "1",
+   "stationary_point": [
+    "1/3",
+    "0",
+    "1/6",
+    "1/6"
+   ]
+  }
+ ],
+ "guard_states_min_Q_zero": 32,
+ "method": "每分支先以 qguard_closure 复核无符号映射在源超平面上恒等；再枚举384种固定置换/符号，以像超平面规范化方程匹配目标守卫；候选边逐条由 check_transition 完整复核后才计入。",
+ "minimum_Q_values": [
+  "0",
+  "1/6"
+ ],
+ "schema": "four-closure-measure/1",
+ "scope": "固定输出置换与符号的仿射映射、整源超平面恒等、单守卫状态（表中全部60个不同守卫）；无条件目标状态不计入守卫图。这是任务限定的充分模型，abs随点变号的分支不在此枚举内。",
+ "source_archive": "results/invariants/guarded_lifts.json",
+ "unsigned_identity_verified": 64
+}
