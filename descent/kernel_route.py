@@ -55,8 +55,7 @@ from string import ascii_letters
 
 from . import DEFAULT_DEPTH
 from .algebra import Equation, Term
-from .gdcheck import GENERIC_RULES, verify as _gd_verify
-from .gdescent import search_equation
+from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES, verify as _gd_verify
 from .qformula import (MAX_VARS, Atom, And, Exists, FalseF, ForAll, Not,
                        Predicate, all_vars, atom, check_domain, mono,
                        poly_from_json, poly_to_json, subst)
@@ -314,13 +313,14 @@ def plan(gamma, params, goal, domain):
 def build(info, deadline=None, allowed_rules=GENERIC_RULES):
     """对计划中的每个候选等式有界调用 gdescent，返回绑定节点或 None。
 
-    allowed_rules 为调用方 descent_rules：必须落在 GENERIC 白名单内，
+    allowed_rules 为调用方 descent_rules：必须落在通用或构造白名单内，
     否则不启动搜索 (禁用项不得被量词入口绕开)。
     """
+    from .gdescent import search_equation
     if not info:
         return None
     allowed = GENERIC_RULES if allowed_rules is None else frozenset(allowed_rules)
-    if not allowed <= GENERIC_RULES:
+    if not (allowed <= GENERIC_RULES or allowed <= CONSTRUCTIVE_RULES):
         return None
     for cand in info['candidates']:
         now = time.monotonic()
@@ -394,7 +394,8 @@ def verify(node, gamma, params, goal, domain, allowed_rules=GENERIC_RULES):
 
 def _verify(node, gamma, params, goal, domain, allowed_rules=GENERIC_RULES):
     allowed = GENERIC_RULES if allowed_rules is None else frozenset(allowed_rules)
-    _req(allowed <= GENERIC_RULES, 'descent_rules 超出通用白名单')
+    _req(allowed <= GENERIC_RULES or allowed <= CONSTRUCTIVE_RULES,
+         'descent_rules 超出通用白名单或混用预置与构造规则')
     _req(isinstance(domain, str) and domain in ('integer', 'natural', 'positive'),
          'kernel_descent 只适用于整数类域')
     _req(isinstance(gamma, (tuple, list)) and len(gamma) <= _MAX_BRANCH,

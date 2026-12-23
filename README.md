@@ -50,9 +50,18 @@ python3 -m descent prove '∀n. ∃m. m=n+1 ∧ m>n' --domain integer
 python3 -m descent prove 'exists x: exists y: a*x+b*y=d' --given 'gcd(a,b)=d' --domain integer
 ```
 
+正整数构造递降可用普通或量化入口。以下命令从题面搜索、保存证书，再独立重放。
+
+```sh
+out="$(mktemp -d)"
+goal='x^4+y^4!=z^4'
+python3 -m descent prove "$goal" --domain positive --proof "$out/descent.json"
+python3 -m descent verify "$goal" "$out/descent.json" --domain positive --lean "$out/descent.lean"
+```
+
 ## 查看 Python 候选
 
-目前仍有部分证书无法翻译，例如一般递降树和预设表示法。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。
+预设表示法（qrep、qspec）仅供候选实验，不接入 Lean。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。
 
 ```sh
 out="$(mktemp -d)"
@@ -61,7 +70,7 @@ python3 -m descent candidate "$goal" --discover --proof "$out/candidate.json"
 python3 -m descent inspect "$goal" "$out/candidate.json" --discover
 ```
 
-`--discover` 开启自动发现，`candidate --experimental-qrep` 开启预设表示法。两者默认关闭、互斥。预设路线不计入自主发现。用 `candidate` 或 `inspect` 的 `--disable PY`、`--disable SQ` 可限制递降子证明。底层 Python API 的 `proved` 和 `disproved` 仅供候选搜索与实验统计。
+`--discover` 开启自动发现，`candidate --experimental-qrep` 开启预设表示法。两者默认关闭、互斥。预设路线不计入自主发现。命令行默认用构造递降。候选实验可用 `--disable PY`、`--disable SQ` 对原有预置规则做消融。底层 Python API 的 `proved` 和 `disproved` 仅供候选搜索与实验统计。
 
 ## 验收和历史
 

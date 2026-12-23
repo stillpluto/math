@@ -128,9 +128,9 @@ def emit_algebra(goal, certificate, name, *, domain, given):
     from descent.proofcheck import verify
     _check_name(name)
     proof = certificate['proof']
-    if proof['rule'] == 'descent':
-        raise Unsupported('一般递降树尚未接入 Lean')
-    verify(goal, certificate, given, domain)
+    from descent.gdcheck import CONSTRUCTIVE_RULES
+    verify(goal, certificate, given, domain, descent_rules=CONSTRUCTIVE_RULES)
+    prelude = IMPORTS
     form = Formula(domain)
     raw, free = form.parse(goal)
     if not isinstance(raw, Comparison):
@@ -165,7 +165,11 @@ def emit_algebra(goal, certificate, name, *, domain, given):
     else:
         steps = ['intro x_' + v + (f' domain_{v}' if form.order else '') for v in variables]
         steps.extend(f'intro h{i}' for i in range(len(conditions)))
-        if proof['rule'] in ('case_split','order_cases','sos','coeff','circuit','shift'):
+        if proof['rule'] == 'descent':
+            from .constructive import replay as descend, LEMMAS
+            prelude += LEMMAS
+            steps += ['intro equality', *descend(proof['cert'], 'equality')]
+        elif proof['rule'] in ('case_split','order_cases','sos','coeff','circuit','shift'):
             from descent.statement import parse_problem
             from .nonnegative import replay
             problem = parse_problem(goal, given, domain)
@@ -174,7 +178,6 @@ def emit_algebra(goal, certificate, name, *, domain, given):
             steps += replay(form, proof, problem.goal.fact.p)
         else:
             steps += algebra_steps(form, proof, eqs)
-    prelude = IMPORTS
     if proof['rule'] == 'order_cases':
         # 每一支都展开相同次数的多项式，按分支数分配 elaborator 预算。
         prelude += f"\nset_option maxHeartbeats {200000 * len(proof['branches'])} in"

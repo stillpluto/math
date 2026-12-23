@@ -3,7 +3,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/quantified-1.8.3'
+KERNEL_VERSION = 'nt-kernel/quantified-1.8.4'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 
 KERNEL_HASHES = {
@@ -15,7 +15,7 @@ KERNEL_HASHES = {
     'descent/facts.py': '7ed867e337628c4a57246d8d12e0ca3b2bcbf72e043407a2addf91aa600462a0',
     'descent/forms.py': 'b15b5772bd82fa4375eecf0903ba399421012c72203680eccf7369fcb57b7d6f',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
-    'descent/kernel_route.py': 'dc4058c0d45a80b6b01e727b832432c90444b889d249757e34dead4c5c116ed1',
+    'descent/kernel_route.py': 'ca7bb768dfc083104a15c314db57d038ff9d53b5cc23f3a2fa8444e5953419ee',
     'descent/normring.py': '4d34aa640af07bf0399d9e9e771f9ce81ac25779630fd347b1dcfd469367a5ec',
     'descent/ntcheck.py': '25a8ffd093e2923da9497959e29f43b2f7da28ab9a613f5b0fc723a60c12bcce',
     'descent/ntfacts.py': '12e7afb9571073d7dbdc398edfb6a1c68e69b13014d5dbbd15994ebd36aebfa5',
@@ -56,15 +56,17 @@ PLANNER_HASHES = {
 
 REPLAY_HASHES = {
     'descent/__init__.py': '49bf5e514e59864ffbadeba7942a54a869c3f028f1807568ab9178d5775e4f48',
-    'descent/__main__.py': '3792084589e425a377df1d9411028f2536bb6570429566e7ca1c7e3b066ee14c',
+    'descent/__main__.py': '2a75b71004883193a34ed2ba4537d36a194929e423d608ea0e2998a20035ffff',
+    'lean_replay/Descent.lean': '3704ff53e60ed906af3db6bb6700c86b0e12b65e281430031b6c99c58b76f122',
     'lean_replay/Elementary.lean': '4f155d9e6d6d07b29af872a602470c5637b9dea6cc7425241ca61771d6aa34bf',
     'lean_replay/Roots.lean': '580b2cbd85e840fa52c148072cc7741474263b43671a6300ac21b130f4210575',
     'lean_replay/__init__.py': 'e9db265f6a57846216bbb705259d5aa6674927645f2bc801b35c92f3d4c61577',
-    'lean_replay/algebra.py': '030a884913163e40490b8c4ef264045721750dea0a40739443549c314502d0c9',
+    'lean_replay/algebra.py': '4bb62615a65f197bfe1da79d047fc49f2c5c860ecf11c1831923f5368a84eeff',
     'lean_replay/check.py': 'e0f699be251317ff3e7261bc0d0e27ecc076effa287b0cad938419105f62e297',
     'lean_replay/congruence.py': '7fec5b378b7659ee4ea3c697ab462b9b27243060723a7434b8ffb94b45baff18',
+    'lean_replay/constructive.py': 'b5e5ac0be1ac507df77b172dcfa60c1ffae841423dd19a91169172071c98ac64',
     'lean_replay/counterexample.py': 'b0e45bdcd8b7a8da3e8fe0f4270f958502c8e1dc1a0da372d48f1228ef5f2056',
-    'lean_replay/deduction.py': '3bc25a342485c9770d86e112cf84c1c1b27abde0bee3f0a9221ece8554d2dd2f',
+    'lean_replay/deduction.py': '04214913be2085a946c3de75f04ee0d2629f8a11ea9ddcd422fe7b1742b30577',
     'lean_replay/eliminate.py': 'aa9f56314c8aa05a3cd9d15ecffd1a835f57b2d6a94c04909ea5ae1d6e4b78b4',
     'lean_replay/emit.py': 'bf91dd303e201abb0399ca1013d017f1cd04b2aacda3878df7d150651558fb51',
     'lean_replay/formula.py': 'ea5bd167b36c83b57885ba9db2aa6da07e4a0059797a49be46d7554bbb46de4d',

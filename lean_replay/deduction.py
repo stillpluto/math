@@ -10,6 +10,7 @@ from .tactics import IMPORTS, branch, close, indent, nonnegative, residue_cases
 class Deduction:
     def __init__(self, domain):
         self.form = Formula(domain)
+        self.descent = False
 
     def intro(self, var):
         return f'intro x_{var}' + (f' domain_{var}' if self.form.order else '')
@@ -101,6 +102,10 @@ class Deduction:
                     'try rcases b with ⟨b, d⟩',
                     'first | linarith | omega | (apply a; linarith) | (apply b; linarith)'
                     ' | (apply c; linarith) | (apply d; linarith)']
+        if rule == 'kernel_descent':
+            from .constructive import kernel_steps
+            self.descent = True
+            return kernel_steps(node, count, self.form.order)
         if rule == 'well_order':
             from .induction import well_order
             return well_order(node, self.form, count)
@@ -193,7 +198,8 @@ def emit_deduction(goal, cert, name, *, given, domain):
         raise Unsupported('预设表示法证书不计入正式重放')
     # 预检保证证书中的每个引用、特征变量、枚举参数和系数合法。
     # Lean 另证原始公式；不把预检结果或中间公式作为公理。
-    qcheck.verify(goal, cert, text, domain, qrep=False)
+    from descent.gdcheck import CONSTRUCTIVE_RULES
+    qcheck.verify(goal, cert, text, domain, qrep=False, descent_rules=CONSTRUCTIVE_RULES)
     compiler = Deduction(domain)
     target, params, count, implicit, raw, _ = compiler.form.statement(goal, text)
     prelude = IMPORTS
@@ -216,5 +222,8 @@ def emit_deduction(goal, cert, name, *, given, domain):
             steps += witnesses(tree, domain)
         else:
             steps += compiler.derive(tree, count, params)
+    if compiler.descent:
+        from .constructive import LEMMAS
+        prelude += LEMMAS
     return '\n'.join([prelude, f'theorem {name} : {target} := by', *indent(steps),
                       f'#check {name}', f'#print axioms {name}', ''])

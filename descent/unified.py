@@ -12,7 +12,7 @@ from copy import deepcopy
 from fractions import Fraction
 from itertools import combinations, product
 
-from .gdcheck import GENERIC_RULES
+from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES
 from .proofcheck import InvalidProof, encode_poly, verify
 from .proofengine import (_Engine, _coeff_ok, _homogeneous_degree, _initial_domains,
                           _monomials, _mono_of, _rref_solve, _vars_of,
@@ -513,13 +513,13 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
     def remaining():
         return max(0.0, deadline - time.monotonic())
 
-    # 普通原题先轻量尝试算术能力；任一定制选项非默认时跳过，
+    # 普通原题先轻量尝试算术能力。两套完整递降白名单均可用，消融时跳过，
     # 以免改变消融/引理库语义。try_arithmetic 返回 None 时回退旧证明器。
     arithmetic_eligible = (
         level == 'C' and lemma_bank is None and lemma_mode == 'hybrid'
         and lemma_trace is None and not lemma_residual and lemma_ranker is None
         and lemma_batch is None and not lemma_reduce and not lemma_match
-        and descent_rules == frozenset(GENERIC_RULES))
+        and descent_rules in (GENERIC_RULES, CONSTRUCTIVE_RULES))
     if arithmetic_eligible and arithmetic_context(goal, given, domain):
         budget = min(1.0, remaining())
         if budget > 0:

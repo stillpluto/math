@@ -38,12 +38,13 @@ def parser():
 
 
 def search(args, given):
-    from .gdcheck import GENERIC_RULES
+    from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES
     from .qformula import arithmetic_context, quantified_context
     from .qsearch import prove
     from .unified import prove_unified
 
-    rules = GENERIC_RULES - set(getattr(args, 'disable', []))
+    disabled = set(getattr(args, 'disable', ()))
+    rules = GENERIC_RULES - disabled if disabled else CONSTRUCTIVE_RULES
     preset = getattr(args, 'experimental_qrep', False)
     if args.discover and preset:
         raise ValueError('--discover 不能与 --experimental-qrep 同时使用')
@@ -52,15 +53,25 @@ def search(args, given):
                      discovery=args.discover, qrep=preset)
     if preset:
         raise ValueError('--experimental-qrep 只适用于量化命题')
-    if rules != GENERIC_RULES and arithmetic_context(args.goal, given, args.domain):
+    if disabled and arithmetic_context(args.goal, given, args.domain):
         # 自定义禁用项会让 unified 略过算术预检，直接走带白名单的公式入口。
         return prove(args.goal, given, args.domain, descent_rules=rules)
     return prove_unified(args.goal, given, args.domain, descent_rules=rules)
 
 
 def inspect_candidate(args, given, cert):
-    from .gdcheck import GENERIC_RULES
-    rules = GENERIC_RULES - set(args.disable)
+    from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES
+
+    # 只选择核验白名单。旧候选的 PY/SQ 与构造证书的 ROOTS 不能混用。
+    def constructive(data):
+        if isinstance(data, list):
+            return any(map(constructive, data))
+        if not isinstance(data, dict):
+            return False
+        declared = data.get('rules')
+        return (isinstance(declared, list) and 'ROOTS' in declared) or any(map(constructive, data.values()))
+
+    rules = CONSTRUCTIVE_RULES if constructive(cert) else GENERIC_RULES - set(args.disable)
     if args.discover:
         from .qcheck import verify
         verify(args.goal, cert, given, args.domain, descent_rules=rules, qrep=False)
