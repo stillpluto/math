@@ -270,7 +270,7 @@ class TestQrepRealIntegration(unittest.TestCase):
     def setUpClass(cls):
         cls.result = qsearch.prove(ORIG_GOAL, given=ORIG_GIVEN,
                                    domain=ORIG_DOMAIN, time_budget=20.0,
-                                   recurrence=False, invariants=False)
+                                   recurrence=False, invariants=False, qrep=True)
         assert cls.result['status'] == 'proved', cls.result['stats']
 
     def test_real_proved_via_api_and_verify_goal(self):
@@ -280,6 +280,7 @@ class TestQrepRealIntegration(unittest.TestCase):
         self.assertEqual(cert['given'], ORIG_GIVEN)
         self.assertEqual(cert['domain'], ORIG_DOMAIN)
         self.assertEqual(self.result['stats']['qrep']['reason'], 'found')
+        self.assertEqual(self.result['stats']['proof_source'], 'experimental_qrep')
         tree = cert['proof']['tree']
         self.assertEqual(tree['rule'], 'qrep_goal')
         payload = tree['cert']
@@ -307,7 +308,7 @@ class TestQrepRealIntegration(unittest.TestCase):
         for goal, given in ((Q10, ''), (Q10_IMPLICIT, ''), (Q10, 'n>=0')):
             r = qsearch.prove(goal, given=given, domain='natural',
                               time_budget=20.0, recurrence=False,
-                              invariants=False)
+                              invariants=False, qrep=True)
             self.assertEqual(r['status'], 'proved', (goal, given, r['stats']))
             self.assertIs(qcheck.verify(goal, r['certificate'], given=given,
                                         domain='natural'), True)
@@ -346,7 +347,7 @@ class TestQrepRealIntegration(unittest.TestCase):
                  'exists f: exists g: '
                  'a^2+b^2+c^2+d^2+e^2+f^2+g^2=n')
         r = qsearch.prove(goal7, domain='natural', time_budget=15.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertIsNone(r['certificate'])
         self.assertFalse(r['stats']['qrep']['attempted'])
@@ -359,7 +360,7 @@ class TestQrepRealIntegration(unittest.TestCase):
         goal6 = ('exists a: exists b: exists c: exists d: exists e: '
                  'exists f: a^2+b^2+c^2+d^2+e^2+f^2=n')
         r = qsearch.prove(goal6, domain='natural', time_budget=30.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'proved', r['stats'])
         self.assertTrue(r['stats']['qrep']['attempted'])
         self.assertIs(qcheck.verify(goal6, r['certificate'], domain='natural'),
@@ -433,20 +434,20 @@ class TestQrepRealIntegration(unittest.TestCase):
         # 交叉项：适配层形状抽取拒绝，搜索失败只是 UNKNOWN
         r = qsearch.prove('forall n: exists a,b,c,d: a^2+b^2+c^2+d^2+a*b=n',
                           domain='natural', time_budget=10.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertTrue(r['stats']['qrep']['reason'].startswith('inapplicable:'),
                         r['stats']['qrep'])
         # 绑定变量捕获：见证变量与参数同名不得越权
         r = qsearch.prove('forall a: exists a,b,c,d: a^2+b^2+c^2+d^2=a',
                           domain='natural', time_budget=10.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertIsNone(r['certificate'])
         # 跨权重形式无通用路线：诚实 UNKNOWN，不冒充证明
         r = qsearch.prove('forall n: exists a,b,c,d: 2*a^2+b^2+c^2+d^2=n',
                           domain='natural', time_budget=15.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertIsNone(r['certificate'])
 
@@ -456,9 +457,11 @@ class TestQrepRealIntegration(unittest.TestCase):
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
                 [sys.executable, '-m', 'descent', 'prove', ORIG_GOAL,
+                 '--experimental-qrep',
                  '--domain', ORIG_DOMAIN, '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            self.assertIn('预设表示法实验，不计入自主发现', out.stdout)
             out = subprocess.run(
                 [sys.executable, '-m', 'descent', 'verify', ORIG_GOAL,
                  str(cert_path), '--domain', ORIG_DOMAIN],

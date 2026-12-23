@@ -1,5 +1,9 @@
 # 通用全称实例化（qspec）：∀t∃w Q(w)=t 复用到 ∀n∃w Q(w)=P(n)
 
+> 本报告记录第二轮历史实验。现行 `qspec_search.discover` 需要调用方提供
+> `base_cert` 或 `base_search`。仅显式启用实验时，系统才会自动规划
+> 表示法基引理。独立的非负证明和普通全称代换见[本轮复测](default-search.md)。
+
 ## 结论
 
 新增一条可独立重放的通用实例化路线：从原式自动抽取正定整系数对角
@@ -84,7 +88,7 @@
 ```bash
 python3 -m unittest tests.test_qspecialize tests.test_qspecialize_kernel
 python3 -m unittest tests.test_qrep tests.test_qrep_kernel tests.test_frozen
-python3 -m benchmarks.form_specialize --out results/four/specialize-summary.json
+python3 -m benchmarks.form_specialize --out "$(mktemp -d)/specialize-summary.json"
 ```
 
 结果：专有测试 26 项全过（初版 23 项 + 恒等去重/共享预算/白名单

@@ -1,4 +1,4 @@
-"""通用实例化（qspec）基准：原创开发题端到端记录（非盲题）。
+"""预设表示法的实例化实验（显式开启 qrep，开发题，不计入默认成绩）。
 
 每题经 qsearch.prove 全入口运行，记录实际状态、证明路线、qspec
 诊断与独立核验结果。状态如实记录：主搜索先行证明、qspec 补救证明、
@@ -46,12 +46,12 @@ def main():
     for cid, goal, domain, note in CASES:
         start = time.monotonic()
         result = qsearch.prove(goal, domain=domain, time_budget=20.0,
-                               recurrence=False, invariants=False)
+                               recurrence=False, invariants=False, qrep=True)
         elapsed = time.monotonic() - start
         tree = None
         verified = None
         if result['certificate'] is not None:
-            tree = result['certificate']['proof']['tree'].get('rule')
+            tree = result['certificate']['proof'].get('tree', {}).get('rule')
             try:
                 verified = qcheck.verify(goal, result['certificate'],
                                          domain=domain) is True
@@ -63,7 +63,7 @@ def main():
                'qspec': result['stats']['qspec']}
         rows.append(row)
         print(json.dumps(row, ensure_ascii=False))
-    summary = {'cases': rows,
+    summary = {'experimental_qrep': True, 'cases': rows,
                'proved': sum(r['status'] == 'proved' for r in rows),
                'qspec_proved': sum(r['tree_rule'] == 'qspec_goal'
                                    for r in rows)}

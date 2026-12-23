@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import time
 from collections import Counter
-from math import isfinite, lcm
+from math import inf, isfinite, lcm
 from fractions import Fraction
 from itertools import combinations, product
 from string import ascii_letters
@@ -334,6 +334,9 @@ class _Prover:
                 return {'rule': 'atom', 'evidence': ev}
             if goal.op == '=':
                 return self._poly_eq_combination(gamma, params, goal.p)
+            if goal.op == '>=' and self.domain in ('natural', 'integer'):
+                from .qnonneg_search import propose
+                return propose(goal, params, self.domain, self.deadline)
             return None
         if isinstance(goal, FalseF):
             clash = _clash(gamma)
@@ -1833,7 +1836,7 @@ def _refutation_tree(inst, domain, deadline, descent_rules, forbidden=()):
 
 
 def _quantified_refutation(goal, given, domain, goal_f, given_fs, deadline,
-                           descent_rules, info, qrep=True):
+                           descent_rules, info, qrep=False):
     """多层存在量词的树反例搜索（严格限额，仅搜索侧提议）。
 
     适用范围：至多一个全称参数（显式 ∀ 或隐式自由变量，零参数亦可）、
@@ -2009,11 +2012,56 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
         return None
 
 
+def instantiate(lemma, goal, coeffs, *, domain, descent_rules=None):
+    """把调用方给出的无前提全称证书代入一元整系数多项式（系数从低到高）。
+
+    只使用常规量化规则。返回可独立重放的证书，不能重放时抛 ValueError。
+    不读取知识库，不接受实验表示图，也不把参数代换记为自主搜索。
+    """
+    from .qnonneg import check_coeffs
+    from .qnonneg_search import propose
+
+    if (domain not in ('natural', 'integer') or not isinstance(lemma, dict)
+            or not isinstance(goal, str)):
+        raise ValueError('需要自然数或整数域的全称证明')
+    check_coeffs(coeffs)
+    qcheck.verify(lemma.get('goal'), lemma, domain=domain,
+                  descent_rules=descent_rules, qrep=False)
+    if lemma['proof']['kind'] != 'proved' or lemma['given']:
+        raise ValueError('引理必须是无前提的证明')
+
+    def universal(text):
+        encoded, _, _ = compile_context(text, '')
+        _, wrapped, _, _ = prepare(parse_formula(encoded), [])
+        if not isinstance(wrapped, ForAll):
+            raise ValueError('需要全称命题')
+        return wrapped
+
+    source = universal(lemma['goal'])
+    target = universal(goal)
+    var = target.var
+    term = {var * i: Fraction(c) for i, c in enumerate(coeffs) if c}
+    formula = formula_to_json(source)
+    elim = {'rule': 'forall_elim', 'formula': formula, 'term': poly_to_json(term),
+            'proof': {'rule': 'assumption', 'index': 0}}
+    if domain == 'natural' and any(c < 0 for c in coeffs):
+        proof = propose(atom(term, '>='), (var,), domain, inf)
+        if proof is None:
+            raise ValueError('未证明代入项属于自然数域')
+        elim['domain_proof'] = proof
+    tree = {'rule': 'cut', 'formula': formula, 'proof': lemma['proof']['tree'],
+            'then': {'rule': 'forall_intro', 'eigen': var, 'proof': elim}}
+    cert = {'goal': goal, 'given': '', 'domain': domain,
+            'proof': {'kind': 'proved', 'tree': tree}}
+    qcheck.verify(goal, cert, domain=domain, descent_rules=descent_rules, qrep=False)
+    return cert
+
+
 def prove(goal, given='', domain='integer', time_budget=10.0, *,
           node_budget=2048, witness_budget=96, exists_budget=None,
           quantifier_budget=None, descent_rules=None,
           recurrence=True, recurrence_budget=None, invariants=True,
-          qrep=True, qrep_budget=None):
+          qrep=False, qrep_budget=None):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -2036,22 +2084,10 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     内部核验失败记入 stats['invariants'] 且不返回该证书。搜索失败
     不构成反例。
 
-    qrep 为事实图补救（默认开启，False 消融）：原搜索、递归/不变量补救与
-    反例搜索均未解决、且有剩余总时间时触发；仅自然数域全称原题，时间片
-    不超过剩余时间与 qrep_budget（默认 3 秒）的较小者，调用者任一预算显式
-    小于默认值时不启动；候选仍须经 qcheck.verify 的 qrep_goal 容器按原题
-    复核才可 proved。qrep_search 模块/接口缺失时 fail-closed 记
-    unavailable，搜索失败只是 UNKNOWN 侧信息。qrep 与 descent_rules
-    独立：后者只约束 kernel_descent 内递降规则，不开关本路线。
-
-    qspec 为通用实例化补救（与 qrep 同开关、共用 qrep_budget 时间池
-    按已耗扣减，qrep=False 即消融）：qrep 路线未闭合后，从原式自动
-    抽取正定对角二次型 Q 与
-    整系数一元多项式 P，搜索 P 非负证书并经 qrep 规划基引理
-    ∀t∈N ∃w Q(w)=t，再由 qspec_goal 容器（见 qspec_check：全称实例化
-    + 域包含 + 等式替换）独立重放。仅 natural/integer 域（整数域须
-    覆盖负半轴，positive 见证域拒绝）；时间片由 qrep_budget 与剩余
-    总截止共同限定，模块缺失 fail-closed，失败只是 UNKNOWN 侧信息。
+    qrep=True 显式启用预设的表示法证明图及其代换实验。默认搜索
+    不加载这两条路线，也不会读取历史证书。qrep_budget 只限时，不会
+    启用实验。两条路线共用至多 3 秒（可调整），仍受全局截止限制。
+    旧证书可单独交给 qcheck.verify 重放，不能计作默认搜索成果。
 
     refute 为多层存在量词树反例搜索（原搜索与各证明补救均未闭合、
     且有剩余总时间时触发）：单参数、至少两层 ∃ 的整数系数等式型
@@ -2153,7 +2189,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             node = try_prove(encoded, premises, domain)
             if node is not None:
                 cert = dict(goal=goal, given=given, domain=domain, proof=node)
-                if qcheck.verify(goal, cert, given, domain):
+                if qcheck.verify(goal, cert, given, domain, qrep=qrep):
                     stats.update(time=time.monotonic() - start, reason='proved', nodes=1)
                     return dict(status='proved', certificate=cert, stats=stats)
         gamma, wrapped, params, _ = prepare(goal_f, given_fs)
@@ -2184,7 +2220,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     if cert is not None:
         try:
             if qcheck.verify(goal, cert, given=given, domain=domain,
-                             descent_rules=descent_rules) is True:
+                             descent_rules=descent_rules, qrep=qrep) is True:
                 _sync()
                 stats.update({'time': time.monotonic() - start, 'reason': 'proved'})
                 return {'status': 'proved', 'certificate': cert, 'stats': stats}
@@ -2237,7 +2273,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                      'proof': {'kind': 'proved', 'tree': _node}}
             try:
                 if qcheck.verify(goal, _cert, given=given, domain=domain,
-                                 descent_rules=descent_rules) is True:
+                                 descent_rules=descent_rules, qrep=qrep) is True:
                     _sync()
                     stats.update({'time': time.monotonic() - start,
                                   'reason': 'proved'})
@@ -2297,7 +2333,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                       'proof': {'kind': 'proved', 'tree': _inode}}
             try:
                 if qcheck.verify(goal, _icert, given=given, domain=domain,
-                                 descent_rules=descent_rules) is True:
+                                 descent_rules=descent_rules, qrep=qrep) is True:
                     _sync()
                     stats.update({'time': time.monotonic() - start,
                                   'reason': 'proved'})
@@ -2308,230 +2344,44 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 inv['reason'] = f'verify_failed:{_err}'
             if not stats['reason']:
                 stats['reason'] = '内部核验未通过，放弃该证书（invariants）'
-    # qrep 事实图补救：仅自然数域全称原题；模块/接口缺失 fail-closed，
-    # 候选须经 qcheck.verify 的 qrep_goal 容器按原题复核。权重由当前
-    # wrapped 原 AST 抽取，discover 显式传入 wrapped/given 列表，
-    # 时间片由 qrep_budget 与剩余总截止共同限定。
-    qr = stats['qrep']
-    _head = wrapped
-    while isinstance(_head, Imp):
-        _head = _head.right
-    # qrep/qspec 两条补救共用同一 qrep_budget 时间池：qrep 实际启动
-    # 时记起点，其后 qspec 的切片 = 水池上限减去已耗（含 qrep 用时），
-    # 再与总截止共同取小，避免两次补救各得一份满额切片。
-    _rescue_cap = 3.0 if qrep_budget is None else float(qrep_budget)
-    _rescue_start = None
-    if not qrep:
-        qr['reason'] = 'disabled'
-    elif time.monotonic() >= deadline:
-        qr['reason'] = 'no_time_remaining'
-    elif domain != 'natural':
-        qr['reason'] = 'inapplicable:domain'
-    elif not isinstance(_head, ForAll):
-        qr['reason'] = 'inapplicable:not_universal'
-    elif (node_budget < 2048 or witness_budget < 96
-          or (exists_budget is not None
-              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
-          or (quantifier_budget is not None
-              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
-        qr['reason'] = 'explicit_budget_small'
-    else:
-        _cap = _rescue_cap
-        _budget_s = min(_cap, deadline - time.monotonic())
-        _qrep_start = time.monotonic()
-        _rescue_start = _qrep_start
-        if _budget_s <= 0:
-            qr['reason'] = 'no_time_remaining'
-        else:
-            try:
-                from . import qrep_search
-                from .qrep_check import parse_universal_goal_ast, validate_weights
-                _discover = getattr(qrep_search, 'discover', None)
-                if not callable(_discover):
-                    qr['reason'] = 'unavailable:qrep_search_missing_discover'
-                else:
-                    _weights = None
-                    try:
-                        _raw_weights = parse_universal_goal_ast(
-                            wrapped, list(gamma), domain)['weights']
-                    except ValueError as _err:
-                        qr['reason'] = (f'inapplicable:statement_shape:{_err}')[:500]
-                    else:
-                        try:
-                            # 共用约束（维数 1..6 等须与核验端一致）：超界是
-                            # 本路线不适用，窄捕获 ValueError 后安全跳过，
-                            # 不宽泛吞错、也不放行未知权重。
-                            _weights = validate_weights(_raw_weights)
-                        except ValueError as _err:
-                            qr['reason'] = (
-                                f'inapplicable:weights_not_supported'
-                                f'(dim={len(_raw_weights)}):{_err}')[:500]
-                    if _weights is not None:
-                        qr['attempted'] = True
-                        _sub_stats = {}
-                        _found = _discover(
-                            _weights, goal_ast=wrapped,
-                            given_ast=list(gamma), domain=domain,
-                            request='all_rep_nat', time_budget_s=_budget_s,
-                            stats=_sub_stats)
-                        qr['discover'] = {
-                            k: _sub_stats[k] for k in
-                            ('reason', 'failed_branch_reason', 'nodes',
-                             'final_rules') if k in _sub_stats}
-                        if _found is None:
-                            qr['reason'] = 'not_found'
-                        else:
-                            _qnode = _found if (isinstance(_found, dict)
-                                                 and _found.get('rule') == 'qrep_goal') \
-                                else {'rule': 'qrep_goal', 'cert': _found}
-                            _qcert = {'goal': goal, 'given': given,
-                                      'domain': domain,
-                                      'proof': {'kind': 'proved', 'tree': _qnode}}
-                            try:
-                                if qcheck.verify(goal, _qcert, given=given,
-                                                 domain=domain,
-                                                 descent_rules=descent_rules,
-                                                 qrep=qrep) is True:
-                                    qr['reason'] = 'found'
-                                    qr['time'] = time.monotonic() - _qrep_start
-                                    _sync()
-                                    stats.update(
-                                        {'time': time.monotonic() - start,
-                                         'reason': 'proved'})
-                                    return {'status': 'proved',
-                                            'certificate': _qcert,
-                                            'stats': stats}
-                                qr['reason'] = 'verify_failed:内部核验未通过'
-                            except ValueError as _err:
-                                qr['reason'] = f'verify_failed:{_err}'
-                            if not stats['reason']:
-                                stats['reason'] = '内部核验未通过，放弃该证书（qrep）'
-            except ImportError:
-                qr['reason'] = 'unavailable:qrep_module_missing'
-            except TooLarge as _err:
-                qr['attempted'] = True
-                qr['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
-            except TypeError as _err:
-                qr['attempted'] = True
-                qr['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
-            qr['time'] = time.monotonic() - _qrep_start
-    # qspec 通用实例化补救：qrep 未闭合后尝试 Q(w)=P(n) 形状；与 qrep
-    # 同开关且共用 qrep_budget 时间池（按 qrep 已耗扣减、与总截止取
-    # 小）。恒等代换 P(n)=n（自然域）与 qrep 整题请求同一搜索：qrep
-    # 已实际尝试同一规划且未证时不重复调用（仅限本补救入口，qspec
-    # 模块直调不受影响）。抽取/规划失败快速跳过，候选须经
-    # qcheck.verify 的 qspec_goal 容器按原题复核。
-    qs = stats['qspec']
-    if not qrep:
-        qs['reason'] = 'disabled'
-    elif time.monotonic() >= deadline:
-        qs['reason'] = 'no_time_remaining'
-    elif domain not in ('natural', 'integer'):
-        qs['reason'] = 'inapplicable:domain'
-    elif not isinstance(_head, ForAll):
-        qs['reason'] = 'inapplicable:not_universal'
-    elif (node_budget < 2048 or witness_budget < 96
-          or (exists_budget is not None
-              and exists_budget < _DEFAULT_EXIST_CANDIDATES)
-          or (quantifier_budget is not None
-              and quantifier_budget < _DEFAULT_QUANTIFIER_NODES)):
-        qs['reason'] = 'explicit_budget_small'
-    else:
-        _spent = (0.0 if _rescue_start is None
-                  else time.monotonic() - _rescue_start)
-        _cap = _rescue_cap - _spent
-        _budget_s = min(_cap, deadline - time.monotonic())
-        _qspec_start = time.monotonic()
-        if _budget_s <= 0:
-            qs['reason'] = 'no_time_remaining'
-        else:
-            try:
-                from . import qspec_search
-                from .qspec_check import parse_spec_goal_ast, validate_weights
-                _discover = getattr(qspec_search, 'discover', None)
-                if not callable(_discover):
-                    qs['reason'] = 'unavailable:qspec_search_missing_discover'
-                else:
-                    _weights = None
-                    _spec_poly = None
-                    try:
-                        _spec = parse_spec_goal_ast(
-                            wrapped, list(gamma), domain)
-                        _raw_weights = _spec['weights']
-                        _spec_poly = _spec['poly']
-                    except ValueError as _err:
-                        qs['reason'] = (f'inapplicable:statement_shape:{_err}')[:500]
-                    else:
-                        try:
-                            _weights = validate_weights(_raw_weights)
-                        except ValueError as _err:
-                            qs['reason'] = (
-                                f'inapplicable:weights_not_supported'
-                                f'(dim={len(_raw_weights)}):{_err}')[:500]
-                    if (_weights is not None and domain == 'natural'
-                            and _spec_poly == [0, 1] and qr.get('attempted')):
-                        # 恒等代换：qrep 已对同一整题结论实际规划未证，
-                        # qspec 内部将重复同一基引理搜索，本入口跳过；
-                        # qspec_search.discover 直调仍可处理恒等式。
-                        qs['reason'] = 'duplicate_of_qrep_identity'
-                    elif _weights is not None:
-                        qs['attempted'] = True
-                        _sub_stats = {}
-                        _found = _discover(
-                            _weights, goal_ast=wrapped,
-                            given_ast=list(gamma), domain=domain,
-                            time_budget_s=_budget_s, stats=_sub_stats)
-                        qs['discover'] = {
-                            k: _sub_stats[k] for k in
-                            ('reason', 'poly_reason', 'shifts',
-                             'base_request') if k in _sub_stats}
-                        if _found is None:
-                            qs['reason'] = 'not_found'
-                        else:
-                            _snode = _found if (isinstance(_found, dict)
-                                                 and _found.get('rule') == 'qspec_goal') \
-                                else {'rule': 'qspec_goal', 'cert': _found}
-                            _scert = {'goal': goal, 'given': given,
-                                      'domain': domain,
-                                      'proof': {'kind': 'proved', 'tree': _snode}}
-                            try:
-                                if qcheck.verify(goal, _scert, given=given,
-                                                 domain=domain,
-                                                 descent_rules=descent_rules,
-                                                 qrep=qrep) is True:
-                                    qs['reason'] = 'found'
-                                    qs['time'] = time.monotonic() - _qspec_start
-                                    _sync()
-                                    stats.update(
-                                        {'time': time.monotonic() - start,
-                                         'reason': 'proved'})
-                                    return {'status': 'proved',
-                                            'certificate': _scert,
-                                            'stats': stats}
-                                qs['reason'] = 'verify_failed:内部核验未通过'
-                            except ValueError as _err:
-                                qs['reason'] = f'verify_failed:{_err}'
-                            if not stats['reason']:
-                                stats['reason'] = '内部核验未通过，放弃该证书（qspec）'
-            except ImportError:
-                qs['reason'] = 'unavailable:qspec_module_missing'
-            except TooLarge as _err:
-                qs['attempted'] = True
-                qs['reason'] = ('resource_limit:TooLarge:%s' % _err)[:500]
-            except TypeError as _err:
-                qs['attempted'] = True
-                qs['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
-            qs['time'] = time.monotonic() - _qspec_start
-    # 多层存在量词树反例：置于全部证明补救之后，未闭合且有剩余总时间
-    # 时做严格限额的真实尝试。stats['reason'] 为 witness/node_budget
-    # （默认额度内耗尽）时不跳过；任一预算显式小于默认值则保留其
-    # 语义不启动（与各补救路线一致）；超时/内部核验失败同样不启动。
-    rf = stats['refute']
     _explicit_small = (node_budget < 2048 or witness_budget < 96
                        or (exists_budget is not None
                            and exists_budget < _DEFAULT_EXIST_CANDIDATES)
                        or (quantifier_budget is not None
                            and quantifier_budget < _DEFAULT_QUANTIFIER_NODES))
+    # 只有调用方明确选择实验，才允许加载预设路线。普通搜索与
+    # 后续反例搜索均可独立运行，代换不能隐式启用表示法规划器。
+    if not qrep or _explicit_small:
+        for route in ('qrep', 'qspec'):
+            stats[route]['reason'] = 'disabled' if not qrep else 'explicit_budget_small'
+    else:
+        from .qrep_experiment import candidates
+        limit = 3.0 if qrep_budget is None else float(qrep_budget)
+        end = min(deadline, time.monotonic() + limit)
+        for route, node in candidates(wrapped, gamma, domain, end, stats):
+            candidate = {'goal': goal, 'given': given, 'domain': domain,
+                         'proof': {'kind': 'proved', 'tree': node}}
+            try:
+                verified = qcheck.verify(goal, candidate, given=given, domain=domain,
+                                         descent_rules=descent_rules, qrep=qrep)
+            except ValueError as err:
+                stats[route]['reason'] = f'verify_failed:{err}'
+            else:
+                if verified is True:
+                    _sync()
+                    stats[route]['reason'] = 'found'
+                    stats.update(time=time.monotonic() - start, reason='proved',
+                                 proof_source='experimental_' + route)
+                    return {'status': 'proved', 'certificate': candidate, 'stats': stats}
+                stats[route]['reason'] = 'verify_failed:内部核验未通过'
+            if not stats['reason']:
+                stats['reason'] = f'内部核验未通过，放弃该证书（{route}）'
+
+    # 多层存在量词树反例：置于全部证明补救之后，未闭合且有剩余总时间
+    # 时做严格限额的真实尝试。stats['reason'] 为 witness/node_budget
+    # （默认额度内耗尽）时不跳过；任一预算显式小于默认值则保留其
+    # 语义不启动（与各补救路线一致）；超时/内部核验失败同样不启动。
+    rf = stats['refute']
     if _explicit_small:
         rf['reason'] = 'explicit_budget_small'
     elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):

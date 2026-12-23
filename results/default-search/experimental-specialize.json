@@ -1,0 +1,256 @@
+{
+ "experimental_qrep": true,
+ "cases": [
+  {
+   "id": "nat-1111-deg2",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^2+n+1",
+   "domain": "natural",
+   "note": "次数2正半轴 S=0",
+   "status": "proved",
+   "tree_rule": "qspec_goal",
+   "verified": true,
+   "elapsed_s": 0.033,
+   "qspec": {
+    "attempted": true,
+    "reason": "found",
+    "time": 0.0035860409843735397,
+    "discover": {
+     "shifts": [
+      0
+     ],
+     "base_request": [
+      "all_rep_nat",
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nat-1111-deg2-shift",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^2-4*n+5",
+   "domain": "natural",
+   "note": "前缀取正后 S=2 展开尾部",
+   "status": "proved",
+   "tree_rule": "qspec_goal",
+   "verified": true,
+   "elapsed_s": 0.008,
+   "qspec": {
+    "attempted": true,
+    "reason": "found",
+    "time": 0.0013571250019595027,
+    "discover": {
+     "shifts": [
+      2
+     ],
+     "base_request": [
+      "all_rep_nat",
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "int-1111-deg2",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^2-4*n+5",
+   "domain": "integer",
+   "note": "正负两半轴",
+   "status": "proved",
+   "tree_rule": "forall_intro",
+   "verified": true,
+   "elapsed_s": 0.005,
+   "qspec": {
+    "attempted": false,
+    "reason": "not_started",
+    "time": 0.0
+   }
+  },
+  {
+   "id": "int-1111-deg4",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^4-2*n^2+2",
+   "domain": "integer",
+   "note": "次数4双半轴",
+   "status": "proved",
+   "tree_rule": "forall_intro",
+   "verified": true,
+   "elapsed_s": 0.004,
+   "qspec": {
+    "attempted": false,
+    "reason": "not_started",
+    "time": 0.0
+   }
+  },
+  {
+   "id": "nat-11111-deg2",
+   "goal": "forall n exists a b c d e. a^2+b^2+c^2+d^2+e^2=n^2+n",
+   "domain": "natural",
+   "note": "五维基引理经嵌入路线",
+   "status": "proved",
+   "tree_rule": "qspec_goal",
+   "verified": true,
+   "elapsed_s": 1.993,
+   "qspec": {
+    "attempted": true,
+    "reason": "found",
+    "time": 1.9864962080027908,
+    "discover": {
+     "shifts": [
+      0
+     ],
+     "base_request": [
+      "all_rep_nat",
+      [
+       1,
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nat-21111-deg2",
+   "goal": "forall n exists a b c d e. 2*a^2+b^2+c^2+d^2+e^2=n^2+n",
+   "domain": "natural",
+   "note": "不同权重基引理经嵌入路线",
+   "status": "proved",
+   "tree_rule": "qspec_goal",
+   "verified": true,
+   "elapsed_s": 0.192,
+   "qspec": {
+    "attempted": true,
+    "reason": "found",
+    "time": 0.18591966695385054,
+    "discover": {
+     "shifts": [
+      0
+     ],
+     "base_request": [
+      "all_rep_nat",
+      [
+       2,
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nat-1111-deg3",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=2*n^3-n^2+3*n+1",
+   "domain": "natural",
+   "note": "次数3",
+   "status": "proved",
+   "tree_rule": "qspec_goal",
+   "verified": true,
+   "elapsed_s": 0.008,
+   "qspec": {
+    "attempted": true,
+    "reason": "found",
+    "time": 0.0013520420179702342,
+    "discover": {
+     "shifts": [
+      1
+     ],
+     "base_request": [
+      "all_rep_nat",
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "id": "nat-prefix-neg",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^2-4*n+3",
+   "domain": "natural",
+   "note": "P(2)=-1 前缀负值诚实失败",
+   "status": "disproved",
+   "tree_rule": "not_intro",
+   "verified": true,
+   "elapsed_s": 0.183,
+   "qspec": {
+    "attempted": true,
+    "reason": "not_found",
+    "time": 5.841598613187671e-05,
+    "discover": {
+     "reason": "poly_nonneg_not_found",
+     "poly_reason": "pos:poly_negative_at_2"
+    }
+   }
+  },
+  {
+   "id": "int-neg-half",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^3+n",
+   "domain": "integer",
+   "note": "负半轴 P(-m) 取负诚实失败",
+   "status": "disproved",
+   "tree_rule": "not_intro",
+   "verified": true,
+   "elapsed_s": 0.066,
+   "qspec": {
+    "attempted": true,
+    "reason": "not_found",
+    "time": 5.662499461323023e-05,
+    "discover": {
+     "reason": "poly_nonneg_not_found",
+     "poly_reason": "neg:poly_negative_at_1"
+    }
+   }
+  },
+  {
+   "id": "int-identity",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n",
+   "domain": "integer",
+   "note": "恒等 P 在整数域负半轴失败",
+   "status": "disproved",
+   "tree_rule": "not_intro",
+   "verified": true,
+   "elapsed_s": 0.065,
+   "qspec": {
+    "attempted": true,
+    "reason": "not_found",
+    "time": 4.783400800079107e-05,
+    "discover": {
+     "reason": "poly_nonneg_not_found",
+     "poly_reason": "neg:poly_negative_at_1"
+    }
+   }
+  },
+  {
+   "id": "pos-rejected",
+   "goal": "forall n exists a b c d. a^2+b^2+c^2+d^2=n^2+n+1",
+   "domain": "positive",
+   "note": "positive 见证域 qspec 不适用",
+   "status": "unknown",
+   "tree_rule": null,
+   "verified": null,
+   "elapsed_s": 0.424,
+   "qspec": {
+    "attempted": false,
+    "reason": "inapplicable:domain",
+    "time": 0.0
+   }
+  }
+ ],
+ "proved": 7,
+ "qspec_proved": 5
+}

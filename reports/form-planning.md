@@ -2,8 +2,9 @@
 
 ## 结论
 
-规划器已改为按结论签名组合可复用事实的多路径回溯搜索，不再是
-“待证 key → 唯一预编步骤”。整题闭合 3 例（直接路线 1、子形式
+本报告记录预设表示法实验。规划器能回溯选取子形式、基例和局部参数，
+直接路线的关键中间目标已由代码指定。当前默认搜索已关闭该实验，
+见[默认搜索复测](default-search.md)。整题闭合 3 例（直接路线 1、子形式
 嵌入路线 2）、子结论闭合 10 例，严格分开计数；15 项消融反测
 全数被核验器拒绝。`[1,1,1,1]` 全称题面直接闭合，`[1,1,1,1,1]`
 与 `[2,1,1,1,1]` 经嵌入 `[1,1,1,1]` 子形式闭合——同一规划器在
@@ -89,19 +90,19 @@ verify_goal(goal_ast, given_asts, domain, cert) -> bool
 ## 复现
 
 ```
-PYTHONHASHSEED=0 python3 -B -m benchmarks.form_planning --out results/four/plan-benchmark.json
+PYTHONHASHSEED=0 python3 -B -m benchmarks.form_planning --out "$(mktemp -d)/plan-benchmark.json"
 python3 -m unittest tests.test_qrep   # 29 tests OK
 ```
 
 ## 自动搜索与人为预设边界
 
-人为预设（仅此）：三组叶模板的参数化证书定义（qcompose/
-qcollision/qbalance 快照模块）、qrep 的规则模式表、原式形状。
-自动搜索（程序自主）：按请求反向选择路线并回溯换路，调用各叶
-discover 在预算内搜索证书参数，枚举子形式嵌入映射与小常数直接
-见证；规划器不硬编码矩阵、数值组合、题号或整条路线，叶搜索的
-剩余时间在每次 `_acquire` 中一次取定（≤0 直接记
-`time_budget_exceeded` 安全返回，不以零时限调用叶搜索）。
+原报告低估了代码预设的范围。[`_candidates`](../descent/qrep_search.py)
+为直接路线指定了先证素数可表示、再用乘法闭合推广的思路，还为素数情形
+指定了初始倍数和严格递降。把这些步骤拆成可逐一核验的节点，仍然保留了
+解题方向。第 10 题只能计为预设路线下的证明。
+
+程序负责搜索双线性恒等式、碰撞参数和小常数见证，也会枚举嵌入映射。
+其他权重通过补零嵌入同一个四平方子形式，只能说明嵌入有效。
 
 ## 风险
 

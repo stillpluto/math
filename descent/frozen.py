@@ -1,5 +1,11 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+解冻（独立一元非负证书）：从 qspec_check 提取 qnonneg，纳入可信闭包。
+qcheck 可对当前作用域中的整系数一元多项式直接重放已登记的两条 E1
+规则。重算有限前缀和完整移位系数，整数域须覆盖正负半轴。历史表示图
+及其代换仍须重放，实验开关只影响搜索。依据见 reports/default-search.md
+及 tests/test_default_search.py。搜索模块和实验接线不进入可信闭包。
+
 解冻（量化反例树证书）：qcheck 的 counterexample 证书新增可选 tree
 字段（与 legacy env-only 证书并存且严格分派）：env 须恰等于给定
 参数集（单层显式 ∀ 变量或隐式自由变量与 given 自由变量之并），不含
@@ -110,7 +116,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/qrep-graph-1.6'
+KERNEL_VERSION = 'nt-kernel/quantified-1.7'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
@@ -154,6 +160,7 @@ KERNEL_FILES = [
     'descent/qbalance_check.py',
     'descent/qrep_check.py',
     'descent/qspec_check.py',
+    'descent/qnonneg.py',
 ]
 PLANNER_FILES = ['descent/proofplan.py', 'descent/planner_interface.py']
 KERNEL_HASHES = {
@@ -178,13 +185,13 @@ KERNEL_HASHES = {
     'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
     'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
     'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
-    'descent/whitelist.py': 'bf0460344dd5d44c9ae1f35567eeffd6af6755700baa1c2be76a8dabe4e111e5',
+    'descent/whitelist.py': 'c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
     'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': 'a505064a223ce8d479a9bc66a76d025977d7eb47294454eda98d03f71b2b0adb',
+    'descent/qcheck.py': '195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9',
     'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
     'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
     'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',
@@ -197,7 +204,8 @@ KERNEL_HASHES = {
     'descent/qcollision_check.py': 'fa00d7f82de4c20983f028b51ac19d6fa576b7bcd6d3cdc90864046b06b0ef15',
     'descent/qbalance_check.py': '1ea516259a5ea488672c28a4352676759c50d899b1fb57f07ac27f2977580552',
     'descent/qrep_check.py': '3374a2c25a53e2575b5e136c63fd6e851a2ca3ba2752664986643f2c15c031fb',
-    'descent/qspec_check.py': 'a9b935a2c081bf8ee275d71f4f0fa670d69bdd44c745c9c9919e25a09395a0f2',
+    'descent/qspec_check.py': '82e6e36335dec1f2ed43db8da4f1f49a17f0dc24db60b56b74c9a2bc671425b9',
+    'descent/qnonneg.py': 'b0c5c09af68b83bd161967c49fd0e71562d20ab6f3401c3d80637d1b41bab0f2',
 }
 PLANNER_HASHES = {
     'descent/proofplan.py': '84b2d8fd375071f9b137f4f37772de165fb4338aa28dea73a688999a11ecac7b',

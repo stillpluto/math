@@ -1,4 +1,4 @@
-"""通用余数界与具体缩小一步的有界搜索（发现侧，不拥有证明权限）。
+"""实验模板。通用余数界与具体缩小一步的有界搜索（发现侧，不拥有证明权限）。
 
 接口（本子任务约定）：
   discover(weights, w=None, k=None, n=None, **budgets) -> JSON dict | None

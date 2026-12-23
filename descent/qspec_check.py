@@ -43,8 +43,9 @@ integer）、基证书请求（自然版须为 ``all_rep_nat(W)``，整数版须
 from __future__ import annotations
 
 from fractions import Fraction
-from math import comb
 
+from .qnonneg import (MAX_COEFF, MAX_DEGREE, check as _check_poly_cert,
+                      check_coeffs as _check_coeffs, trim as _trim)
 from .qformula import (And, Atom, Exists, ForAll, Imp, compile_context,
                        formula_from_json, formula_to_json, parse_formula,
                        parse_given, poly_vars)
@@ -54,13 +55,9 @@ from .qrep_check import verify as _qrep_verify
 # 供 qsearch 适配层复用与 qrep_check 相同的严格权重校验（同一实现）
 validate_weights = _validate_weights
 
-MAX_DEGREE = 8
-MAX_COEFF = 10 ** 6
-MAX_SHIFT = 4096
 _MAX_WEIGHT = 10 ** 6
 _DOMAINS = ('natural', 'integer')
 _BASE_REQUEST = {'natural': 'all_rep_nat', 'integer': 'all_rep_int'}
-_POLY_KIND = {'natural': 'poly_nonneg_nat', 'integer': 'poly_nonneg_int'}
 
 
 class _Bad(ValueError):
@@ -74,43 +71,6 @@ def _req(cond, msg):
 
 def _is_int(v):
     return type(v) is int
-
-
-def _trim(coeffs):
-    out = list(coeffs)
-    while len(out) > 1 and out[-1] == 0:
-        out.pop()
-    return out
-
-
-def _check_coeffs(raw, what='多项式系数'):
-    """规范系数表：list[int] 低次到高次、末项非零（常数表除外）、有界。"""
-    _req(type(raw) is list and 1 <= len(raw) <= MAX_DEGREE + 1,
-         f'{what} 须为长度 1..{MAX_DEGREE + 1} 的 list[int]')
-    for c in raw:
-        _req(_is_int(c) and abs(c) <= MAX_COEFF,
-             f'{what} 须为有界真整数（bool/浮点/非整数系数拒绝）')
-    _req(len(raw) == 1 or raw[-1] != 0, f'{what} 末项须非零（规范修剪）')
-    return list(raw)
-
-
-def _eval(coeffs, x):
-    total = 0
-    for c in reversed(coeffs):
-        total = total * x + c
-    return total
-
-
-def _shifted(coeffs, shift):
-    """R(shift+m) 按 m 的展开系数（整数二项式展开）。"""
-    deg = len(coeffs) - 1
-    out = []
-    for j in range(deg + 1):
-        total = 0
-        for k in range(j, deg + 1):
-            total += coeffs[k] * comb(k, j) * shift ** (k - j)
-        out.append(total)
-    return _trim(out)
 
 
 # ---------------- 原题 AST 独立抽取（核验端） ----------------
@@ -255,56 +215,6 @@ def _check_statement(statement, ws, domain, external=None):
     ex = parse_spec_goal_ast(f, given_fs, statement['domain'])
     _req(ex['weights'] == list(ws), '原式抽取权重与 weights 不一致（篡改拒绝）')
     return ex
-
-
-# ---------------- 非负证书重放 ----------------
-
-def _check_side(side, coeffs, want_side):
-    _req(isinstance(side, dict)
-         and set(side) == {'side', 'shift', 'prefix', 'tail'}, '半轴证书字段不合法')
-    _req(side['side'] == want_side and type(side['side']) is str,
-         f'半轴须按规范顺序为 {want_side}（截断/调包/重排拒绝）')
-    shift = side['shift']
-    _req(_is_int(shift) and 0 <= shift <= MAX_SHIFT, 'shift 须为有界真整数')
-    prefix = side['prefix']
-    _req(type(prefix) is list and len(prefix) == shift,
-         '有限前缀长度须恰等于 shift（截断拒绝）')
-    for i, v in enumerate(prefix):
-        _req(_is_int(v), '前缀值须为真整数（bool/浮点拒绝）')
-        _req(v == _eval(coeffs, i), '前缀值与 R(i) 精确求值不一致（篡改拒绝）')
-        _req(v >= 0, '前缀出现负值，非负证书不成立')
-    tail = side['tail']
-    _req(type(tail) is list and all(_is_int(v) for v in tail),
-         '尾部系数须为真整数 list')
-    expect = _shifted(coeffs, shift)
-    _req(tail == expect,
-         '尾部系数与 R(shift+m) 二项式展开不一致（截断/改系数拒绝）')
-    _req(all(v >= 0 for v in tail), '尾部系数须全部非负')
-
-
-def _check_poly_cert(poly_cert, coeffs, domain):
-    _req(isinstance(poly_cert, dict)
-         and set(poly_cert) == {'kind', 'version', 'coeffs', 'domain', 'sides'},
-         'poly_cert 字段不合法')
-    _req(poly_cert['kind'] == _POLY_KIND[domain]
-         and type(poly_cert['kind']) is str, 'poly_cert kind 与域不符（调包拒绝）')
-    _req(_is_int(poly_cert['version']) and poly_cert['version'] == 1,
-         'poly_cert version 须为真整数 1')
-    _req(type(poly_cert['domain']) is str and poly_cert['domain'] == domain,
-         'poly_cert domain 与证书域不符')
-    got = _check_coeffs(poly_cert['coeffs'], 'poly_cert 系数')
-    _req(got == list(coeffs), 'poly_cert 系数与原式抽取的 P 不一致（改系数拒绝）')
-    sides = poly_cert['sides']
-    _req(type(sides) is list, 'sides 须为 list')
-    if domain == 'natural':
-        _req(len(sides) == 1, '自然域非负证书须恰一条正半轴（截断/多余半轴拒绝）')
-        _check_side(sides[0], list(coeffs), 'pos')
-    else:
-        _req(len(sides) == 2,
-             '整数域非负证书须恰正负两条半轴（负半轴未覆盖拒绝）')
-        _check_side(sides[0], list(coeffs), 'pos')
-        neg = _trim([c if i % 2 == 0 else -c for i, c in enumerate(coeffs)])
-        _check_side(sides[1], neg, 'neg')
 
 
 # ---------------- 证书核验 ----------------

@@ -1,15 +1,12 @@
-"""表示存在性事实规划器（多路径反向搜索；局部搜索全部复用快照模块）。
+"""实验性表示法规划器。默认搜索不导入本模块。
 
-规划不是“待证 key → 唯一预编步骤”的查表：每个结论签名有候选规则
-列表，规划器按预算逐条尝试、失败回溯换路（不同输入实际走不同路线，
-见基准中直接路线与嵌入路线的证据）。候选规则（签名含形式权重，
-同一规则可用于任意正定对角形式）：
-
+直接证明全称表示的中间目标按预设路线展开。程序可以搜索局部恒等式、
+证书参数、子形式嵌入与基例，不能由此声称自主发现了证明路线。
 - 叶事实 compose/collision/balance_bound：直接调用快照
   ``qcompose_search`` / ``qcollision_search`` / ``qbalance_search``
   的 discover 并以各自 check 复验（balance 只接受
   kind=qbalance_bound，实例证书拒绝作通用引理）；
-- ``div_quotient`` ← compose、`mul_closed`` ← compose、
+- ``div_quotient`` ← compose、``mul_closed`` ← compose、
   ``strict_descent`` ← balance+div_quotient+k_not_dvd_prime、
   ``prime_rep`` ← collision+strict_descent、
   ``all_rep_int`` ← const(0)+const(1)+prime_rep+mul_closed、
@@ -24,7 +21,7 @@
 
 ``capabilities`` 可禁用某类能力（compose/collision/balance/embed/
 direct/trivial/zero/range_lemma），禁用后规划器改走其它路线或如实
-失败（基准记录真实差异）。不硬编码矩阵、数值组合、题号或整条路线；
+失败（基准记录真实差异）。
 不生成具体实例冒充全称结论；返回前经 qrep_check.verify 自验。
 """
 from __future__ import annotations
@@ -504,7 +501,6 @@ def discover(weights, goal=None, *, given='', given_ast=None, goal_ast=None,
     _check_budget_int('direct_max_candidates', direct_max_candidates,
                       0, 10 ** 7)
     caps = _parse_capabilities(capabilities)
-    supports = {'balance': 'balance_bound'}
     if supplied is not None:
         if not isinstance(supplied, dict):
             raise ValueError('supplied 须为 dict 或 None')

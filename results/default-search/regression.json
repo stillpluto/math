@@ -1,0 +1,255 @@
+{
+  "entry": "descent.qsearch.prove",
+  "options": {},
+  "verify_entry": "python3 -B -m descent verify",
+  "suites": [
+    {
+      "cases": "benchmarks/four_holdout.json",
+      "sha256": "611b7cf427ce7762a16ca7affb74d74b791045c54882b64baa176ec7512deab8",
+      "previous_summary": "results/four/retest-old8/summary.json",
+      "counts": {
+        "PROVED": 2,
+        "UNKNOWN": 4,
+        "DISPROVED": 2
+      },
+      "results": [
+        {
+          "case_id": "fh-01",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.346,
+          "verified": true,
+          "sha256": "8588a31f59391d4b733d01154a6fa3e33211735b04e489d631f52407741f0691"
+        },
+        {
+          "case_id": "fh-02",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 3.183,
+          "reason": "witness_budget"
+        },
+        {
+          "case_id": "fh-03",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.485,
+          "verified": true,
+          "sha256": "664f5aa8cd63b7b7182e16af694db2b4cb8fb15c6b5e1428df7558d982b39e0d"
+        },
+        {
+          "case_id": "fh-04",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.178,
+          "verified": true,
+          "sha256": "816a9bcebef270dec9d12c8fe6b8792ee7696a2497edf7fce6467b61a1cc9e62"
+        },
+        {
+          "case_id": "fh-05",
+          "previous": "PROVED",
+          "default": "UNKNOWN",
+          "elapsed_s": 0.92,
+          "reason": "witness_budget",
+          "archived_certificate": "results/four/retest-old8/certs/target/fh-05.proof.json",
+          "archive_verified": true,
+          "with_qrep": {
+            "status": "PROVED",
+            "source": "experimental_qspec",
+            "verified": true
+          }
+        },
+        {
+          "case_id": "fh-06",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.988,
+          "verified": true,
+          "sha256": "bff92e9e260d50ccfb857396c62f5cd335768c1f133ba0b3d4f1be6ec605e04d"
+        },
+        {
+          "case_id": "fh-07",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 0.231,
+          "reason": "witness_budget"
+        },
+        {
+          "case_id": "fh-08",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 1.518,
+          "reason": "witness_budget"
+        }
+      ]
+    },
+    {
+      "cases": "benchmarks/representation_holdout.json",
+      "sha256": "7016fbda85d8282015c6b571b2f25efe352b263439eb9c8bc7273e206ee433d2",
+      "previous_summary": "results/four/retest-old9/summary.json",
+      "counts": {
+        "UNKNOWN": 4,
+        "DISPROVED": 2,
+        "PROVED": 3
+      },
+      "results": [
+        {
+          "case_id": "rep-01",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 0.197,
+          "reason": "witness_budget"
+        },
+        {
+          "case_id": "rep-02",
+          "previous": "PROVED",
+          "default": "UNKNOWN",
+          "elapsed_s": 3.619,
+          "reason": "witness_budget",
+          "archived_certificate": "results/four/retest-old9/certs/target/rep-02.proof.json",
+          "archive_verified": true,
+          "with_qrep": {
+            "status": "PROVED",
+            "source": "experimental_qspec",
+            "verified": true
+          }
+        },
+        {
+          "case_id": "rep-03",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 1.545,
+          "verified": true,
+          "sha256": "8bb8ea92f4eccd8a7de0300c507f524ed4711608d7f3634a6e16d05d4539fda9"
+        },
+        {
+          "case_id": "rep-04",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.076,
+          "verified": true,
+          "sha256": "7cc7a5af31d4e7803e4c875d23a473e3c7ab0cce4668a5e50fa599b27346ae39"
+        },
+        {
+          "case_id": "rep-05",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.504,
+          "verified": true,
+          "sha256": "88958449cd1bf9b77f0110480132524916ff1248d39bdc3341abd72b93e71fcf"
+        },
+        {
+          "case_id": "rep-06",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.359,
+          "verified": true,
+          "sha256": "5a22fd5ba5d633af1ba1d4af6ac42fd7458c7e2ca83e1e9bd1376fdfb9b98ef2"
+        },
+        {
+          "case_id": "rep-07",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 1.611,
+          "verified": true,
+          "sha256": "a7ff3130a106eec9f7a108c23cf1a6f77b54b68aaee0293e61c4c9d7c2eb4109"
+        },
+        {
+          "case_id": "rep-08",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 1.306,
+          "reason": "witness_budget"
+        },
+        {
+          "case_id": "rep-09",
+          "previous": "PROVED",
+          "default": "UNKNOWN",
+          "elapsed_s": 1.102,
+          "reason": "witness_budget",
+          "archived_certificate": "results/four/retest-old9/certs/target/rep-09.proof.json",
+          "archive_verified": true,
+          "with_qrep": {
+            "status": "PROVED",
+            "source": "experimental_qspec",
+            "verified": true
+          }
+        }
+      ]
+    },
+    {
+      "cases": "benchmarks/refutation_holdout.json",
+      "sha256": "e16806fd561e3f060f8fdc84ca0252b188c31df79028d56ba8eec90c07ee7268",
+      "previous_summary": "results/four/refutation/summary.json",
+      "counts": {
+        "DISPROVED": 4,
+        "PROVED": 3,
+        "UNKNOWN": 1
+      },
+      "results": [
+        {
+          "case_id": "r01",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.278,
+          "verified": true,
+          "sha256": "7e240eb0bb279cb820abec2fbd42ba1af5ea7c6b409b25190bfb3ce68dac271f"
+        },
+        {
+          "case_id": "r02",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.069,
+          "verified": true,
+          "sha256": "6fbd412ab8f8420c17356e76e689e8a8196bf04ed86be2427560abe475f1e1cf"
+        },
+        {
+          "case_id": "r03",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.09,
+          "verified": true,
+          "sha256": "dd54c3f662478b9e258be4df9d6e3166f1e5b84909489dc88f45b1cd0184fa3c"
+        },
+        {
+          "case_id": "r04",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.102,
+          "verified": true,
+          "sha256": "70fe91f931ff743143c593e38f12403ee9b6f66893af015c35db6bbc93799124"
+        },
+        {
+          "case_id": "r05",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.074,
+          "verified": true,
+          "sha256": "a702df99e4b175c520c881e566d2bb12e3a7f363026056911c3bf916adaf8f8e"
+        },
+        {
+          "case_id": "r06",
+          "previous": "PROVED",
+          "default": "PROVED",
+          "elapsed_s": 0.07,
+          "verified": true,
+          "sha256": "d0fcee5e9d36aa774e4c104314a234cd9e1f53640e32ffba9bcdd527d8474439"
+        },
+        {
+          "case_id": "r07",
+          "previous": "DISPROVED",
+          "default": "DISPROVED",
+          "elapsed_s": 0.076,
+          "verified": true,
+          "sha256": "695525f3c2ce2818fc065e8995848282f2e48ee773be6e5cb4bec9fdc44e302f"
+        },
+        {
+          "case_id": "r08",
+          "previous": "UNKNOWN",
+          "default": "UNKNOWN",
+          "elapsed_s": 0.279,
+          "reason": "witness_budget"
+        }
+      ]
+    }
+  ]
+}

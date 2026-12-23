@@ -1,5 +1,8 @@
 # 四平方和正式入口集成（qrep 适配）报告
 
+> 以下内容记录当时的实现与验收。当前搜索默认 `qrep=False`，
+> 实验需要显式启用。独立核验仍支持旧证书。见[本轮复测](default-search.md)。
+
 状态：本地 API/CLI 与独立进程复核通过；封存时归档状态为待独立复核
 （`proved_local_pending_independent_review`，见
 `results/four/kernel-summary.json` 原样保留），其后独立复核已通过
@@ -83,7 +86,7 @@
   CLI prove→verify 与篡改拒绝、独立进程复核（不导入搜索模块）。
 - `python3 -m unittest tests.test_whitelist tests.test_qinvsearch
   tests.test_qrecsearch`：86 项 OK；`frozen.verify_frozen('.')==[]`。
-- API（原串、默认调用）`proved`，图 12 节点：
+- API（原串、当时的默认调用）`proved`，图 12 节点：
   `zero_rep,const_rep,collision_fact,balance_fact,compose_fact,
   div_quotient,k_not_dvd_prime,strict_descent,prime_rep,mul_closed,
   all_rep_int,sign_return`，`request=all_rep_nat`、`weights=[1,1,1,1]`。
@@ -93,11 +96,8 @@
 - `results/four/kernel-api.json`、`results/four/kernel-cli.json`：主证书
   （原串）。`results/four/kernel-explicit-{api,cli}.json`：显式改写版另列。
   `results/four/kernel-summary.json`：原串条目、节点/依赖、全部文件哈希。
-- 复现：
-  `python3 -m descent prove 'exists a: exists b: exists c: exists d:
-  a^2+b^2+c^2+d^2=n' --domain natural --proof results/four/kernel-cli.json`
-  与 `python3 -m descent verify '<原串>' results/four/kernel-cli.json
-  --domain natural`（均退出码 0）。
+- 当前实验的[复现命令](four-squares.md#3-复现)将证明写入临时目录，
+  保留原始归档。
 
 ## #94 终验缺陷修订
 

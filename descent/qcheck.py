@@ -185,8 +185,7 @@ class _Verifier:
     def __init__(self, domain, descent_rules=None, qrep=True):
         self.domain = domain
         self.descent_rules = descent_rules
-        # qrep 开关与 descent_rules 严格区分：前者只管 qrep_goal 量化容器
-        # 规则，后者只管 kernel_descent 内递降子规则；互不越权、互不代付。
+        # qrep 控制两类历史表示法证书的重放，与搜索是否启用实验无关。
         self.qrep = qrep
         self.count = 0
 
@@ -243,6 +242,17 @@ class _Verifier:
         from .qinterval_check import verify
         _req(verify(node, gamma, params, goal, self.domain) is True,
              '可变宽度区间分类归纳无效')
+
+    def _r_poly_nonneg_nat(self, node, gamma, params, goal, depth):
+        from . import qnonneg
+        _req(set(node) == {'rule', 'cert'} and node['rule'] == qnonneg.RULES.get(self.domain),
+             '多项式非负证书与域不匹配')
+        coeffs = qnonneg.coefficients(goal, params)
+        _req(coeffs is not None, '目标须为当前作用域内的整系数一元多项式非负式')
+        qnonneg.check(node['cert'], coeffs, self.domain)
+        return True
+
+    _r_poly_nonneg_int = _r_poly_nonneg_nat
 
     def _r_qrep_goal(self, node, gamma, params, goal, depth):
         # 透明容器：只允许在顶层对当前全称原题调用 qrep_check.verify_goal，

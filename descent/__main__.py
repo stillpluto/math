@@ -17,6 +17,8 @@ def parser():
     commands = cli.add_subparsers(dest='command', required=True)
     prove = commands.add_parser('prove', help='由给定条件搜索证明或反例')
     prove.add_argument('--library', type=Path, help='本次可引用的 JSON 证明目录，默认 results')
+    prove.add_argument('--experimental-qrep', action='store_true',
+                       help='量化命题实验：允许预设表示法路线及其代换，不计入自主发现')
     find = commands.add_parser('search', help='旧入口，证明正整数幂和方程无解')
     check = commands.add_parser('verify', help='指定原题，独立重放证明文件')
     web = commands.add_parser('serve', help='启动本地证明搜索网页')
@@ -71,6 +73,8 @@ def main():
         context = quantified_context(args.goal, args.given)
         if context is not None:
             return quantified(args, context)
+        if args.command == 'prove' and args.experimental_qrep:
+            raise ValueError('--experimental-qrep 只适用于量化命题')
         arith_given = '\n'.join(args.given)
         if arithmetic_context(args.goal, arith_given, args.domain or 'real'):
             if args.command == 'verify':
@@ -194,7 +198,8 @@ def quantified(args, given):
         raise ValueError('量化搜索尚不支持旧入口的定理库、反转、递降与深度选项')
     if args.proof and args.markdown and args.proof.resolve() == args.markdown.resolve():
         raise ValueError('证明和 Markdown 需要使用不同的文件名')
-    result = prove(args.goal, given, domain, descent_rules=_descent_rules(args))
+    result = prove(args.goal, given, domain, descent_rules=_descent_rules(args),
+                   qrep=args.experimental_qrep)
     if result['status'] == 'unknown':
         print('UNKNOWN，' + result['stats']['reason'])
         return 1
@@ -204,6 +209,8 @@ def quantified(args, given):
 def _report_formula(args, given, domain, result):
     cert = result['certificate']
     verdict = '已证明并核验' if result['status'] == 'proved' else '已核验反例'
+    if result.get('stats', {}).get('proof_source') in ('experimental_qrep', 'experimental_qspec'):
+        verdict += '（预设表示法实验，不计入自主发现）'
     print(verdict + '。')
     if args.proof or args.markdown:
         report = f"# {verdict}\n\n变量取{DOMAINS[domain]}。\n\n"

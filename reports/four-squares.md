@@ -1,5 +1,8 @@
 # 第10题四平方和：主证书解读与有限规范表边界
 
+> 本报告解读预设路线生成的历史证明。当前默认搜索第 10 题为
+> `UNKNOWN`，旧证书核验仍通过。见[本轮复测](default-search.md)。
+
 ## 结论（先行）
 
 - **原题成立且证书可重放。** 对原串
@@ -53,7 +56,7 @@ domain = natural        （自然数含 0）
 搜索端 `qsearch.prove` 得 `UNKNOWN`，核验端 `qcheck.verify`
 拒绝相应证书并抛 `ValueError`（见
 [`test_qrep_kernel.py:315`](../tests/test_qrep_kernel.py)）；
-CLI 的 `--disable` 不含 `qrep` 开关，关闭该路线即无此证明。
+当前 CLI 用 `--experimental-qrep` 显式开启该实验。
 
 ## 2. 十二节点解读（数学推理逐步）
 
@@ -130,8 +133,9 @@ B3(u,v) = de + cf - ah - bg
 ## 3. 复现
 
 ```sh
-python3 -B -m descent prove 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' --domain natural --proof results/four/kernel-cli.json
-python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-cli.json --domain natural
+tmp=$(mktemp -d)
+python3 -B -m descent prove 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' --domain natural --experimental-qrep --proof "$tmp/experimental.json"
+python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' "$tmp/experimental.json" --domain natural
 python3 -B -m unittest tests.test_qrep_kernel tests.test_frozen tests.test_whitelist tests.test_quantified
 PYTHONHASHSEED=0 timeout 600 python3 -B -m benchmarks.guarded_comparison --verify results/four/comparison.json
 ```

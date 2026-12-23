@@ -93,6 +93,26 @@ python3 -m descent prove "$goal" --given "$given" --domain positive --disable PY
 python3 -m descent verify "$goal" /tmp/pair.json --given "$given" --domain positive --disable PY --disable SQ
 ```
 
+### 默认搜索与表示法实验
+
+默认搜索不会调用预设的二次型表示路线，也不会读取历史证明。要复现实验，
+给 `prove` 加 `--experimental-qrep`，或在 Python 中显式调用
+`qsearch.prove(..., qrep=True)`。实验生成的证明单独标记。`verify`
+仍可直接核验历史证书。见[第 10 题复测与适用范围](reports/default-search.md)。
+
+一元整系数多项式的非负证明可以单独使用。下面把已核验引理中的 `t`
+换为 `n²−n`。系数按常数项到最高次项排列，程序会证明代入项属于自然数域，
+并把引理的完整证明放进新证书。
+
+```python
+from descent import qcheck, qsearch
+
+lemma = qsearch.prove('forall t. exists x. x=t+1', domain='natural')['certificate']
+goal = 'forall n. exists x. x=n^2-n+1'
+cert = qsearch.instantiate(lemma, goal, [0, -1, 1], domain='natural')
+assert qcheck.verify(goal, cert, domain='natural', qrep=False)
+```
+
 ## 怎样自己找证明
 
 [输入解析](descent/statement.py)把等式和不等式整理为多项式与零的比较。[搜索器](descent/prover.py)按依赖深度扩充事实，合并重复的结论。一个步骤可用多条前提，深度取其中最大深度加一。两条独立推理可以处在同一深度。得到目标后，只提取实际用到的推理。

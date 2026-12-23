@@ -29,9 +29,10 @@ def _cert(tree, goal, domain):
 class TestQspecApi(unittest.TestCase):
     def test_prove_natural_via_qspec_and_ablation(self):
         r = qsearch.prove(SPEC_GOAL, domain='natural', time_budget=15.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'proved', r['stats'])
         self.assertEqual(r['stats']['qspec']['reason'], 'found')
+        self.assertEqual(r['stats']['proof_source'], 'experimental_qspec')
         self.assertEqual(r['stats']['qspec']['discover']['shifts'], [0])
         tree = r['certificate']['proof']['tree']
         self.assertEqual(tree['rule'], 'qspec_goal')
@@ -48,7 +49,7 @@ class TestQspecApi(unittest.TestCase):
         self.assertEqual(r2['stats']['qspec']['reason'], 'disabled')
 
     def test_prove_integer_negative_half_required(self):
-        from descent.qspec_search import discover
+        from descent.qrep_experiment import discover_specialization as discover
         cert = discover([1, 1, 1, 1], goal=SPEC_INT_GOAL, domain='integer')
         self.assertIsNotNone(cert)
         wrapped = _cert({'rule': 'qspec_goal', 'cert': cert},
@@ -71,7 +72,7 @@ class TestQspecApi(unittest.TestCase):
                 ('forall n exists a b c d. a^2+b^2+c^2+d^2=n^3+n',
                  'integer')):
             r = qsearch.prove(goal, domain=domain, time_budget=15.0,
-                              recurrence=False, invariants=False)
+                              recurrence=False, invariants=False, qrep=True)
             self.assertNotEqual(r['status'], 'proved', r['stats'])
             self.assertEqual(r['stats']['qspec']['reason'], 'not_found',
                              r['stats']['qspec'])
@@ -80,13 +81,13 @@ class TestQspecApi(unittest.TestCase):
 
     def test_positive_domain_qspec_inapplicable(self):
         r = qsearch.prove(SPEC_GOAL, domain='positive', time_budget=15.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertNotEqual(r['status'], 'proved', r['stats'])
         self.assertEqual(r['stats']['qspec']['reason'],
                          'inapplicable:domain', r['stats']['qspec'])
 
     def test_nested_qspec_goal_rejected(self):
-        from descent.qspec_search import discover
+        from descent.qrep_experiment import discover_specialization as discover
         cert = discover([1, 1, 1, 1], goal=SPEC_GOAL, domain='natural')
         self.assertIsNotNone(cert)
         nested = {'rule': 'forall_intro', 'eigen': 'z',
@@ -113,7 +114,7 @@ class TestQspecApi(unittest.TestCase):
         with mock.patch.object(_qrep_search_mod, 'discover', fake_discover):
             r = qsearch.prove('forall n exists a. a^2=n', domain='natural',
                               time_budget=10.0, recurrence=False,
-                              invariants=False, qrep_budget=2.0)
+                              invariants=False, qrep=True, qrep_budget=2.0)
         elapsed = time.monotonic() - start
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertEqual(len(calls), 1, calls)
@@ -145,14 +146,14 @@ class TestQspecApi(unittest.TestCase):
                                   fake_spec_discover):
             r = qsearch.prove(SPEC_GOAL, domain='natural',
                               time_budget=10.0, recurrence=False,
-                              invariants=False, qrep_budget=2.0)
+                              invariants=False, qrep=True, qrep_budget=2.0)
         self.assertEqual(r['status'], 'unknown', r['stats'])
         self.assertIn('budget', captured)
         self.assertLess(captured['budget'], 1.8, captured)
         self.assertGreater(captured['budget'], 1.0, captured)
 
     def test_rules_used_poly_kind_per_domain_and_fake_rejected(self):
-        from descent.qspec_search import discover
+        from descent.qrep_experiment import discover_specialization as discover
         nat = discover([1, 1, 1, 1], goal=SPEC_GOAL, domain='natural')
         integer = discover([1, 1, 1, 1], goal=SPEC_INT_GOAL,
                            domain='integer')
@@ -198,7 +199,7 @@ class TestQspecApi(unittest.TestCase):
         self.assertIn('descent/qspec_check.py', frozen.KERNEL_FILES)
         self.assertEqual(frozen.verify_frozen(str(ROOT)), [])
         r = qsearch.prove(SPEC_GOAL, domain='natural', time_budget=15.0,
-                          recurrence=False, invariants=False)
+                          recurrence=False, invariants=False, qrep=True)
         self.assertEqual(r['status'], 'proved', r['stats'])
         used = whitelist.rules_used(r['certificate'])
         self.assertIn('qspec_goal', used)
@@ -211,7 +212,7 @@ class TestOldQ10Unchanged(unittest.TestCase):
     def test_old_cert_byte_identical_to_snapshot(self):
         r = qsearch.prove(ORIG_GOAL, given=ORIG_GIVEN, domain='natural',
                           time_budget=20.0, recurrence=False,
-                          invariants=False)
+                          invariants=False, qrep=True)
         self.assertEqual(r['status'], 'proved', r['stats'])
         self.assertEqual(r['certificate']['proof']['tree']['rule'],
                          'qrep_goal')
@@ -230,9 +231,11 @@ class TestQspecCliAndProcess(unittest.TestCase):
             cert_path = Path(td) / 'cert.json'
             out = subprocess.run(
                 [sys.executable, '-m', 'descent', 'prove', SPEC_GOAL,
+                 '--experimental-qrep',
                  '--domain', 'integer', '--proof', str(cert_path)],
                 cwd=str(ROOT), capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            self.assertIn('预设表示法实验，不计入自主发现', out.stdout)
             self.assertIn('已证明', out.stdout)
             out = subprocess.run(
                 [sys.executable, '-m', 'descent', 'verify', SPEC_GOAL,
@@ -251,7 +254,7 @@ class TestQspecCliAndProcess(unittest.TestCase):
             self.assertNotEqual(out.returncode, 0, out.stdout + out.stderr)
 
     def test_independent_process_verify_no_search_import(self):
-        from descent.qspec_search import discover
+        from descent.qrep_experiment import discover_specialization as discover
         cert = discover([1, 1, 1, 1], goal=SPEC_GOAL, domain='natural')
         self.assertIsNotNone(cert)
         wrapped = _cert({'rule': 'qspec_goal', 'cert': cert},

@@ -1,21 +1,24 @@
-# 研究状态（第三轮最终交付）
+# 研究状态（默认搜索与表示法实验分离）
 
-原始开发基线：`main@05eb3fe03234dcae9624783ffca613bd5765a88a`，开发分支
-`pluto/feat/fourrefute`。
-代码冻结于 [refute_sha256.txt](results/four/refute_sha256.txt)（108 项
-`descent/*.py`；复现 `sha256sum -c results/four/refute_sha256.txt`），
-内核版本 `nt-kernel/qrep-graph-1.6`。相对链接均以仓库根目录为基准。
+本轮基线 `main@55fe1c3a507343f60a6f8185e41f2376107f95c0`。
+当前内核 `nt-kernel/quantified-1.7`，
+[代码散列](results/default-search/descent_sha256.txt)覆盖 111 个 `descent/*.py` 文件。
 
 ## 当前交付摘要
 
-- 第 10 题原式已独立验收 `PROVED`，主证书与第一轮逐字一致
-  （[kernel-api.json](results/four/kernel-api.json)，解读见
-  [four-squares.md](reports/four-squares.md)）。可复制的完整 CLI 核验：
-
-  ```bash
-  python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
-  ```
-
+- **第 10 题尚未自主证出。** 原串在默认 API、统一入口和 CLI 均为
+  `UNKNOWN`，见证候选从 96 增至 384 后仍然耗尽。没有生成默认搜索证书。
+  见[复测报告](reports/default-search.md)与[逐次记录](results/default-search/retry.json)。
+- **预设表示法实验仍可证出第 10 题。** `qrep=True` 或 `--experimental-qrep`
+  显式启动。实验生成的 CLI 证书与[历史证书](results/four/kernel-api.json)
+  逐字节一致，二者都通过独立核验。语言模型提出了素数、递降和乘法闭合的方向，
+  开发时将其写进了规划器。程序负责搜索局部恒等式、参数及嵌入。
+- 一元多项式非负证明可独立使用，普通全称引理的显式代换须重新核验证书。
+  旧格式的表示法代换不能再自行启动规划器。详见[接口说明](README.md#默认搜索与表示法实验)。
+- [已知题回测](results/default-search/regression.json)共 25 题，8 证、8 否、9 未决。
+  `fh-05`、`rep-02`、`rep-09` 从已证明变为未决，三题都依赖预设路线的代换。
+  单独开启实验后三题均重新证出并通过核验。其余 22 题结果不变。
+  本轮 351 项相关测试通过。
 - 第三轮量化反例已交付：多层 `∃` 证书在 legacy `env` 之外携带反证
   子树（模穷尽 `residue_clash` + 单项平方符号 `atom` 两类），搜索
   生成范围与门禁、独立重放口径见
@@ -24,13 +27,10 @@
   `m(m+1)`、`m²+2` 三族的正整数解已核验且 `D` 非平方
   （[witness-invariants.md](reports/witness-invariants.md) 三族表）；
   尚缺任意非平方 `D` 的初始解（如 `D=7` 不在三族内）。
-- 贡献区分：LLM 提出通用路线（表示事实图、通用实例化、反例树
-  骨架等设想）；程序搜索具体恒等式、参数与组合（候选见证、模数、
-  组合系数）；独立 Python 精确核验（`qcheck` 等以整数/分数精确
-  算术重放，不信任搜索器）。这是 Python 精确核验，**非 Lean
-  形式化**，亦非新定理（第三轮仅复用已有内核规则）。
 
-## 三批隔离盲测（按真实时序分列，不得合并为一次盲测）
+核验采用 Python 精确算术。证明有效性和自主发现能力分别评估。
+
+## 历史三批隔离盲测（当时启用了表示法路线）
 
 后批设计受前批经验影响，只能在批内读基线→最终；合并计数不作
 盲测通过率。各批题面与答案键在解封后归档原样保留，不改写。
@@ -49,19 +49,19 @@ rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张
 历史摘要勘误（归档不改）：旧摘要与
 [kernel-summary.json](results/four/kernel-summary.json) 中的
 `pending` 状态值是对应历史轮次的快照，已被后续独立验收覆盖，
-不作当前结论；当前计数以上表及下方回测为准。结构摘要的
+当前默认搜索成绩见本页顶部。结构摘要的
 `preregistration.sealed_input_sha256` 残留字段同理保留原样，
 真实输入以其 `input.file_sha256` 与独立散列为准
-（见 [form-specialize.md](reports/form-specialize.md)）；最新回测
+（见 [form-specialize.md](reports/form-specialize.md)）。第三轮回测
 摘要 [retest-old9/summary.json](results/four/retest-old9/summary.json)
 的同一字段已与 `input.file_sha256` 及题面文件散列一致
 （`7016fbda…`），残留值仅存于旧 structural 历史摘要。
 
-## 已知题回测（非盲测，解封后以最终树重跑）
+## 第三轮历史回测（保留当时启用表示法的成绩）
 
 | 回测 | 题数 | 结果 | 证据 |
 |---|---:|---|---|
-| 最近已知题回归 | 18 | 13 证 / 5 未知 | [summary.json](results/four/regression-refute/summary.json) · [COMPARE.md](results/four/regression-refute/COMPARE.md)（含第 9 题 UNKNOWN 与第 10 题 API/CLI 双证书） |
+| 第三轮已知题回归 | 18 | 13 证 / 5 未知 | [summary.json](results/four/regression-refute/summary.json) · [COMPARE.md](results/four/regression-refute/COMPARE.md)（含第 9 题 UNKNOWN 与第 10 题 API/CLI 双证书） |
 | 旧第 1 批回测 | 8 | 3 证 / 2 否 / 3 未知 | [summary.json](results/four/retest-old8/summary.json) |
 | 旧第 2 批回测 | 9 | 5 证 / 2 否 / 2 未知 | [summary.json](results/four/retest-old9/summary.json) |
 
@@ -86,22 +86,24 @@ rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张
 
 ## 剩余问题与下一项
 
-1. **下一项（未开始）**：多条件合取时跨前提联立矛盾，如 r08
+1. 第 10 题需要通用的中间目标生成与引理组合能力。后续以未参与开发的
+   不同命题验证迁移，保持默认搜索与预设路线隔离。
+2. 多条件合取时跨前提联立矛盾，如 r08
    （`x+y=n ∧ xy>n²`）——单原子模/符号矛盾不足，需要由合取各
    条件的联立导出矛盾。泛化测试另行封存新批，不改原盲测。
-2. 第 9 题：覆盖其余非平方 `D` 且带严格递降量的参数变换。
+3. 第 9 题：覆盖其余非平方 `D` 且带严格递降量的参数变换。
 
 ## 证据与复现
 
+[复测报告](reports/default-search.md)列出原题、预算、全部测试命令和核验条件。
+
 ```bash
 python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
-sha256sum -c results/four/refute_sha256.txt
-python3 -B -m unittest tests.test_qrefute tests.test_kernel_guards tests.test_quantified tests.test_frozen tests.test_whitelist tests.test_qrep tests.test_qrep_kernel tests.test_qspecialize tests.test_qspecialize_kernel tests.test_four_transfer tests.test_guard_feedback
+sha256sum -c results/default-search/descent_sha256.txt
+python3 -B -m unittest tests.test_default_search tests.test_frozen tests.test_whitelist
 git diff --check
 ```
 
-冻结清单分轮：第一轮 [descent_sha256.txt](results/four/descent_sha256.txt)
-（106 项）、第二轮 [specialize_sha256.txt](results/four/specialize_sha256.txt)
-（108 项）均为历史快照；当前契约以
-[refute_sha256.txt](results/four/refute_sha256.txt)（108 项）与内核
-版本 1.6 为准。
+前三轮[第一份](results/four/descent_sha256.txt)、
+[第二份](results/four/specialize_sha256.txt)和
+[第三份](results/four/refute_sha256.txt)冻结清单均保留为历史快照。

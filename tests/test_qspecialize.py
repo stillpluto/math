@@ -1,7 +1,7 @@
 """qspec 通用实例化单元测试：抽取、非负证书、域门禁与变异拒绝。
 
-题目均为原创开发题（不同权重/次数/半轴负值），通过 qspec_search
-自动抽取 (W,P) 并规划基引理；核验只经 qspec_check 独立重放。
+题目均为原创开发题（不同权重/次数/半轴负值），显式开启表示法实验
+规划基引理后由 qspec_search 完成代换；核验只经 qspec_check 独立重放。
 """
 import copy
 import unittest
@@ -10,7 +10,7 @@ from fractions import Fraction
 from descent.qformula import Exists, ForAll, atom
 from descent.qrep_search import discover as qrep_discover
 from descent.qspec_check import parse_spec_goal_ast, verify, verify_goal
-from descent.qspec_search import discover
+from descent.qrep_experiment import discover_specialization as discover
 
 
 def _goal(ws, rhs):
@@ -79,6 +79,14 @@ class TestSpecDiscovery(unittest.TestCase):
 
 
 class TestSpecRejections(unittest.TestCase):
+    def test_ablation_applies_to_experimental_provider(self):
+        weights = [1, 1, 1, 1]
+        stats = {}
+        self.assertIsNone(discover(weights, _goal(weights, 'n^2+n+1'),
+                                   capabilities={'direct'}, stats=stats))
+        self.assertEqual(stats['reason'], 'base_fact_missing')
+        self.assertIn('reason', stats['base'])
+
     def test_negative_value_search_fails(self):
         stats = {}
         # P(2)=-1：前缀出现负值，搜索如实失败（不冒充反例/证明）
