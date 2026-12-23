@@ -1,0 +1,40 @@
+{
+  "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "proved",
+    "tree": {
+      "rule": "forall_intro",
+      "eigen": "a",
+      "proof": {
+        "rule": "exists_intro",
+        "witness": {
+          "": "-1"
+        },
+        "proof": {
+          "rule": "exists_intro",
+          "witness": {
+            "": "-1",
+            "a": "-1"
+          },
+          "proof": {
+            "rule": "and_intro",
+            "left": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            },
+            "right": {
+              "rule": "atom",
+              "evidence": {
+                "method": "identity"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "goal": "forall n. exists x. exists y. x + y = 2*n + 1 & x*y = 2*n + 1",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "n": "-2"
+    },
+    "tree": {
+      "rule": "not_intro",
+      "proof": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "x",
+          "body": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "and",
+              "left": {
+                "kind": "atom",
+                "poly": {
+                  "": "3",
+                  "x": "1",
+                  "y": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "": "3",
+                  "xy": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            }
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 0
+        },
+        "eigen": "a",
+        "body": {
+          "rule": "exists_elim",
+          "formula": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "and",
+              "left": {
+                "kind": "atom",
+                "poly": {
+                  "": "3",
+                  "a": "1",
+                  "y": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              },
+              "right": {
+                "kind": "atom",
+                "poly": {
+                  "": "3",
+                  "ay": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            }
+          },
+          "premise": {
+            "rule": "assumption",
+            "index": 1
+          },
+          "eigen": "b",
+          "body": {
+            "rule": "residue_clash",
+            "enum_modulus": 2,
+            "vars": [
+              "a",
+              "b"
+            ],
+            "premises": [
+              0,
+              1
+            ]
+          }
+        }
+      }
+    }
+  }
+}

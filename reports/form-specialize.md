@@ -154,18 +154,18 @@ UNKNOWN 4 题（前缀负值、负半轴负值、整数域恒等式、positive �
   verify 记录见各 summary）。一键核验：
 
   ```bash
-  cd /Users/pluto/math-foursubst
+  # 在仓库根目录复核当前命令（历史 specialize_sha256.txt 对应第二轮提交，当前清单为 refute_sha256.txt）
   python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
   python3 -B -m descent verify "$(python3 -B -c "import json;print(json.load(open('results/four/structural/certs/final/rep-02.proof.json'))['goal'])")" results/four/structural/certs/final/rep-02.proof.json --domain natural
   python3 -B -m descent verify "$(python3 -B -c "import json;print(json.load(open('results/four/structural/certs/final/rep-09.proof.json'))['goal'])")" results/four/structural/certs/final/rep-09.proof.json --domain integer
   python3 -B -m unittest tests.test_qspecialize tests.test_qspecialize_kernel tests.test_qrep tests.test_qrep_kernel tests.test_frozen tests.test_quantified tests.test_four_transfer tests.test_guard_feedback
-  shasum -a 256 -c results/four/specialize_sha256.txt
+  shasum -a 256 -c results/four/refute_sha256.txt
   ```
 
 - 勘误（第二批归档不改）：
   [structural/summary.json](../results/four/structural/summary.json) 的
   `preregistration.sealed_input_sha256` 残留首轮值 `611b7cf4…`；
   真实输入以其 `input.file_sha256`、scoring 记录、运行命令与独立
-  散列核对一致，为 `7016fbda…`。测量器下一版会修该字段。
+  散列核对一致，为 `7016fbda…`。该残留字段当时记为待后续版本修正，后续回测摘要中已一致。
 - 下一研究问题：带存在见证的反例（可独立核验的否定证书，严格区分
-  搜索失败与已证否定）。本树所有集成内容未提交、未暂存（无 git 提交）。
+  搜索失败与已证否定）。归档当时本树所有集成内容尚未提交、未暂存。

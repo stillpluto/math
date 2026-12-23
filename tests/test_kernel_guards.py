@@ -526,11 +526,33 @@ class TestExistsBudget(unittest.TestCase):
 
 class TestQuickRejectSemantics(unittest.TestCase):
     def test_low_degree_quick_reject_unknown_not_disproved(self):
+        # 原意隔离：默认入口现由 interval_induction 补救闭合（见下例），
+        # 关闭 invariants 后主搜索的原精确断言逐字成立：12 个低阶候选
+        # 全部被小值预判淘汰，未进入递归搜索（nodes=2），失败见证不
+        # 构成反例。
         goal = '∀n. ∃k. k^2<=n and n<(k+1)^2'
-        result = qsearch.prove(goal, domain='natural', time_budget=5.0)
+        result = qsearch.prove(goal, domain='natural', time_budget=5.0,
+                               invariants=False)
         self.assertEqual(result['status'], 'unknown')
         self.assertIsNone(result['certificate'])
         # 12 个低阶候选全部被小值预判淘汰，未进入递归搜索（nodes=2）。
+        self.assertEqual(result['stats']['reasons']['quick_reject'], 12)
+        self.assertEqual(result['stats']['nodes'], 2)
+        self.assertEqual(result['stats']['invariants']['reason'], 'disabled')
+
+    def test_low_degree_default_entry_proved_by_interval_induction(self):
+        # 同一公式的默认入口：主搜索快速预判不变（quick_reject=12、
+        # nodes=2），随后 interval_induction 路线闭合且证书经
+        # qcheck 独立重放。其等价常态形式的精确覆盖（含轨道篡改细节）
+        # 见 tests/test_qinvsearch.py 的 SQRT_GOAL 用例，此处不重复。
+        goal = '∀n. ∃k. k^2<=n and n<(k+1)^2'
+        result = qsearch.prove(goal, domain='natural', time_budget=5.0)
+        self.assertEqual(result['status'], 'proved', result['stats'])
+        self.assertIsNotNone(result['certificate'])
+        self.assertEqual(result['certificate']['proof']['tree']['rule'],
+                         'interval_induction')
+        self.assertIs(qcheck.verify(goal, result['certificate'],
+                                     domain='natural'), True)
         self.assertEqual(result['stats']['reasons']['quick_reject'], 12)
         self.assertEqual(result['stats']['nodes'], 2)
 

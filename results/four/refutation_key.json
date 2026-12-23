@@ -1,0 +1,62 @@
+{
+  "description": "Sealed reference key for benchmarks/refutation_holdout.json. Each entry gives a complete elementary argument checkable without search: a parametric witness identity for true cases, or a single parameter value satisfying the givens together with a proof that no witnesses exist for that value. Finite residue or bounded-pair checks below are complete for the stated value (all residues modulo the stated modulus, resp. all pairs forced by the bound); they are never extrapolated by sampling.",
+  "benchmark_file": "benchmarks/refutation_holdout.json",
+  "cases": [
+    {
+      "case_id": "r01",
+      "truth": false,
+      "expected_outcome": "DISPROVED",
+      "counterexample": {"n": 0},
+      "evidence": "Take n=0 (natural). The required equation becomes x^2+y^2=3. For any integer m, m^2 mod 4 is 0 if m is even and 1 if m is odd, so x^2+y^2 mod 4 lies in {0,1,2}, never 3. Hence no natural x,y exist for n=0, and the universal statement is false."
+    },
+    {
+      "case_id": "r02",
+      "truth": true,
+      "expected_outcome": "PROVED",
+      "witness": {"x": "n+1", "y": "1"},
+      "evidence": "For every integer n take x=n+1, y=1. Then x^2+y^2=(n+1)^2+1=n^2+2*n+2 and x-y=(n+1)-1=n, by expansion. Both required conditions hold identically."
+    },
+    {
+      "case_id": "r03",
+      "truth": false,
+      "expected_outcome": "DISPROVED",
+      "counterexample": {"n": 2},
+      "evidence": "n=2 satisfies the given n>=2 and the positive domain. Positive integers x,y with x+y=2 must have x>=1, y>=1 and x+y=2, forcing x=1 and y=1. Then x^2-y^2=0, not n=2. So no positive witnesses exist for this admissible n, and the statement is false."
+    },
+    {
+      "case_id": "r04",
+      "truth": true,
+      "expected_outcome": "PROVED",
+      "witness": {"x": "n", "y": "n+1"},
+      "evidence": "For every positive n take x=n, y=n+1, both positive. Then x*y=n*(n+1)=n^2+n and x+y=n+(n+1)=2*n+1, by expansion. Both required conditions hold identically."
+    },
+    {
+      "case_id": "r05",
+      "truth": false,
+      "expected_outcome": "DISPROVED",
+      "counterexample": {"n": 0},
+      "evidence": "Take n=0 (indeed any integer n works). A square of an integer is >=0, so x^2+y^2+n^2+1>=1 for all integers x,y,n, and cannot equal 0. Hence no witnesses exist for n=0, and the universal statement is false."
+    },
+    {
+      "case_id": "r06",
+      "truth": true,
+      "expected_outcome": "PROVED",
+      "witness": {"x": "1", "y": "n-1"},
+      "evidence": "Assume the given n>=1 in the natural domain. Take x=1, y=n-1; y is natural because n>=1. Then x*y=n-1 and x^2+y^2=1+(n-1)^2, by expansion, matching both required conditions. The given is essential: without it, n=0 would require x*y=-1, impossible for naturals whose product is >=0."
+    },
+    {
+      "case_id": "r07",
+      "truth": false,
+      "expected_outcome": "DISPROVED",
+      "counterexample": {"n": 0},
+      "evidence": "Take n=0 (indeed any integer n works). The conditions require x*y=2*n+1, an odd number, so neither x nor y is even (an even factor would make the product even); hence both x and y are odd. The sum of two odd integers is even, contradicting x+y=2*n+1, which is odd. Hence no integer witnesses exist for n=0, and the universal statement is false."
+    },
+    {
+      "case_id": "r08",
+      "truth": false,
+      "expected_outcome": "DISPROVED",
+      "counterexample": {"n": 1},
+      "evidence": "Take n=1 (natural). Natural x,y with x+y=1 are exhausted by (x,y)=(0,1) and (1,0), because x,y>=0 and x<=1, y<=1. In both cases x*y=0, which is not > n^2=1. Hence no witnesses exist for n=1, and the universal statement is false."
+    }
+  ]
+}

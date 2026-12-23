@@ -1,92 +1,107 @@
-# 研究状态
+# 研究状态（第三轮最终交付）
 
-## 当前结果
+原始开发基线：`main@05eb3fe03234dcae9624783ffca613bd5765a88a`，开发分支
+`pluto/feat/fourrefute`。
+代码冻结于 [refute_sha256.txt](results/four/refute_sha256.txt)（108 项
+`descent/*.py`；复现 `sha256sum -c results/four/refute_sha256.txt`），
+内核版本 `nt-kernel/qrep-graph-1.6`。相对链接均以仓库根目录为基准。
 
-- 第 10 题原式 `exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n`（自然数含 0）已正式独立验收 `PROVED`（主证书 API/CLI 重放一致，解读见 [four-squares.md](reports/four-squares.md)）。
-- 第 9 题尚未解决：18 题回归中仍为 `UNKNOWN`（见证预算内未决），见[回归摘要](results/four/regression/summary.json)。
-- 历史轮次（`04332b8` 基线）：基于[递归见证搜索](reports/recursive-witnesses.md)加入差分不变量和连续区间分类；8 道迁移真题从 2 道证出增至 7 道，关闭两条新路线后回到 2 道，5 道回归题全部证出，3 道假命题均未误证；该成绩是按初版结果改进后的复测，不算盲测。
-- 第 9 题已核验三个无限族。对每个正整数 m，程序在 D=m²+1、m(m+1)、m²+2 时都构造出正整数解并排除了平方数。
-- 第 10 题找到 64 个附条件变换。允许任选旧表示时，500 以内的奇数单步覆盖从 230/250 提升至 245/250。按模 128 穷尽核验发现，其中余 113 的整类都不能由这张表完成最后一步。后续扩表与同口径对照见 [comparison.json](results/four/comparison.json)：扩展表从零递归到 500 全达，但无穷缺口族仍在。
-- [本轮报告与复现命令](reports/witness-invariants.md) · [主实验](results/invariants/summary.json) · [参数族](results/invariants/invariant_families.json) · [条件分支](results/invariants/guarded_lifts.json) · [有限覆盖](results/invariants/coverage.json) · [模障碍](results/invariants/obstructions.json)
+## 当前交付摘要
 
-## 第二轮（qspec 通用实例化，已验收、代码冻结）
+- 第 10 题原式已独立验收 `PROVED`，主证书与第一轮逐字一致
+  （[kernel-api.json](results/four/kernel-api.json)，解读见
+  [four-squares.md](reports/four-squares.md)）。可复制的完整 CLI 核验：
 
-按真实时间分轮：第一轮为上行 `P(n)=n` 的 qrep 全称表示路线（上节
-与首轮清单/摘要，见下「冻结基线」）；第二轮把已核验基引理
-`∀t∈N ∃w Q(w)=t` 复用到 `∀n ∃w Q(w)=P(n)`（全称实例化 + 域包含 +
-等式替换），细节与边界见 [form-specialize.md](reports/form-specialize.md)。
+  ```bash
+  python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
+  ```
 
-- 第 10 题原式仍 `PROVED`，证书与第一轮快照逐字一致
-  （[kernel-api.json](results/four/kernel-api.json)，`qrep_goal` 路线不变）；
-  本轮复核 184/184 通过（独立重放时禁 6 个搜索模块）。
-- 适用范围：仅定向迁移——`Q` 正定整系数对角、目标多项式 `P` 整系数
-  且在目标域（`natural`/`integer`，整数域须覆盖负半轴）上经有限前缀 +
-  移位尾部证书证明非负；不能外推为一般多项式可表示性。`Q(w)=t`
-  基引理可支持的权重范围继承 qrep（维数 1..6 等），类外/无路线诚实
-  `UNKNOWN`。
-- 共享预算与禁用：qrep 与 qspec 共用 `qrep_budget` 时间池（qspec 切片
-  按 qrep 已耗扣减、与总截止取小）；恒等代换在补救入口不重复规划。
-  `qrep=False` 实际效果：核验端拒绝 `qrep_goal`/`qspec_goal`，搜索端
-  两路线均记 `disabled` 且不证明（回归用例覆盖）。
-- 首批盲 8 题原始口径保留 `2→2`（2 PROVED / 6 UNKNOWN，0 误判）；
-  解封后新版回测仅 `2→3`（新增 fh-05），是已知开发回测，
-  **不得作为盲测提升**依据。18 题机械回归仍 13 PROVED / 5 UNKNOWN、
-  `problems=0`，与第一轮逐题 18/18 无差异
-  （[第二轮回归对比](results/four/regression-specialize/COMPARE.md) ·
-  [摘要](results/four/regression-specialize/summary.json) ·
-  [首批回测对比](results/four/transfer-retest/COMPARE.md)）。
-- 第二批结构盲 9 题：3 证 → 5 证，0 误判、0 反例；适用层 5 题
-  3→5，旧三证（rep-04/05/07）与基线逐字相同，新证为 rep-02、rep-09；
-  类外真 2 题与假 2 题全 `UNKNOWN`（[结构评分](results/four/structural/scoring.json) ·
-  [结构摘要](results/four/structural/summary.json) ·
-  [题面](benchmarks/representation_holdout.json) ·
-  [答案键](results/four/representation_key.json)）。
-  两份新证的非负处理：rep-02（自然域 `t^3+2t+1`）正半轴移位 `S=0`、
-  无前缀、尾部系数 `[1,2,0,1]` 全非负
-  （[rep-02 证书](results/four/structural/certs/final/rep-02.proof.json)）；
-  rep-09（整数域 `t^2-t+2`）正半轴 `S=1`、前缀 `[2]`、尾部
-  `[2,1,1]`，负半轴代入 `P(-m)=m^2+m+2` 于 `S=0`、尾部同为 `[2,1,1]`
-  （[rep-09 证书](results/four/structural/certs/final/rep-09.proof.json)）。
-  独立 CLI 核验共 8 张通过（第二批 final 5 证 + 首批回测 3 证，
-  记录见上述 summary 的 verify 字段）。
-- 原始失败与对照保留不改：首批回测 fh-02/06/07/08 为 `witness_budget`
-  的 `UNKNOWN`、fh-03 为搜索不足 `UNKNOWN`（见回测对比）；
-  18 题回归 main-09 仍 `UNKNOWN`、inv-d 未闭合。原始结果分轮归档
-  于本树 `results/four/` 下，互不覆盖。
+- 第三轮量化反例已交付：多层 `∃` 证书在 legacy `env` 之外携带反证
+  子树（模穷尽 `residue_clash` + 单项平方符号 `atom` 两类），搜索
+  生成范围与门禁、独立重放口径见
+  [quantified-refutations.md](reports/quantified-refutations.md)。
+- 第 9 题完整命题仍 `UNKNOWN`：对每个正整数 `m`，`D=m²+1`、
+  `m(m+1)`、`m²+2` 三族的正整数解已核验且 `D` 非平方
+  （[witness-invariants.md](reports/witness-invariants.md) 三族表）；
+  尚缺任意非平方 `D` 的初始解（如 `D=7` 不在三族内）。
+- 贡献区分：LLM 提出通用路线（表示事实图、通用实例化、反例树
+  骨架等设想）；程序搜索具体恒等式、参数与组合（候选见证、模数、
+  组合系数）；独立 Python 精确核验（`qcheck` 等以整数/分数精确
+  算术重放，不信任搜索器）。这是 Python 精确核验，**非 Lean
+  形式化**，亦非新定理（第三轮仅复用已有内核规则）。
 
-## 失败原因与边界
+## 三批隔离盲测（按真实时序分列，不得合并为一次盲测）
 
-- 第 9 题缺少任意非平方 D 的初始解。新发现的族允许重叠，且漏掉 D=7 等输入。主归纳规则仍要求空前提。
-- 第 10 题的有限守卫表路线已放弃作整题路线：`v_descent_gap` 证书证明任何有限规范步表都有无穷多个最后一步不可达目标（旧表族起点 113、扩展表 1793），增加递归深度不能消除整类缺口；主证明改走素数碰撞 + 平衡递降 + 双线性商的存在性路线（不是从基例正向生成有限表）。缺口只限制给定表，不能用于否定原题。
-- rec-g 按原题允许的零分量闭合，不能据此声称已构造非退化勾股数。新题 inv-d 尚未闭合。
+后批设计受前批经验影响，只能在批内读基线→最终；合并计数不作
+盲测通过率。各批题面与答案键在解封后归档原样保留，不改写。
 
-## 下一步
+| 批次 | 题数 | 基线 → 最终 | 说明与证据 |
+|---|---:|---|---|
+| 第 1 批 | 8 | 2 → 2 | 无新路径覆盖（2 PROVED / 6 UNKNOWN，0 误判；两证由既有路线给出）。[four-holdout.md](reports/four-holdout.md) · [评分](results/four/transfer/scoring.json) · [题面](benchmarks/four_holdout.json) |
+| 第 2 批 | 9 | 3 → 5 | 新增 rep-02、rep-09 两证（类外真 2、假 2 全 UNKNOWN）。[form-specialize.md](reports/form-specialize.md) · [结构评分](results/four/structural/scoring.json) · [题面](benchmarks/representation_holdout.json) · [答案键](results/four/representation_key.json) |
+| 第 3 批 | 8 | 3 → 7 | 3 真全证；5 假中 4 反例（r01/r03/r05/r07，均模穷尽，模数 4/4/4/2，参数 n=0/2/-2/-2）、r08 UNKNOWN，0 误判。[量化反例报告](reports/quantified-refutations.md) · [评分](results/four/refutation/scoring.json) · [题面](benchmarks/refutation_holdout.json) · [答案键](results/four/refutation_key.json) |
 
-- 下一研究问题（尚未开始，不代表已有结果）：带存在见证的反例——
-  对含存在见证的目标给出可独立核验的否定证书（严格区分「搜索失败」
-  与「已证否定」），与本轮 `UNKNOWN` 诊断口径分开。
-- 第 9 题：继续研究覆盖其余输入且带严格递降量的参数变换，与新目标复用分开核验，不混淆局部结论与完整证明。
+第三批归档时已在交付树用独立 CLI 进程复验第 10 题、rep-02、
+rep-09 与第三批全部 7 张 final 证书（原题 1 张、代换证书 2 张、
+第三批 7 张，共 10 张，10/10 通过），并在交付树重新搜索第三批
+8 题：7 项判定正确（4 反例、3 证明）、1 项未决（r08）。
 
-## 冻结基线与证据
+历史摘要勘误（归档不改）：旧摘要与
+[kernel-summary.json](results/four/kernel-summary.json) 中的
+`pending` 状态值是对应历史轮次的快照，已被后续独立验收覆盖，
+不作当前结论；当前计数以上表及下方回测为准。结构摘要的
+`preregistration.sealed_input_sha256` 残留字段同理保留原样，
+真实输入以其 `input.file_sha256` 与独立散列为准
+（见 [form-specialize.md](reports/form-specialize.md)）；最新回测
+摘要 [retest-old9/summary.json](results/four/retest-old9/summary.json)
+的同一字段已与 `input.file_sha256` 及题面文件散列一致
+（`7016fbda…`），残留值仅存于旧 structural 历史摘要。
 
-- 代码冻结清单分轮标注（勿混用）：第一轮基线快照为
-  [descent_sha256.txt](results/four/descent_sha256.txt)（106 个
-  `descent/*.py`，清单摘要 `02eb584c124291179615b61b8d4fd26d1bd85d11b1a2ad63ff36e172fec29dc1`，
-  原存第一轮集成树 `math-fourstudy` 的 `results/four/`，本树为其复制件）
-  与历史内核摘要 [kernel-summary.json](results/four/kernel-summary.json)
-  （同为第一轮历史记录，可能仍列第一轮内核版本/散列，仅作历史快照，
-  不作当前契约）。第二轮当前清单为
-  [specialize_sha256.txt](results/four/specialize_sha256.txt)
-  （108 个 `descent/*.py`，自身 SHA256
-  `648f43c434730d80aca4d76f033504570279ca8b4ef72ff6e2556d6b5d5b51a6`；
-  复现：`sha256sum descent/*.py`），当前内核版本
-  `nt-kernel/qrep-graph-1.5`。
-- 主证据：第一轮 [four-squares.md](reports/four-squares.md)（12 节点解读）、[form-kernel.md](reports/form-kernel.md)、[kernel-api.json](results/four/kernel-api.json)、[comparison.json](results/four/comparison.json)、[回归摘要](results/four/regression/summary.json)、[盲测评分](results/four/transfer/scoring.json)（首批盲 8 题原始口径 2 PROVED / 0 DISPROVED / 6 UNKNOWN、误判 0）；第二轮 [form-specialize.md](reports/form-specialize.md)、[第二轮回归](results/four/regression-specialize/summary.json)、[首批回测](results/four/transfer-retest/summary.json)、[结构评分](results/four/structural/scoring.json)。
-- 勘误（第二批，归档不改）：`results/four/structural/summary.json` 的
-  `preregistration.sealed_input_sha256` 残留首轮值
-  `611b7cf4…`；真实输入以其 `input.file_sha256`、scoring 记录、
-  运行命令与独立散列核对一致，为 `7016fbda…`
-  （同 [representation_holdout.json](benchmarks/representation_holdout.json)
-  文件散列）。该残留字段由测量器下一版修复，本轮只在此标注、不改写归档。
-- 复现：`python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-cli.json --domain natural`；`PYTHONHASHSEED=0 timeout 600 python3 -B -m benchmarks.guarded_comparison --verify results/four/comparison.json`；第二轮一键核验见 [form-specialize.md](reports/form-specialize.md) 末节。
-- 本轮所有集成内容均未提交、未暂存（仅本专用树）；主树 `main` 未改动。
+## 已知题回测（非盲测，解封后以最终树重跑）
+
+| 回测 | 题数 | 结果 | 证据 |
+|---|---:|---|---|
+| 最近已知题回归 | 18 | 13 证 / 5 未知 | [summary.json](results/four/regression-refute/summary.json) · [COMPARE.md](results/four/regression-refute/COMPARE.md)（含第 9 题 UNKNOWN 与第 10 题 API/CLI 双证书） |
+| 旧第 1 批回测 | 8 | 3 证 / 2 否 / 3 未知 | [summary.json](results/four/retest-old8/summary.json) |
+| 旧第 2 批回测 | 9 | 5 证 / 2 否 / 2 未知 | [summary.json](results/four/retest-old9/summary.json) |
+
+旧成绩细节留在对应报告：第一轮
+[four-squares.md](reports/four-squares.md) 与
+[form-kernel.md](reports/form-kernel.md)、第二轮
+[form-specialize.md](reports/form-specialize.md)、第三轮
+[quantified-refutations.md](reports/quantified-refutations.md)。
+
+## 研究边界
+
+- 正式结论只认允许的初等推理规则与独立精确重放；搜索失败恒为
+  `UNKNOWN`，不作否定或存在性结论；有限实验不冒充一般证明。
+- 第三轮搜索生成范围：≤1 个全称参数、至少两层 `∃`、体为
+  Atom/Predicate 合取、无量词 given；单层/双参/`Or` 体等情形
+  维持旧口径（核验器仍按绑定规则接受合规树证书）。
+- 过时区间测试已隔离：关 `invariants` 保留原 UNKNOWN 精确断言，
+  默认入口另断言 `interval_induction` 证明与独立核验
+  （`tests/test_kernel_guards.py` 与
+  `tests/test_arithmetic_integration.py` 对应案例，见量化反例报告
+  基线核查节）。
+
+## 剩余问题与下一项
+
+1. **下一项（未开始）**：多条件合取时跨前提联立矛盾，如 r08
+   （`x+y=n ∧ xy>n²`）——单原子模/符号矛盾不足，需要由合取各
+   条件的联立导出矛盾。泛化测试另行封存新批，不改原盲测。
+2. 第 9 题：覆盖其余非平方 `D` 且带严格递降量的参数变换。
+
+## 证据与复现
+
+```bash
+python3 -B -m descent verify 'exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=n' results/four/kernel-api.json --domain natural
+sha256sum -c results/four/refute_sha256.txt
+python3 -B -m unittest tests.test_qrefute tests.test_kernel_guards tests.test_quantified tests.test_frozen tests.test_whitelist tests.test_qrep tests.test_qrep_kernel tests.test_qspecialize tests.test_qspecialize_kernel tests.test_four_transfer tests.test_guard_feedback
+git diff --check
+```
+
+冻结清单分轮：第一轮 [descent_sha256.txt](results/four/descent_sha256.txt)
+（106 项）、第二轮 [specialize_sha256.txt](results/four/specialize_sha256.txt)
+（108 项）均为历史快照；当前契约以
+[refute_sha256.txt](results/four/refute_sha256.txt)（108 项）与内核
+版本 1.6 为准。

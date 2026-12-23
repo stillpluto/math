@@ -1,0 +1,54 @@
+[
+  {
+    "case_id": "r01",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 3*n + 3"
+  },
+  {
+    "case_id": "r02",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n"
+  },
+  {
+    "case_id": "r03",
+    "domain": "positive",
+    "given": [
+      "n >= 2"
+    ],
+    "goal": "exists x. exists y. x^2 - y^2 = n & x + y = n"
+  },
+  {
+    "case_id": "r04",
+    "domain": "positive",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x*y = n^2 + n & x + y = 2*n + 1"
+  },
+  {
+    "case_id": "r05",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x^2 + y^2 + n^2 + 1 = 0"
+  },
+  {
+    "case_id": "r06",
+    "domain": "natural",
+    "given": [
+      "n >= 1"
+    ],
+    "goal": "exists x. exists y. x*y = n - 1 & x^2 + y^2 = (n - 1)^2 + 1"
+  },
+  {
+    "case_id": "r07",
+    "domain": "integer",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x + y = 2*n + 1 & x*y = 2*n + 1"
+  },
+  {
+    "case_id": "r08",
+    "domain": "natural",
+    "given": [],
+    "goal": "forall n. exists x. exists y. x + y = n & x*y > n^2"
+  }
+]

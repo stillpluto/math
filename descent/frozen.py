@@ -1,5 +1,16 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+解冻（量化反例树证书）：qcheck 的 counterexample 证书新增可选 tree
+字段（与 legacy env-only 证书并存且严格分派）：env 须恰等于给定
+参数集（单层显式 ∀ 变量或隐式自由变量与 given 自由变量之并），不含
+内层绑定变量；given 须无量词且地面为真；否证对象由原题确定性代入
+构造（不采信证书自报公式），tree 以原有规则证明该实例的否定，
+仍经同一 _Verifier 重放（含 descent_rules/qrep 消融开关）。不新增
+规则：模穷尽用既有 residue_clash、符号矛盾用既有 atom 组合证据，
+骨架为既有 not_intro/exists_elim。本次仅 qcheck.py 变更（搜索侧
+qsearch.py 不在可信闭包），旧 env 证书与第10题证书不变。依据与复测
+见 reports/quantified-refutations.md 与 tests/test_qrefute.py。
+
 解冻（可变宽度区间分类）：qcheck 新增 interval_induction 规则，核验实现为
 新模块 qinterval_check.py（纳入 KERNEL_FILES），与 difference_induction
 共用 qinvariant.verify_family 的差分轨道核验；whitelist 同步登记 E2。
@@ -99,7 +110,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/qrep-graph-1.5'
+KERNEL_VERSION = 'nt-kernel/qrep-graph-1.6'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
@@ -173,7 +184,7 @@ KERNEL_HASHES = {
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': '7fb3d2a052a8a0bb06d764a4140c0464c5d257144c550b7dc0d1b64f7905ba9f',
+    'descent/qcheck.py': 'a505064a223ce8d479a9bc66a76d025977d7eb47294454eda98d03f71b2b0adb',
     'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
     'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
     'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',

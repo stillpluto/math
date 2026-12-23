@@ -8,7 +8,8 @@ from string import ascii_letters
 
 from .statement import DOMAINS, ONE, add, evaluate, mono, mul, power, scale
 from .qformula import (MAX_DEPTH, Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
-                       atom, check_domain, formula_from_json, free_vars, is_quantifier_free,
+                       atom, bound_vars, check_domain, formula_from_json, free_vars,
+                       is_quantifier_free,
                        Predicate, predicate, compile_context, expand_predicate,
                        parse_formula, parse_given, poly_from_json,
                        poly_vars, prepare, subst)
@@ -765,8 +766,39 @@ def _falsity(f, env):
     return None
 
 
-def _verify_counterexample(proof, goal_f, given_fs, domain):
-    _req(set(proof) == {'kind', 'env'}, '反例证书字段不合法')
+def _tree_instance(goal_f, given_fs, env):
+    """由原题与 env 确定性地构造树反例要否证的实例（不采信证书自报公式）。
+
+    允许至多一层显式外层 ∀（其变量须在 env 中）或隐式自由参数；
+    env 必须恰等于 given 与结论核心的自由变量并集（外层 ∀ 变量计
+    入），且不得含有核心的内层绑定变量（捕获）。蕴含前件剥离前须
+    在该地面赋值下可判定为真。返回已完全代入的实例。
+    """
+    outer = goal_f.var if isinstance(goal_f, ForAll) else None
+    core = goal_f.body if outer is not None else goal_f
+    required = set(free_vars(core))
+    if outer is not None:
+        required.add(outer)
+    for g in given_fs:
+        required |= set(free_vars(g))
+    _req(set(env) == required, '树反例 env 与参数集合不一致')
+    _req(not (set(env) & set(bound_vars(core))),
+         '树反例 env 含有内层绑定变量（捕获）')
+    # 逐变量捕获避免代入（同一 subst 也作用于 Predicate 参数）
+    inst = core
+    for v, val in env.items():
+        inst = subst(inst, v, {'': val})
+    while isinstance(inst, Imp):
+        _req(_truth(inst.left, {}) is True, '蕴含前件在该赋值下不为真')
+        inst = inst.right
+    _req(not free_vars(inst), '反例实例仍含有未赋值自由变量')
+    return inst
+
+
+def _verify_counterexample(proof, goal_f, given_fs, domain, descent_rules=None,
+                           qrep=True):
+    _req(set(proof) in ({'kind', 'env'}, {'kind', 'env', 'tree'}),
+         '反例证书字段不合法')
     env_raw = proof['env']
     _req(isinstance(env_raw, dict) and len(env_raw) <= 16, '反例环境不合法')
     env = {}
@@ -780,6 +812,20 @@ def _verify_counterexample(proof, goal_f, given_fs, domain):
         if domain == 'positive':
             _req(v > 0, '反例不在正整数域内')
         env[k] = v
+    if 'tree' in proof:
+        # 新式树反例：given 须无量词且在 env 下为真（与 legacy 同口径），
+        # 实例由 _tree_instance 从原题确定性构造，tree 须以原有自然
+        # 演绎规则证明该实例的否定（not_intro/exists_elim + 模穷尽
+        # residue_clash 或符号 atom 等既有规则在 _Verifier 内重放，
+        # descent_rules/qrep 消融开关同样生效）；证书不携带自报实例。
+        _req(isinstance(proof['tree'], dict), '反例树不合法')
+        for g in given_fs:
+            _req(is_quantifier_free(g), '带量词的已知条件暂不支持反例证书')
+            _req(_truth(g, env) is True, '反例不满足全部已知条件')
+        inst = _tree_instance(goal_f, given_fs, env)
+        _Verifier(domain, descent_rules, qrep).verify_node(
+            proof['tree'], (), (), Not(inst))
+        return True
     _req(set(free_vars(goal_f)) <= set(env), '反例没有赋值全部结论自由变量')
     for g in given_fs:
         _req(is_quantifier_free(g), '带量词的已知条件暂不支持反例证书')
@@ -822,7 +868,8 @@ def verify(goal, certificate, given='', domain='integer', *, descent_rules=None,
              and parse_given(assumptions) == given_fs,
              '证书与指定的结论、条件或变量范围不一致')
         if proof['kind'] == 'counterexample':
-            return _verify_counterexample(proof, goal_f, given_fs, domain)
+            return _verify_counterexample(proof, goal_f, given_fs, domain,
+                                          descent_rules, qrep)
         _req(proof['kind'] == 'proved' and set(proof) == {'kind', 'tree'}, '证明类型不合法')
         gamma, wrapped, params, _ = prepare(goal_f, given_fs)
         _Verifier(domain, descent_rules, qrep).verify_node(proof['tree'], gamma, params, wrapped)

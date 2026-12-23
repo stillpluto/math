@@ -1,0 +1,107 @@
+{
+  "goal": "exists x: exists y: exists z: x^2+y^2+z^2=8*n+7",
+  "given": "",
+  "domain": "natural",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "n": "0"
+    },
+    "tree": {
+      "rule": "not_intro",
+      "proof": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "x",
+          "body": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "exists",
+              "var": "z",
+              "body": {
+                "kind": "atom",
+                "poly": {
+                  "": "-7",
+                  "xx": "1",
+                  "yy": "1",
+                  "zz": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            }
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 0
+        },
+        "eigen": "a",
+        "body": {
+          "rule": "exists_elim",
+          "formula": {
+            "kind": "exists",
+            "var": "y",
+            "body": {
+              "kind": "exists",
+              "var": "z",
+              "body": {
+                "kind": "atom",
+                "poly": {
+                  "": "-7",
+                  "aa": "1",
+                  "yy": "1",
+                  "zz": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            }
+          },
+          "premise": {
+            "rule": "assumption",
+            "index": 1
+          },
+          "eigen": "b",
+          "body": {
+            "rule": "exists_elim",
+            "formula": {
+              "kind": "exists",
+              "var": "z",
+              "body": {
+                "kind": "atom",
+                "poly": {
+                  "": "-7",
+                  "aa": "1",
+                  "bb": "1",
+                  "zz": "1"
+                },
+                "op": "=",
+                "modulus": 0
+              }
+            },
+            "premise": {
+              "rule": "assumption",
+              "index": 2
+            },
+            "eigen": "c",
+            "body": {
+              "rule": "residue_clash",
+              "enum_modulus": 8,
+              "vars": [
+                "a",
+                "b",
+                "c"
+              ],
+              "premises": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@
 （屏蔽 5 个搜索模块重放、专项 88/88、相关 138/138），主证书现按
 已独立验收引用（解读见 [`four-squares.md`](four-squares.md)）。工作树
 `/Users/pluto/math-fourkernel`（分支 `pluto/feat/fourkernel`，基于本地
-`main` `05eb3fe03234dcae9624783ffca613bd5765a88a`），改动未暂存、未提交。
+`main` `05eb3fe03234dcae9624783ffca613bd5765a88a`），当时改动未暂存、未提交。
 
 ## 第10题原串（主目标，禁止改写）
 

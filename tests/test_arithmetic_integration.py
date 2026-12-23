@@ -101,7 +101,10 @@ class WitnessGuardTests(unittest.TestCase):
             self.assertEqual(result['stats']['reason'], key)
 
     def test_nonuniform_witness_is_not_a_disproof(self):
-        result = qsearch.prove('∀n. ∃k. k^2<=n and n<(k+1)^2', domain='natural')
+        # 隔离还原：未找到统一见证在主搜索内不判否；默认入口的证真
+        # 已由 test_kernel_guards 对照覆盖，此处不重复默认用例。
+        result = qsearch.prove('∀n. ∃k. k^2<=n and n<(k+1)^2', domain='natural',
+                               invariants=False)
         self.assertEqual(result['status'], 'unknown')
         self.assertLessEqual(result['stats']['candidates'], 48)
         self.assertIsNone(result['certificate'])

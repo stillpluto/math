@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import time
+from collections import Counter
 from math import isfinite, lcm
 from fractions import Fraction
 from itertools import combinations, product
@@ -15,7 +16,7 @@ from .qjoint import joint_witnesses
 from .qlinear import solve as _solve
 from .statement import DOMAINS, ONE, TooLarge, add, mono, mul, power, scale
 from .qformula import (Atom, And, Exists, FalseF, ForAll, Imp, Not, Or,
-                       Predicate, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
+                       Predicate, bound_vars, compile_context, all_vars, atom, check_domain, children, formula_to_json, free_vars, is_quantifier_free,
                        parse_formula, parse_given, poly_to_json, poly_vars, prepare, subst)
 from . import qcheck
 
@@ -1594,6 +1595,331 @@ def _extra_binder(goal_f):
     return None
 
 
+def _refute_required(goal_f, given_fs):
+    """与 qcheck._tree_instance 同口径：(核心, 必需参数集, 内层绑定集)。"""
+    outer = goal_f.var if isinstance(goal_f, ForAll) else None
+    core = goal_f.body if outer is not None else goal_f
+    required = set(free_vars(core))
+    if outer is not None:
+        required.add(outer)
+    for g in given_fs:
+        required |= set(free_vars(g))
+    return core, required, set(bound_vars(core))
+
+
+def _refute_instance(goal_f, env):
+    """代入 env 并剥蕴含前件（须地面为真）；不合要求返回 None。
+
+    逐变量捕获避免代入与 qcheck._tree_instance 严格同口径。"""
+    outer = goal_f.var if isinstance(goal_f, ForAll) else None
+    core = goal_f.body if outer is not None else goal_f
+    inst = core
+    for v, val in env.items():
+        inst = subst(inst, v, {'': val})
+    while isinstance(inst, Imp):
+        if qcheck._truth(inst.left, {}) is not True:
+            return None
+        inst = inst.right
+    if free_vars(inst):
+        return None
+    return inst
+
+
+def _and_leaves(f):
+    if isinstance(f, And):
+        return _and_leaves(f.left) + _and_leaves(f.right)
+    if isinstance(f, (Atom, Predicate)):
+        return [f]
+    return []
+
+
+def _component_proof(formula, target, base):
+    """在当前 gamma 中由 base 证明 formula 时，取出 target 合取分量的证明。"""
+    if formula == target:
+        return base
+    if isinstance(formula, And):
+        if target in _and_leaves(formula.left):
+            return _component_proof(
+                formula.left, target,
+                {'rule': 'and_elim_left', 'formula': formula_to_json(formula),
+                 'proof': base})
+        if target in _and_leaves(formula.right):
+            return _component_proof(
+                formula.right, target,
+                {'rule': 'and_elim_right', 'formula': formula_to_json(formula),
+                 'proof': base})
+    return None
+
+
+def _false_ok(node, gamma, params, domain, descent_rules, goal=None):
+    # 搜索侧自检：候选构造异常只丢弃候选（核验端 qcheck 严格性不变）
+    try:
+        qcheck._Verifier(domain, descent_rules).verify_node(
+            node, gamma, params, FalseF() if goal is None else goal)
+        return True
+    except Exception:
+        return False
+
+
+def _mod_clash_node(gamma, domain, deadline):
+    """通用模穷尽候选：候选模数取自 ntresidue 的通用候选集（上下文整数
+    与默认模数闭包），首个合法剩余类为空的模数给出 residue_clash
+    节点；节点由调用方经 _Verifier 自检、最终由 qcheck 重算。"""
+    from . import ntresidue
+    try:
+        info = ntresidue.extract_q(gamma)
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+    descriptors = info['descriptors']
+    if not descriptors:
+        return None
+    var_names = tuple(sorted(info['constraint_vars']))
+    total = 0
+    for enum_modulus in ntresidue.candidate_moduli(info['context_ints'],
+                                                    deadline=deadline):
+        if time.monotonic() > deadline:
+            return None
+        cost, ok = 1, True
+        for _ in var_names:
+            cost *= enum_modulus
+            if cost > ntresidue.MAX_ENUM_ASSIGNMENTS:
+                ok = False
+                break
+        if not ok:
+            if var_names:
+                break  # 候选模数升序，更大模数成本只增
+            continue
+        if total + cost > 240000:
+            break
+        total += cost
+        try:
+            legal = ntresidue.legal_assignments(
+                descriptors, enum_modulus, var_names, deadline=deadline)
+        except ntresidue.BudgetExceeded:
+            continue
+        if not legal:
+            return {'rule': 'residue_clash', 'enum_modulus': enum_modulus,
+                    'vars': list(var_names),
+                    'premises': list(info['premises'])}
+    return None
+
+
+def _even_squares(poly, positive):
+    """多项式各单项式次数皆偶且同号时返回单项式平方证据（供符号否定）。"""
+    squares = []
+    for key in sorted(poly):
+        if not key:
+            continue
+        coeff = poly[key]
+        if positive and coeff <= 0:
+            return None
+        if not positive and coeff >= 0:
+            return None
+        counts = Counter(key)
+        if any(n % 2 for n in counts.values()):
+            return None
+        base = ''.join(ch * (n // 2) for ch, n in sorted(counts.items()))
+        squares.append({'poly': poly_to_json({base: Fraction(1)}),
+                        'coeff': str(abs(coeff))})
+    return squares
+
+
+def _sign_node(gamma, params, domain, descent_rules):
+    """符号候选：单项式平方底证据与单个原子前提的兼容性由核验器裁决，
+    本函数只生成至多四种通用模式并逐一自检（见 _false_ok）。"""
+    for idx, g in enumerate(gamma):
+        if not isinstance(g, Atom) or g.op == '|':
+            continue
+        const = g.p.get('', Fraction(0))
+        patterns = []
+        pos = _even_squares(g.p, True)
+        if pos is not None:
+            off = str(const) if const > 0 else '0'
+            patterns.append(([], pos, off))
+            if g.op == '=':
+                patterns.append(([{'ref': idx, 'coeff': '-1'}], pos, off))
+        neg = _even_squares(g.p, False)
+        if neg is not None:
+            off = str(-const) if const < 0 else '0'
+            patterns.append(([], neg, off))
+            if g.op == '=':
+                patterns.append(([{'ref': idx, 'coeff': '1'}], neg, off))
+        for terms, squares, off in patterns:
+            node = {'rule': 'atom', 'evidence': {
+                'method': 'combination', 'terms': terms,
+                'squares': squares, 'offset': off}}
+            if _false_ok(node, gamma, params, domain, descent_rules):
+                return node
+    return None
+
+
+def _refutation_tree(inst, domain, deadline, descent_rules, forbidden=()):
+    """为已地面化的多层 ∃ 实例构造 Not(实例) 证明树（搜索侧提议）。
+
+    骨架只用既有规则：not_intro + 逐层 exists_elim（特征变量避开实例
+    全部变量与 env 名），末端在 Atom/Predicate 合取体中依次尝试模
+    穷尽（residue_clash）与单项式平方符号证据（atom combination），
+    合公布体可经 and_elim cut 取单个分量。每步候选均经 _Verifier
+    自检，并以整树自检收尾；任一步失败只丢弃候选，不作否定结论。
+    """
+    if free_vars(inst):
+        return None, None
+    layers, cur = [], inst
+    while isinstance(cur, Exists):
+        layers.append(cur)
+        cur = cur.body
+    if len(layers) < 2:
+        return None, None
+    leaves = _and_leaves(cur)
+    if not leaves or len(leaves) > 8:
+        return None, None
+    avoid = set(all_vars(inst)) | set(forbidden)
+    eigens = []
+    for ch in ascii_letters:
+        if ch not in avoid and ch not in eigens:
+            eigens.append(ch)
+            if len(eigens) == len(layers):
+                break
+    if len(eigens) < len(layers):
+        return None, None
+    gamma, formulas, cur = [inst], [], inst
+    for e in eigens:
+        formulas.append(cur)
+        cur = subst(cur.body, cur.var, mono(e))
+        gamma.append(cur)
+    gamma_final, params = tuple(gamma), tuple(eigens)
+    contexts = [(gamma_final, None)]
+    if isinstance(cur, And):
+        base_idx = len(gamma_final) - 1
+        for leaf in _and_leaves(cur):
+            comp = _component_proof(cur, leaf,
+                                    {'rule': 'assumption', 'index': base_idx})
+            if comp is not None:
+                contexts.append((gamma_final + (leaf,),
+                                 {'rule': 'cut',
+                                  'formula': formula_to_json(leaf),
+                                  'proof': comp, 'then': None}))
+    final = kind = None
+    for ctx_gamma, cut_template in contexts:
+        if time.monotonic() > deadline:
+            return None, None
+        node = node_kind = None
+        if domain in ('integer', 'natural', 'positive'):
+            cand = _mod_clash_node(ctx_gamma, domain, deadline)
+            if cand is not None and _false_ok(cand, ctx_gamma, params,
+                                              domain, descent_rules):
+                node, node_kind = cand, 'modulus'
+        if node is None:
+            cand = _sign_node(ctx_gamma, params, domain, descent_rules)
+            if cand is not None:
+                node, node_kind = cand, 'sign'
+        if node is None:
+            continue
+        if cut_template is not None:
+            node = {**cut_template, 'then': node}
+        final, kind = node, node_kind
+        break
+    if final is None:
+        return None, None
+    body = final
+    for idx in reversed(range(len(layers))):
+        body = {'rule': 'exists_elim', 'formula': formula_to_json(formulas[idx]),
+                'premise': {'rule': 'assumption', 'index': idx},
+                'eigen': eigens[idx], 'body': body}
+    tree = {'rule': 'not_intro', 'proof': body}
+    if not _false_ok(tree, (), (), domain, descent_rules, goal=Not(inst)):
+        return None, None
+    return tree, kind
+
+
+def _quantified_refutation(goal, given, domain, goal_f, given_fs, deadline,
+                           descent_rules, info, qrep=True):
+    """多层存在量词的树反例搜索（严格限额，仅搜索侧提议）。
+
+    适用范围：至多一个全称参数（显式 ∀ 或隐式自由变量，零参数亦可）、
+    given 无量词、核心为至少两层 ∃ 且体为 Atom/Predicate 合取。
+    枚举域内小赋值（与 legacy 反例池同口径），given 须地面为真；
+    每 env 至多 0.75 秒、整体至多 2 秒且不越过总截止。候选证书
+    仍须经 qcheck.verify 按原题完整重放才返回。
+    """
+    start = time.monotonic()
+    try:
+        if any(not is_quantifier_free(g) for g in given_fs):
+            info['reason'] = 'inapplicable:given_quantified'
+            return None
+        core, required, bound_inner = _refute_required(goal_f, given_fs)
+        if len(required) > 1:
+            info['reason'] = 'inapplicable:params=%d' % len(required)
+            return None
+        if set(required) & bound_inner:
+            info['reason'] = 'inapplicable:capture'
+            return None
+        shape = core
+        while isinstance(shape, Imp):
+            shape = shape.right
+        chain, cur = 0, shape
+        while isinstance(cur, Exists):
+            chain += 1
+            cur = cur.body
+        if chain < 2 or not _and_leaves(cur):
+            info['reason'] = 'inapplicable:shape'
+            return None
+        # 池在 legacy 小值池基础上扩到覆盖 mod 8 全部剩余类的小整数
+        # （如自然域三平方和的首个反例 n=7）；仍为通用小值枚举，不
+        # 针对任何题型/模数，legacy 路径的池不变。
+        if domain == 'positive':
+            pool = [Fraction(v) for v in (1, 2, 3, 4, 5, 6, 7)]
+        elif domain == 'natural':
+            pool = [Fraction(v) for v in (0, 1, 2, 3, 4, 5, 6, 7)]
+        elif domain == 'real':
+            pool = [Fraction(v) for v in (-2, -1, 0, 1, 2, 3)]
+            pool.append(Fraction(1, 2))
+        else:
+            pool = [Fraction(v) for v in
+                    (-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, -3, -4)]
+        names = sorted(required)
+        info['attempted'] = True
+        tree_deadline = min(deadline, start + 2.0)
+        for values in ([()] if not names else [(v,) for v in pool]):
+            info['combos'] += 1
+            if info['tree_attempts'] >= 16 or time.monotonic() > tree_deadline:
+                info['reason'] = 'time_slice_exceeded'
+                return None
+            env = dict(zip(names, values))
+            if any(qcheck._truth(g, env) is not True for g in given_fs):
+                continue
+            inst = _refute_instance(goal_f, env)
+            if inst is None:
+                continue
+            info['tree_attempts'] += 1
+            sub_deadline = min(tree_deadline, time.monotonic() + 0.75)
+            try:
+                tree, kind = _refutation_tree(inst, domain, sub_deadline,
+                                              descent_rules, forbidden=env)
+            except (ValueError, TypeError, KeyError, IndexError,
+                    RecursionError, ArithmeticError):
+                continue
+            if tree is None:
+                continue
+            cert = {'goal': goal, 'given': given, 'domain': domain,
+                    'proof': {'kind': 'counterexample',
+                              'env': {k: str(v) for k, v in env.items()},
+                              'tree': tree}}
+            try:
+                if qcheck.verify(goal, cert, given=given, domain=domain,
+                                 descent_rules=descent_rules,
+                                 qrep=qrep) is True:
+                    info['reason'] = 'found'
+                    info['cert_kind'] = kind
+                    return cert
+            except ValueError:
+                continue
+        info['reason'] = 'not_found'
+        return None
+    finally:
+        info['time'] = time.monotonic() - start
+
+
 def _counterexample(goal, given, domain, goal_f, given_fs, deadline):
     if any(not is_quantifier_free(g) for g in given_fs):
         return None
@@ -1725,7 +2051,16 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     ∀t∈N ∃w Q(w)=t，再由 qspec_goal 容器（见 qspec_check：全称实例化
     + 域包含 + 等式替换）独立重放。仅 natural/integer 域（整数域须
     覆盖负半轴，positive 见证域拒绝）；时间片由 qrep_budget 与剩余
-    总截止共同限定，模块缺失 fail-closed，失败只是 UNKNOWN 侧信息。"""
+    总截止共同限定，模块缺失 fail-closed，失败只是 UNKNOWN 侧信息。
+
+    refute 为多层存在量词树反例搜索（原搜索与各证明补救均未闭合、
+    且有剩余总时间时触发）：单参数、至少两层 ∃ 的整数系数等式型
+    命题按域枚举小赋值，given 地面为真后构造带 env 的反证子树
+    （模穷尽/符号两类，见 _refutation_tree），候选经 qcheck 按原题
+    重放才可 disproved；整体至多 2 秒、单 env 至多 0.75 秒且不越
+    总截止。原全局预算在默认额度内耗尽（witness/node_budget）时
+    仍尝试，调用者任一预算显式小于默认值时不启动，现有快路径与
+    legacy env 反例不变。失败只是 UNKNOWN 侧信息。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
              'invariants': {'attempted': False, 'reason': 'not_started',
@@ -1753,6 +2088,9 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                       'time': 0.0},
              'qspec': {'attempted': False, 'reason': 'not_started',
                        'time': 0.0},
+             'refute': {'attempted': False, 'reason': 'not_started',
+                        'combos': 0, 'tree_attempts': 0, 'cert_kind': None,
+                        'time': 0.0},
              'exists_nodes': 0,
              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
                                if exists_budget is None else exists_budget),
@@ -1912,6 +2250,9 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     if not stats['reason'] and time.monotonic() < deadline:
         ccert = _counterexample(goal, given, domain, goal_f, given_fs, deadline)
         if ccert is not None:
+            stats['refute'].update({'attempted': True,
+                                    'reason': 'found_legacy',
+                                    'cert_kind': 'legacy_env'})
             _sync()
             stats.update({'time': time.monotonic() - start, 'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': ccert, 'stats': stats}
@@ -2181,6 +2522,32 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 qs['attempted'] = True
                 qs['reason'] = (f'unavailable:discover_call_failed:{_err}')[:500]
             qs['time'] = time.monotonic() - _qspec_start
+    # 多层存在量词树反例：置于全部证明补救之后，未闭合且有剩余总时间
+    # 时做严格限额的真实尝试。stats['reason'] 为 witness/node_budget
+    # （默认额度内耗尽）时不跳过；任一预算显式小于默认值则保留其
+    # 语义不启动（与各补救路线一致）；超时/内部核验失败同样不启动。
+    rf = stats['refute']
+    _explicit_small = (node_budget < 2048 or witness_budget < 96
+                       or (exists_budget is not None
+                           and exists_budget < _DEFAULT_EXIST_CANDIDATES)
+                       or (quantifier_budget is not None
+                           and quantifier_budget < _DEFAULT_QUANTIFIER_NODES))
+    if _explicit_small:
+        rf['reason'] = 'explicit_budget_small'
+    elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):
+        rf['reason'] = 'blocked:prior_reason'
+    elif time.monotonic() >= deadline:
+        rf['reason'] = 'no_time_remaining'
+    else:
+        _rcert = _quantified_refutation(goal, given, domain, goal_f,
+                                        given_fs, deadline, descent_rules, rf,
+                                        qrep=qrep)
+        if _rcert is not None:
+            _sync()
+            stats.update({'time': time.monotonic() - start,
+                          'reason': 'disproved'})
+            return {'status': 'disproved', 'certificate': _rcert,
+                    'stats': stats}
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

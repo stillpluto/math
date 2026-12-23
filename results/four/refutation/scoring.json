@@ -1,0 +1,521 @@
+{
+  "key_sha256": "a5ef67b75e982e872305d6535e701e883d5c96e62e6598ab79cf8425928f05b9",
+  "input_sha256": "e16806fd561e3f060f8fdc84ca0252b188c31df79028d56ba8eec90c07ee7268",
+  "key_case_count": 8,
+  "key_undecided": [],
+  "truth_counts": {
+    "PROVED": 3,
+    "DISPROVED": 5
+  },
+  "trees": {
+    "baseline": {
+      "aggregate": {
+        "undecided_UNKNOWN": 5,
+        "correct_proved": 3
+      },
+      "per_case": {
+        "r01": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.253,
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+          "routes": {
+            "recurrence": {
+              "attempted": true,
+              "reason": "no_recurrence_found"
+            },
+            "invariants": {
+              "attempted": true,
+              "reason": "no_points"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:平方项须恰覆盖全部见证变量"
+            },
+            "qspec": {
+              "attempted": true,
+              "reason": "not_found"
+            }
+          },
+          "verified": false
+        },
+        "r02": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.055,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r03": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.064,
+          "substatus": "witness_budget",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:params_present"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:params_present"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            }
+          },
+          "verified": false
+        },
+        "r04": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.07,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r05": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.054,
+          "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": true,
+              "reason": "not_found"
+            }
+          },
+          "verified": false
+        },
+        "r06": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.059,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r07": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.06,
+          "substatus": "witness_budget",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            }
+          },
+          "verified": false
+        },
+        "r08": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.25,
+          "substatus": "witness_budget",
+          "routes": {
+            "recurrence": {
+              "attempted": true,
+              "reason": "no_recurrence_found"
+            },
+            "invariants": {
+              "attempted": true,
+              "reason": "no_points"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            }
+          },
+          "verified": false
+        }
+      },
+      "route_attempted_on_decided": {},
+      "invalid_cases": [],
+      "search_elapsed_total_s": 0.865
+    },
+    "final": {
+      "aggregate": {
+        "correct_disproved": 4,
+        "correct_proved": 3,
+        "undecided_UNKNOWN": 1
+      },
+      "per_case": {
+        "r01": {
+          "status": "DISPROVED",
+          "truth": "DISPROVED",
+          "verdict": "correct_disproved",
+          "elapsed_s": 0.273,
+          "substatus": "prove+verify_exit0_counterexample",
+          "routes": {
+            "recurrence": {
+              "attempted": true,
+              "reason": "no_recurrence_found"
+            },
+            "invariants": {
+              "attempted": true,
+              "reason": "no_points"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:平方项须恰覆盖全部见证变量"
+            },
+            "qspec": {
+              "attempted": true,
+              "reason": "not_found"
+            }
+          },
+          "verified": true
+        },
+        "r02": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.063,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r03": {
+          "status": "DISPROVED",
+          "truth": "DISPROVED",
+          "verdict": "correct_disproved",
+          "elapsed_s": 0.066,
+          "substatus": "prove+verify_exit0_counterexample",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:params_present"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:params_present"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            }
+          },
+          "verified": true
+        },
+        "r04": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.065,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r05": {
+          "status": "DISPROVED",
+          "truth": "DISPROVED",
+          "verdict": "correct_disproved",
+          "elapsed_s": 0.055,
+          "substatus": "prove+verify_exit0_counterexample",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": true,
+              "reason": "not_found"
+            }
+          },
+          "verified": true
+        },
+        "r06": {
+          "status": "PROVED",
+          "truth": "PROVED",
+          "verdict": "correct_proved",
+          "elapsed_s": 0.053,
+          "substatus": "prove+verify_exit0",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "not_started"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "not_started"
+            }
+          },
+          "verified": true
+        },
+        "r07": {
+          "status": "DISPROVED",
+          "truth": "DISPROVED",
+          "verdict": "correct_disproved",
+          "elapsed_s": 0.06,
+          "substatus": "prove+verify_exit0_counterexample",
+          "routes": {
+            "recurrence": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "invariants": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:domain"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            }
+          },
+          "verified": true
+        },
+        "r08": {
+          "status": "UNKNOWN",
+          "truth": "DISPROVED",
+          "verdict": "undecided_UNKNOWN",
+          "elapsed_s": 0.269,
+          "substatus": "witness_budget",
+          "routes": {
+            "recurrence": {
+              "attempted": true,
+              "reason": "no_recurrence_found"
+            },
+            "invariants": {
+              "attempted": true,
+              "reason": "no_points"
+            },
+            "qrep": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            },
+            "qspec": {
+              "attempted": false,
+              "reason": "inapplicable:statement_shape:体须为等式原子"
+            }
+          },
+          "verified": false
+        }
+      },
+      "route_attempted_on_decided": {
+        "recurrence": 1,
+        "invariants": 1,
+        "qspec": 2
+      },
+      "invalid_cases": [],
+      "search_elapsed_total_s": 0.904
+    }
+  },
+  "diff": [
+    {
+      "case_id": "r01",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.253,
+      "final_elapsed_s": 0.273
+    },
+    {
+      "case_id": "r02",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.055,
+      "final_elapsed_s": 0.063
+    },
+    {
+      "case_id": "r03",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.064,
+      "final_elapsed_s": 0.066
+    },
+    {
+      "case_id": "r04",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.07,
+      "final_elapsed_s": 0.065
+    },
+    {
+      "case_id": "r05",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.054,
+      "final_elapsed_s": 0.055
+    },
+    {
+      "case_id": "r06",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.059,
+      "final_elapsed_s": 0.053
+    },
+    {
+      "case_id": "r07",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.06,
+      "final_elapsed_s": 0.06
+    },
+    {
+      "case_id": "r08",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.25,
+      "final_elapsed_s": 0.269
+    }
+  ]
+}

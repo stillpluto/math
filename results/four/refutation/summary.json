@@ -1,0 +1,2007 @@
+{
+  "schema": "four-transfer/1",
+  "preregistration": {
+    "entry": "descent.qsearch.prove(goal, given, domain) with library default budgets (no budget arguments passed)",
+    "verify_entry": "python -m descent verify (independent subprocess in the producing worktree)",
+    "process_timeout_s": 90.0,
+    "budget_policy": "search called with library defaults; no per-problem budget arguments",
+    "selection": "single registered entry per tree; no best-of selection; answer metadata never passed to search",
+    "sealed_input_sha256": "e16806fd561e3f060f8fdc84ca0252b188c31df79028d56ba8eec90c07ee7268",
+    "local": {
+      "enabled": false,
+      "time_budget_s": 10.0,
+      "enum_budget": 25000,
+      "scope": "local_guarded_lift_only (separate budget, never merged into whole-problem status)"
+    }
+  },
+  "input": {
+    "path": "/Users/pluto/math-fourneg/benchmarks/refutation_holdout.json",
+    "file_sha256": "e16806fd561e3f060f8fdc84ca0252b188c31df79028d56ba8eec90c07ee7268",
+    "problems_sha256": "a9cdadae242e81d9bd7e413edcfeaf72ff671988775e8e1c2fa90941902ea984",
+    "n_entries": 8,
+    "n_valid": 8
+  },
+  "worktrees": {
+    "baseline": {
+      "path": "/Users/pluto/math-foursubst",
+      "head": "05eb3fe03234dcae9624783ffca613bd5765a88a"
+    },
+    "final": {
+      "path": "/Users/pluto/math-fourrefute",
+      "head": "05eb3fe03234dcae9624783ffca613bd5765a88a"
+    }
+  },
+  "runs": {
+    "baseline": [
+      {
+        "case_id": "r01",
+        "elapsed_s": 0.253,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 3*n + 3",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.253,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.20279216702328995,
+          "nodes": 6,
+          "candidates": 64,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+          "invariants": {
+            "attempted": true,
+            "reason": "no_points",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 7500,
+            "enhance_attempts": 2892,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.07586279098177329,
+            "interval": {
+              "attempted": false,
+              "reason": "inapplicable:n_degree",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": true,
+              "reason": "no_points",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 7500,
+              "enhance_attempts": 2892,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.07583033299306408
+            }
+          },
+          "recurrence": {
+            "attempted": true,
+            "reason": "no_recurrence_found",
+            "mode": null,
+            "k": null,
+            "transforms": 9776,
+            "base_attempts": 11875,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "no_witness_only_relation",
+            "time": 0.1050265830126591
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:平方项须恰覆盖全部见证变量",
+            "time": 0.00642158294795081
+          },
+          "qspec": {
+            "attempted": true,
+            "reason": "not_found",
+            "time": 0.0006424580351449549,
+            "discover": {
+              "reason": "base_fact_missing",
+              "shifts": [
+                0
+              ]
+            }
+          },
+          "exists_nodes": 5,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 6,
+            "degree_reject": 18,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "r02",
+        "elapsed_s": 0.055,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.055,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.009558208985254169,
+          "nodes": 5,
+          "candidates": 2,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "exists_nodes": 1,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r02.proof.json",
+          "kind": "proved",
+          "sha256": "6fbd412ab8f8420c17356e76e689e8a8196bf04ed86be2427560abe475f1e1cf"
+        },
+        "verify_cwd": "/Users/pluto/math-foursubst",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r02.proof.json"
+          ],
+          "elapsed_s": 0.044,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r03",
+        "elapsed_s": 0.064,
+        "problem": {
+          "goal": "exists x. exists y. x^2 - y^2 = n & x + y = n",
+          "given": [
+            "n >= 2"
+          ],
+          "domain": "positive"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.064,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.016071624995674938,
+          "nodes": 8,
+          "candidates": 96,
+          "reason": "witness_budget",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:params_present",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:params_present",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 85,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "r04",
+        "elapsed_s": 0.07,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x*y = n^2 + n & x + y = 2*n + 1",
+          "given": [],
+          "domain": "positive"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.07,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.01354270800948143,
+          "nodes": 9,
+          "candidates": 50,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "exists_nodes": 5,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 9,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r04.proof.json",
+          "kind": "proved",
+          "sha256": "70fe91f931ff743143c593e38f12403ee9b6f66893af015c35db6bbc93799124"
+        },
+        "verify_cwd": "/Users/pluto/math-foursubst",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x*y = n^2 + n & x + y = 2*n + 1",
+            "--domain",
+            "positive",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r04.proof.json"
+          ],
+          "elapsed_s": 0.043,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r05",
+        "elapsed_s": 0.054,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 + n^2 + 1 = 0",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.054,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.009610000008251518,
+          "nodes": 2,
+          "candidates": 12,
+          "reason": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": true,
+            "reason": "not_found",
+            "time": 0.0009012079681269825,
+            "discover": {
+              "reason": "poly_nonneg_not_found",
+              "poly_reason": "pos:poly_negative_at_0"
+            }
+          },
+          "exists_nodes": 1,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 12,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "status": "UNKNOWN",
+        "substatus": "unknown（当前搜索能力不足或命题可能为假，失败见证不构成反例）"
+      },
+      {
+        "case_id": "r06",
+        "elapsed_s": 0.059,
+        "problem": {
+          "goal": "exists x. exists y. x*y = n - 1 & x^2 + y^2 = (n - 1)^2 + 1",
+          "given": [
+            "n >= 1"
+          ],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.059,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.008021166024263948,
+          "nodes": 6,
+          "candidates": 15,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "exists_nodes": 3,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 12,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r06.proof.json",
+          "kind": "proved",
+          "sha256": "d0fcee5e9d36aa774e4c104314a234cd9e1f53640e32ffba9bcdd527d8474439"
+        },
+        "verify_cwd": "/Users/pluto/math-foursubst",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists x. exists y. x*y = n - 1 & x^2 + y^2 = (n - 1)^2 + 1",
+            "--given",
+            "n >= 1",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/baseline/r06.proof.json"
+          ],
+          "elapsed_s": 0.042,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r07",
+        "elapsed_s": 0.06,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x + y = 2*n + 1 & x*y = 2*n + 1",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.06,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.012907458003610373,
+          "nodes": 9,
+          "candidates": 96,
+          "reason": "witness_budget",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.001146750000771135
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 14,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      },
+      {
+        "case_id": "r08",
+        "elapsed_s": 0.25,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x + y = n & x*y > n^2",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.25,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.19448766601271927,
+          "nodes": 9,
+          "candidates": 96,
+          "reason": "witness_budget",
+          "invariants": {
+            "attempted": true,
+            "reason": "no_points",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 7644,
+            "enhance_attempts": 2892,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.055525625008158386,
+            "interval": {
+              "attempted": false,
+              "reason": "inapplicable:n_degree",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": true,
+              "reason": "no_points",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 7644,
+              "enhance_attempts": 2892,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.05547454202314839
+            }
+          },
+          "recurrence": {
+            "attempted": true,
+            "reason": "no_recurrence_found",
+            "mode": null,
+            "k": null,
+            "transforms": 564,
+            "base_attempts": 15288,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "no_witness_only_relation",
+            "time": 0.12538883299566805
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.0011781250359490514
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.00026929203886538744
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 7,
+            "degree_reject": 22,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-foursubst/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-foursubst",
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      }
+    ],
+    "final": [
+      {
+        "case_id": "r01",
+        "elapsed_s": 0.273,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 3*n + 3",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.273,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.22007629199652,
+          "nodes": 6,
+          "candidates": 64,
+          "reason": "disproved",
+          "invariants": {
+            "attempted": true,
+            "reason": "no_points",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 7500,
+            "enhance_attempts": 2892,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.08532591600669548,
+            "interval": {
+              "attempted": false,
+              "reason": "inapplicable:n_degree",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": true,
+              "reason": "no_points",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 7500,
+              "enhance_attempts": 2892,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.08529329096199945
+            }
+          },
+          "recurrence": {
+            "attempted": true,
+            "reason": "no_recurrence_found",
+            "mode": null,
+            "k": null,
+            "transforms": 9776,
+            "base_attempts": 11875,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "no_witness_only_relation",
+            "time": 0.11771862499881536
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:平方项须恰覆盖全部见证变量",
+            "time": 0.001018584007397294
+          },
+          "qspec": {
+            "attempted": true,
+            "reason": "not_found",
+            "time": 0.0004523330135270953,
+            "discover": {
+              "reason": "base_fact_missing",
+              "shifts": [
+                0
+              ]
+            }
+          },
+          "refute": {
+            "attempted": true,
+            "reason": "found",
+            "combos": 1,
+            "tree_attempts": 1,
+            "cert_kind": "modulus",
+            "time": 0.0009015420218929648
+          },
+          "exists_nodes": 5,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 6,
+            "degree_reject": 18,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r01.proof.json",
+          "kind": "counterexample",
+          "sha256": "7e240eb0bb279cb820abec2fbd42ba1af5ea7c6b409b25190bfb3ce68dac271f"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x^2 + y^2 = n^2 + 3*n + 3",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r01.proof.json"
+          ],
+          "elapsed_s": 0.051,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。反例成立。\n"
+        },
+        "status": "DISPROVED",
+        "substatus": "prove+verify_exit0_counterexample",
+        "claimed": "disproved"
+      },
+      {
+        "case_id": "r02",
+        "elapsed_s": 0.063,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.063,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.01182958297431469,
+          "nodes": 5,
+          "candidates": 2,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "refute": {
+            "attempted": false,
+            "reason": "not_started",
+            "combos": 0,
+            "tree_attempts": 0,
+            "cert_kind": null,
+            "time": 0.0
+          },
+          "exists_nodes": 1,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r02.proof.json",
+          "kind": "proved",
+          "sha256": "6fbd412ab8f8420c17356e76e689e8a8196bf04ed86be2427560abe475f1e1cf"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x^2 + y^2 = n^2 + 2*n + 2 & x - y = n",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r02.proof.json"
+          ],
+          "elapsed_s": 0.052,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r03",
+        "elapsed_s": 0.066,
+        "problem": {
+          "goal": "exists x. exists y. x^2 - y^2 = n & x + y = n",
+          "given": [
+            "n >= 2"
+          ],
+          "domain": "positive"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.066,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.017404832993634045,
+          "nodes": 8,
+          "candidates": 96,
+          "reason": "disproved",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:params_present",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:params_present",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "refute": {
+            "attempted": true,
+            "reason": "found",
+            "combos": 2,
+            "tree_attempts": 1,
+            "cert_kind": "modulus",
+            "time": 0.0008593749953433871
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 85,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r03.proof.json",
+          "kind": "counterexample",
+          "sha256": "dd54c3f662478b9e258be4df9d6e3166f1e5b84909489dc88f45b1cd0184fa3c"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists x. exists y. x^2 - y^2 = n & x + y = n",
+            "--given",
+            "n >= 2",
+            "--domain",
+            "positive",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r03.proof.json"
+          ],
+          "elapsed_s": 0.045,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。反例成立。\n"
+        },
+        "status": "DISPROVED",
+        "substatus": "prove+verify_exit0_counterexample",
+        "claimed": "disproved"
+      },
+      {
+        "case_id": "r04",
+        "elapsed_s": 0.065,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x*y = n^2 + n & x + y = 2*n + 1",
+          "given": [],
+          "domain": "positive"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.065,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.012725082982797176,
+          "nodes": 9,
+          "candidates": 50,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "refute": {
+            "attempted": false,
+            "reason": "not_started",
+            "combos": 0,
+            "tree_attempts": 0,
+            "cert_kind": null,
+            "time": 0.0
+          },
+          "exists_nodes": 5,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 9,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r04.proof.json",
+          "kind": "proved",
+          "sha256": "70fe91f931ff743143c593e38f12403ee9b6f66893af015c35db6bbc93799124"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x*y = n^2 + n & x + y = 2*n + 1",
+            "--domain",
+            "positive",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r04.proof.json"
+          ],
+          "elapsed_s": 0.043,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r05",
+        "elapsed_s": 0.055,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x^2 + y^2 + n^2 + 1 = 0",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.055,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.010987624991685152,
+          "nodes": 2,
+          "candidates": 12,
+          "reason": "disproved",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": true,
+            "reason": "not_found",
+            "time": 0.0009074590052478015,
+            "discover": {
+              "reason": "poly_nonneg_not_found",
+              "poly_reason": "pos:poly_negative_at_0"
+            }
+          },
+          "refute": {
+            "attempted": true,
+            "reason": "found",
+            "combos": 1,
+            "tree_attempts": 1,
+            "cert_kind": "modulus",
+            "time": 0.0008505830192007124
+          },
+          "exists_nodes": 1,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 12,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r05.proof.json",
+          "kind": "counterexample",
+          "sha256": "a702df99e4b175c520c881e566d2bb12e3a7f363026056911c3bf916adaf8f8e"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x^2 + y^2 + n^2 + 1 = 0",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r05.proof.json"
+          ],
+          "elapsed_s": 0.044,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。反例成立。\n"
+        },
+        "status": "DISPROVED",
+        "substatus": "prove+verify_exit0_counterexample",
+        "claimed": "disproved"
+      },
+      {
+        "case_id": "r06",
+        "elapsed_s": 0.053,
+        "problem": {
+          "goal": "exists x. exists y. x*y = n - 1 & x^2 + y^2 = (n - 1)^2 + 1",
+          "given": [
+            "n >= 1"
+          ],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.053,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.00912112498190254,
+          "nodes": 6,
+          "candidates": 15,
+          "reason": "proved",
+          "invariants": {
+            "attempted": false,
+            "reason": "not_started",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "not_started",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "not_started",
+            "time": 0.0
+          },
+          "refute": {
+            "attempted": false,
+            "reason": "not_started",
+            "combos": 0,
+            "tree_attempts": 0,
+            "cert_kind": null,
+            "time": 0.0
+          },
+          "exists_nodes": 3,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 0,
+            "exists_budget": 0,
+            "quick_reject": 12,
+            "degree_reject": 0,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r06.proof.json",
+          "kind": "proved",
+          "sha256": "d0fcee5e9d36aa774e4c104314a234cd9e1f53640e32ffba9bcdd527d8474439"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "exists x. exists y. x*y = n - 1 & x^2 + y^2 = (n - 1)^2 + 1",
+            "--given",
+            "n >= 1",
+            "--domain",
+            "natural",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r06.proof.json"
+          ],
+          "elapsed_s": 0.043,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。命题成立。\n"
+        },
+        "status": "PROVED",
+        "substatus": "prove+verify_exit0",
+        "claimed": "proved"
+      },
+      {
+        "case_id": "r07",
+        "elapsed_s": 0.06,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x + y = 2*n + 1 & x*y = 2*n + 1",
+          "given": [],
+          "domain": "integer"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.06,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.014016665983945131,
+          "nodes": 9,
+          "candidates": 96,
+          "reason": "disproved",
+          "invariants": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 0,
+            "enhance_attempts": 0,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.0,
+            "interval": {
+              "attempted": false,
+              "reason": "not_started",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": false,
+              "reason": "not_started",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 0,
+              "enhance_attempts": 0,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.0
+            }
+          },
+          "recurrence": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "mode": null,
+            "k": null,
+            "transforms": 0,
+            "base_attempts": 0,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "not_run",
+            "time": 0.0
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:domain",
+            "time": 0.0
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.0010554579785093665
+          },
+          "refute": {
+            "attempted": true,
+            "reason": "found",
+            "combos": 1,
+            "tree_attempts": 1,
+            "cert_kind": "modulus",
+            "time": 0.0007949169958010316
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 0,
+            "degree_reject": 14,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "certificate": {
+          "path": "/Users/pluto/math-foureval/results/four/refutation/certs/final/r07.proof.json",
+          "kind": "counterexample",
+          "sha256": "695525f3c2ce2818fc065e8995848282f2e48ee773be6e5cb4bec9fdc44e302f"
+        },
+        "verify_cwd": "/Users/pluto/math-fourrefute",
+        "verify": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "-m",
+            "descent",
+            "verify",
+            "forall n. exists x. exists y. x + y = 2*n + 1 & x*y = 2*n + 1",
+            "--domain",
+            "integer",
+            "/Users/pluto/math-foureval/results/four/refutation/certs/final/r07.proof.json"
+          ],
+          "elapsed_s": 0.045,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": "",
+          "stdout_tail": "核验通过。反例成立。\n"
+        },
+        "status": "DISPROVED",
+        "substatus": "prove+verify_exit0_counterexample",
+        "claimed": "disproved"
+      },
+      {
+        "case_id": "r08",
+        "elapsed_s": 0.269,
+        "problem": {
+          "goal": "forall n. exists x. exists y. x + y = n & x*y > n^2",
+          "given": [],
+          "domain": "natural"
+        },
+        "run": {
+          "cmd": [
+            "/opt/homebrew/opt/python@3.14/bin/python3.14",
+            "-B",
+            "/Users/pluto/math-foureval/benchmarks/four_transfer.py",
+            "--search-worker"
+          ],
+          "elapsed_s": 0.269,
+          "exit_code": 0,
+          "timed_out": false,
+          "stderr_tail": ""
+        },
+        "stats": {
+          "time": 0.2203356670215726,
+          "nodes": 9,
+          "candidates": 96,
+          "reason": "witness_budget",
+          "invariants": {
+            "attempted": true,
+            "reason": "no_points",
+            "rule": null,
+            "k": null,
+            "classes": 0,
+            "trials": 0,
+            "point_attempts": 7644,
+            "enhance_attempts": 2892,
+            "tracks": 0,
+            "leaves": 0,
+            "time": 0.05442554200999439,
+            "interval": {
+              "attempted": false,
+              "reason": "inapplicable:n_degree",
+              "trials": 0,
+              "time": 0.0
+            },
+            "difference": {
+              "attempted": true,
+              "reason": "no_points",
+              "k": null,
+              "classes": 0,
+              "trials": 0,
+              "point_attempts": 7644,
+              "enhance_attempts": 2892,
+              "tracks": 0,
+              "leaves": 0,
+              "time": 0.05437870795140043
+            }
+          },
+          "recurrence": {
+            "attempted": true,
+            "reason": "no_recurrence_found",
+            "mode": null,
+            "k": null,
+            "transforms": 564,
+            "base_attempts": 15288,
+            "fit_attempts": 0,
+            "relation_attempts": 0,
+            "relation_status": "no_witness_only_relation",
+            "time": 0.1234465420129709
+          },
+          "qrep": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.0012721670209430158
+          },
+          "qspec": {
+            "attempted": false,
+            "reason": "inapplicable:statement_shape:体须为等式原子",
+            "time": 0.00019987497944384813
+          },
+          "refute": {
+            "attempted": true,
+            "reason": "not_found",
+            "combos": 8,
+            "tree_attempts": 8,
+            "cert_kind": null,
+            "time": 0.029400166997220367
+          },
+          "exists_nodes": 8,
+          "exists_budget": 48,
+          "quantifier_budget": 256,
+          "reasons": {
+            "node_budget": 0,
+            "witness_budget": 1,
+            "exists_budget": 0,
+            "quick_reject": 7,
+            "degree_reject": 22,
+            "quantifier_budget": 0
+          }
+        },
+        "imports": {
+          "descent.qsearch": "/Users/pluto/math-fourrefute/descent/qsearch.py"
+        },
+        "target_root": "/Users/pluto/math-fourrefute",
+        "status": "UNKNOWN",
+        "substatus": "witness_budget"
+      }
+    ]
+  },
+  "diff": [
+    {
+      "case_id": "r01",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.253,
+      "final_elapsed_s": 0.273
+    },
+    {
+      "case_id": "r02",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.055,
+      "final_elapsed_s": 0.063
+    },
+    {
+      "case_id": "r03",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.064,
+      "final_elapsed_s": 0.066
+    },
+    {
+      "case_id": "r04",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.07,
+      "final_elapsed_s": 0.065
+    },
+    {
+      "case_id": "r05",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.054,
+      "final_elapsed_s": 0.055
+    },
+    {
+      "case_id": "r06",
+      "baseline_status": "PROVED",
+      "final_status": "PROVED",
+      "changed": false,
+      "baseline_elapsed_s": 0.059,
+      "final_elapsed_s": 0.053
+    },
+    {
+      "case_id": "r07",
+      "baseline_status": "UNKNOWN",
+      "final_status": "DISPROVED",
+      "changed": true,
+      "baseline_elapsed_s": 0.06,
+      "final_elapsed_s": 0.06
+    },
+    {
+      "case_id": "r08",
+      "baseline_status": "UNKNOWN",
+      "final_status": "UNKNOWN",
+      "changed": false,
+      "baseline_elapsed_s": 0.25,
+      "final_elapsed_s": 0.269
+    }
+  ],
+  "problems": []
+}

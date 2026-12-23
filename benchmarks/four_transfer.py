@@ -36,9 +36,17 @@
 输入格式适配点：``load_cases`` 接受 JSON 列表、含
 cases/problems/questions/items/data/results 键的 JSON 对象、或 JSONL；
 每条仅取 goal、given（字符串或字符串列表）、domain，其余元数据
-（如 expected/name/答案）一律不传入搜索。上游封存题面存储格式待
-解封时在 ``load_cases`` 一处适配；封存 sha256 预注册于
-``SEALED_INPUT_SHA256``（仅记录比对，不据此读取内容）。
+（如 expected/name/答案）一律不传入搜索。题面文件摘要恒实测记于
+``input.file_sha256``；``preregistration.sealed_input_sha256`` 仅原样
+记录命令行 ``--expect-input-sha256`` 的传入值，未传则为 null——不从
+题面内容或给定样例猜测任何封存摘要。
+
+子进程导入留痕：搜索/局部工作线程把目标树根置于 sys.path 首位并剔除
+测量器自身路径，随后实际导入模块的 ``__file__`` 逐条回报在结果的
+``imports`` 中（主进程核对其位于目标树内，否则记 ERROR），使“代码
+来自哪棵树”可追踪；统计经 ``_compact_stats`` 递归精简，嵌套路线
+（如 recurrence/invariants/qrep/qspec）的 attempted/reason 等字段
+予以保留，缺字段时兼容为空。
 
 用法（仓库根目录）：
   python3 -B -m benchmarks.four_transfer --cases <题单.json> \
@@ -73,7 +81,6 @@ LOCAL_TIME_BUDGET_S = 10.0
 LOCAL_ENUM_BUDGET = 25000
 LOCAL_MAX_STORED_BRANCHES = 20
 LOCAL_MAX_REJECTED = 5
-SEALED_INPUT_SHA256 = "611b7cf427ce7762a16ca7affb74d74b791045c54882b64baa176ec7512deab8"
 BAD_STATUSES = ("ERROR", "TIMEOUT", "VERIFY_FAILED", "REJECTED", "INVALID_CASE")
 _CASE_LIST_KEYS = ("cases", "problems", "questions", "items", "data", "results")
 _ENTRY = "descent.qsearch.prove(goal, given, domain) with library default budgets (no budget arguments passed)"
@@ -220,39 +227,75 @@ def _last_json_line(stdout):
 
 
 def _target_imports():
-    """工作线程入口：先把目标树置于 sys.path 首位并剔除测量树根，
-    再导入 descent，保证搜索/检查代码只来自目标工作树。"""
+    """工作线程入口：把目标树根置于 sys.path 首位，并剔除测量器自身
+    路径（脚本目录与仓库根、空条目），再导入 descent，保证搜索/检查
+    代码只来自目标工作树。返回目标树根的绝对路径或 None。"""
     target = os.environ.get("FOUR_TRANSFER_TARGET_ROOT")
-    if target:
-        sys.path = [p for p in sys.path if not p or Path(p).resolve() != REPO]
-        if target not in sys.path:
-            sys.path.insert(0, target)
+    if not target:
+        return None
+    target_root = str(Path(target).resolve())
+    own = {REPO, THIS_FILE.parent}
+    sys.path = [p for p in sys.path if p and Path(p).resolve() not in own]
+    sys.path.insert(0, target_root)
+    return target_root
+
+
+def _module_origin(module):
+    location = getattr(module, "__file__", None)
+    return str(Path(location).resolve()) if location else None
+
+
+def _origin_ok(origin, target_root):
+    if origin is None or target_root is None:
+        return False
+    try:
+        Path(origin).resolve().relative_to(Path(target_root).resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _compact_value(value, depth=0):
+    if isinstance(value, dict):
+        if depth >= 3:
+            return {}
+        return {str(k): _compact_value(v, depth + 1) for k, v in list(value.items())[:24]}
+    if isinstance(value, (list, tuple)):
+        return [_compact_value(v, depth + 1) for v in list(value)[:5]
+                if isinstance(v, (str, int, float, bool, dict, list, tuple)) or v is None]
+    if isinstance(value, str):
+        return value[:500]
+    if isinstance(value, (int, float, bool)) or value is None:
+        return value
+    return str(value)[:200]
 
 
 def _compact_stats(stats):
+    """递归精简搜索统计：保留嵌套路线（recurrence/invariants/qrep/
+    qspec 等）的 attempted/reason 及标量字段；缺字段返回 {}，不臆造。"""
     if not isinstance(stats, dict):
         return {"reason": str(stats)[:500]} if stats is not None else {}
-    out = {}
-    for key in ("reason", "time", "nodes", "candidates", "exists_nodes", "attempted"):
-        if key in stats:
-            value = stats[key]
-            out[key] = value if isinstance(value, (str, int, float, bool)) or value is None else str(value)[:500]
-    return out
+    return {str(k): _compact_value(v) for k, v in list(stats.items())[:32]}
 
 
 def search_worker():
     """内部子进程：stdin 一行 {goal,given,domain} -> stdout 一行结果 JSON。
-    以默认预算调用目标树正式入口，不传任何预算参数；异常回报 error。"""
-    _target_imports()
+    以默认预算调用目标树正式入口，不传任何预算参数；异常回报 error。
+    结果附 imports（实际导入文件位置）与 target_root 供主进程核对。"""
+    target_root = _target_imports()
     try:
         req = json.loads(sys.stdin.readline())
         if not isinstance(req, dict) or set(req) != {"goal", "given", "domain"}:
             raise ValueError("worker_payload_must_be_exactly_goal_given_domain")
-        from descent.qsearch import prove
-        result = prove(req["goal"], "\n".join(req["given"]), req["domain"])
+        import descent.qsearch as _entry_module
+        origins = {"descent.qsearch": _module_origin(_entry_module)}
+        if not _origin_ok(origins["descent.qsearch"], target_root):
+            raise ValueError("import_origin_outside_target: %r" % (origins,))
+        result = _entry_module.prove(req["goal"], "\n".join(req["given"]), req["domain"])
         print(json.dumps({"status": result.get("status"),
                          "certificate": result.get("certificate"),
-                         "stats": _compact_stats(result.get("stats"))},
+                         "stats": _compact_stats(result.get("stats")),
+                         "imports": origins, "target_root": target_root},
                         ensure_ascii=False))
     except Exception as exc:  # 异常绝不写成 unknown
         print(json.dumps({"status": "error",
@@ -265,14 +308,20 @@ def local_worker():
     """内部子进程（局部变换，单独固定预算）：iter_guarded 产生候选，
     qguard_check.verify 逐张独立核验。仅报告局部有条件分支，
     结论 scope 为 local_guarded_lift_only，不构成整题证明。"""
-    _target_imports()
+    target_root = _target_imports()
     try:
         req = json.loads(sys.stdin.readline())
         if not isinstance(req, dict) or not {"goal", "given", "domain"} <= set(req):
             raise ValueError("local_worker_payload_bad")
         budget = req.get("local_time_budget_s", LOCAL_TIME_BUDGET_S)
-        from descent.qguard_check import verify as local_verify
-        from descent.qguard_search import iter_guarded
+        import descent.qguard_check as _local_check_module
+        import descent.qguard_search as _local_search_module
+        local_verify = _local_check_module.verify
+        iter_guarded = _local_search_module.iter_guarded
+        origins = {"descent.qguard_check": _module_origin(_local_check_module),
+                   "descent.qguard_search": _module_origin(_local_search_module)}
+        if not all(_origin_ok(p, target_root) for p in origins.values()):
+            raise ValueError("import_origin_outside_target: %r" % (origins,))
         spec = {"goal": req["goal"], "given": list(req["given"]), "domain": req["domain"]}
         stats = {}
         branches, rejected, verified_count = [], [], 0
@@ -290,7 +339,8 @@ def local_worker():
         print(json.dumps({"status": "local_verified" if verified_count else "local_unknown",
                           "verified_count": verified_count, "branches": branches,
                           "rejected": rejected,
-                          "stats": _compact_stats(stats)},
+                          "stats": _compact_stats(stats),
+                          "imports": origins, "target_root": target_root},
                          ensure_ascii=False))
     except Exception as exc:
         print(json.dumps({"status": "error",
@@ -340,6 +390,8 @@ def verify_certificate(problem, cert, claimed, worktree, cert_path,
     data = cert_path.read_bytes()
     seg["certificate"] = {"path": str(cert_path), "kind": cert_kind(cert),
                           "sha256": hashlib.sha256(data).hexdigest()}
+    seg["target_root"] = str(Path(worktree).resolve())
+    seg["verify_cwd"] = seg["target_root"]
     cmd = [sys.executable, "-B", "-m", "descent", "verify", problem["goal"]]
     for g in problem["given"]:
         cmd += ["--given", g]
@@ -403,6 +455,8 @@ def measure_search(problem, worktree, certs_dir, timeout_s=PROCESS_TIMEOUT_S):
     result = _last_json_line(res["stdout"])
     status, substatus, cert = classify_worker_result(result)
     seg["stats"] = (result or {}).get("stats") or {}
+    seg["imports"] = (result or {}).get("imports")
+    seg["target_root"] = (result or {}).get("target_root")
     if status != "CLAIMED":
         seg.update(status=status, substatus=substatus)
         return seg
@@ -448,7 +502,9 @@ def run_local_transform(problem, worktree, local_time_budget_s=LOCAL_TIME_BUDGET
                   verified_count=result.get("verified_count"),
                   branches=result.get("branches") or [],
                   rejected=result.get("rejected") or [],
-                  stats=result.get("stats") or {})
+                  stats=result.get("stats") or {},
+                  imports=result.get("imports"),
+                  target_root=result.get("target_root"))
     return record
 
 
@@ -592,7 +648,7 @@ def main(argv=None):
             "process_timeout_s": PROCESS_TIMEOUT_S,
             "budget_policy": "search called with library defaults; no per-problem budget arguments",
             "selection": "single registered entry per tree; no best-of selection; answer metadata never passed to search",
-            "sealed_input_sha256": SEALED_INPUT_SHA256,
+            "sealed_input_sha256": args.expect_input_sha256,
             "local": {"enabled": bool(args.local),
                       "time_budget_s": LOCAL_TIME_BUDGET_S,
                       "enum_budget": LOCAL_ENUM_BUDGET,
@@ -620,10 +676,11 @@ def main(argv=None):
                 if r.get("status") in BAD_STATUSES:
                     bad.append({"case_id": r["case_id"], "tree": label,
                                 "status": r["status"], "substatus": r.get("substatus", "")})
-        summary["problems"] = [p for p in summary["problems"] if p.get("route") == "input"] + bad
+        input_bad = [p for p in summary["problems"] if p.get("route") == "input"]
+        summary["problems"] = input_bad + bad
         (out / "summary.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        return bad
+        return bad + input_bad
 
     for label, tree in trees.items():
         summary["runs"][label] = []

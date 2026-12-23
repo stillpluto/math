@@ -1,0 +1,168 @@
+{
+  "goal": "exists a: exists b: exists c: exists d: a^2+b^2+c^2+d^2=t^2-3*t+1",
+  "given": "",
+  "domain": "integer",
+  "proof": {
+    "kind": "counterexample",
+    "env": {
+      "t": "1"
+    },
+    "tree": {
+      "rule": "not_intro",
+      "proof": {
+        "rule": "exists_elim",
+        "formula": {
+          "kind": "exists",
+          "var": "a",
+          "body": {
+            "kind": "exists",
+            "var": "b",
+            "body": {
+              "kind": "exists",
+              "var": "c",
+              "body": {
+                "kind": "exists",
+                "var": "d",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "1",
+                    "aa": "1",
+                    "bb": "1",
+                    "cc": "1",
+                    "dd": "1"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              }
+            }
+          }
+        },
+        "premise": {
+          "rule": "assumption",
+          "index": 0
+        },
+        "eigen": "e",
+        "body": {
+          "rule": "exists_elim",
+          "formula": {
+            "kind": "exists",
+            "var": "b",
+            "body": {
+              "kind": "exists",
+              "var": "c",
+              "body": {
+                "kind": "exists",
+                "var": "d",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "1",
+                    "bb": "1",
+                    "cc": "1",
+                    "dd": "1",
+                    "ee": "1"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              }
+            }
+          },
+          "premise": {
+            "rule": "assumption",
+            "index": 1
+          },
+          "eigen": "f",
+          "body": {
+            "rule": "exists_elim",
+            "formula": {
+              "kind": "exists",
+              "var": "c",
+              "body": {
+                "kind": "exists",
+                "var": "d",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "1",
+                    "cc": "1",
+                    "dd": "1",
+                    "ee": "1",
+                    "ff": "1"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              }
+            },
+            "premise": {
+              "rule": "assumption",
+              "index": 2
+            },
+            "eigen": "g",
+            "body": {
+              "rule": "exists_elim",
+              "formula": {
+                "kind": "exists",
+                "var": "d",
+                "body": {
+                  "kind": "atom",
+                  "poly": {
+                    "": "1",
+                    "dd": "1",
+                    "ee": "1",
+                    "ff": "1",
+                    "gg": "1"
+                  },
+                  "op": "=",
+                  "modulus": 0
+                }
+              },
+              "premise": {
+                "rule": "assumption",
+                "index": 3
+              },
+              "eigen": "h",
+              "body": {
+                "rule": "atom",
+                "evidence": {
+                  "method": "combination",
+                  "terms": [],
+                  "squares": [
+                    {
+                      "poly": {
+                        "e": "1"
+                      },
+                      "coeff": "1"
+                    },
+                    {
+                      "poly": {
+                        "f": "1"
+                      },
+                      "coeff": "1"
+                    },
+                    {
+                      "poly": {
+                        "g": "1"
+                      },
+                      "coeff": "1"
+                    },
+                    {
+                      "poly": {
+                        "h": "1"
+                      },
+                      "coeff": "1"
+                    }
+                  ],
+                  "offset": "1"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

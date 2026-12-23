@@ -86,9 +86,25 @@ class PureClassificationTests(unittest.TestCase):
 
     def test_preregistration_constants(self):
         self.assertEqual(ft.PROCESS_TIMEOUT_S, 90.0)
-        self.assertEqual(ft.SEALED_INPUT_SHA256,
-                         "611b7cf427ce7762a16ca7affb74d74b791045c54882b64baa176ec7512deab8")
         self.assertEqual(ft.LOCAL_TIME_BUDGET_S, 10.0)
+        # 不内置任何题目的封存摘要：只记录命令行传入值（另见 StubTreeTests）
+        self.assertFalse(hasattr(ft, "SEALED_INPUT_SHA256"))
+
+    def test_compact_stats_preserves_nested_routes(self):
+        stats = {"reason": "node budget", "nodes": 3,
+                 "qrep": {"attempted": True, "reason": "qrep_stub", "trials": 2},
+                 "qspec": {"attempted": False, "reason": "qspec_stub"},
+                 "recurrence": {"attempted": True, "reason": "rec_stub"}}
+        out = ft._compact_stats(stats)
+        self.assertEqual(out["qrep"]["attempted"], True)
+        self.assertEqual(out["qrep"]["reason"], "qrep_stub")
+        self.assertEqual(out["qspec"]["reason"], "qspec_stub")
+        self.assertEqual(out["recurrence"]["attempted"], True)
+        self.assertEqual(out["reason"], "node budget")
+        # 缺字段兼容：不臆造
+        self.assertEqual(ft._compact_stats({}), {})
+        self.assertEqual(ft._compact_stats(None), {})
+        self.assertNotIn("qrep", ft._compact_stats({"reason": "x"}))
 
     def test_diff_records(self):
         base = [{"case_id": "a", "status": "UNKNOWN", "elapsed_s": 1.0},
@@ -171,6 +187,81 @@ class RealCertTests(unittest.TestCase):
         self.assertTrue(record["not_whole_problem"])
         self.assertIn(record["status"], ("local_verified", "local_unknown"))
         self.assertNotIn(record["status"], ("PROVED", "DISPROVED"))
+
+
+def _stub_tree(root):
+    """最小非正式样例树：仅提供 descent.qsearch.prove 桩，用于验证
+    子进程只从目标树导入、导入位置留痕与统计保留（不作正式测量）。"""
+    pkg = Path(root) / "descent"
+    pkg.mkdir(parents=True)
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "qsearch.py").write_text(
+        "def prove(goal, given='', domain='integer'):\n"
+        "    return {'status': 'unknown', 'certificate': None,\n"
+        "            'stats': {'reason': 'stub_unknown',\n"
+        "                    'qrep': {'attempted': True, 'reason': 'stub_qrep', 'trials': 2},\n"
+        "                    'qspec': {'attempted': False, 'reason': 'stub_qspec'}}}\n",
+        encoding="utf-8")
+    return Path(root)
+
+
+class StubTreeTests(unittest.TestCase):
+    def test_worker_imports_only_from_target_stub_tree(self):
+        with tempfile.TemporaryDirectory() as td:
+            stub = _stub_tree(Path(td) / "stubtree")
+            foreign = Path(td) / "foreign"
+            foreign.mkdir()
+            payload = json.dumps(ft.search_payload(normal_problem(TINY))) + "\n"
+            res = ft.run_process(
+                [ft.sys.executable, "-B", str(ft.THIS_FILE), "--search-worker"],
+                cwd=foreign, worktree=stub, input_text=payload)
+            self.assertEqual(res["exit_code"], 0, res["stderr"])
+            result = ft._last_json_line(res["stdout"])
+            self.assertEqual(result["status"], "unknown")
+            self.assertEqual(Path(result["target_root"]).resolve(), stub.resolve())
+            origin = result["imports"]["descent.qsearch"]
+            self.assertTrue(Path(origin).resolve().is_relative_to(stub.resolve()), origin)
+            # 嵌套路线统计经子进程原样保留
+            self.assertEqual(result["stats"]["qrep"]["attempted"], True)
+            self.assertEqual(result["stats"]["qspec"]["reason"], "stub_qspec")
+            # 额外元数据进入工作线程载荷应被拒（error 而非 unknown）
+            bad = dict(ft.search_payload(normal_problem(TINY)), expected="true")
+            res2 = ft.run_process(
+                [ft.sys.executable, "-B", str(ft.THIS_FILE), "--search-worker"],
+                cwd=foreign, worktree=stub, input_text=json.dumps(bad) + "\n")
+            result2 = ft._last_json_line(res2["stdout"])
+            self.assertEqual(ft.classify_worker_result(result2)[0], "ERROR")
+
+    def test_preregistration_records_only_passed_expectation(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            stub = _stub_tree(root / "stubtree")
+            cases = root / "cases.json"
+            cases.write_text(json.dumps([TINY]), encoding="utf-8")
+            actual_sha = ft.hashlib.sha256(cases.read_bytes()).hexdigest()
+            # 未传 --expect-input-sha256：记录 null，实测摘要照常记录
+            out1 = root / "out-null"
+            rc = ft.main(["--cases", str(cases), "--out", str(out1),
+                          "--worktree", str(stub)])
+            self.assertEqual(rc, 0)
+            s1 = json.loads((out1 / "summary.json").read_text(encoding="utf-8"))
+            self.assertIsNone(s1["preregistration"]["sealed_input_sha256"])
+            self.assertEqual(s1["input"]["file_sha256"], actual_sha)
+            rec = s1["runs"]["target"][0]
+            self.assertEqual(rec["status"], "UNKNOWN")
+            self.assertEqual(rec["stats"]["qrep"]["attempted"], True)
+            self.assertTrue(Path(rec["imports"]["descent.qsearch"]).resolve()
+                            .is_relative_to(stub.resolve()))
+            # 传值：原样记录传入值（与实测不符时退出 2 并单列，不改写实测）
+            out2 = root / "out-passed"
+            rc2 = ft.main(["--cases", str(cases), "--out", str(out2),
+                           "--worktree", str(stub),
+                           "--expect-input-sha256", "deadbeef" * 8])
+            self.assertEqual(rc2, 2)
+            s2 = json.loads((out2 / "summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(s2["preregistration"]["sealed_input_sha256"], "deadbeef" * 8)
+            self.assertEqual(s2["input"]["file_sha256"], actual_sha)
+            self.assertTrue(any(p["status"] == "INPUT_SHA_MISMATCH" for p in s2["problems"]))
 
 
 if __name__ == "__main__":
