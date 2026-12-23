@@ -175,10 +175,41 @@ class TestKernelRouteRejection(unittest.TestCase):
         self.assertIsNone(kernel_route.plan(gamma, params, wrapped, 'natural'))
         self.assertIsNotNone(kernel_route.plan(gamma, params, wrapped, 'positive'))
         self.assertIsNone(kernel_route.plan(gamma, params, wrapped, 'real'))
-        result = prove('forall x,y,z: not (x^4+y^4=z^4)', '', 'natural',
-                       time_budget=3.0)
-        self.assertNotEqual(result['status'], 'proved')
-        self.assertEqual(result['status'], 'unknown')
+        goal = 'forall x,y,z: not (x^4+y^4=z^4)'
+
+        def assert_zero_counterexample(result):
+            cert = result['certificate']
+            self.assertIsNotNone(cert)
+            self.assertEqual(cert['goal'], goal)
+            self.assertEqual(cert['domain'], 'natural')
+            self.assertEqual(cert['proof']['kind'], 'counterexample')
+            self.assertEqual(cert['proof']['env'],
+                             {'x': '0', 'y': '0', 'z': '0'})
+            self.assertIs(qcheck.verify(goal, cert, given='', domain='natural',
+                                        qrep=False), True)
+
+        # 原默认 3 秒配置的安全检查：绝不得 proved。找到合法零解反例
+        # 时须经原题自然数域完整重放；未找到时只能是时间/预算中止，
+        # 且不得带有任何证书。
+        result = prove(goal, '', 'natural', time_budget=3.0)
+        self.assertNotEqual(result['status'], 'proved',
+                            result['stats'].get('reason'))
+        if result['status'] == 'disproved':
+            assert_zero_counterexample(result)
+        else:
+            self.assertEqual(result['status'], 'unknown')
+            self.assertIsNone(result['certificate'])
+            self.assertIn(result['stats'].get('reason'),
+                          ('超时', 'witness_budget', 'node_budget'))
+
+        # 单独的确定性验证：固定小搜索条件（quantifier_budget=1）使主
+        # 搜索按节点数终止，与墙钟时间无关；其后的反例枚举随即命中
+        # 首个组合零解。总时间预算仍为 3 秒，不绕开上行默认约束。
+        result_qb = prove(goal, '', 'natural', time_budget=3.0,
+                          quantifier_budget=1)
+        self.assertEqual(result_qb['status'], 'disproved',
+                         result_qb['stats'].get('reason'))
+        assert_zero_counterexample(result_qb)
 
     def test_positive_solution_not_routed(self):
         # x^2+y^2=z^2 在正整数域有解 (3,4,5)：递降不得给出证明

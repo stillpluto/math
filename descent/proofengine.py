@@ -315,7 +315,12 @@ class _Engine:
         if not variables:
             return None
         for spec, effective in self._multipliers(poly, domains):
+            if not self._time_left():
+                return None
             node = self._circuit_on(effective, variables, domains)
+            # 每次返回都查：已越时立即停，不再推进生成器构造下一乘子。
+            if not self._time_left():
+                return None
             if node is not None:
                 node['multiplier'] = spec
                 return node
@@ -326,14 +331,21 @@ class _Engine:
         circuits = []
         signed = [i for i, v in enumerate(variables)
                   if domains.get(v) not in ('nn', 'nnint', 'pos', 'posint')]
+        tick = 0
         for _round in range(200):
+            if not self._time_left():
+                return None
             negatives = [(t, c) for t, c in residual.items() if c < 0]
             if not negatives:
                 if _coeff_ok(residual, domains):
+                    if not self._time_left():
+                        return None
                     return {'rule': 'circuit', 'circuits': circuits, 'multiplier': None}
                 return None
             progress = False
             for term, coeff in negatives:
+                if not self._time_left():
+                    return None
                 exp = _exp_of(term, variables)
                 best = None
                 # 枚举 alpha<=exp, beta<=exp-alpha, mu=exp-alpha-beta
@@ -344,6 +356,9 @@ class _Engine:
                     # 和 m 的符号不变。每个变量只需出现在 a、b 之一。
                     ranges_b = [range(1 if a else e + 1) for a, e in zip(alpha, rest)]
                     for beta in product(*ranges_b):
+                        tick += 1
+                        if tick % 64 == 0 and not self._time_left():
+                            return None
                         mu = tuple(r - b for r, b in zip(rest, beta))
                         # 电路因子 m 须逐变量非负（偶次或域非负），与核验器同口径
                         if signed and any(mu[i] % 2 for i in signed):
@@ -361,6 +376,8 @@ class _Engine:
                             best = (amount, alpha, beta, mu)
                 if best is None:
                     return None
+                if not self._time_left():
+                    return None
                 amount, alpha, beta, mu = best
                 a_mono = _mono_of(alpha, variables)
                 b_mono = _mono_of(beta, variables)
@@ -370,7 +387,7 @@ class _Engine:
                     mono(m_mono) if m_mono else {'': Fraction(1)}
                 diff = add(mul_unchecked(a_poly, a_poly), mul_unchecked(b_poly, b_poly))
                 diff = add(diff, mul_unchecked(a_poly, b_poly), -2)
-                residual = add(residual, mul_unchecked(diff, m_poly), amount)
+                residual = add(residual, mul_unchecked(diff, m_poly), -amount)
                 circuits.append({'a': a_mono, 'b': b_mono, 'm': m_mono,
                                  'amount': str(amount)})
                 progress = True

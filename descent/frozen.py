@@ -1,10 +1,27 @@
 """冻结版本记录（第十一阶段补充实验完成时首次冻结，11.5、11.6、11.7、19、20 重新冻结）。
 
+1.8.1 重新冻结原因（在 1.8 登记之上合入 circuit 修复，保留既有登记）：
+proofengine._circuit_on 残差更新由加 amount·m(a-b)^2 更正为减，使搜索残差
+恒等于 effective-Σ amount·m(a-b)^2，与 proofcheck circuit 重放口径一致；
+同文件既有协作截止检查一并冻结于新哈希。仅 proofengine.py 哈希与
+KERNEL_VERSION 补丁号变更，其余 1.8 冻结文件、哈希与规则登记不变。
+
 解冻（独立一元非负证书）：从 qspec_check 提取 qnonneg，纳入可信闭包。
 qcheck 可对当前作用域中的整系数一元多项式直接重放已登记的两条 E1
 规则。重算有限前缀和完整移位系数，整数域须覆盖正负半轴。历史表示图
 及其代换仍须重放，实验开关只影响搜索。依据见 reports/default-search.md
 及 tests/test_default_search.py。搜索模块和实验接线不进入可信闭包。
+
+解冻（序覆盖 order_cover）：qcheck 新增 E1 叶子规则 order_cover，
+证书仅含 rule；核验端从当前目标 Or 的 2 或 3 个 Atom 叶重算：各叶
+须为同一非零多项式 P 的非零有理倍（方向按倍数翻转符号集）、关系
+只取 =/>=/> 且无模数、变量在作用域内，符号并集恰覆盖正/零/负
+（严格互补二分、标准三分及重叠叶均可，只证覆盖不宣称互斥）。
+数学根据为有序环全序三歧性，与既有 case_split/order_cases 同级。
+其余分支证明沿用 or_elim/atom/exists_intro 等既有规则。本次仅
+qcheck.py 与 whitelist.py 变更并同步其哈希，KERNEL_VERSION 升至
+nt-kernel/quantified-1.8；依据见 reports/direction-splits.md 与
+tests/test_qsplit*.py。搜索侧 qsplit/qsearch 分裂提议不入可信闭包。
 
 解冻（量化反例树证书）：qcheck 的 counterexample 证书新增可选 tree
 字段（与 legacy env-only 证书并存且严格分派）：env 须恰等于给定
@@ -116,7 +133,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/quantified-1.7'
+KERNEL_VERSION = 'nt-kernel/quantified-1.8.1'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 KERNEL_FILES = [
     'descent/qshift_bridge.py',
@@ -185,13 +202,13 @@ KERNEL_HASHES = {
     'descent/ntkernel.py': '04ed95e09e954e0904fb2c917ff56c64f6619324510abcd8e1563e0477cd8366',
     'descent/ntcheck.py': '149fc7219af6d477d1516aeab14cef2b2b19ee016644a8bc8ae42fe6c913d90e',
     'descent/bidir.py': '77489b8fd9e1ca96ecdd454582ae79617ef48ddb3eba646948474b1ca969ade2',
-    'descent/whitelist.py': 'c0ead844087210844f7eeeb70a3cc8673d6de421c6a87b7937862dec5aafcb8f',
+    'descent/whitelist.py': 'a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447',
     'descent/proofcheck.py': 'b662903a86d3f1cbb3ad516a73bf359d5341e465c63f72feee94f2bea3e52bf9',
-    'descent/proofengine.py': '85cd9203ecbc9b2895d44e8902daa519cb07e6aa0a427411ce12d8f1f7000478',
+    'descent/proofengine.py': '1053d8227101a7b52ff21f9df064570cb6816dd19868dd3516b07c53178e2234',
     'descent/statement.py': '066d9bcc12ce9383f4f107f9ba580f9d0a514b3c3dfc23f63da87da4af2aea07',
     'descent/gdcheck.py': '6592c800f4b2e91a1755db8b33431f5f960ac46977238bd32f96d7068889cba3',
     'descent/qformula.py': 'a719b343ce827ac44dfe7ce0e1c9c4e7c1539d8addaffd6d55f7df8ae3d2ec7d',
-    'descent/qcheck.py': '195d6e79525887b001c3702ec74750700c5ca7dc3f3771798b7833afe9389ed9',
+    'descent/qcheck.py': 'e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8',
     'descent/qeuclid.py': 'd20885a57612ef48fe5e0bd8256c54eda67f980b07915db52d08b5e18fced9c4',
     'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
     'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',

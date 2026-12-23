@@ -5,6 +5,8 @@
 """
 from __future__ import annotations
 
+import copy
+import json
 import time
 from collections import Counter
 from math import inf, isfinite, lcm
@@ -57,6 +59,20 @@ class _SubtreeBudget(Exception):
 # 不会自动放大这些单子树/单节点上限；均可由 prove() 参数单独调整）。
 _DEFAULT_EXIST_CANDIDATES = 48
 _DEFAULT_QUANTIFIER_NODES = 256
+# discovery（默认关）单题全局行动配额：原子组合与分类行动总数有界，
+# 行动摘要自然至多 16+4 条，无需另设记录上限；时间另按剩余总截止的
+# 比例切片，不重开总截止。
+_DISC_MAX_ATOM_ACTIONS = 16
+_DISC_MAX_BRANCH_ACTIONS = 4
+_DISC_MAX_CALLBACKS = 24
+# discovery_omit 单一研究消融（默认 None=全开）：仅允许关闭以下已实现
+# 动作之一，错值/类型/门控不符在 prove 入口明确拒绝。
+_DISCOVERY_OMIT_NAMES = ('project', 'conflict', 'conflict_joint',
+                         'conflict_squares')
+# _atom_cache 取值哨兵（模块私有，永不作为证书节点返回）：缺失表示从未
+# 计算；待补试表示基础已失败、发现仅因临时挂起或子树中断未完成。
+_ATOM_MISSING = object()
+_ATOM_PENDING = object()
 
 
 def _clash(gamma):
@@ -77,9 +93,70 @@ def _domain_ok_obvious(term, domain):
     return True, False
 
 
+def _conflict_actual_used(tree, meta):
+    """由最终证书树实际 cut 与证据引用反推使用条件并与 meta 核对。
+
+    cut 按树先序出现 = appended cut 序（外层最先包裹最后迭代的条件）；
+    证据项 ref>=gamma_len
+    指向 appended 序位置（单原子正文时 ref==gamma_len-1 指向条件 0，
+    无 cut）。两个来源须同时与 meta['used_conditions'] 一致（集合），
+    否则返回 None——不得只凭锥解自报归因（核验器可重新匹配前提，
+    删一项仍通过不能反推归因）。
+    """
+    used = list(meta.get('used_conditions') or [])
+    cut_formulas = list(meta.get('cut_formulas') or [])
+    gamma_len = meta.get('gamma_len')
+    if gamma_len is None or not used:
+        return None
+    cuts, atom_nodes = [], []
+
+    def walk(node):
+        if isinstance(node, dict):
+            if node.get('rule') == 'cut':
+                cuts.append(node.get('formula'))
+            elif node.get('rule') == 'atom':
+                atom_nodes.append(node)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, (list, tuple)):
+            for v in node:
+                walk(v)
+
+    walk(tree)
+    dumps = lambda x: json.dumps(x, sort_keys=True)
+    if len(cuts) != len(cut_formulas):
+        return None
+    if [dumps(c) for c in cuts] != [dumps(c) for c in cut_formulas]:
+        return None
+    refs = set()
+    for atom_node in atom_nodes:
+        ev = atom_node.get('evidence') or {}
+        for term in ev.get('terms') or []:
+            if isinstance(term, dict) and 'ref' in term:
+                refs.add(term['ref'])
+    used_from_refs = set()
+    for ref in refs:
+        if not isinstance(ref, int) or isinstance(ref, bool):
+            return None
+        if ref >= gamma_len:
+            pos = ref - gamma_len
+            if pos >= len(used):
+                return None
+            used_from_refs.add(used[pos])
+        elif ref == gamma_len - 1 and not cut_formulas:
+            used_from_refs.add(used[0])
+        else:
+            return None
+    if used_from_refs != set(used):
+        return None
+    return sorted(set(used))
+
+
 class _Prover:
     def __init__(self, domain, deadline, node_budget=2048, witness_budget=96,
-                 exists_budget=None, quantifier_budget=None, descent_rules=None):
+                 exists_budget=None, quantifier_budget=None, descent_rules=None,
+                 discovery=False, discovery_compose=True,
+                 discovery_omit=None):
         self.domain = domain
         self.deadline = deadline
         self.descent_rules = descent_rules
@@ -100,6 +177,11 @@ class _Prover:
                                'degree_reject': 0, 'quantifier_budget': 0}
         self._qt_frames = []   # 活动量词子树帧：[token, 累计节点数]
         self._qt_token = 0
+        # 单一原子缓存：节点或确定失败 None 直接复用；_ATOM_PENDING 只
+        # 表示基础已失败而发现未完成（挂起/分类深度/子树中断），同键
+        # 在允许上下文仅补试发现层、不重算基础；_ATOM_MISSING 表示
+        # 本键从未计算（不入缓存）。discovery 开关在单个 _Prover 内
+        # 不切换，故关闭时基础结果（含 None）直接作确定结论缓存。
         self._atom_cache = {}
         self._qprime_positive_cache = {}
         self._promotions = {}
@@ -113,6 +195,39 @@ class _Prover:
         # 模 gamma 等式理想的联合见证（键含 gamma）。
         self._qjoint_cache = {}
         self._linjoint_cache = {}
+        # discovery 集成（默认关）：开关只接受严格 bool（prove 入口校验）；
+        # 行动计数/tick 与全局 node 及量词子树预算共享，强引用只保留
+        # 有界行动节点，供终局与成功证书按对象身份做交集。
+        self.discovery = discovery if type(discovery) is bool else False
+        self.discovery_compose = (discovery_compose
+                                  if type(discovery_compose) is bool else True)
+        self.discovery_omit = (discovery_omit
+                               if type(discovery_omit) is str
+                               and discovery_omit in _DISCOVERY_OMIT_NAMES
+                               else None)
+        self._disc_suspend = 0
+        self._disc_branch_depth = 0
+        self._disc_atom_actions = 0
+        self._disc_branch_actions = 0
+        self._disc_callbacks = 0
+        self._disc_local_added = 0
+        # 本节点新增局部见证成功生成的 exists_intro 节点强引用（有界）：
+        # 终局按对象身份与成功证书交集计数，放弃分支的节点不在证书内。
+        self._disc_local_nodes = []
+        self._disc_records = []
+        self._disc_gated = 0
+        self._disc_errors = 0
+        self._disc_time = 0.0
+        _span = (deadline - time.monotonic()
+                 if deadline is not None and isfinite(deadline) else inf)
+        self._disc_time_cap = _span * 0.35 if isfinite(_span) else inf
+        # qproject 调度诊断（仅 discovery=True 时实际启动）：started 为
+        # 通过形状门控并真实检查的已计费候选数，nodes 为其 _tick 次数
+        # (每候选 1)，reasons 只计排除原因，不冒充发现行动或引理。
+        self._proj = {'started': 0, 'rejected': 0, 'passed': 0,
+                      'skipped_shape': 0, 'nodes': 0, 'time': 0.0,
+                      'reasons': {}}
+        self._proj_env_cache = {}
 
     def _push_qt(self):
         self._qt_token += 1
@@ -292,11 +407,177 @@ class _Prover:
 
     def atom_proof(self, gamma, params, goal):
         key = (gamma, params, goal)
-        if key in self._atom_cache:
-            return self._atom_cache[key]
-        result = self._atom_proof_inner(gamma, params, goal)
+        cached = self._atom_cache.get(key, _ATOM_MISSING)
+        if cached is _ATOM_MISSING:
+            result = self._atom_proof_inner(gamma, params, goal)
+            if result is not None:
+                self._atom_cache[key] = result
+                return result
+            if not self.discovery:
+                # 单个 _Prover 内开关不切换：与旧实现一样把基础结果
+                # （含 None）直接缓存，不再每回重新分派发现层。
+                self._atom_cache[key] = None
+                return None
+            # 基础已失败；下面只试发现层。待补试命中时跳过基础重算。
+        elif cached is not _ATOM_PENDING:
+            # 确定结论（成功证据或完整失败）：安全复用，不重烧预算。
+            return cached
+        try:
+            result = self._discovery_atom(gamma, params, goal)
+        except _SubtreeBudget:
+            # 子树超限中断不算完整失败：记待补试，外层帧退出后可补试。
+            self._atom_cache[key] = _ATOM_PENDING
+            raise
+        except (_Budget, _Timeout):
+            # 全局节点/时间预算耗尽单调不可逆：记确定失败后原样上抛。
+            self._atom_cache[key] = None
+            raise
+        if result is _ATOM_PENDING and self._disc_branch_depth:
+            # 分类行动的临时局部截止内：基础结果可能被局部片截断，
+            # 不记待补试（也不覆盖既有待补试），恢复原截止后重新计算，
+            # 保证后续普通路径不受截断缓存影响。
+            return None
         self._atom_cache[key] = result
-        return result
+        return None if result is _ATOM_PENDING else result
+
+    def _disc_append(self, summary, node):
+        # 行动本身至多 16+4 次、每次至多记一条，不另设冗余记录上限。
+        self._disc_records.append((copy.deepcopy(summary), node))
+
+    def _discovery_atom(self, gamma, params, goal):
+        """原子失败节点的局部组合行动：复用 qcombine.prove_atom，不复制算法。
+
+        返回节点、确定失败 None，或 _ATOM_PENDING（正处见证挂起/分类
+        深度而尚未尝试；发现关闭时唯一调用者 atom_proof 不会进入此
+        处）。作用域不可用、配额门控、真正尝试后的成功/失败/拒绝均
+        为确定结论，由 atom_proof 的单一缓存复用；单次尝试靠该缓存
+        保证（本方法唯一调用者即 atom_proof）。预算/超时/子树异常与
+        RecursionError/RuntimeError 原样上抛。
+        """
+        if not self.discovery or self._disc_suspend or self._disc_branch_depth:
+            return _ATOM_PENDING
+        if not isinstance(goal, Atom) or goal.modulus \
+                or goal.op not in ('=', '>=', '>') or not goal.p:
+            return None
+        if len(gamma) > 32 or len(goal.p) > 32 \
+                or not set(poly_vars(goal.p)) <= set(params):
+            return None
+        if goal.op == '>=':
+            _obv, _rel = _domain_ok_obvious(goal.p, self.domain)
+            if _obv and _rel:
+                return None
+        now = time.monotonic()
+        remaining = self.deadline - now
+        shared = self._disc_time_cap - self._disc_time
+        if self._disc_atom_actions >= _DISC_MAX_ATOM_ACTIONS \
+                or shared <= 0 or remaining <= 0.01:
+            self._disc_gated += 1
+            return None
+        # 实际子截止取局部切片、共享时间剩余与总截止三者之小。
+        slice_deadline = min(self.deadline,
+                             now + min(1.0, remaining * 0.25, shared))
+        if slice_deadline - now <= 0.01:
+            self._disc_gated += 1
+            return None
+        self._disc_atom_actions += 1
+        compose = self.discovery_compose
+        try:
+            try:
+                from .qcombine import prove_atom
+                node, info = prove_atom(
+                    gamma, params, goal, self.domain, deadline=slice_deadline,
+                    descent_rules=self.descent_rules, tick=self._tick,
+                    compose=compose)
+            except (ValueError, ArithmeticError) as err:
+                # 只把确有依据的拒绝/资源类失败降为本行动失败并记账；
+                # RecursionError 交原搜索深度处理，RuntimeError 等实现
+                # 错误原样暴露，不吞成 UNKNOWN。
+                self._disc_errors += 1
+                self._disc_append(
+                    {'kind': 'atom', 'reason': 'error:%s' % type(err).__name__,
+                     'direct': False, 'compose': compose, 'proposed': 0,
+                     'checked': 0, 'used': []}, None)
+                return None
+        finally:
+            # 统一计时收尾：正常、拒绝、被剪枝与异常上抛均只计一次。
+            self._disc_time += time.monotonic() - now
+        if not isinstance(info, dict):
+            info = {}
+        used = info.get('used') if isinstance(info.get('used'), list) else []
+        self._disc_append(
+            {'kind': 'atom', 'reason': str(info.get('reason')),
+             'direct': bool(info.get('direct')),
+             'compose': bool(info.get('compose', compose)),
+             'proposed': int(info.get('proposed') or 0),
+             'checked': int(info.get('checked') or 0),
+             'used': used[:8]}, node if isinstance(node, dict) else None)
+        return node if isinstance(node, dict) else None
+
+    def discovery_summary(self, cert=None):
+        """终局 discovery 摘要（JSON）：按对象身份与成功证书做交集。
+
+        行动节点强引用保留在 _disc_records 中，故 id 在本 Prover 存活期
+        内稳定；交集之外的行动（中途成功、放弃分支、失败候选）只计入
+        explored_unused，绝不冒充终局发现。局部见证只按本节点实际
+        选中的新增候选生成的 exists_intro 节点身份计数（强引用保留），
+        与行动节点分开统计，但实际进入终局时 status 同为 used_in_final。
+        """
+        cert_ids = set()
+        if cert is not None:
+            stack = [cert]
+            while stack:
+                obj = stack.pop()
+                if isinstance(obj, dict):
+                    cert_ids.add(id(obj))
+                    stack.extend(obj.values())
+                elif isinstance(obj, (list, tuple)):
+                    stack.extend(obj)
+        # 局部见证只按本节点实际选中新增候选生成的 exists_intro 节点
+        # 身份计数：别分支同形 witness、已放弃分支的节点都不入账。
+        local_used = sum(1 for nd in self._disc_local_nodes
+                         if id(nd) in cert_ids)
+        final_used, explored_unused, records = [], [], []
+        for summary, node in self._disc_records:
+            entry = copy.deepcopy(summary)
+            records.append(entry)
+            if node is not None and id(node) in cert_ids:
+                final_used.append(copy.deepcopy(summary))
+            else:
+                explored_unused.append(copy.deepcopy(summary))
+        triggered = bool(self._disc_records or self._disc_local_added)
+        if not self.discovery:
+            status = 'disabled'
+        elif final_used or local_used:
+            status = 'used_in_final'
+        elif not triggered:
+            status = 'not_triggered'
+        elif cert is not None:
+            status = 'explored_unused'
+        else:
+            status = 'failed'
+        final_direct = sum(1 for e in final_used
+                           if e.get('kind') == 'atom' and e.get('direct'))
+        return {'enabled': bool(self.discovery),
+                'compose': bool(self.discovery_compose),
+                'omit': getattr(self, 'discovery_omit', None),
+                'triggered': triggered, 'status': status,
+                'atom_actions': self._disc_atom_actions,
+                'branch_actions': self._disc_branch_actions,
+                'branch_callbacks': self._disc_callbacks,
+                'local_witnesses_added': self._disc_local_added,
+                'local_used_in_final': local_used,
+                'gated': self._disc_gated, 'errors': self._disc_errors,
+                'time': round(self._disc_time, 6),
+                'final_used': final_used,
+                'explored_unused': explored_unused,
+                'final_direct': final_direct,
+                'final_compose': len(final_used) - final_direct,
+                'project': {**copy.deepcopy(getattr(self, '_proj', {})),
+                            'node_budget': self.node_budget,
+                            'witness_budget': self.witness_budget,
+                            'exists_budget': self.exists_budget,
+                            'quantifier_budget': self.quantifier_budget},
+                'records': records}
 
     def _atom_proof_inner(self, gamma, params, goal):
         if isinstance(goal, Atom):
@@ -965,6 +1246,100 @@ class _Prover:
                 return True
         return False
 
+    def _proj_envs(self, gamma, params):
+        """params>3 时 _quick_envs 按设计返回空；此处补有界角点赋值。
+
+        只取每参数两个域内角点值（至多 6 参数、64 组合），逐组合以
+        既有 _ground+_truth 精确确认满足 gamma 后缓存（与 _quick_envs
+        同口径，不改其缓存与语义）。无确认赋值则返回空、保留原搜索。
+        """
+        key = (gamma, params)
+        if key in self._proj_env_cache:
+            return self._proj_env_cache[key]
+        pools = {'positive': (Fraction(1), Fraction(2)),
+                 'natural': (Fraction(0), Fraction(1)),
+                 'integer': (Fraction(0), Fraction(1)),
+                 'real': (Fraction(0), Fraction(1))}
+        pool = pools.get(self.domain, ())
+        envs = []
+        if pool and len(params) <= 6:
+            for values in product(pool, repeat=len(params)):
+                if time.monotonic() > self.deadline:
+                    raise _Timeout()
+                env = dict(zip(params, values))
+                if all(qcheck._truth(self._ground(g, env), {}) is True
+                       for g in gamma):
+                    envs.append(env)
+        result = tuple(envs)
+        self._proj_env_cache[key] = result
+        return result
+
+    def _project_reject(self, gamma, params, inst):
+        """已计费见证的内层必要条件检查（仅 discovery=True 调用）。
+
+        调用点在候选计费（_intros 的 candidates+=1）之后、域证明与
+        实例搜索之前：候选已付 1 份 witness 计数，本检查再真实消耗
+        1 个原 node（_tick，受同一 node/quantifier 预算与总截止约束，
+        _Budget/_Timeout/_SubtreeBudget 原样上抛），不退还已计费用，
+        也不在未计费候选上运行。返回 True 表示该候选被确定性必要
+        条件排除（只排除候选本身）；形状不符记 skipped_shape 并保留
+        原搜索。envs 只取已确认满足原域与全部 gamma 前提的赋值
+        （_quick_envs 口径；params 为空时以 _truth 确认的空赋值；
+        params>3 时 _proj_envs 的角点赋值同样逐个经 _truth 确认），
+        且必须覆盖 gamma 全部自由变量、无确认点时保留原搜索；
+        有限样本只作排除。nodes 按 _tick 前后实际差记账：量词
+        子树超限在已扣全局节点后抛出时，该节点同样计入。
+        """
+        from .qproject import collect_units, necessary_reject_units
+        units = collect_units(inst, params)
+        if not units:
+            self._proj['skipped_shape'] += 1
+            return False
+        self._proj['started'] += 1
+        _t0 = time.monotonic()
+        _nodes_before = self.nodes
+        try:
+            self._tick()
+            if params:
+                envs = self._quick_envs(gamma, params)
+                if not envs and len(params) > 3:
+                    envs = self._proj_envs(gamma, params)
+            elif all(qcheck._truth(g, {}) is True for g in gamma):
+                envs = ({},)
+            else:
+                envs = ()
+            # 确认 env 必须覆盖 gamma 全部自由变量且值在原域内；
+            # 覆盖不了（自由变量在 params 外）时无可行点，保留旧路。
+            _gvars = set()
+            for _g in gamma:
+                _gvars.update(free_vars(_g))
+            if not _gvars <= set(params):
+                envs = ()
+            elif envs:
+                def _in_domain(val):
+                    if self.domain == 'natural':
+                        return val.denominator == 1 and val >= 0
+                    if self.domain == 'positive':
+                        return val.denominator == 1 and val > 0
+                    if self.domain == 'integer':
+                        return val.denominator == 1
+                    return True
+                envs = tuple(
+                    env for env in envs
+                    if all(_in_domain(v) for v in env.values()))
+            reject, reason = necessary_reject_units(
+                gamma, params, units, self.domain, self.deadline, envs)
+        finally:
+            self._proj['nodes'] += self.nodes - _nodes_before
+            self._proj['time'] += time.monotonic() - _t0
+        if reject:
+            self._proj['rejected'] += 1
+            reasons = self._proj['reasons']
+            reasons[reason] = reasons.get(reason, 0) + 1
+            return True
+        self._proj['passed'] += 1
+        return False
+
     def _degree_reject(self, gamma, body, var, w):
         """符号代数（最高次）预判：等式合取项的必要幂次条件不满足时剪枝。
 
@@ -1402,6 +1777,214 @@ class _Prover:
                        'then': body_proof}
                 return
 
+    def _try_witness(self, gamma, params, goal, w, depth, path, branch=False,
+                     local_new=False):
+        """单个见证的真实尝试（常规枚举与分类回调共用同一逻辑）。
+
+        顺序与旧枚举一致：次数预筛（degree/quick）、分数见证引用、
+        恒等实例、域证明、实例搜索；成功返回 exists_intro 节点。
+        整个尝试期间抑制 discovery 原子高代价调用（_disc_suspend），
+        分类回调另加 _disc_branch_depth 防递归分类；计数由调用方负责。
+        """
+        self._disc_suspend += 1
+        if branch:
+            self._disc_branch_depth += 1
+        try:
+            if self._degree_reject(gamma, goal.body, goal.var, w):
+                self.budget_reasons['degree_reject'] += 1
+                return None
+            ref = None
+            if self.domain != 'real' and any(v.denominator != 1 for v in w.values()):
+                ref = next((i for i, g in enumerate(gamma) if isinstance(g, Atom)
+                            and g.op == '|' and scale(w, g.modulus) == g.p), None)
+                if ref is None:
+                    return None
+            inst = subst(goal.body, goal.var, w)
+            if not gamma and _fails_identity(inst):
+                return None
+            if self._quick_reject(gamma, params, inst, w):
+                self.budget_reasons['quick_reject'] += 1
+                return None
+            # discovery 调度: 实例仍含内层存在合取时, 先用精确必要条件
+            # 排除无望的已计费候选, 避免其内层枚举挤占后续外层候选。
+            # discovery=False 时完全不进入, 旧行为逐项不变;
+            # discovery_omit='project' 时仅关闭本检查(研究消融)。
+            if self.discovery and self.discovery_omit != 'project':
+                from .qproject import has_exists_conjunct
+                if has_exists_conjunct(inst) \
+                        and self._project_reject(gamma, params, inst):
+                    return None
+            ok, dproof = self.domain_proof_for(gamma, params, w)
+            if not ok:
+                return None
+            for p in self.search(gamma, params, inst, depth + 1, path):
+                node = {'rule': 'exists_intro', 'witness': poly_to_json(w),
+                        'proof': p}
+                if ref is not None:
+                    node['integer_ref'] = ref
+                if dproof is not None:
+                    node['domain_proof'] = dproof
+                if local_new and len(self._disc_local_nodes) < 256:
+                    # 强引用本节点新增候选实际生成的 exists_intro 节点，
+                    # 供终局按身份交集计数（放弃分支不会进入成功证书）。
+                    self._disc_local_nodes.append(node)
+                return node
+            return None
+        finally:
+            self._disc_suspend -= 1
+            if branch:
+                self._disc_branch_depth -= 1
+
+    def _discovery_branch(self, gamma, params, goal, depth, path, tried,
+                          remaining_local, local_keys=frozenset()):
+        """常规见证未解时的轻量分类行动：只复用 qbranch.prove_cases。
+
+        每次回调都按真实见证计数（全局 witness 预算、本 Exists 节点
+        exists_budget 剩余额度），并在新量词子树帧内搜索实例；该帧的
+        quantifier_budget 超限只使本支失败。返回的 or_elim 节点须先以
+        原 gamma/params/goal 经 _Verifier(qrep=False) 重放；最终证书再
+        由 prove() 以原题 qcheck.verify(..., qrep=False) 复验。
+        """
+        if not self.discovery or not self.discovery_compose \
+                or self._disc_branch_depth:
+            return None
+        now = time.monotonic()
+        remaining = self.deadline - now
+        shared = self._disc_time_cap - self._disc_time
+        if self._disc_branch_actions >= _DISC_MAX_BRANCH_ACTIONS \
+                or shared <= 0 \
+                or remaining_local < 2 \
+                or self.witness_budget - self.candidates < 2 or remaining <= 0.01:
+            self._disc_gated += 1
+            return None
+        # 实际子截止取局部切片、共享时间剩余与总截止三者之小。
+        slice_deadline = min(self.deadline,
+                             now + min(2.0, remaining * 0.34, shared))
+        if slice_deadline - now <= 0.01:
+            self._disc_gated += 1
+            return None
+        self._disc_branch_actions += 1
+        used = [0]
+        paid = [0]
+        requests = [0]
+        branch_path = path | {('discbranch',)}
+        saved_deadline = self.deadline
+
+        def try_witness(egamma, w):
+            # checked 按请求计（含拒付）；paid_callbacks / 全局
+            # branch_callbacks 只按真正进入 _try_witness 的计费尝试计。
+            # 本地容量/局部截止拒付返回 NotImplemented，由 qbranch 以
+            # callback_limit 停止本行动；全局 witness 预算耗尽照常
+            # 计数并上抛 _Budget，不在此降级。
+            requests[0] += 1
+            if self._disc_branch_depth or \
+                    self._disc_callbacks >= _DISC_MAX_CALLBACKS:
+                return NotImplemented
+            if self.candidates >= self.witness_budget:
+                self.budget_reasons['witness_budget'] += 1
+                raise _Budget('witness_budget')
+            if used[0] >= remaining_local:
+                return NotImplemented
+            if time.monotonic() > slice_deadline:
+                return NotImplemented
+            used[0] += 1
+            self.candidates += 1
+            self._disc_callbacks += 1
+            paid[0] += 1
+            token = self._push_qt()
+            try:
+                result = self._try_witness(
+                    tuple(egamma), params, goal, dict(w), depth, branch_path,
+                    branch=True,
+                    local_new=tuple(sorted(dict(w).items())) in local_keys)
+            except _SubtreeBudget as err:
+                if err.token != token:
+                    raise
+                return None
+            except _Timeout:
+                # 局部片超时只退出本行动；真正全局超时原样上抛。
+                if time.monotonic() >= saved_deadline:
+                    raise
+                return NotImplemented
+            finally:
+                self._pop_qt(token)
+            if result is not None and time.monotonic() > slice_deadline:
+                # 最后一次搜索跨过局部片才返回的节点不能入证，丢弃。
+                return NotImplemented
+            return result
+
+        # 局部截止贯穿回调内的真实搜索（_tick/_combination_evidence
+        # 看到的是切片截止）；finally 恢复调用者原截止。
+        self.deadline = slice_deadline
+        try:
+            try:
+                from .qbranch import prove_cases
+                node, info = prove_cases(
+                    gamma, params, goal, self.domain, list(tried),
+                    deadline=slice_deadline, tick=self._tick,
+                    try_witness=try_witness)
+            except _Timeout:
+                # 回调之间的 tick 超局部片：仅退出本行动；已达全局
+                # 截止则是真正全局超时，继续上抛。
+                if time.monotonic() >= saved_deadline:
+                    raise
+                self._disc_append(
+                    {'kind': 'branch', 'reason': 'callback_limit',
+                     'checked': requests[0], 'attempted': [], 'used': None,
+                     'proposed': [], 'paid_callbacks': paid[0]}, None)
+                return None
+            except (ValueError, ArithmeticError) as err:
+                # 同原子行动：只降确有依据的拒绝/资源失败；预算/子树
+                # 异常、RecursionError 与 RuntimeError 等原样暴露
+                # （qbranch 契约亦要求回调异常上抛）。
+                self._disc_errors += 1
+                self._disc_append(
+                    {'kind': 'branch', 'reason': 'error:%s' % type(err).__name__,
+                     'checked': requests[0], 'attempted': [], 'used': None,
+                     'proposed': [], 'paid_callbacks': paid[0]}, None)
+                return None
+            if not isinstance(info, dict):
+                info = {}
+            summary = {'kind': 'branch', 'reason': str(info.get('reason')),
+                       'checked': int(info.get('checked') or 0),
+                       'attempted': info.get('attempted') or [],
+                       'used': info.get('used'),
+                       'proposed': info.get('proposed') or [],
+                       'paid_callbacks': paid[0]}
+            if node is not None and not isinstance(node, dict):
+                node = None
+            if node is not None:
+                try:
+                    qcheck._Verifier(self.domain, self.descent_rules,
+                                     qrep=False).verify_node(node, gamma, params,
+                                                             goal)
+                except ValueError as err:
+                    # 核验器的拒绝即 ValueError（_req 口径）：只丢弃该行动，
+                    # 记 verify_failed 并清 used（不得遗留使用项）；
+                    # 结构外异常（如 RuntimeError）暴露。
+                    self._disc_errors += 1
+                    summary['reason'] = 'verify_failed:%s' % type(err).__name__
+                    summary['used'] = None
+                    self._disc_append(summary, None)
+                    return None
+                if time.monotonic() > slice_deadline:
+                    # 核验完成时已超局部片：节点不能入证，丢弃本行动，
+                    # 记 deadline 并清 used；若已达全局截止则保留全局
+                    # 超时语义（上抛 _Timeout，不降为局部丢弃）。
+                    if time.monotonic() >= saved_deadline:
+                        raise _Timeout()
+                    summary['reason'] = 'deadline'
+                    summary['used'] = None
+                    self._disc_append(summary, None)
+                    return None
+            self._disc_append(summary, node)
+            return node
+        finally:
+            # 恢复调用者原截止并统一计时收尾（含回调被剪枝、核验拒绝
+            # 与异常上抛，只计一次；实际 node/witness 成本不退回）。
+            self.deadline = saved_deadline
+            self._disc_time += time.monotonic() - now
+
     def _intros(self, gamma, params, goal, depth, path):
         if isinstance(goal, And):
             for lp in self.search(gamma, params, goal.left, depth + 1, path):
@@ -1481,9 +2064,49 @@ class _Prover:
                     if proof is not None:
                         yield proof
                         return
-                for w in self.witness_candidates(goal.body, goal.var, params, gamma):
+                # discovery 开时把 qbranch 局部见证追加在旧候选池之后
+                # （去重、作用域检查，域合法性仍由逐个真实尝试决定）；
+                # discovery 关时候选池与旧版逐项一致。_tried 保存本节点
+                # 真实计费尝试过的候选（含被 degree/quick 预筛排除者）。
+                _local_keys = set()
+                # 共享时间达阈值、无候选额度、或旧池已必然耗尽本地/全局
+                # 额度（局部见证紧随旧池不可能被取用）时不额外物化；
+                # 物化耗时计入共享时间。旧候选池与旧序不变。
+                if self.discovery and not self._disc_branch_depth \
+                        and self._disc_time < self._disc_time_cap:
+                    _pool = list(self.witness_candidates(
+                        goal.body, goal.var, params, gamma))
+                    _takeable = min(self.exists_budget - local,
+                                    self.witness_budget - self.candidates)
+                    if _takeable > len(_pool):
+                        _seen_w = {tuple(sorted(w.items())) for w in _pool}
+                        from .qbranch import local_witnesses as _local_wit
+                        _lw_now = time.monotonic()
+                        try:
+                            for _lw in _local_wit(
+                                    gamma, params, goal, self.domain,
+                                    deadline=self.deadline):
+                                _lk = tuple(sorted(_lw.items()))
+                                if _lk in _seen_w or not self._term_usable(_lw, params):
+                                    continue
+                                _seen_w.add(_lk)
+                                _local_keys.add(_lk)
+                                _pool.append(_lw)
+                                self._disc_local_added += 1
+                        finally:
+                            self._disc_time += time.monotonic() - _lw_now
+                else:
+                    _pool = self.witness_candidates(
+                        goal.body, goal.var, params, gamma)
+                _tried = []
+                _joint_used = 0
+                for w in _pool:
                     if self.candidates >= self.witness_budget:
                         self.budget_reasons['witness_budget'] += 1
+                        if self.discovery:
+                            # 预算已耗尽时分类不会获得机会：只记门控证据，
+                            # 不重开预算（既有反例回退仍按 reason 继续）。
+                            self._disc_gated += 1
                         raise _Budget('witness_budget')
                     if local >= self.exists_budget:
                         # 本 Exists 节点的独立候选熔断：只放弃该节点继续枚举
@@ -1493,33 +2116,12 @@ class _Prover:
                         break
                     local += 1
                     self.candidates += 1
-                    if self._degree_reject(gamma, goal.body, goal.var, w):
-                        self.budget_reasons['degree_reject'] += 1
-                        continue
-                    ref = None
-                    if self.domain != 'real' and any(v.denominator != 1 for v in w.values()):
-                        ref = next((i for i, g in enumerate(gamma) if isinstance(g, Atom)
-                                    and g.op == '|' and scale(w, g.modulus) == g.p), None)
-                        if ref is None:
-                            continue
-                    inst = subst(goal.body, goal.var, w)
-                    # 无前提时，统一多项式见证必须使每个等式合取项恒等。
-                    # 未通过只丢弃当前候选，不能据此否定存在性。
-                    if not gamma and _fails_identity(inst):
-                        continue
-                    if self._quick_reject(gamma, params, inst, w):
-                        self.budget_reasons['quick_reject'] += 1
-                        continue
-                    ok, dproof = self.domain_proof_for(gamma, params, w)
-                    if not ok:
-                        continue
-                    for p in self.search(gamma, params, inst, depth + 1, path):
-                        node = {'rule': 'exists_intro', 'witness': poly_to_json(w), 'proof': p}
-                        if ref is not None:
-                            node['integer_ref'] = ref
-                        if dproof is not None:
-                            node['domain_proof'] = dproof
-                        yield node
+                    _tried.append(dict(w))
+                    _node = self._try_witness(
+                        gamma, params, goal, w, depth, path,
+                        local_new=tuple(sorted(w.items())) in _local_keys)
+                    if _node is not None:
+                        yield _node
                         return
                 # 单变量: 原枚举优先且短路不变; 仅当候选自然耗尽 (未触发
                 # 本节点熔断、仍有剩余候选额度) 时补一次 qjoint 联合合成,
@@ -1529,9 +2131,27 @@ class _Prover:
                     proof, used = self._joint_proof(
                         gamma, params, tuple(chain), _body, depth, path,
                         self.exists_budget - local)
+                    _joint_used = used
                     if proof is not None:
                         yield proof
                         return
+                # discovery_compose 开且常规未解时才尝试轻量分类；其内部
+                # 预测门控（互补证据）不成立时不做任何回调。分类回调计入
+                # 本节点 exists_budget 与全局 witness 预算的剩余额度。
+                if self.discovery and self.discovery_compose \
+                        and len(chain) == 1 and not self._disc_branch_depth:
+                    if melted:
+                        # 本节点 exists_budget 已耗尽：分类无剩余额度可
+                        # 用，只记门控证据，不为单题另开或放大预算。
+                        self._disc_gated += 1
+                    else:
+                        _remaining = self.exists_budget - local - _joint_used
+                        _bnode = self._discovery_branch(
+                            gamma, params, goal, depth, path, _tried,
+                            _remaining, frozenset(_local_keys))
+                        if _bnode is not None:
+                            yield _bnode
+                            return
             except _SubtreeBudget as err:
                 if err.token != token:
                     raise
@@ -1596,6 +2216,15 @@ def _extra_binder(goal_f):
     if isinstance(goal_f, Not) and isinstance(goal_f.sub, (Exists, ForAll)):
         return goal_f.sub.var
     return None
+
+
+def _outer_forall_prefix(goal_f):
+    """顶层连续显式 ∀ 前缀的变量序列与剥离后的核心（仅搜索侧枚举名）。"""
+    prefix, cur = [], goal_f
+    while isinstance(cur, ForAll):
+        prefix.append(cur.var)
+        cur = cur.body
+    return prefix, cur
 
 
 def _refute_required(goal_f, given_fs):
@@ -1923,43 +2552,106 @@ def _quantified_refutation(goal, given, domain, goal_f, given_fs, deadline,
         info['time'] = time.monotonic() - start
 
 
-def _counterexample(goal, given, domain, goal_f, given_fs, deadline):
-    if any(not is_quantifier_free(g) for g in given_fs):
-        return None
-    names = []
-    for f in list(given_fs) + [goal_f]:
-        for v in free_vars(f):
-            if v not in names:
-                names.append(v)
-    extra = _extra_binder(goal_f)
-    if extra and extra not in names:
-        names.append(extra)
-    if len(names) > 6:
-        return None
-    if domain == 'positive':
-        pool = [Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
-    elif domain == 'natural':
-        pool = [Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
-    else:
-        pool = [Fraction(-2), Fraction(-1), Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
-        if domain == 'real':
-            pool.append(Fraction(1, 2))
-    if len(names) > 4:
-        pool = pool[:3]
-    combos = 0
-    for values in product(pool, repeat=len(names)):
-        combos += 1
-        if combos > 6000 or time.monotonic() > deadline:
+def _counterexample(goal, given, domain, goal_f, given_fs, deadline,
+                    info=None, max_combos=6000, slice_seconds=None):
+    """legacy env 反例枚举（搜索侧提议，证书须经核验器重放）。
+
+    默认口径与旧版一致：组合上限 6000、截止为总截止。耗尽后扩展
+    回退调用时传紧上限（slice_seconds/max_combos），不重开总时间。
+    info 非空时如实记账：调用次数、实际求值组合数、累计耗时与
+    退出原因（found/not_found/combo_cap/time_limit_exceeded/
+    inapplicable:*/error:*）。地面预筛不吞实现错误：求值异常照常
+    上抛（仅记账后重新抛出），核验器对单个候选的拒绝才是候选
+    淘汰（ValueError 后继续枚举）。
+    """
+    start = time.monotonic()
+    evaluated = 0
+    exit_reason = 'error'
+    try:
+        if any(not is_quantifier_free(g) for g in given_fs):
+            exit_reason = 'inapplicable:given_quantified'
             return None
-        env = {k: str(v) for k, v in zip(names, values)}
-        cert = {'goal': goal, 'given': given, 'domain': domain,
-                'proof': {'kind': 'counterexample', 'env': env}}
-        try:
-            if qcheck.verify(goal, cert, given=given, domain=domain) is True:
-                return cert
-        except ValueError:
-            continue
-    return None
+        names = []
+        for f in list(given_fs) + [goal_f]:
+            for v in free_vars(f):
+                if v not in names:
+                    names.append(v)
+        # 多层显式外层 ∀：qcheck._falsity 依 env 递归进入每一层外层
+        # ∀，故前缀绑定变量须全部枚举（旧口径只枚举首层）。仅当顶层
+        # 连续 ∀ 前缀无重复且不与核心内层绑定相交时扩展；混合/复杂
+        # 式（Not 下绑定、内层 ∀ 等）保留 _extra_binder 的旧行为。
+        # 前缀变量与 given 自由变量同名时沿用旧口径去重（同一 env
+        # 赋值，最终仍由核验器按 _truth(given)/_falsity(goal) 重放）。
+        # 旧口径(含首层 extra)之外的变量才算扩展枚举：扩展时变量
+        # 数 >=4 只取原池前三个小值，把新枚举组合数紧压到 <=729。
+        legacy_extra = _extra_binder(goal_f)
+        legacy_names = list(names)
+        if legacy_extra and legacy_extra not in legacy_names:
+            legacy_names.append(legacy_extra)
+        prefix, core = _outer_forall_prefix(goal_f)
+        extended = False
+        if prefix and len(set(prefix)) == len(prefix) \
+                and not (set(prefix) & set(bound_vars(core))):
+            for v in prefix:
+                if v not in names:
+                    names.append(v)
+                    if v not in legacy_names:
+                        extended = True
+        elif legacy_extra and legacy_extra not in names:
+            names.append(legacy_extra)
+        if len(names) > 6:
+            exit_reason = 'inapplicable:names_over_limit'
+            return None
+        if domain == 'positive':
+            pool = [Fraction(1), Fraction(2), Fraction(3), Fraction(4)]
+        elif domain == 'natural':
+            pool = [Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
+        else:
+            pool = [Fraction(-2), Fraction(-1), Fraction(0), Fraction(1), Fraction(2), Fraction(3)]
+            if domain == 'real':
+                pool.append(Fraction(1, 2))
+        if len(names) > 4 or (extended and len(names) >= 4):
+            pool = pool[:3]
+        cap = min(max_combos, 1000) if extended else max_combos
+        # 地面预筛与核验器 legacy 分支同口径（given 全真、结论全
+        # 假）：仅在已解析公式上求值筛候选，避免每组合重复编译。
+        end = deadline if slice_seconds is None \
+            else min(deadline, start + slice_seconds)
+        for values in product(pool, repeat=len(names)):
+            if evaluated >= cap:
+                exit_reason = 'combo_cap'
+                return None
+            if time.monotonic() > end:
+                exit_reason = 'time_limit_exceeded'
+                return None
+            evaluated += 1
+            env_f = dict(zip(names, values))
+            if any(qcheck._truth(g, env_f) is not True for g in given_fs):
+                continue
+            if qcheck._falsity(goal_f, env_f) is not True:
+                continue
+            env = {k: str(v) for k, v in env_f.items()}
+            cert = {'goal': goal, 'given': given, 'domain': domain,
+                    'proof': {'kind': 'counterexample', 'env': env}}
+            try:
+                if qcheck.verify(goal, cert, given=given, domain=domain,
+                                 qrep=False) is True:
+                    exit_reason = 'found'
+                    return cert
+            except ValueError:
+                continue
+        exit_reason = 'not_found'
+        return None
+    except BaseException as err:  # 记账后照常抛出，不吞实现错误
+        exit_reason = 'error:%s' % type(err).__name__
+        raise
+    finally:
+        if info is not None:
+            info['attempted'] = True
+            info['calls'] = info.get('calls', 0) + 1
+            info['combos'] = info.get('combos', 0) + evaluated
+            info['time'] = info.get('time', 0.0) + (time.monotonic() - start)
+            info['reason'] = exit_reason
 
 
 def _special(gamma, goal, domain, deadline, params=()):
@@ -2061,7 +2753,9 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
           node_budget=2048, witness_budget=96, exists_budget=None,
           quantifier_budget=None, descent_rules=None,
           recurrence=True, recurrence_budget=None, invariants=True,
-          qrep=False, qrep_budget=None):
+          qrep=False, qrep_budget=None,
+          discovery=False, discovery_compose=True,
+          discovery_omit=None):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -2096,7 +2790,37 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     重放才可 disproved；整体至多 2 秒、单 env 至多 0.75 秒且不越
     总截止。原全局预算在默认额度内耗尽（witness/node_budget）时
     仍尝试，调用者任一预算显式小于默认值时不启动，现有快路径与
-    legacy env 反例不变。失败只是 UNKNOWN 侧信息。"""
+    legacy env 反例保持不变。legacy env 通道在原位置
+    （reason=='')保持旧门禁与截止；仅预算耗尽且全部下游路线
+    未成功后，才以至多 2 秒/1000 组合的紧上限扩展重试（含多层
+    显式外层 ∀ 前缀枚举），用量记入 stats['legacy']。失败只是
+    UNKNOWN 侧信息。
+
+    discovery=True（默认 False，须严格 bool）显式启用通用组合发现：
+    普通原子方法未解后按作用域尝试 qcombine，Exists 常规见证未解后
+    追加 qbranch 局部见证并在互补证据下尝试轻量分类；两者共用本题
+    全局 node/witness/exists/quantifier 预算与总截止，不重开预算，
+    见证遍历内部抑制原子组合调用。与 qrep=True 同时显式启用时明确
+    拒绝（拒绝即 unknown，不自动启用任何预设方向）。
+    discovery_compose=False 为局部消融：保留相同局部见证、基础组合
+    与直接证据，禁止联合中间事实与分类。stats['discovery'] 按行动
+    节点与成功证书的对象身份交集区分未触发/失败/实际终局使用，
+    并分计证明依赖与探索未用。
+
+    discovery_omit 为单一研究消融参数（默认 None=全开，无其它开关）：
+    仅允许 None 或 'project'/'conflict'/'conflict_joint'/
+    'conflict_squares' 之一，分别只关闭嵌套必要性检查、整个联合
+    反证、仅禁多条件同时使用、仅禁附加平方；非 None 时要求
+    discovery=True、discovery_compose=True 且不与 qrep 混用，
+    错值/类型/门控冲突均明确拒绝。不传该参数时行为与旧版全开
+    单一入口一致，不改变默认搜索。
+
+    联合矛盾反证（stats['conflict']，无新参数、默认随 discovery）：
+    仅 discovery=True 且普通证明、旧反例与既有回退全部失败、仍有
+    总时间且非显式小预算时追加至多 2 秒有界搜索（不重置任何累计
+    预算、不另开总截止）；discovery_compose=False 时保留单条件+
+    同工具池局部闭合而禁联合。候选须经 qcheck 按原题独立重放，
+    且最终证书的实际 cut 与证据引用须与归因一致才记为反证。"""
     start = time.monotonic()
     stats = {'time': 0.0, 'nodes': 0, 'candidates': 0, 'reason': '',
              'invariants': {'attempted': False, 'reason': 'not_started',
@@ -2127,6 +2851,33 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
              'refute': {'attempted': False, 'reason': 'not_started',
                         'combos': 0, 'tree_attempts': 0, 'cert_kind': None,
                         'time': 0.0},
+             'legacy': {'attempted': False, 'reason': 'not_started',
+                        'combos': 0, 'calls': 0, 'time': 0.0},
+             'conflict': {'attempted': False, 'reason': 'not_started',
+                          'omit': None, 'joint': None, 'squares': None,
+                          'time': 0.0, 'env_attempts': 0, 'combos_seen': 0,
+                          'cone_calls': 0, 'pivots': 0,
+                          'used_conditions': [], 'condition_count': 0,
+                          'domain': None, 'squares_used': [],
+                          'square_count': 0, 'joint_used': False,
+                          'domain_terms_used': [], 'stage': None,
+                          'limit_reasons': [], 'offset': None,
+                          'envs_reached': [], 'generator_counts': [],
+                          'duplicate_attempts_skipped': 0,
+                          'tool_pool_sequences': []},
+             'discovery': {'enabled': False, 'compose': True, 'omit': None,
+                           'triggered': False, 'status': 'disabled',
+                           'atom_actions': 0, 'branch_actions': 0,
+                           'branch_callbacks': 0,
+                           'local_witnesses_added': 0,
+                           'local_used_in_final': 0,
+                           'gated': 0, 'errors': 0, 'time': 0.0,
+                           'final_used': [], 'explored_unused': [],
+                           'final_direct': 0, 'final_compose': 0,
+                           'project': {'started': 0, 'rejected': 0,
+                                       'passed': 0, 'skipped_shape': 0,
+                                       'nodes': 0, 'time': 0.0, 'reasons': {}},
+                           'records': []},
              'exists_nodes': 0,
              'exists_budget': (_DEFAULT_EXIST_CANDIDATES
                                if exists_budget is None else exists_budget),
@@ -2135,6 +2886,30 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
              'reasons': {'node_budget': 0, 'witness_budget': 0,
                          'exists_budget': 0, 'quick_reject': 0,
                          'degree_reject': 0, 'quantifier_budget': 0}}
+    # discovery_omit 严格校验（先于 time_budget 等其余校验，拒绝留真值）：
+    # 非 None 时要求 discovery/compose 均为 True 且不与 qrep 混用。
+    stats['discovery']['omit'] = (discovery_omit
+                                  if type(discovery_omit) is str else None)
+    stats['conflict']['omit'] = stats['discovery']['omit']
+    _omit_reject = None
+    if discovery_omit is not None:
+        if type(discovery_omit) is not str \
+                or discovery_omit not in _DISCOVERY_OMIT_NAMES:
+            _omit_reject = ('discovery_omit 应为 None 或单一名称 '
+                            'project/conflict/conflict_joint/conflict_squares')
+        elif type(discovery) is not bool or not discovery:
+            _omit_reject = 'discovery_omit 要求 discovery=True'
+        elif type(discovery_compose) is not bool or not discovery_compose:
+            _omit_reject = 'discovery_omit 要求 discovery_compose=True'
+        elif qrep:
+            _omit_reject = 'discovery_omit 不与 qrep 混用'
+    if _omit_reject is not None:
+        stats['conflict']['reason'] = 'rejected'
+        stats['discovery']['enabled'] = (discovery
+                                         if type(discovery) is bool else False)
+        stats['discovery']['status'] = 'rejected_omit'
+        stats['reason'] = f'拒绝：{_omit_reject}'
+        return {'status': 'unknown', 'certificate': None, 'stats': stats}
     try:
         budget = float(time_budget)
     except (TypeError, ValueError):
@@ -2147,6 +2922,10 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
     try:
         if not isinstance(goal, str) or not isinstance(given, str):
             raise ValueError('goal/given 应为文本')
+        stats['discovery']['enabled'] = (discovery
+                                         if type(discovery) is bool else False)
+        stats['discovery']['compose'] = (
+            discovery_compose if type(discovery_compose) is bool else True)
         if domain not in DOMAINS:
             raise ValueError('未知变量范围')
         if any(type(n) is not int or n < 1 for n in (node_budget, witness_budget)):
@@ -2162,6 +2941,15 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             raise ValueError('invariants 应为 bool')
         if type(qrep) is not bool:
             raise ValueError('qrep 应为 bool')
+        if type(discovery) is not bool:
+            raise ValueError('discovery 应为 bool')
+        if type(discovery_compose) is not bool:
+            raise ValueError('discovery_compose 应为 bool')
+        if discovery and qrep:
+            stats['discovery']['status'] = 'rejected_conflict'
+            raise ValueError('discovery 与 qrep 不能同时启用')
+        stats['discovery']['status'] = ('not_triggered' if discovery
+                                        else 'disabled')
         if qrep_budget is not None:
             if type(qrep_budget) is bool:
                 raise ValueError('qrep_budget 应为正数或 None')
@@ -2197,12 +2985,15 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         stats['reason'] = f'拒绝：{e}'
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
     prover = _Prover(domain, deadline, node_budget, witness_budget,
-                     exists_budget, quantifier_budget, descent_rules=descent_rules)
+                     exists_budget, quantifier_budget, descent_rules=descent_rules,
+                     discovery=discovery, discovery_compose=discovery_compose,
+                     discovery_omit=discovery_omit)
 
-    def _sync():
+    def _sync(cert=None):
         stats.update({'nodes': prover.nodes, 'candidates': prover.candidates,
                       'exists_nodes': prover.exists_nodes,
-                      'reasons': dict(prover.budget_reasons)})
+                      'reasons': dict(prover.budget_reasons),
+                      'discovery': prover.discovery_summary(cert)})
     cert = None
     try:
         for proof in prover.search(gamma, params, wrapped):
@@ -2221,7 +3012,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         try:
             if qcheck.verify(goal, cert, given=given, domain=domain,
                              descent_rules=descent_rules, qrep=qrep) is True:
-                _sync()
+                _sync(cert)
                 stats.update({'time': time.monotonic() - start, 'reason': 'proved'})
                 return {'status': 'proved', 'certificate': cert, 'stats': stats}
             stats['reason'] = '内部核验未通过，放弃该证书'
@@ -2274,7 +3065,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             try:
                 if qcheck.verify(goal, _cert, given=given, domain=domain,
                                  descent_rules=descent_rules, qrep=qrep) is True:
-                    _sync()
+                    _sync(_cert)
                     stats.update({'time': time.monotonic() - start,
                                   'reason': 'proved'})
                     return {'status': 'proved', 'certificate': _cert,
@@ -2282,14 +3073,18 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 rec['reason'] = 'verify_failed:内部核验未通过'
             except ValueError as _err:
                 rec['reason'] = f'verify_failed:{_err}'
-    # 失败见证不是反例：只接受经核验的具体赋值
+    # 失败见证不是反例：只接受经核验的具体赋值。此处保持旧版
+    # 位置与门禁：仅原搜索未给出失败原因(reason=='')时启动，
+    # 显式小预算不改变此通道，截止与组合上限沿用 _counterexample
+    # 默认口径。预算耗尽后的扩展回退置于全部下游路线之后（见文末）。
     if not stats['reason'] and time.monotonic() < deadline:
-        ccert = _counterexample(goal, given, domain, goal_f, given_fs, deadline)
+        ccert = _counterexample(goal, given, domain, goal_f, given_fs,
+                                deadline, info=stats['legacy'])
         if ccert is not None:
             stats['refute'].update({'attempted': True,
                                     'reason': 'found_legacy',
                                     'cert_kind': 'legacy_env'})
-            _sync()
+            _sync(ccert)
             stats.update({'time': time.monotonic() - start, 'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': ccert, 'stats': stats}
     # 辅助不变量补救：原证明与反例均未解决且有剩余总时间时触发，
@@ -2334,7 +3129,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
             try:
                 if qcheck.verify(goal, _icert, given=given, domain=domain,
                                  descent_rules=descent_rules, qrep=qrep) is True:
-                    _sync()
+                    _sync(_icert)
                     stats.update({'time': time.monotonic() - start,
                                   'reason': 'proved'})
                     return {'status': 'proved', 'certificate': _icert,
@@ -2368,7 +3163,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 stats[route]['reason'] = f'verify_failed:{err}'
             else:
                 if verified is True:
-                    _sync()
+                    _sync(candidate)
                     stats[route]['reason'] = 'found'
                     stats.update(time=time.monotonic() - start, reason='proved',
                                  proof_source='experimental_' + route)
@@ -2393,11 +3188,130 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                                         given_fs, deadline, descent_rules, rf,
                                         qrep=qrep)
         if _rcert is not None:
-            _sync()
+            _sync(_rcert)
             stats.update({'time': time.monotonic() - start,
                           'reason': 'disproved'})
             return {'status': 'disproved', 'certificate': _rcert,
                     'stats': stats}
+    # 扩展回退（置于全部既有路线之后，保证不抢占）：原搜索在默认
+    # 额度内耗尽 witness/node 预算、且不变式/qrep 显式路线与上方
+    # 多层树反例均未成功时，才以紧上限(至多 2 秒、1000 组合且不越
+    # 总截止)重试 legacy env 通道；任一预算显式小于默认值、原失败
+    # 原因非预算耗尽(含超时/核验拒绝/真实错误)时不启动。不放大
+    # 普通求证预算，调用次数与退出原因记入 stats['legacy']。
+    legacy_info = stats['legacy']
+    if not legacy_info['attempted']:
+        if _explicit_small:
+            legacy_info['reason'] = 'explicit_budget_small'
+        elif stats['reason'] not in ('witness_budget', 'node_budget'):
+            legacy_info['reason'] = 'blocked:prior_reason'
+        elif time.monotonic() >= deadline:
+            legacy_info['reason'] = 'no_time_remaining'
+        else:
+            _lcert = _counterexample(goal, given, domain, goal_f, given_fs,
+                                     deadline, info=legacy_info,
+                                     max_combos=1000, slice_seconds=2.0)
+            if _lcert is not None:
+                stats['refute'].update({'attempted': True,
+                                        'reason': 'found_legacy',
+                                        'cert_kind': 'legacy_env'})
+                _sync(_lcert)
+                stats.update({'time': time.monotonic() - start,
+                              'reason': 'disproved'})
+                return {'status': 'disproved', 'certificate': _lcert,
+                        'stats': stats}
+    # 联合条件矛盾（第二版集成）：置于普通证明与全部既有回退之后，
+    # 仅 discovery 开启、非显式小预算、仍有时间且主搜索未被超时/
+    # 核验失败阻断时追加至多 2 秒；不重置累计计数、不另开总截止。
+    # compose=False 或 omit='conflict_joint' 时只用单条件子集（域
+    # 事实/平方工具池不变）；omit='conflict_squares' 时禁平方列；
+    # omit='conflict' 时整路关闭。候选与归因均须经原题重放与实际
+    # cut/引用核对，stats 只记最终证书真正使用的条件。
+    cf = stats['conflict']
+    _cf_joint = bool(discovery) and bool(discovery_compose) \
+        and discovery_omit not in ('conflict', 'conflict_joint')
+    _cf_squares = bool(discovery) \
+        and discovery_omit not in ('conflict', 'conflict_squares')
+    cf['joint'] = _cf_joint
+    cf['squares'] = _cf_squares
+    if not discovery:
+        cf['reason'] = 'disabled'
+    elif discovery_omit == 'conflict':
+        cf['reason'] = 'omit:conflict'
+    elif _explicit_small:
+        cf['reason'] = 'explicit_budget_small'
+    elif stats['reason'] not in ('', 'witness_budget', 'node_budget'):
+        cf['reason'] = 'blocked:prior_reason'
+    elif time.monotonic() >= deadline:
+        cf['reason'] = 'no_time_remaining'
+    else:
+        cf['domain'] = domain
+        _cf_start = time.monotonic()
+        _cf_stats = {'attempted': False, 'reason': 'not_started',
+                     'env_attempts': 0, 'combos_seen': 0,
+                     'cone_calls': 0, 'pivots': 0, 'limit_reasons': [],
+                     'envs_reached': [], 'generator_counts': [],
+                     'duplicate_attempts_skipped': 0,
+                     'tool_pool_sequences': []}
+        _cf_deadline = min(deadline, _cf_start + 2.0)
+        _got = None
+        try:
+            from . import qconflict
+            _got = qconflict.search_counterexample_tree(
+                goal_f, given_fs, domain,
+                deadline=_cf_deadline,
+                joint=_cf_joint, squares=_cf_squares,
+                descent_rules=descent_rules, stats=_cf_stats)
+        except TooLarge as _err:
+            _cf_stats['reason'] = (
+                'resource_limit:TooLarge:%s' % _err)[:500]
+            _got = None
+        _cf_stats['time'] = time.monotonic() - _cf_start
+        cf.update(_cf_stats)
+        cf['joint'] = _cf_joint
+        cf['squares'] = _cf_squares
+        cf['omit'] = discovery_omit
+        # 生成返回后复查硬截止：迟到候选不交付、不记 found/used，
+        # 已付计数与 stats 原因保留，主搜索原失败原因不被覆盖。
+        if _got is not None and time.monotonic() > _cf_deadline:
+            cf['reason'] = 'deadline'
+            _got = None
+        if _got is not None:
+            _env, _tree, _meta = _got
+            _ccert = {'goal': goal, 'given': given, 'domain': domain,
+                      'proof': {'kind': 'counterexample',
+                                'env': {k: str(v) for k, v in _env.items()},
+                                'tree': _tree}}
+            try:
+                _verified = qcheck.verify(
+                    goal, _ccert, given=given, domain=domain,
+                    descent_rules=descent_rules, qrep=False)
+            except ValueError as _err:
+                cf['reason'] = f'verify_failed:{_err}'
+            else:
+                if _verified is True and time.monotonic() > _cf_deadline:
+                    # 终局验证耗时越过子截止：迟到结果不接纳、不归因。
+                    cf['reason'] = 'deadline'
+                elif _verified is True:
+                    _actual = _conflict_actual_used(_tree, _meta)
+                    if _actual is None:
+                        cf['reason'] = 'verify_failed:attribution_mismatch'
+                    else:
+                        cf.update(_meta)
+                        cf['used_conditions'] = _actual
+                        cf['condition_count'] = len(_actual)
+                        cf['joint_used'] = len(_actual) > 1
+                        cf['reason'] = 'found'
+                        _sync(_ccert)
+                        stats.update({'time': time.monotonic() - start,
+                                      'reason': 'disproved'})
+                        return {'status': 'disproved',
+                                'certificate': _ccert, 'stats': stats}
+                else:
+                    cf['reason'] = 'verify_failed:内部核验未通过'
+            if not stats['reason'] \
+                    and str(cf.get('reason', '')).startswith('verify_failed'):
+                stats['reason'] = '内部核验未通过，放弃该证书（conflict）'
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

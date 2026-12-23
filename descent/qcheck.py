@@ -575,6 +575,45 @@ class _Verifier:
         self.verify_node(node['right'], gamma + (f.right,), params, goal, depth + 1)
         return True
 
+    def _r_order_cover(self, node, gamma, params, goal, depth):
+        """order_cover（E1）：实数全序给出的覆盖析取，证书只含 rule。
+
+        目标须为 2 或 3 个 Atom 叶的 Or；每叶多项式须为同一非零多项式
+        P 的非零有理倍（方向由倍数符号决定），关系只取 =/>=/> 且无模数，
+        自由变量须在当前作用域内。符号集按倍数方向翻转后并集必须恰为
+        {负, 零, 正}：允许严格互补二分（P>=0 ∨ -P>0 等）与标准三分，
+        也允许彼此重叠的叶（如 P>=0 ∨ -P>=0）——本规则只证覆盖，
+        不宣称各支互斥。覆盖公式完全由目标叶决定，证书无自报字段可篡改；
+        分支的证明仍由 or_elim 等既有规则在扩展上下文中重放。
+        """
+        _req(set(node) == {'rule'}, 'order_cover 字段不合法')
+
+        def leaves(f):
+            if isinstance(f, Or):
+                return leaves(f.left) + leaves(f.right)
+            return [f]
+
+        _req(isinstance(goal, Or), 'order_cover 目标必须是析取')
+        ls = leaves(goal)
+        _req(len(ls) in (2, 3), 'order_cover 叶数必须为 2 或 3')
+        base = None
+        signs = set()
+        for leaf in ls:
+            _req(isinstance(leaf, Atom) and leaf.op in ('=', '>=', '>')
+                 and leaf.modulus == 0 and bool(leaf.p),
+                 'order_cover 叶必须是无模数的非零序原子')
+            _req(set(poly_vars(leaf.p)) <= set(params), 'order_cover 含作用域外变量')
+            if base is None:
+                base = leaf.p
+            k = _ratio(leaf.p, base)
+            _req(k is not None and k != 0, 'order_cover 各叶须为同一多项式的比例倍')
+            s = _sign_set(leaf.op)
+            if k < 0:
+                s = _flip_set(s)
+            signs |= s
+        _req(signs == {'neg', 'zero', 'pos'}, 'order_cover 符号并集未覆盖正/零/负')
+        return True
+
     def _r_imp_intro(self, node, gamma, params, goal, depth):
         _req(set(node) == {'rule', 'proof'} and isinstance(goal, Imp), 'imp_intro 与结论不匹配')
         _req(set(free_vars(goal.left)) <= set(params), '蕴含前件含有作用域外的自由变量')
