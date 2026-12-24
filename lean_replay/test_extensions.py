@@ -42,9 +42,15 @@ class BindingTests(unittest.TestCase):
         del query['proof']
         self.assertEqual(check(query)['status'], 'unsupported')
 
-    def test_shift_needs_prime_factor_argument(self):
+    def test_shift_requires_valid_factor(self):
         query = request('y^2!=x^3+7', 'integer', discovery=True)
-        self.assertEqual(check(query)['status'], 'unsupported')
+        node = query['certificate']['proof']['tree']
+        while node['rule'] == 'forall_intro':
+            node = node['proof']
+        node['factor_a'][''] = '5'
+        with patch('lean_replay.check.run_lean') as lean:
+            self.assertEqual(check(query)['status'], 'rejected')
+            lean.assert_not_called()
 
     def test_independent_imports_and_raw_goal(self):
         program = """
@@ -97,6 +103,20 @@ class CompilationTests(unittest.TestCase):
             outcome = check(query)
         self.assertEqual((outcome['status'], outcome.get('stage')), ('rejected', 'lean'))
 
+    def test_square_divisor(self):
+        for query in [request('y^2!=x^3+7', 'integer'),
+                      request('a*b!=y^2+z^2', 'positive', '4|a-3;gcd(y,z)=1')]:
+            result = check(query)
+            self.assertEqual(result.get('verdict'), 'PROVED', result)
+
+    def test_lean_recomputes_shift_from_original_equation(self):
+        query = request('y^2!=x^3+7', 'integer')
+        # x=1, y=3 满足改写后的等式，沿用旧因式无法重放。
+        query['goal'] = query['certificate']['goal'] = 'y^2!=x^3+8'
+        with patch('descent.qcheck.verify', return_value=True):
+            result = check(query)
+        self.assertEqual((result['status'], result.get('stage')), ('rejected', 'lean'), result)
+
     def test_roots(self):
         from tests.test_qroots import (PROD2_GOAL, PROD2_GIVEN, PROD3_GOAL, PROD3_GIVEN,
                                        PYTH_GOAL, PYTH_GIVEN)
@@ -120,6 +140,7 @@ class CompilationTests(unittest.TestCase):
             request('gcd(a,b)|c', 'integer', 'a*x+b*y=c'),
             request('a=1 or b=1', 'integer', 'is_prime(p); p=a*b; a>0; b>0', discovery=True),
             request('x^2+y^2!=n', 'integer', '4|n-3', discovery=True),
+            request('x^2!=n', 'integer', '3|n-2'),
         ])
 
     def test_induction(self):

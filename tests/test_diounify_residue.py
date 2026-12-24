@@ -1,4 +1,4 @@
-"""显式 discover 复用 residue_clash 证明 != 原子目标（默认行为不变）。
+"""发现模式与普通算术入口复用 residue_clash 证明 != 原子目标。
 
 根因：Atom(p,'!=') 无 not_intro 形状，搜索永不到达 gamma+(p=0)
 的模矛盾分支。桥接只用既有规则：order_cover 三分 + 等式支
@@ -43,13 +43,22 @@ class TestResidueNeBridge(unittest.TestCase):
         return cert
 
     def test_target_discover_and_default_contrast(self):
-        # 第3题失配例：仅显式 discover 产出可重放证书；默认行为不变
-        # （discovery=False 不经本桥接，仍为 UNKNOWN，由默认 CLI 的旧
-        #  入口回退证明——不在本轮改动范围）。
+        # 量化搜索仍按 discovery 开关分流。普通 CLI 独立调用 try_arithmetic。
         self.assertProved('x^2+y^2!=n', '4|n-3', discovery=True)
         result = qsearch.prove('x^2+y^2!=n', given='4|n-3', domain='integer',
                                discovery=False, time_budget=10.0)
         self.assertEqual(result['status'], 'unknown')
+
+    def test_plain_arithmetic_clash_and_solvable_neighbor(self):
+        for goal, given in [('x^2+y^2!=n', '4|n-3'), ('x^2!=n', '3|n-2')]:
+            with self.subTest(goal=goal):
+                result = qsearch.try_arithmetic(goal, given)
+                self.assertIsNotNone(result)
+                cert = result['certificate']
+                self.assertIn('residue_clash', _rules(cert['proof'], []))
+                self.assertTrue(qcheck.verify(goal, cert, given, 'integer', qrep=False))
+        # n=x=1 是解，不能把非空同余类误判为矛盾。
+        self.assertIsNone(qsearch.try_arithmetic('x^2!=n', '3|n-1'))
 
     def test_other_moduli_migrate(self):
         self.assertProved('x^2+y^2!=n', '8|n-3', discovery=True)

@@ -1,5 +1,6 @@
 """自然演绎树的 Lean 重放。每个 cut、分支和见证生成独立证明义务。"""
 from fractions import Fraction
+from pathlib import Path
 
 from descent import qcheck, qformula as q
 from .emit import Unsupported, _check_name, _rat
@@ -11,6 +12,7 @@ class Deduction:
     def __init__(self, domain):
         self.form = Formula(domain)
         self.descent = False
+        self.square_divisor = False
 
     def intro(self, var):
         return f'intro x_{var}' + (f' domain_{var}' if self.form.order else '')
@@ -33,6 +35,29 @@ class Deduction:
                   f'obtain ⟨x_{a}, h{count+2}⟩ := gcdLeft h{count}',
                   f'obtain ⟨x_{b}, h{count+3}⟩ := gcdRight h{count}']
         return steps + self.derive(node['then'], count+4, (*variables, s, t, a, b))
+
+    def square_obstruction(self, node, count):
+        """偏移或乘积恒等式给出整除，Lean 从原式重证模类、正性和互素性。"""
+        self.square_divisor = True
+        a, b, u, v = (self.form.term(node[key]) for key in
+                      ('factor_a', 'factor_b', 'square_u', 'square_v'))
+        steps = [f'intro h{count}'] if node['assumed_goal'] else []
+        source = f"h{node['source']}"
+        squares = [f"sq_nonneg {self.form.term(t['poly'])}"
+                   for t in node['positive'].get('terms', [])]
+        mod = node['mod4']
+        # 直接整除前提常已确定因子的模类，避免展开无关变量的笛卡尔积。
+        residues = ['first', '| (ring_nf; omega)', '| (',
+                    *indent(residue_cases(mod.get('vars', []), int(mod.get('modulus', 4)))), '  )']
+        cop = node['coprime']
+        if cop['method'] == 'ref':
+            ref = f"h{cop['ref']}"
+            coprime = [f'ring_nf at {ref} ⊢', f'first | exact {ref} | rw [Int.gcd_comm]; exact {ref}']
+        else:
+            coprime = ['norm_num [Int.gcd_def]']
+        return [*steps, f'apply squareDivisor {a} {u} {v}',
+                *branch([close(squares)]), *branch(residues), *branch(coprime),
+                f'· exact ⟨{b}, by linarith only [{source}]⟩']
 
     def derive(self, node, count, variables):
         rule = node['rule']
@@ -145,9 +170,11 @@ class Deduction:
             return [close(hints)]
         if rule in ('poly_nonneg_int', 'poly_nonneg_nat'):
             return nonnegative(variables, node['cert']['sides'])
+        if rule == 'residue_obstruction' and node['kind'] in ('shift', 'product') and 'mod4' in node:
+            return self.square_obstruction(node, count)
         if rule == 'residue_obstruction' and node.get('assumed_goal'):
             if node['kind'] == 'shift':
-                raise Unsupported('偏移因式的素因子非剩余论证尚未接入 Lean')
+                raise Unsupported('模 8 偏移因式的非剩余论证尚未接入 Lean')
             modulus = 8 if 'mod8' in node else 4
             return ['intro equality', *residue_cases(variables, modulus)]
         if rule in ('product_order', 'incompatible', 'predicate_value'):
@@ -222,6 +249,8 @@ def emit_deduction(goal, cert, name, *, given, domain):
             steps += witnesses(tree, domain)
         else:
             steps += compiler.derive(tree, count, params)
+    if compiler.square_divisor:
+        prelude += Path(__file__).with_name('SquareDivisor.lean').read_text(encoding='utf-8')
     if compiler.descent:
         from .constructive import LEMMAS
         prelude += LEMMAS

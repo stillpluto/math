@@ -120,6 +120,23 @@ class TestCliArithmetic(unittest.TestCase):
             code = cli.main()
         return code, out.getvalue()
 
+    def test_scaled_search_goes_past_two_minutes(self):
+        args = cli.parser().parse_args(['prove', 'forall x: x=x', '--domain', 'integer',
+                                        '--budget-scale', '72'])
+        # 模拟进入首个搜索节点时已耗时 121 秒，旧的隐式 120 秒上限会提前停下。
+        with mock.patch.object(qsearch, 'time') as clock:
+            clock.monotonic.side_effect = iter([0.0] + [121.0] * 100)
+            result = cli.search(args, '')
+        self.assertEqual(result['status'], 'proved', result['stats'])
+        limits = result['stats']['discovery']['project']
+        self.assertEqual((limits['node_budget'], limits['witness_budget'],
+                          limits['exists_budget'], limits['quantifier_budget']),
+                         (147456, 6912, 3456, 18432))
+
+    def test_scaled_search_rejects_invalid_budget(self):
+        with self.assertRaises(ValueError):
+            self.run_cli(['candidate', 'forall x: x=x', '--budget-scale', '0'])
+
     def test_cli_prove_example(self):
         code, out = self.run_cli(
             ['candidate', GOAL, '--given', 'a*b=c', '--given', 'b>0', '--given', 'c>0',

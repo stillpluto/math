@@ -50,6 +50,13 @@ python3 -m descent prove '∀n. ∃m. m=n+1 ∧ m>n' --domain integer
 python3 -m descent prove 'exists x: exists y: a*x+b*y=d' --given 'gcd(a,b)=d' --domain integer
 ```
 
+量化题和 `--discover` 模式的 `prove`、`candidate` 可用 `--budget-scale N` 同比例调整主搜索预算。默认倍数为 1。设为 72 时，单题搜索从 10 秒增加到 720 秒，节点从 2,048 增加到 147,456，见证从 96 增加到 6,912。单个存在量词的候选数、量词子树节点数和递归见证时间也按同一倍数增加。局部算法仍有各自的限制，搜索可能提前停止。该选项不改变 Lean 核验时限和证明标准。
+
+```sh
+python3 -m descent prove 'x^2+y^2!=n' --given '4|n-3' --domain integer
+python3 -m descent prove 'y^2!=x^3+7' --domain integer --discover --budget-scale 72
+```
+
 正整数构造递降可用普通或量化入口。以下命令从题面搜索、保存证书，再独立重放。
 
 ```sh

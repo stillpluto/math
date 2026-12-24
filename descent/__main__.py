@@ -23,6 +23,8 @@ def parser():
         cmd.add_argument('--discover', action='store_true',
                          help='使用参数量化/多项式语法的发现实验，禁用预设表示法')
         if name in ('prove', 'candidate'):
+            cmd.add_argument('--budget-scale', type=int, default=1, metavar='N',
+                             help='量化或 --discover 搜索的时间与次数预算倍数（默认 1）')
             cmd.add_argument('--proof', type=Path, help='保存 JSON 证书')
             cmd.add_argument('--markdown', type=Path, help='保存 Markdown 报告')
         else:
@@ -40,7 +42,7 @@ def parser():
 def search(args, given):
     from .gdcheck import CONSTRUCTIVE_RULES, GENERIC_RULES
     from .qformula import arithmetic_context, quantified_context
-    from .qsearch import prove
+    from .qsearch import prove, scaled_budgets
     from .unified import prove_unified
 
     disabled = set(getattr(args, 'disable', ()))
@@ -48,14 +50,17 @@ def search(args, given):
     preset = getattr(args, 'experimental_qrep', False)
     if args.discover and preset:
         raise ValueError('--discover 不能与 --experimental-qrep 同时使用')
+    scale = args.budget_scale
     if args.discover or quantified_context(args.goal, given) is not None:
         return prove(args.goal, given, args.domain, descent_rules=rules,
-                     discovery=args.discover, qrep=preset)
+                     discovery=args.discover, qrep=preset, **scaled_budgets(scale))
     if preset:
         raise ValueError('--experimental-qrep 只适用于量化命题')
     if disabled and arithmetic_context(args.goal, given, args.domain):
         # 自定义禁用项会让 unified 略过算术预检，直接走带白名单的公式入口。
-        return prove(args.goal, given, args.domain, descent_rules=rules)
+        return prove(args.goal, given, args.domain, descent_rules=rules, **scaled_budgets(scale))
+    if scale != 1:
+        raise ValueError('--budget-scale 只适用于量化或 --discover 搜索')
     return prove_unified(args.goal, given, args.domain, descent_rules=rules)
 
 

@@ -53,6 +53,10 @@ class _SubtreeBudget(Exception):
 
 # 搜索资源默认值（与全局 node/witness 预算相互独立，用户拉高全局预算
 # 不会自动放大这些单子树/单节点上限；均可由 prove() 参数单独调整）。
+_DEFAULT_SECONDS = 10
+_DEFAULT_NODES = 2048
+_DEFAULT_WITNESSES = 96
+_DEFAULT_RECURRENCE_SECONDS = 3
 _DEFAULT_EXIST_CANDIDATES = 48
 _DEFAULT_QUANTIFIER_NODES = 256
 # discovery（默认关）单题全局行动配额：原子组合与分类行动总数有界，
@@ -172,7 +176,7 @@ def _conflict_actual_used(tree, meta):
 
 
 class _Prover:
-    def __init__(self, domain, deadline, node_budget=2048, witness_budget=96,
+    def __init__(self, domain, deadline, node_budget=_DEFAULT_NODES, witness_budget=_DEFAULT_WITNESSES,
                  exists_budget=None, quantifier_budget=None, descent_rules=None,
                  discovery=False, discovery_compose=True,
                  discovery_omit=None):
@@ -1819,8 +1823,8 @@ class _Prover:
             # 上限) 得 residue_clash 后 false_elim；两严格支由单前提
             # atom 组合 (op_ev='>') 推出 !=。组合树须先经核验器自检
             # 才产出；实数域/无冲突/作用域外变量均不产出，不新增规则。
-            # 本轮仅显式 discovery 启用：默认 (discovery=False) 行为
-            # 不变；分类回调的临时局部截止内不进入（同 _discovery_atom
+            # 量化搜索仅显式 discovery 启用。普通算术入口另有整除前提门槛。
+            # 分类回调的临时局部截止内不进入（同 _discovery_atom
             # 的 _disc_branch_depth 门控，避免截断结果污染同 gamma 缓存）。
             if not self.discovery or self._disc_branch_depth:
                 return
@@ -1832,23 +1836,7 @@ class _Prover:
             clash, _promos = self._residue_analyze(gamma + (eq,))
             if clash is None:
                 return
-            pos = atom(goal.p, '>')
-            neg = atom(scale(goal.p, -1), '>')
-            right_or = Or(pos, neg)
-            gi = len(gamma)
-
-            def _strict():
-                return {'rule': 'atom', 'evidence': {
-                    'method': 'combination',
-                    'terms': [{'ref': gi + 1, 'coeff': '1'}],
-                    'squares': [], 'offset': '0'}}
-
-            tree = {'rule': 'or_elim', 'formula': formula_to_json(Or(eq, right_or)),
-                    'premise': {'rule': 'order_cover'},
-                    'left': {'rule': 'false_elim', 'proof': clash},
-                    'right': {'rule': 'or_elim', 'formula': formula_to_json(right_or),
-                              'premise': {'rule': 'assumption', 'index': gi},
-                              'left': _strict(), 'right': _strict()}}
+            tree = _residue_neq(gamma, eq, clash)
             if _false_ok(tree, gamma, params, self.domain,
                          self.descent_rules, goal=goal):
                 # 自检耗时后复查总截止：迟到则不产出候选（同 _tick 口径）。
@@ -2071,6 +2059,27 @@ class _Prover:
                     return
 
 
+def _residue_neq(gamma, eq, clash):
+    """用全序三分证明非等式。等式支由同余矛盾排除，严格支直接推出不等。"""
+    pos = atom(eq.p, '>')
+    neg = atom(scale(eq.p, -1), '>')
+    right_or = Or(pos, neg)
+    gi = len(gamma)
+
+    def _strict():
+        return {'rule': 'atom', 'evidence': {
+            'method': 'combination',
+            'terms': [{'ref': gi + 1, 'coeff': '1'}],
+            'squares': [], 'offset': '0'}}
+
+    return {'rule': 'or_elim', 'formula': formula_to_json(Or(eq, right_or)),
+            'premise': {'rule': 'order_cover'},
+            'left': {'rule': 'false_elim', 'proof': clash},
+            'right': {'rule': 'or_elim', 'formula': formula_to_json(right_or),
+                      'premise': {'rule': 'assumption', 'index': gi},
+                      'left': _strict(), 'right': _strict()}}
+
+
 def _special(gamma, goal, domain, deadline, params=()):
     if time.monotonic() >= deadline:
         return None
@@ -2106,7 +2115,17 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
             from .qresidue import promote
             node = dict(promote(gamma, domain, target=f)).get(f)
         else:
-            node = _special(gamma, f, domain, deadline)
+            node = None
+            if (f.op == '!=' and f.p and not f.modulus
+                    and any(g.op == '|' for g in gamma)):
+                # 整除前提下，原等式若没有合法剩余类，复用发现模式的三分证书。
+                from .ntresidue import analyze
+                eq = atom(f.p, '=')
+                clash, _ = analyze(gamma + (eq,), domain, deadline=deadline, max_assignments=256)
+                if clash:
+                    node = _residue_neq(gamma, eq, clash)
+            if not node:
+                node = _special(gamma, f, domain, deadline)
         if not node:
             return None
         _, _, _, vs = prepare(f, gamma)
@@ -2166,8 +2185,19 @@ def instantiate(lemma, goal, coeffs, *, domain, descent_rules=None):
     return cert
 
 
-def prove(goal, given='', domain='integer', time_budget=10.0, *,
-          node_budget=2048, witness_budget=96, exists_budget=None,
+def scaled_budgets(scale):
+    """按同一倍数设置一次量化搜索的总时间、主搜索次数和递归见证时间。"""
+    if type(scale) is not int or scale < 1:
+        raise ValueError('预算倍数须为正整数')
+    return dict(time_budget=_DEFAULT_SECONDS * scale, node_budget=_DEFAULT_NODES * scale,
+                witness_budget=_DEFAULT_WITNESSES * scale,
+                exists_budget=_DEFAULT_EXIST_CANDIDATES * scale,
+                quantifier_budget=_DEFAULT_QUANTIFIER_NODES * scale,
+                recurrence_budget=_DEFAULT_RECURRENCE_SECONDS * scale)
+
+
+def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
+          node_budget=_DEFAULT_NODES, witness_budget=_DEFAULT_WITNESSES, exists_budget=None,
           quantifier_budget=None, descent_rules=None,
           recurrence=True, recurrence_budget=None, invariants=True,
           qrep=False, qrep_budget=None,
@@ -2336,13 +2366,13 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
     try:
         budget = float(time_budget)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         stats['reason'] = '拒绝：time_budget 应为正数'
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
     if not isfinite(budget) or budget <= 0:
         stats['reason'] = '拒绝：time_budget 必须为正数，无搜索时间'
         return {'status': 'unknown', 'certificate': None, 'stats': stats}
-    deadline = start + min(budget, 120.0)
+    deadline = start + budget
     try:
         if not isinstance(goal, str) or not isinstance(given, str):
             raise ValueError('goal/given 应为文本')
@@ -2455,7 +2485,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         # gamma/params 非空时契约不适用：不得丢弃前提另行搜索，
         # 明确记录后快速回退，不把无解当反例。
         rec['reason'] = 'inapplicable:params_present'
-    elif (node_budget < 2048 or witness_budget < 96
+    elif (node_budget < _DEFAULT_NODES or witness_budget < _DEFAULT_WITNESSES
           or (exists_budget is not None
               and exists_budget < _DEFAULT_EXIST_CANDIDATES)
           or (quantifier_budget is not None
@@ -2465,7 +2495,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         rec['reason'] = 'explicit_budget_small'
     else:
         from . import qrecsearch
-        _cap = 3.0 if recurrence_budget is None else float(recurrence_budget)
+        _cap = _DEFAULT_RECURRENCE_SECONDS if recurrence_budget is None else float(recurrence_budget)
         _now = time.monotonic()
         _sub_deadline = min(deadline, _now + _cap)
         _rec_stats = {}
@@ -2523,7 +2553,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
         inv['reason'] = 'inapplicable:domain'
     elif gamma or params:
         inv['reason'] = 'inapplicable:params_present'
-    elif (node_budget < 2048 or witness_budget < 96
+    elif (node_budget < _DEFAULT_NODES or witness_budget < _DEFAULT_WITNESSES
           or (exists_budget is not None
               and exists_budget < _DEFAULT_EXIST_CANDIDATES)
           or (quantifier_budget is not None
@@ -2563,7 +2593,7 @@ def prove(goal, given='', domain='integer', time_budget=10.0, *,
                 inv['reason'] = f'verify_failed:{_err}'
             if not stats['reason']:
                 stats['reason'] = '内部核验未通过，放弃该证书（invariants）'
-    _explicit_small = (node_budget < 2048 or witness_budget < 96
+    _explicit_small = (node_budget < _DEFAULT_NODES or witness_budget < _DEFAULT_WITNESSES
                        or (exists_budget is not None
                            and exists_budget < _DEFAULT_EXIST_CANDIDATES)
                        or (quantifier_budget is not None
