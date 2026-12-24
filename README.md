@@ -66,6 +66,43 @@ python3 -m descent prove "$goal" --domain positive --proof "$out/descent.json"
 python3 -m descent verify "$goal" "$out/descent.json" --domain positive --lean "$out/descent.lean"
 ```
 
+## 实验动作开关（默认关）
+
+`prove` 与 `candidate` 支持三个实验开关，默认全部关闭，可独立或联用：
+
+- `--experimental-poly-factor`（F）与 `--experimental-poly-order`（O）：F 对目标及派生多项式做通用分解/配凑，O 从可证前提构造乘积序组合；同时开启时共享候选与符号证据。只产出 `poly_factor_order` 叶（白名单 E1），目标须为单个严格或非严格原子序关系（`>` 或 `>=`），两个非平凡因子及目标/平方底为整数系数多项式。余项分解中，等式前提可用任意有理系数线性组合，序前提系数必须为正，平方项系数为正，常数偏移非负；弱界不能冒充严格界，等式目标不在此规则内。两开关透传量化入口和普通算术入口。
+- `--finite-count`：有限计数碰撞（`finite_collision`，白名单 E2）。仅自然数域量化目标；剥去全称与蕴含前缀后须为双存在闭包，合取体恰含双上界 `a<=U`、`b<=U`（同一外部参数整系数多项式上界）、不同性 `a!=b`、碰撞 `K|F(b)-F(a)`（可带 `0<=a`、`0<=b`），且前提可核出 `K>0` 与 `K<=U`（常量或多项式恒等特例在核验端重算）。映射 `F` 由差式分离并以整系数多项式核验；节点可出现在任意子目标深度。仅量化入口透传；非量化题仍走原路径，不强制切换量化入口。
+
+规则依据与限制：`poly_factor_order` 是 E1 有序环符号重算，因子符号须由符号证据核验、余项逐项重算，不使用高级定理；`finite_collision` 是 E2 有限计数与带余除法，Lean 以列表无重复长度归纳重证，不调用 Finset/基数鸽巢定理。核验失败或搜索 `UNKNOWN` 只说明该充分形状/预算未成功，不是命题为假。
+
+代表性正式重放命令（导出后单独 `lean` 编译并核对公理；三例是合入后链路实测，不是十题或面板成绩，历史单线成绩见 [STATE.md](STATE.md)）：
+
+```sh
+out="$(mktemp -d)"
+# 代数 F/O
+python3 -m descent prove 'a^2>=b^2' --given 'a>=b' --given 'b>=0' --domain integer \
+  --experimental-poly-factor --experimental-poly-order \
+  --proof "$out/algebra.json" --lean "$out/algebra.lean"
+python3 -m descent verify 'a^2>=b^2' --given 'a>=b' --given 'b>=0' --domain integer \
+  "$out/algebra.json" --lean "$out/algebra_verify.lean"
+# 有限计数
+python3 -m descent prove 'exists a. exists b. a<=n and b<=n and a!=b and k*k|(b-a)' \
+  --given 'k>0' --given 'k*k<=n' --domain natural --finite-count \
+  --proof "$out/count.json" --lean "$out/count.lean"
+python3 -m descent verify 'exists a. exists b. a<=n and b<=n and a!=b and k*k|(b-a)' \
+  --given 'k>0' --given 'k*k<=n' --domain natural "$out/count.json" \
+  --lean "$out/count_verify.lean"
+# 三开关联用
+goal='forall k. forall n. forall a. forall b. (k>0 and k*k<=n and a>=b and b>=0) => ((exists x. exists y. x<=n and y<=n and x!=y and k*k|(y-x)) and a^2>=b^2)'
+python3 -m descent prove "$goal" --domain natural \
+  --experimental-poly-factor --experimental-poly-order --finite-count \
+  --proof "$out/joint.json" --lean "$out/joint.lean"
+python3 -m descent verify "$goal" --domain natural "$out/joint.json" \
+  --lean "$out/joint_verify.lean"
+```
+
+导出文件已内联所需重放引理及 `#print axioms checked_candidate`；在固定 Lean 4.22.0 + Mathlib 环境分别执行 `lean`，应退出码 0、无 `sorry`，公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## 查看 Python 候选
 
 预设表示法（qrep、qspec）仅供候选实验，不接入 Lean。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。

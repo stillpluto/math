@@ -473,7 +473,7 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
                   lemma_residual=False, lemma_ranker=None, lemma_batch=None,
                   lemma_reduce=False, lemma_match=False, descent_rules=GENERIC_RULES,
                   node_budget=2048, witness_budget=96, exists_budget=None,
-                  quantifier_budget=None):
+                  quantifier_budget=None, poly_factor=False, poly_order=False):
     """C 模式显式传入引理库时先尝试跨题组合。引理库由调用者训练，搜索只读。
 
     descent_rules 仅限定通用递降子证明，随缓存键与独立核验传递。
@@ -495,7 +495,8 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
                        descent_rules=descent_rules,
                        node_budget=node_budget, witness_budget=witness_budget,
                        exists_budget=exists_budget,
-                       quantifier_budget=quantifier_budget)
+                       quantifier_budget=quantifier_budget,
+                       poly_factor=poly_factor, poly_order=poly_order)
         stats = result['stats']
         stats.update(tactic='quantified', tactics=['quantified'], elapsed_s=stats['time'],
                      lemmas_proved=0, lemma_candidates_tried=0)
@@ -524,7 +525,8 @@ def prove_unified(goal, given='', domain='real', time_budget=25.0, level='C', *,
         budget = min(1.0, remaining())
         if budget > 0:
             from .qsearch import try_arithmetic
-            arith = try_arithmetic(goal, given, domain, time_budget=budget)
+            arith = try_arithmetic(goal, given, domain, time_budget=budget,
+                                   poly_factor=poly_factor, poly_order=poly_order)
             if arith is not None:
                 try:
                     verify(goal, arith['certificate'], given, domain,

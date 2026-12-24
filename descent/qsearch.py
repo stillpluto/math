@@ -179,7 +179,8 @@ class _Prover:
     def __init__(self, domain, deadline, node_budget=_DEFAULT_NODES, witness_budget=_DEFAULT_WITNESSES,
                  exists_budget=None, quantifier_budget=None, descent_rules=None,
                  discovery=False, discovery_compose=True,
-                 discovery_omit=None):
+                 discovery_omit=None, poly_factor=False, poly_order=False,
+                 finite_count=False):
         self.domain = domain
         self.witnesses = WitnessPool(domain, lambda: time.monotonic(), deadline)
         self.descent_rules = descent_rules
@@ -223,6 +224,11 @@ class _Prover:
                                if type(discovery_omit) is str
                                and discovery_omit in _DISCOVERY_OMIT_NAMES
                                else None)
+        # poly_factor/poly_order 为 F/O 消融的两个正交开关（默认关，关时
+        # _special 与基线完全一致）；开关在单个 _Prover 内不切换。
+        self.poly_factor = poly_factor if type(poly_factor) is bool else False
+        self.poly_order = poly_order if type(poly_order) is bool else False
+        self._polyorder_records = []
         self._disc_suspend = 0
         self._disc_branch_depth = 0
         self._disc_atom_actions = 0
@@ -253,6 +259,17 @@ class _Prover:
                       'skipped_budget': 0, 'nodes': 0, 'time': 0.0,
                       'reasons': {}}
         self._proj_env_cache = {}
+        # finite_count 集成（默认关）：普通子目标（任意深度）自动尝试同一
+        # finite_collision 动作，每次真实尝试经 _tick 扣共享节点账（不另
+        # 开额度），同 (gamma,params,goal) 缓存去重（含顶层，避免重复）。
+        self.finite_count = finite_count if type(finite_count) is bool else False
+        self._finite_cache = {}
+        self._finite_nodes = []
+        self._finite_stats = {'attempted': False,
+                              'reason': 'disabled' if not self.finite_count
+                              else 'not_triggered',
+                              'candidates_tried': 0, 'family': None,
+                              'used': False}
 
     @property
     def deadline(self):
@@ -1177,9 +1194,60 @@ class _Prover:
         if self._kernel_cache[key] is not None:
             return self._kernel_cache[key]
         if isinstance(goal, (Atom, FalseF)):
-            return _special(gamma, goal, self.domain, self.deadline, params)
+            return _special(gamma, goal, self.domain, self.deadline, params,
+                            poly_factor=self.poly_factor, poly_order=self.poly_order,
+                            records=self._polyorder_records)
 
     # ---------- 主搜索 ----------
+    def _finite_try(self, gamma, params, goal):
+        """任意子目标深度尝试有限计数碰撞：形状门控（剥 ∀/→ 后须双 ∃）、
+        同键缓存、每次真实尝试扣一次共享节点账（_tick，不调任何额度）。
+        命中返回可直接产出的 finite_collision 节点，否则 None 回落普通搜索。"""
+        if not self.finite_count or self.domain != 'natural':
+            return None
+        cur = goal
+        while isinstance(cur, (ForAll, Imp)):
+            cur = cur.body if isinstance(cur, ForAll) else cur.right
+        if not (isinstance(cur, Exists) and isinstance(cur.body, Exists)):
+            return None
+        key = (gamma, params, goal)
+        if key in self._finite_cache:
+            return self._finite_cache[key]
+        self._tick()
+        self._finite_stats['attempted'] = True
+        from . import qfinite_search
+        st = {}
+        node = qfinite_search.search(gamma, params, goal, self.domain,
+                                     deadline=self.deadline, stats=st)
+        self._finite_stats['candidates_tried'] += int(st.get('candidates_tried', 0))
+        if node is not None:
+            self._finite_stats.update(reason='found_candidate',
+                                      family=st.get('family'))
+            self._finite_nodes.append(node)
+        else:
+            self._finite_stats['reason'] = st.get('reason', 'not_found')
+        self._finite_cache[key] = node
+        return node
+
+    def finite_summary(self, cert=None):
+        used = False
+        if cert is not None and self._finite_nodes:
+            def contains(x):
+                if isinstance(x, dict):
+                    return any(x is n for n in self._finite_nodes) or \
+                        any(contains(v) for v in x.values())
+                if isinstance(x, list):
+                    return any(contains(v) for v in x)
+                return False
+            used = contains(cert)
+        out = dict(self._finite_stats)
+        out['used'] = used
+        if used:
+            out['reason'] = 'used_in_final'
+        elif out['attempted'] and out['reason'] == 'found_candidate':
+            out['reason'] = 'candidate_not_used_in_final'
+        return out
+
     def search(self, gamma, params, goal, depth=0, path=frozenset()):
         self._tick()
         if depth > 30:
@@ -1215,6 +1283,10 @@ class _Prover:
             if promo is not None:
                 yield promo
                 return
+        _fc_node = self._finite_try(gamma, params, goal)
+        if _fc_node is not None:
+            yield _fc_node
+            return
         for fact, proof in ([projection] if projection
                             else self._facts(gamma, params, goal, residue_promotions)):
             if fact in gamma:
@@ -2080,14 +2152,41 @@ def _residue_neq(gamma, eq, clash):
                       'left': _strict(), 'right': _strict()}}
 
 
-def _special(gamma, goal, domain, deadline, params=()):
+def _tree_has_rule(node, rule):
+    return _count_rule(node, rule) > 0
+
+
+def _count_rule(node, rule):
+    if isinstance(node, dict):
+        return (1 if node.get('rule') == rule else 0) + sum(
+            _count_rule(v, rule) for v in node.values())
+    if isinstance(node, (list, tuple)):
+        return sum(_count_rule(v, rule) for v in node)
+    return 0
+
+
+def _special(gamma, goal, domain, deadline, params=(),
+             poly_factor=False, poly_order=False, records=None):
     if time.monotonic() >= deadline:
         return None
     if isinstance(goal, Atom) and goal.op in ('>', '>='):
-        if not any(isinstance(g, Atom) and max(map(len, g.p), default=0) >= 2 for g in gamma):
+        if any(isinstance(g, Atom) and max(map(len, g.p), default=0) >= 2 for g in gamma):
+            from .qorder_search import propose
+            node = propose(gamma, goal, domain,
+                           deadline=min(deadline, time.monotonic() + 0.35))
+            if node is not None:
+                return node
+        elif not (poly_factor or poly_order):
             return None
-        from .qorder_search import propose
-        return propose(gamma, goal, domain, deadline=min(deadline, time.monotonic() + 0.35))
+        # F/O 新增动作：仅在既有 product_order 路线未给出节点后尝试，
+        # 开关全关时与旧版门槛行为完全一致（上方分支决定）。
+        if poly_factor or poly_order:
+            from .qpolyorder_search import propose as _poly_propose
+            return _poly_propose(
+                gamma, goal, domain,
+                deadline=min(deadline, time.monotonic() + 1.0),
+                factor=poly_factor, order=poly_order, records=records)
+        return None
     if isinstance(goal, FalseF) or (isinstance(goal, Atom) and goal.op == '!=') \
             or (isinstance(goal, Not) and isinstance(goal.sub, Atom)
                 and goal.sub.op == '='):
@@ -2097,7 +2196,8 @@ def _special(gamma, goal, domain, deadline, params=()):
                 or qshift_search.propose(gamma, goal, domain, deadline=deadline))
 
 
-def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
+def try_arithmetic(goal, given='', domain='integer', time_budget=1.0, *,
+                   poly_factor=False, poly_order=False):
     """普通命题只尝试新增的推理，不重复运行完整搜索或反例枚举。"""
     from .qformula import arithmetic_context
     if isinstance(given, (list, tuple)) and all(isinstance(x, str) for x in given):
@@ -2111,6 +2211,7 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
         deadline = start + float(time_budget)
         f = parse_formula(goal)
         gamma = tuple(parse_given(given))
+        _poly_records = []
         if f.op == '|' and gamma:
             from .qresidue import promote
             node = dict(promote(gamma, domain, target=f)).get(f)
@@ -2125,7 +2226,9 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
                 if clash:
                     node = _residue_neq(gamma, eq, clash)
             if not node:
-                node = _special(gamma, f, domain, deadline)
+                node = _special(gamma, f, domain, deadline,
+                                poly_factor=poly_factor, poly_order=poly_order,
+                                records=_poly_records)
         if not node:
             return None
         _, _, _, vs = prepare(f, gamma)
@@ -2133,9 +2236,20 @@ def try_arithmetic(goal, given='', domain='integer', time_budget=1.0):
             node = {'rule': 'forall_intro', 'eigen': v, 'proof': node}
         cert = dict(goal=goal, given=given, domain=domain, proof=dict(kind='proved', tree=node))
         if qcheck.verify(goal, cert, given, domain) is True:
+            _leaves = (_count_rule(node, 'poly_factor_order')
+                       if (poly_factor or poly_order) else 0)
             return dict(status='proved', certificate=cert,
                         stats=dict(time=time.monotonic() - start, nodes=1 + len(vs),
-                                   candidates=0, reason='proved'))
+                                   candidates=0, reason='proved',
+                                   polyorder={'enabled_factor': bool(poly_factor),
+                                              'enabled_order': bool(poly_order),
+                                              'attempted': bool(_poly_records),
+                                              'proposals': sum(
+                                                  1 for r in _poly_records
+                                                  if r.get('status') == 'proposed'),
+                                              'final_leaves': _leaves,
+                                              'used_in_final': _leaves > 0,
+                                              'records': _poly_records}))
     except (TypeError, ValueError):
         return None
 
@@ -2202,7 +2316,8 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
           recurrence=True, recurrence_budget=None, invariants=True,
           qrep=False, qrep_budget=None,
           discovery=False, discovery_compose=True,
-          discovery_omit=None):
+          discovery_omit=None, poly_factor=False, poly_order=False,
+          finite_count=False):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -2267,6 +2382,20 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
     错值/类型/门控冲突均明确拒绝。不传该参数时行为与旧版全开
     单一入口一致，不改变默认搜索。
 
+    poly_factor/poly_order 为 F/O 消融的两个正交开关（默认均 False，
+    须严格 bool）：True 时在既有 product_order 路线（_special）未给出
+    节点后追加 poly_factor_order 叶子提议（见 qpolyorder_search），
+    候选仍须经 qcheck 按原题重放；两开关全关时行为与旧版一致。
+    stats['polyorder'] 记录提议次数、逐条动作记录与终局证书是否实际
+    使用该叶子（按证书树遍历 rule 判定）。
+
+    finite_count 为有限计数碰撞开关（默认 False，须严格 bool）：开启时
+    主搜索在任意子目标深度自动尝试同一 finite_collision 动作（每次真实
+    尝试经 _tick 扣共享节点账、同键缓存去重、不另开额度），由
+    qfinite_search 从该子目标提议同一全映射、域上界与模数，节点经
+    qcheck 按原题重放（含双上界、不同原像、严格大小差 K>0 且 K<=U 的
+    逐条绑定）才产出；关闭时行为与旧版逐项一致。
+
     联合矛盾反证（stats['conflict']，无新参数、默认随 discovery）：
     仅 discovery=True 且普通证明、旧反例与既有回退全部失败、仍有
     总时间且非显式小预算时追加至多 2 秒有界搜索（不重置任何累计
@@ -2300,6 +2429,16 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
                       'time': 0.0},
              'qspec': {'attempted': False, 'reason': 'not_started',
                        'time': 0.0},
+             'polyorder': {'enabled_factor': (poly_factor
+                                              if type(poly_factor) is bool else False),
+                           'enabled_order': (poly_order
+                                             if type(poly_order) is bool else False),
+                           'attempted': False, 'proposals': 0,
+                           'final_leaves': 0,
+                           'used_in_final': False, 'reason': 'not_started',
+                           'records': []},
+             'finite_count': {'attempted': False, 'reason': 'disabled',
+                              'candidates_tried': 0, 'family': None},
              'refute': {'attempted': False, 'reason': 'not_started',
                         'combos': 0, 'tree_attempts': 0, 'cert_kind': None,
                         'time': 0.0},
@@ -2399,6 +2538,12 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
             raise ValueError('discovery 应为 bool')
         if type(discovery_compose) is not bool:
             raise ValueError('discovery_compose 应为 bool')
+        if type(poly_factor) is not bool:
+            raise ValueError('poly_factor 应为 bool')
+        if type(poly_order) is not bool:
+            raise ValueError('poly_order 应为 bool')
+        if type(finite_count) is not bool:
+            raise ValueError('finite_count 应为 bool')
         if discovery and qrep:
             stats['discovery']['status'] = 'rejected_conflict'
             raise ValueError('discovery 与 qrep 不能同时启用')
@@ -2441,13 +2586,35 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
     prover = _Prover(domain, deadline, node_budget, witness_budget,
                      exists_budget, quantifier_budget, descent_rules=descent_rules,
                      discovery=discovery, discovery_compose=discovery_compose,
-                     discovery_omit=discovery_omit)
+                     discovery_omit=discovery_omit,
+                     poly_factor=poly_factor, poly_order=poly_order,
+                     finite_count=finite_count)
 
     def _sync(cert=None):
         stats.update({'nodes': prover.nodes, 'candidates': prover.candidates,
                       'exists_nodes': prover.exists_nodes,
                       'reasons': dict(prover.budget_reasons),
-                      'discovery': prover.discovery_summary(cert)})
+                      'discovery': prover.discovery_summary(cert),
+                      'finite_count': prover.finite_summary(cert)})
+        _po = stats['polyorder']
+        _po['records'] = list(prover._polyorder_records[-20:])
+        # proposals 只计已被核验器接受并返回的提议节点；失败诊断记录不计。
+        _po['proposals'] = sum(1 for r in prover._polyorder_records
+                                if r.get('status') == 'proposed')
+        _po['attempted'] = bool(prover._polyorder_records)
+        # 使用绑定最终叶：终局证书树中实际出现的 poly_factor_order 节点数，
+        # 非零才记 used_in_final（不以探索阶段的提议代替）。三开关全关时
+        # 不为此新增统计遍历证书。
+        _po['final_leaves'] = (
+            _count_rule(cert.get('proof', {}), 'poly_factor_order')
+            if cert is not None and (poly_factor or poly_order) else 0)
+        _po['used_in_final'] = _po['final_leaves'] > 0
+        _po['reason'] = ('used_in_final' if _po['used_in_final']
+                         else 'proposed_unused' if _po['proposals']
+                         else 'attempted_no_proposal'
+                         if prover._polyorder_records
+                         else 'not_triggered' if (poly_factor or poly_order)
+                         else 'disabled')
     cert = None
     try:
         for proof in prover.search(gamma, params, wrapped):
@@ -2472,6 +2639,8 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
             stats['reason'] = '内部核验未通过，放弃该证书'
         except ValueError as e:
             stats['reason'] = f'内部核验未通过，放弃该证书：{e}'
+    if cert is None or stats.get('reason', '').startswith('内部核验未通过'):
+        stats['finite_count'] = prover.finite_summary(None)
     # 原搜索未给出经核验的证明时，在剩余总时间内做独立限额的递归
     # 见证补救搜索；不适用情形快速跳过，搜索失败不构成反例。
     rec = stats['recurrence']

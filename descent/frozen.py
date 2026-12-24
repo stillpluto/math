@@ -3,7 +3,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/quantified-1.8.4'
+KERNEL_VERSION = 'nt-kernel/quantified-1.8.5'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 
 KERNEL_HASHES = {
@@ -24,7 +24,7 @@ KERNEL_HASHES = {
     'descent/power_check.py': '7cf2764592c19ec5b2087a26f094e5c4d32d6e6b164e703f901055ffb2a031cd',
     'descent/proofcheck.py': '877fbba86d413b83447e794437759d7ab9c7fb9b3cdc78d50ad613417b37686b',
     'descent/qbalance_check.py': '1ea516259a5ea488672c28a4352676759c50d899b1fb57f07ac27f2977580552',
-    'descent/qcheck.py': 'e46373a81e74fc69245c7215ed80147b292c40d9561dc983dfafdce41fcaffb8',
+    'descent/qcheck.py': 'aef1816f263da34900aa695a50454160b7bc812de4b8ed4efcc424c31ef64b6d',
     'descent/qcollision_check.py': 'fa00d7f82de4c20983f028b51ac19d6fa576b7bcd6d3cdc90864046b06b0ef15',
     'descent/qcompose_check.py': '36913f2bc1158ba7451b4801a0ddf0e92fcd3c151e07e3ac661bcddba16853d2',
     'descent/qdescent.py': 'bc07e778e787b36f9564d438be1852671881e8bc28b1ad3b57406a084eba6410',
@@ -36,6 +36,7 @@ KERNEL_HASHES = {
     'descent/qlinear.py': 'eb1a99eaedf9e7bc8027ec608e7ecc74734ca4f8d3ee03a4d5fa1d6e3fc2125c',
     'descent/qnonneg.py': 'b0c5c09af68b83bd161967c49fd0e71562d20ab6f3401c3d80637d1b41bab0f2',
     'descent/qorder.py': 'd3ca515d568b5e2d46858281cb36937cd3ffa08230d4b9d6e701f70bbf0fcd44',
+    'descent/qpolyorder.py': '237c593d7df0a42b8bd5092d76227ae181d84066ac5682950127e8cf2a3eb2b2',
     'descent/qrecurrence.py': 'a8b1b340be3d2b0d5fb061186d28c9a2fc5dff46127231c96cc7bfe176c55dd3',
     'descent/qrep_check.py': '3374a2c25a53e2575b5e136c63fd6e851a2ca3ba2752664986643f2c15c031fb',
     'descent/qresidue.py': 'dfb003be1ba04ea149b2ae6bf53a5cf001a699ff27d33677ae226f94c9bfa620',
@@ -46,7 +47,8 @@ KERNEL_HASHES = {
     'descent/rules.py': '17cb7a11ebe656922317050e2ab7d38f3adc3fefaa355628dafe761a5c3a0da9',
     'descent/statement.py': 'a7c091a437373587639cca28bf494e8f0669efddd6530d66154245b8025a8922',
     'descent/valuation_proof.py': 'ad578a93febc0deba6c4c7917e7b6dfb50afb894f684b06061370a4da21fa04d',
-    'descent/whitelist.py': 'a43253040ef7acbead0a28476a883facbc8747bfa0688dc5181a6e9ab35cb447',
+    'descent/whitelist.py': '3af1d0af119ae642a62215843f542a7649ec424bc667f3c9f142bea16b1c6814',
+    'descent/qfinite_check.py': '9f9d5fb1bc78647d60ed52aeb3a4d4697f7f550af7f8f1200290b329a48000cb',
 }
 
 PLANNER_HASHES = {
@@ -56,7 +58,8 @@ PLANNER_HASHES = {
 
 REPLAY_HASHES = {
     'descent/__init__.py': '49bf5e514e59864ffbadeba7942a54a869c3f028f1807568ab9178d5775e4f48',
-    'descent/__main__.py': 'bcf6eb3ecb35b728986f855f12d19c5f8c99bb9e930ed73636d60fad9104124a',
+    'descent/__main__.py': '719183d491140a901eb8b619870e04c154101232b39389bfc792a7380e487838',
+    'lean_replay/FiniteCount.lean': 'a406bee337bfc39066f722c66ecca8191de87882332be9c599255e0d2b926a02',
     'lean_replay/Descent.lean': '3704ff53e60ed906af3db6bb6700c86b0e12b65e281430031b6c99c58b76f122',
     'lean_replay/Elementary.lean': '4f155d9e6d6d07b29af872a602470c5637b9dea6cc7425241ca61771d6aa34bf',
     'lean_replay/Roots.lean': '580b2cbd85e840fa52c148072cc7741474263b43671a6300ac21b130f4210575',
@@ -67,7 +70,7 @@ REPLAY_HASHES = {
     'lean_replay/congruence.py': '7fec5b378b7659ee4ea3c697ab462b9b27243060723a7434b8ffb94b45baff18',
     'lean_replay/constructive.py': 'b5e5ac0be1ac507df77b172dcfa60c1ffae841423dd19a91169172071c98ac64',
     'lean_replay/counterexample.py': 'b0e45bdcd8b7a8da3e8fe0f4270f958502c8e1dc1a0da372d48f1228ef5f2056',
-    'lean_replay/deduction.py': '025b6faf5cbdeb2c423c2983848db1ce712f81a684c87bdd1194e12046ca7215',
+    'lean_replay/deduction.py': '679fed7891515e06961be99a8077a39fb66bfffbf6c0cd5b19682e51c649fe20',
     'lean_replay/eliminate.py': 'aa9f56314c8aa05a3cd9d15ecffd1a835f57b2d6a94c04909ea5ae1d6e4b78b4',
     'lean_replay/emit.py': 'bf91dd303e201abb0399ca1013d017f1cd04b2aacda3878df7d150651558fb51',
     'lean_replay/formula.py': 'ea5bd167b36c83b57885ba9db2aa6da07e4a0059797a49be46d7554bbb46de4d',
@@ -76,6 +79,7 @@ REPLAY_HASHES = {
     'lean_replay/lakefile.toml': '53fa4271b397e990b735d3193b7afceb27ec44b53dead2fb2a1eee7151543722',
     'lean_replay/lean-toolchain': '8f6680f8389e8adee06cb2bd44372c6d60dce0e8301630b61a99a5642d1bd71b',
     'lean_replay/nonnegative.py': '232a6e50bafec077d6bb2895b8bbb40fb68d20a40af496aab82f466258f41759',
+    'lean_replay/polyfactor.py': '0e4a1b5d467d986813eda386c04b4f0f114074c2882f1fc8904b3840691fb5e0',
     'lean_replay/roots.py': '813217d5e0583b1a72df2b408273837e1e1ffb378efb002c225db2e9bb252557',
     'lean_replay/tactics.py': '415034fe069548334bda03023d7398e649d6c51f1bb389a5219aad3981f4f8d6',
 }

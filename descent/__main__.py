@@ -25,6 +25,12 @@ def parser():
         if name in ('prove', 'candidate'):
             cmd.add_argument('--budget-scale', type=int, default=1, metavar='N',
                              help='量化或 --discover 搜索的时间与次数预算倍数（默认 1）')
+            cmd.add_argument('--experimental-poly-factor', action='store_true',
+                             help='启用 F 多元分解/配凑动作（消融开关，默认关）')
+            cmd.add_argument('--experimental-poly-order', action='store_true',
+                             help='启用 O 严格乘积序组合动作（消融开关，默认关）')
+            cmd.add_argument('--finite-count', action='store_true',
+                             help='启用有限计数碰撞搜索（自然数域量化命题，默认关）')
             cmd.add_argument('--proof', type=Path, help='保存 JSON 证书')
             cmd.add_argument('--markdown', type=Path, help='保存 Markdown 报告')
         else:
@@ -51,17 +57,27 @@ def search(args, given):
     if args.discover and preset:
         raise ValueError('--discover 不能与 --experimental-qrep 同时使用')
     scale = args.budget_scale
+    poly_factor = getattr(args, 'experimental_poly_factor', False)
+    poly_order = getattr(args, 'experimental_poly_order', False)
+    finite_count = getattr(args, 'finite_count', False)
     if args.discover or quantified_context(args.goal, given) is not None:
         return prove(args.goal, given, args.domain, descent_rules=rules,
-                     discovery=args.discover, qrep=preset, **scaled_budgets(scale))
+                     discovery=args.discover, qrep=preset,
+                     poly_factor=poly_factor, poly_order=poly_order,
+                     finite_count=finite_count, **scaled_budgets(scale))
     if preset:
         raise ValueError('--experimental-qrep 只适用于量化命题')
+    # --finite-count 在非量化（普通算术/递降）题上不适用：保持原路径，
+    # 不强制切换量化入口、不改变调度；量化入口上方已透传同一开关。
     if disabled and arithmetic_context(args.goal, given, args.domain):
         # 自定义禁用项会让 unified 略过算术预检，直接走带白名单的公式入口。
-        return prove(args.goal, given, args.domain, descent_rules=rules, **scaled_budgets(scale))
+        return prove(args.goal, given, args.domain, descent_rules=rules,
+                     poly_factor=poly_factor, poly_order=poly_order,
+                     finite_count=finite_count, **scaled_budgets(scale))
     if scale != 1:
         raise ValueError('--budget-scale 只适用于量化或 --discover 搜索')
-    return prove_unified(args.goal, given, args.domain, descent_rules=rules)
+    return prove_unified(args.goal, given, args.domain, descent_rules=rules,
+                         poly_factor=poly_factor, poly_order=poly_order)
 
 
 def inspect_candidate(args, given, cert):

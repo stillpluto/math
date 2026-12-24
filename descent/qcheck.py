@@ -216,6 +216,10 @@ class _Verifier:
         from .qorder import verify
         _req(verify(node, gamma, self.domain, goal) is True, '乘积序证据无效')
 
+    def _r_poly_factor_order(self, node, gamma, params, goal, depth):
+        from .qpolyorder import verify
+        _req(verify(node, gamma, self.domain, goal) is True, '因子乘积序证据无效')
+
     def _r_well_order(self, node, gamma, params, goal, depth):
         from .qdescent import verify
         _req(verify(node, gamma, self.domain, goal) is True, '良序递降证据无效')
@@ -242,6 +246,11 @@ class _Verifier:
         from .qinterval_check import verify
         _req(verify(node, gamma, params, goal, self.domain) is True,
              '可变宽度区间分类归纳无效')
+
+    def _r_finite_collision(self, node, gamma, params, goal, depth):
+        from .qfinite_check import verify
+        _req(verify(node, gamma, params, goal, self.domain) is True,
+             '有限计数碰撞无效')
 
     def _r_poly_nonneg_nat(self, node, gamma, params, goal, depth):
         from . import qnonneg

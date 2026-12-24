@@ -23,6 +23,7 @@ RULES = {
     'eq_combination': ('E0', '等式的多项式倍式求和'),
     'incompatible': ('E1', '正数不为零'),
     'product_order': ('E1', '非零因子符号和乘积序关系'),
+    'poly_factor_order': ('E1', '非平凡因子乘积恒等式：目标等于两非平凡因子之积加等式前提的任意有理系数线性组合、序前提的正系数组合、正系数平方项与非负常数偏移（逐项重算），因子符号由符号证据重放、符号卷积推出目标序关系（见 descent/qpolyorder.py）'),
     'order_cover': ('E1', '有序环全序：同一非零多项式 P 的每个值必为正、零或负，故其比例倍序原子的符号并集覆盖三者时析取成立（二分严格互补或标准三分均可，叶可重叠，只证覆盖不宣称互斥）；证书仅含 rule，覆盖公式由目标叶在核验端重算'),
     'residue_fact': ('E2', '穷尽相容剩余类后得到唯一余数'),
     'residue_clash': ('E2', '当前整数分支必要同余条件无相容剩余类'),
@@ -53,6 +54,7 @@ RULES = {
     'recursive_witness': ('E2', '自然数良序归纳（stride 步长归纳/radix 强归纳，含 n=l 自环步）+仿射矩阵传播的精确等式线性组合与非负组合（平移非负余量、旧不等式含上界原子）；仅自然/正域，基例精确代入，步步形式证明，见 descent/qrecurrence.py'),
     'difference_induction': ('E2', '带余除法分类 n=l+k*t+r 全覆盖（k=1..12）+二项式基差分轨道：等式系数恒等判定、不等式平移后非负二项式系数（严格>用整值>=1），见 descent/qinvariant.py 与 reports/witness-invariants.md'),
     'interval_induction': ('E2', '可变宽度区间分类 n∈[P(t),P(t+1)-1] 全覆盖：P(0)=l、ΔP>=1 保证区间首尾相接无遗漏，左/右端点差分轨道逐项核验后由原子对 n 至多一次的仿射性质推出区间内成立（严格>用整值>=1），见 descent/qinterval_check.py 与 reports/witness-invariants.md'),
+    'finite_collision': ('E2', '有限计数碰撞：域 [0,U] 含 U+1 个不同整数，映射 F 模 K 的像落在 K 个剩余类，前提须逐条给出 K>0 与 K<=U（严格大小差 U+1>K）；结论为两不同原像同余即 K|F(b)-F(a)。Lean 端以列表无重复长度界（对 K 归纳删去值 K 至多一项）与带余除法重证，不调用 Finset/基数鸽巢定理，见 descent/qfinite_check.py 与 lean_replay/FiniteCount.lean'),
     'atom': ('E1', '精确多项式组合、平方非负、域约束与常值判断'),
     **{rule: ('E0', '自然演绎，逐步检查假设和作用域') for rule in (
         'assumption', 'false_elim', 'and_intro', 'and_elim_left', 'and_elim_right',

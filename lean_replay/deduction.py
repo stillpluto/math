@@ -8,11 +8,70 @@ from .formula import Formula
 from .tactics import IMPORTS, branch, close, indent, nonnegative, residue_cases
 
 
+def finite_steps(node, form):
+    """有限计数碰撞：同一映射 F 在 [0,U] 上模 K 的像落在 K 个剩余类。
+
+    Lean 先以 FiniteCount 引理得到同一对不同原像 (fc_a, fc_b)（双上界、
+    不同性与同余均绑这同一对），再逐叶核对原题 body；大小义务 K>0、
+    K<=U 由上下文前提经 omega 在 Lean 内重证。
+    """
+    a, b = node['vars']
+    steps = []
+    for v in node['universals']:
+        steps.append(f'intro x_{v}' + (f' domain_{v}' if form.order else ''))
+    for i in range(node['imp_count']):
+        steps.append(f'intro fc_h{i}')
+    U = form.term(node['high'])
+    K = form.term(node['modulus'])
+    F = form.term(node['mapping'])
+    D = form.term(node['dividend'])
+
+    def at(term, src, repl):
+        return term.replace(f'x_{src}', repl)
+
+    Fa = at(F, a, '(fc_a : ℤ)')
+    Fb = at(F, a, '(fc_b : ℤ)')
+    Fw = at(F, a, '(w : ℤ)')
+    Da = at(at(D, a, '(fc_a : ℤ)'), b, '(fc_b : ℤ)')
+    steps += [
+        f'have fcKpos : (0 : ℤ) < {K} := by first | omega | positivity | nlinarith',
+        f'have fcKcast : (({K}).toNat : ℤ) = {K} := '
+        f'Int.toNat_of_nonneg (le_of_lt fcKpos)',
+        f'have fcUcast : (({U}).toNat : ℤ) = {U} := by '
+        f'first | omega | exact Int.toNat_of_nonneg (by positivity)',
+        f'have fcKle : {K} ≤ {U} := by first | omega | linarith',
+        f'obtain ⟨fc_a, fc_b, fc_ha, fc_hb, fc_ne, fc_dvd⟩ := '
+        f'finiteCount_interval_collision ({U}).toNat ({K}).toNat '
+        f'(fun w : ℕ => {Fw}) (by omega) (by omega)',
+        f'have fc_a_le : (fc_a : ℤ) ≤ {U} := by omega',
+        f'have fc_b_le : (fc_b : ℤ) ≤ {U} := by omega',
+        f'have fc_collF : {K} ∣ ({Fb} - {Fa}) := by',
+        '  rw [← fcKcast]',
+        '  simpa using fc_dvd',
+        f'have fc_collD : {K} ∣ {Da} := by',
+        f'  have fc_eq : {Da} = ({Fb} - {Fa}) := by ring',
+        '  rw [fc_eq]',
+        '  exact fc_collF',
+        f'refine ⟨(fc_a : ℤ), by omega, (fc_b : ℤ), by omega, {_shape_term(node["body_shape"])}⟩',
+        'all_goals first | omega | exact_mod_cast fc_ne '
+        '| (convert fc_collD using 1 <;> ring)',
+    ]
+    return steps
+
+
+def _shape_term(shape):
+    """按原题 And 树（左结合）递归拼装匿名构造项，叶为证明空位。"""
+    if type(shape) is int:
+        return '?_'
+    return f'⟨{_shape_term(shape[0])}, {_shape_term(shape[1])}⟩'
+
+
 class Deduction:
     def __init__(self, domain):
         self.form = Formula(domain)
         self.descent = False
         self.square_divisor = False
+        self.finite_count = False
 
     def intro(self, var):
         return f'intro x_{var}' + (f' domain_{var}' if self.form.order else '')
@@ -105,8 +164,27 @@ class Deduction:
         if rule in ('and_elim_left', 'and_elim_right'):
             steps, h = premise('proof')
             side = '1' if rule.endswith('left') else '2'
+            branches = ['exact part', '(ring_nf at part ⊢; exact part)',
+                        'elementary_arith']
+            # 仅在合取目标下逐层拆分 part 并复原各叶；叶只用 exact、
+            # ring_nf 或 nlinarith only [对应 part 叶]，不调用整题算术宏。
+            f = q.formula_from_json(node['formula'])
+            goal = f.left if rule.endswith('left') else f.right
+            if isinstance(goal, q.And):
+                def leaf(path):
+                    return (f'(by first | exact {path} '
+                            f'| (have hp := {path}; ring_nf at hp ⊢; exact hp) '
+                            f'| nlinarith only [{path}])')
+
+                def build(poly, path):
+                    if isinstance(poly, q.And):
+                        return (f'⟨{build(poly.left, path + ".1")}, '
+                                f'{build(poly.right, path + ".2")}⟩')
+                    return leaf(path)
+
+                branches.append(f'exact {build(goal, "part")}')
             return [*steps, f'have part := {h}.{side}',
-                    'first | exact part | (ring_nf at part ⊢; exact part) | elementary_arith']
+                    'first | ' + ' | '.join(branches)]
         if rule in ('imp_elim', 'not_elim'):
             steps, h = premise('major' if rule == 'imp_elim' else 'proof')
             return [*steps, f'apply {h}', *sub('minor' if rule == 'imp_elim' else 'arg')]
@@ -177,8 +255,14 @@ class Deduction:
                 raise Unsupported('模 8 偏移因式的非剩余论证尚未接入 Lean')
             modulus = 8 if 'mod8' in node else 4
             return ['intro equality', *residue_cases(variables, modulus)]
+        if rule == 'poly_factor_order':
+            from .polyfactor import poly_factor_steps
+            return poly_factor_steps(self.form, node, count)
         if rule in ('product_order', 'incompatible', 'predicate_value'):
             return [close()]
+        if rule == 'finite_collision':
+            self.finite_count = True
+            return finite_steps(node, self.form)
         raise Unsupported(f'尚无 {rule} 的 Lean 重放')
 
     def refute(self, proof, params, count, implicit, raw):
@@ -251,6 +335,8 @@ def emit_deduction(goal, cert, name, *, given, domain):
             steps += compiler.derive(tree, count, params)
     if compiler.square_divisor:
         prelude += Path(__file__).with_name('SquareDivisor.lean').read_text(encoding='utf-8')
+    if compiler.finite_count:
+        prelude += Path(__file__).with_name('FiniteCount.lean').read_text(encoding='utf-8')
     if compiler.descent:
         from .constructive import LEMMAS
         prelude += LEMMAS

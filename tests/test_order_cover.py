@@ -32,15 +32,15 @@ class InstalledKernelTests(unittest.TestCase):
     def test_audit_kernel_hashes(self):
         # 核对原审计文件与含正式 Lean 重放入口的冻结清单。
         self.assertEqual(_sha('descent/qcheck.py'),
-                         'e46373a81e74fc69245c7215ed80147b292c40d'
-                         '9561dc983dfafdce41fcaffb8')
+                         'aef1816f263da34900aa695a50454160b7bc812de4b8ed4efcc424c31ef64b6d')
         self.assertEqual(_sha('descent/whitelist.py'),
-                         'a43253040ef7acbead0a28476a883facbc8747bfa'
-                         '0688dc5181a6e9ab35cb447')
+                         '3af1d0af119ae642a62215843f542a7649ec424bc667f3c9f142bea16b1c6814')
         self.assertEqual(_sha('descent/frozen.py'),
-                         '953e7becd1806683dba6852589e318afb4ff794fa2dd00b7b5603db8104ceba4')
+                         '13d58ae89bcc3abee017cac8f523fa6e726ecce333d3e2c1783a24c57d3feeff')
         self.assertEqual(RULES['order_cover'][0], 'E1')
-        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.4')
+        self.assertEqual(RULES['poly_factor_order'][0], 'E1')
+        self.assertEqual(RULES['finite_collision'][0], 'E2')
+        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.5')
         self.assertEqual(frozen.verify_frozen(ROOT), [])
 
 
