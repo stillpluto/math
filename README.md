@@ -68,7 +68,7 @@ python3 -m descent verify "$goal" "$out/descent.json" --domain positive --lean "
 
 ## 实验动作开关（默认关）
 
-`prove` 与 `candidate` 支持三个实验开关，默认全部关闭，可独立或联用：
+`prove` 与 `candidate` 的三个代数与计数开关默认关闭，可独立或联用。另有[辅助引理搜索](#试用一条辅助引理)，需要同时开启 `--discover`。
 
 - `--experimental-poly-factor`（F）与 `--experimental-poly-order`（O）：F 对目标及派生多项式做通用分解/配凑，O 从可证前提构造乘积序组合；同时开启时共享候选与符号证据。只产出 `poly_factor_order` 叶（白名单 E1），目标须为单个严格或非严格原子序关系（`>` 或 `>=`），两个非平凡因子及目标/平方底为整数系数多项式。余项分解中，等式前提可用任意有理系数线性组合，序前提系数必须为正，平方项系数为正，常数偏移非负；弱界不能冒充严格界，等式目标不在此规则内。两开关透传量化入口和普通算术入口。
 - `--finite-count`：有限计数碰撞（`finite_collision`，白名单 E2）。仅自然数域量化目标；剥去全称与蕴含前缀后须为双存在闭包，合取体恰含双上界 `a<=U`、`b<=U`（同一外部参数整系数多项式上界）、不同性 `a!=b`、碰撞 `K|F(b)-F(a)`（可带 `0<=a`、`0<=b`），且前提可核出 `K>0` 与 `K<=U`（常量或多项式恒等特例在核验端重算）。映射 `F` 由差式分离并以整系数多项式核验；节点可出现在任意子目标深度。仅量化入口透传；非量化题仍走原路径，不强制切换量化入口。
@@ -102,6 +102,30 @@ python3 -m descent verify "$goal" --domain natural "$out/joint.json" \
 ```
 
 导出文件已内联所需重放引理及 `#print axioms checked_candidate`；在固定 Lean 4.22.0 + Mathlib 环境分别执行 `lean`，应退出码 0、无 `sorry`，公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+
+## 试用一条辅助引理
+
+`--experimental-lemmas` 只与 `--discover` 一起用于 `prove` 或 `candidate`，默认关闭。现有搜索结束仍未决且有剩余预算时，尝试在全称量词和蕴含前件的作用域内，给完整的多项式序目标补一条中间命题。暂不为存在构造、析取或整除目标生成引理。
+
+```sh
+out="$(mktemp -d)"
+goal='forall m,n. m^4-2*m^3+2*m^2-3*m+2+(3*m-5*n^2)^2>=0'
+python3 -m descent prove "$goal" --domain integer --discover --experimental-lemmas --proof "$out/goal.json"
+python3 -m descent verify "$goal" "$out/goal.json" --domain integer --discover
+```
+
+上例中，搜索器拿到的是展开式。[反推过程](descent/qlemma_gap.py)从交叉项与两个平方项的系数恢复 `(3m−5n²)²`，于是只需补证 `m⁴−2m³+2m²−3m+2 ≥ 0`。后一条只含一个整数变量，已有的一元多项式规则可独立证明它。这个例子用于开发检查。
+
+1. [分析未解目标](descent/qlemma.py)。查看原子搜索缓存里有没有同一目标的失败记录，保留全称变量的对应关系、严格性和仅凭变量域看不出非负的项。各项可以互相抵消，这份记录只供搜索使用。
+2. 从目标减去能识别的正权平方或已知界，把尚缺的部分作为候选。保留具体分解，供假设下试解。能交给已有一元整数非负规则的余项优先。其他新余项排在一元全称、双界合取、子多项式和幂界之后。不同来源给出同一条界时保留原有来源的优先级。
+3. 先找反例。有线性等式时，用有理数精确解方程来调整采样点，逐个复查定义域和全部前提。找到反例只淘汰对应引理。未找到反例的候选才进入试用。
+4. 暂时加入引理，须能解出完整原题。用 `0=0` 替换引理后，原证据还成立则放弃。只从原前提独立证明留下的引理，不递归发明引理。
+5. 用既有 `cut` 规则连接两份证据。在整数域，以 `cP²=(c/d²)(dP)²` 清除平方底式的分母，避免整数除法改变表达式。最终以 `prove` 或 `verify` 对完整原题的 Lean 重放为准。
+
+- 排除同一多项式的比例改写、已知等式的常数线性组合改写以及原前提直接蕴含的原子。展开后每项按一次系数和变量出现次数计，连接词与量词各计一。候选总计必须严格更小，次数不得升高。这是搜索难度的近似，不能识别全部数学等价形式。
+- 最多保留 32 条，试用至多 6 条。每次试用至多 128 节点及 1.2 秒，引理自证至多 48 节点及 0.6 秒。全部从单题原有总预算中扣除。调用 `qsearch.prove(..., discovery=True, lemma_discovery=True)` 时，若尝试此路线，可在 `stats['lemma_discovery']` 中查看候选名次、反例和失败阶段。Python 结果仅代表候选。
+- 在 `stats['lemma_discovery']` 内，`analysis.unresolved_terms` 给出待解释的项，`records` 按检查顺序记录名次、反例或分解。`reason` 区分原搜索已停止（`base_stopped`）、不支持的题形（`unsupported_shape`）、无候选（`no_candidates`）、全部被反例排除（`refuted_all`）、假设不足（`goal_open`）、引理未证（`lemma_open`）和证书已组合（`assembled`）。原路径直接成功时不会启动这一路线。
+- 可运行 `python3 -B -m unittest tests.test_qlemma tests.test_qlemma_gap` 检查过滤、预算、篡改和原题重放。正式 CLI 检查需要 Lean 与 Mathlib。
 
 ## 查看 Python 候选
 

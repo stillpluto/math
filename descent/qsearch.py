@@ -2087,6 +2087,36 @@ class _Prover:
             finally:
                 self._pop_qt(token)
 
+    def lemma_step(self, gamma, params, goal, *, proving, plan=None):
+        """一次有界试解或自证。只收紧现有预算，不重开搜索器或进入引理发现。"""
+        end, cap = self.deadline, self.node_budget
+        now = time.monotonic()
+        self.deadline = min(end, now + (0.6 if proving else 1.2))
+        self.node_budget = min(cap, self.nodes + (48 if proving else 128))
+        try:
+            self._tick()
+            # 反推时已得到的组合只能用于假设下的试解，也要逐节点核验。
+            node = None if proving else plan
+            if node is None and isinstance(goal, Atom):
+                node = self.atom_proof(gamma, params, goal)
+            if node is None:
+                path = self.search(gamma, params, goal)
+                try:
+                    node = next(path, None)
+                finally:
+                    path.close()
+            if node is None or time.monotonic() >= self.deadline:
+                return None
+            qcheck._Verifier(self.domain, self.descent_rules, qrep=False).verify_node(
+                node, gamma, params, goal)
+            return node if time.monotonic() < self.deadline else None
+        except (_Timeout, _Budget):
+            if self.nodes >= cap or self.candidates >= self.witness_budget or time.monotonic() >= end:
+                raise
+            return None
+        finally:
+            self.deadline, self.node_budget = end, cap
+
     def _cuts(self, gamma, params, goal, depth, path):
         # 全称实例化：结论中出现的参数单项式优先实例化（更易命中相关
         # 全称前提的实例，如展开素数定义的因子实例），其余顺序不变。
@@ -2317,7 +2347,7 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
           qrep=False, qrep_budget=None,
           discovery=False, discovery_compose=True,
           discovery_omit=None, poly_factor=False, poly_order=False,
-          finite_count=False):
+          finite_count=False, lemma_discovery=False):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -2395,6 +2425,9 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
     qfinite_search 从该子目标提议同一全映射、域上界与模数，节点经
     qcheck 按原题重放（含双上界、不同原像、严格大小差 K>0 且 K<=U 的
     逐条绑定）才产出；关闭时行为与旧版逐项一致。
+
+    lemma_discovery=True 要求启用 discovery。所有既有路线未决且仍有
+    预算时，才尝试一条中间命题。仅在原目标的 cut 证书通过后返回候选。
 
     联合矛盾反证（stats['conflict']，无新参数、默认随 discovery）：
     仅 discovery=True 且普通证明、旧反例与既有回退全部失败、仍有
@@ -2544,6 +2577,8 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
             raise ValueError('poly_order 应为 bool')
         if type(finite_count) is not bool:
             raise ValueError('finite_count 应为 bool')
+        if type(lemma_discovery) is not bool or (lemma_discovery and not (discovery and discovery_compose)):
+            raise ValueError('lemma_discovery 应为 bool 且开启时需要 discovery=True、discovery_compose=True')
         if discovery and qrep:
             stats['discovery']['status'] = 'rejected_conflict'
             raise ValueError('discovery 与 qrep 不能同时启用')
@@ -2935,6 +2970,37 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
             if not stats['reason'] \
                     and str(cf.get('reason', '')).startswith('verify_failed'):
                 stats['reason'] = '内部核验未通过，放弃该证书（conflict）'
+    if lemma_discovery and (stats['reason'] or time.monotonic() >= deadline):
+        stats['lemma_discovery'] = dict(used=False, reason='base_stopped',
+                                        base_reason=stats['reason'] or '超时')
+    elif lemma_discovery:
+        from . import qlemma
+        info = stats['lemma_discovery'] = {'used': False}
+        cap = prover.node_budget
+        try:
+            node = qlemma.search(prover, gamma, params, wrapped, info)
+            if node is not None:
+                candidate = dict(goal=goal, given=given, domain=domain,
+                                 proof=dict(kind='proved', tree=node))
+                if (qcheck.verify(goal, candidate, given, domain, descent_rules=descent_rules,
+                                  qrep=False) is True and time.monotonic() <= deadline):
+                    info['used'] = True
+                    _sync(candidate)
+                    stats.update(time=time.monotonic() - start, reason='proved')
+                    return dict(status='proved', certificate=candidate, stats=stats)
+        except _Budget as error:
+            stats['reason'] = str(error)
+            info['reason'] = 'budget'
+        except _Timeout:
+            stats['reason'] = '超时'
+            info['reason'] = 'timeout'
+        except TooLarge as error:
+            info['reason'] = 'size_limit'
+            info['limit'] = str(error)
+        finally:
+            prover.node_budget = cap
+        if time.monotonic() >= deadline:
+            info['reason'] = 'timeout'
     if not stats['reason'] and time.monotonic() >= deadline:
         stats['reason'] = '超时'
     if not stats['reason']:

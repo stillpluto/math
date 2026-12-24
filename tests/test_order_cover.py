@@ -36,11 +36,11 @@ class InstalledKernelTests(unittest.TestCase):
         self.assertEqual(_sha('descent/whitelist.py'),
                          '3af1d0af119ae642a62215843f542a7649ec424bc667f3c9f142bea16b1c6814')
         self.assertEqual(_sha('descent/frozen.py'),
-                         '13d58ae89bcc3abee017cac8f523fa6e726ecce333d3e2c1783a24c57d3feeff')
+                         'eb23948244f23403b5f1911e4850bbce0722442fc1c25f28908bd6e1bf1bb343')
         self.assertEqual(RULES['order_cover'][0], 'E1')
         self.assertEqual(RULES['poly_factor_order'][0], 'E1')
         self.assertEqual(RULES['finite_collision'][0], 'E2')
-        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.5')
+        self.assertEqual(frozen.KERNEL_VERSION, 'nt-kernel/quantified-1.8.6')
         self.assertEqual(frozen.verify_frozen(ROOT), [])
 
 

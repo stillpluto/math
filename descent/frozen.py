@@ -3,7 +3,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/quantified-1.8.5'
+KERNEL_VERSION = 'nt-kernel/quantified-1.8.6'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 
 KERNEL_HASHES = {
@@ -58,7 +58,7 @@ PLANNER_HASHES = {
 
 REPLAY_HASHES = {
     'descent/__init__.py': '49bf5e514e59864ffbadeba7942a54a869c3f028f1807568ab9178d5775e4f48',
-    'descent/__main__.py': '719183d491140a901eb8b619870e04c154101232b39389bfc792a7380e487838',
+    'descent/__main__.py': 'a92df92e4e1d1ac224c8046f0169ccb5d4a325c04237d152758c0505d1e2e9f8',
     'lean_replay/FiniteCount.lean': 'a406bee337bfc39066f722c66ecca8191de87882332be9c599255e0d2b926a02',
     'lean_replay/Descent.lean': '3704ff53e60ed906af3db6bb6700c86b0e12b65e281430031b6c99c58b76f122',
     'lean_replay/Elementary.lean': '4f155d9e6d6d07b29af872a602470c5637b9dea6cc7425241ca61771d6aa34bf',

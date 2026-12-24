@@ -29,6 +29,8 @@ def parser():
                              help='启用 F 多元分解/配凑动作（消融开关，默认关）')
             cmd.add_argument('--experimental-poly-order', action='store_true',
                              help='启用 O 严格乘积序组合动作（消融开关，默认关）')
+            cmd.add_argument('--experimental-lemmas', action='store_true',
+                             help='在 --discover 未解时试用并独立证明一条较小引理')
             cmd.add_argument('--finite-count', action='store_true',
                              help='启用有限计数碰撞搜索（自然数域量化命题，默认关）')
             cmd.add_argument('--proof', type=Path, help='保存 JSON 证书')
@@ -60,11 +62,15 @@ def search(args, given):
     poly_factor = getattr(args, 'experimental_poly_factor', False)
     poly_order = getattr(args, 'experimental_poly_order', False)
     finite_count = getattr(args, 'finite_count', False)
+    lemmas = getattr(args, 'experimental_lemmas', False)
+    if lemmas and not args.discover:
+        raise ValueError('--experimental-lemmas 需要 --discover')
     if args.discover or quantified_context(args.goal, given) is not None:
         return prove(args.goal, given, args.domain, descent_rules=rules,
                      discovery=args.discover, qrep=preset,
                      poly_factor=poly_factor, poly_order=poly_order,
-                     finite_count=finite_count, **scaled_budgets(scale))
+                     finite_count=finite_count, lemma_discovery=lemmas,
+                     **scaled_budgets(scale))
     if preset:
         raise ValueError('--experimental-qrep 只适用于量化命题')
     # --finite-count 在非量化（普通算术/递降）题上不适用：保持原路径，
