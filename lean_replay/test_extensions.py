@@ -96,6 +96,50 @@ class CompilationTests(unittest.TestCase):
             self.assertRegex(result.stdout, rf'(?m)^cert_{i}[ (]')
             self.assertRegex(result.stdout, rf"(?m)^'cert_{i}' (depends on axioms: \[(propext|Classical\.choice|Quot\.sound|, )+\]|does not depend on any axioms)$")
 
+    def test_integer_square_hint_clears_denominators(self):
+        # 展开式本身不含平方底。整数除法会丢掉非整的交叉项。
+        goal = 'forall x,y. 9*x^4+4*y^2>=12*x^2*y'
+        square = dict(poly={'aa': '1/2', 'b': '-1/3'}, coeff='36')
+        evidence = dict(method='combination', terms=[], squares=[square], offset='0')
+        node = dict(rule='atom', evidence=evidence)
+        for v in ('b', 'a'):
+            node = dict(rule='forall_intro', eigen=v, proof=node)
+        args = dict(goal=goal, given='', domain='integer')
+        cert = dict(args, proof=dict(kind='proved', tree=node))
+        self.compile_cases([dict(args, certificate=cert)])
+
+    def test_product_order_uses_equation_and_square(self):
+        # 由 x³=y³，原式乘 2 是 2(x-2y)² 加上两倍等式差。
+        args = dict(goal='x^3+x^2+4*y^2>=y^3+4*x*y', given='x^3=y^3', domain='real')
+        y, z = {'': '2'}, {'xx': '2', 'xy': '-8', 'yy': '8'}
+        square = dict(poly={'x': '1', 'y': '-2'}, coeff='2')
+        y_ev = dict(kind='combination', terms=[], squares=[], offset='2')
+        z_ev = dict(kind='combination', terms=[], squares=[square], offset='0')
+        tree = dict(rule='product_order', y=y, z=z, product_terms=[dict(ref=0, coeff='2')],
+                    y_sign=dict(poly=y, op='>', evidence=y_ev),
+                    z_sign=dict(poly=z, op='>=', evidence=z_ev))
+        cert = dict(args, proof=dict(kind='proved', tree=tree))
+        self.compile_cases([dict(args, certificate=cert)])
+
+    def test_nested_product_order(self):
+        from descent.qdirection import _product_node
+        from descent.qformula import parse_given
+
+        given = 'x>=2;y>=3;z>=5'
+        factors = [(g.p, False, [dict(ref=i, coeff='1')])
+                   for i, g in enumerate(parse_given(given))]
+        tree, _, _ = _product_node(factors)
+        goal = 'x*y*z+6*z+10*y+15*x>=5*x*y+3*x*z+2*y*z+30'
+        args = dict(goal=goal, given=given, domain='real')
+        cert = dict(args, proof=dict(kind='proved', tree=tree))
+        query = dict(args, certificate=cert)
+        self.compile_cases([query])
+        # 仅改变右侧常数。即使预检放行，Lean 仍须按原目标拒绝。
+        query['goal'] = cert['goal'] = goal.replace('+30', '+31')
+        with patch('descent.qcheck.verify', return_value=True):
+            outcome = check(query)
+        self.assertEqual((outcome['status'], outcome.get('stage')), ('rejected', 'lean'))
+
     def test_python_cannot_authorize_a_false_witness(self):
         query = request('forall n. exists m. m=n+1', 'integer')
         query['certificate']['proof']['tree']['proof']['witness'] = {'': '3'}

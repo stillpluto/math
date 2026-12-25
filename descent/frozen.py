@@ -3,7 +3,7 @@ import hashlib
 import os
 
 INTERFACE_VERSION = 'planner-session/1.1'
-KERNEL_VERSION = 'nt-kernel/quantified-1.8.6'
+KERNEL_VERSION = 'nt-kernel/quantified-1.8.9'
 PLANNER_VERSION = 'proofplan/poly-euclid-1.0'
 
 KERNEL_HASHES = {
@@ -58,7 +58,7 @@ PLANNER_HASHES = {
 
 REPLAY_HASHES = {
     'descent/__init__.py': '49bf5e514e59864ffbadeba7942a54a869c3f028f1807568ab9178d5775e4f48',
-    'descent/__main__.py': 'a92df92e4e1d1ac224c8046f0169ccb5d4a325c04237d152758c0505d1e2e9f8',
+    'descent/__main__.py': '6213077e2560593e0aa3ffb89ab7acff1f6b1fa849a802b231c0b535ff060de8',
     'lean_replay/FiniteCount.lean': 'a406bee337bfc39066f722c66ecca8191de87882332be9c599255e0d2b926a02',
     'lean_replay/Descent.lean': '3704ff53e60ed906af3db6bb6700c86b0e12b65e281430031b6c99c58b76f122',
     'lean_replay/Elementary.lean': '4f155d9e6d6d07b29af872a602470c5637b9dea6cc7425241ca61771d6aa34bf',
@@ -70,16 +70,16 @@ REPLAY_HASHES = {
     'lean_replay/congruence.py': '7fec5b378b7659ee4ea3c697ab462b9b27243060723a7434b8ffb94b45baff18',
     'lean_replay/constructive.py': 'b5e5ac0be1ac507df77b172dcfa60c1ffae841423dd19a91169172071c98ac64',
     'lean_replay/counterexample.py': 'b0e45bdcd8b7a8da3e8fe0f4270f958502c8e1dc1a0da372d48f1228ef5f2056',
-    'lean_replay/deduction.py': '679fed7891515e06961be99a8077a39fb66bfffbf6c0cd5b19682e51c649fe20',
+    'lean_replay/deduction.py': '0461c537603c95af71d5459f05ca99f2433da0c33e28959e57c9de61adc6990d',
     'lean_replay/eliminate.py': 'aa9f56314c8aa05a3cd9d15ecffd1a835f57b2d6a94c04909ea5ae1d6e4b78b4',
     'lean_replay/emit.py': 'bf91dd303e201abb0399ca1013d017f1cd04b2aacda3878df7d150651558fb51',
-    'lean_replay/formula.py': 'ea5bd167b36c83b57885ba9db2aa6da07e4a0059797a49be46d7554bbb46de4d',
+    'lean_replay/formula.py': 'd9c891a42fd7d9bc0642990790471c2f0725d743baf758b3db1745b969028891',
     'lean_replay/induction.py': '43b62e39436c08f7aac78ea1d02e377ad231d3bc0cab4dc71e1d053dd5df3ce7',
     'lean_replay/integer.py': 'd40f08818d7e6d833b09135a391ec3a28b72bdd7a74ff708cceb0b22ec4425d2',
     'lean_replay/lakefile.toml': '53fa4271b397e990b735d3193b7afceb27ec44b53dead2fb2a1eee7151543722',
     'lean_replay/lean-toolchain': '8f6680f8389e8adee06cb2bd44372c6d60dce0e8301630b61a99a5642d1bd71b',
     'lean_replay/nonnegative.py': '232a6e50bafec077d6bb2895b8bbb40fb68d20a40af496aab82f466258f41759',
-    'lean_replay/polyfactor.py': '0e4a1b5d467d986813eda386c04b4f0f114074c2882f1fc8904b3840691fb5e0',
+    'lean_replay/polyfactor.py': '2ca4f83e79cbf6b567c707e0bf3ef29839b50b9468609bd56e1645379e337b3f',
     'lean_replay/roots.py': '813217d5e0583b1a72df2b408273837e1e1ffb378efb002c225db2e9bb252557',
     'lean_replay/tactics.py': '415034fe069548334bda03023d7398e649d6c51f1bb389a5219aad3981f4f8d6',
 }

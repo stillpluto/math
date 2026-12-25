@@ -282,7 +282,7 @@ def _explicit_products(node, gamma, domain):
     return dict(node, proof=proof, then=rest)
 
 
-def search(prover, gamma, params, goal, stats):
+def search(prover, gamma, params, goal, stats, *, experience=None):
     """只处理剥去全称、蕴含前缀后的完整目标，不为局部进展记成功。"""
     prefix = []
     analysis = stats['analysis'] = dict(nodes_before=prover.nodes, bindings={})
@@ -311,6 +311,15 @@ def search(prover, gamma, params, goal, stats):
         return None
     analysis['goal'] = formula_to_json(goal)
     analysis['atom_failed'] = prover._atom_cache.get((gamma, params, goal), False) is None
+    if experience is not None:
+        from .qtransfer import propose
+        report = stats['experience'] = {}
+        node = propose(prover, gamma, params, goal, experience, report)
+        if node is not None:
+            for intro in reversed(prefix):
+                node = dict(intro, proof=node)
+            stats['reason'] = 'experience'
+            return node
     plans = {}
     pool = generate(gamma, params, goal, prover.domain, prover.deadline,
                     plans=plans, analysis=analysis)

@@ -139,6 +139,18 @@ class Formula:
                 return f'({self.poly({k: c*d for k,c in p.items()})} / {d})'
         return self.poly(p)
 
+    def square_poly(self, data):
+        """平方非负提示只需等比例的平方底。整数域用公分母放大，避免整除截断。"""
+        p = q.poly_from_json(data)
+        if self.typ == 'ℤ':
+            d = lcm(*(c.denominator for c in p.values()))
+            if d > 1:
+                return {m: c*d for m, c in p.items()}
+        return p
+
+    def square_base(self, data):
+        return self.poly(self.square_poly(data))
+
     def render(self, f):
         if isinstance(f, Prime):
             return f'(ElementaryPrime {f.value})'

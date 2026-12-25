@@ -143,6 +143,32 @@ python3 -m descent prove "$goal" --given 'p+2*q=9' --domain real --discover \
 python3 -m descent verify "$goal" "$out/affine.json" --given 'p+2*q=9' --domain real --discover
 ```
 
+## 从解题记录中学习
+
+实验入口默认关闭。下面的练习先分别处理两个整数幂界，再让系统处理同时需要两条界的目标。须已配置 Lean 和 Mathlib。
+
+```sh
+out="$(mktemp -d)"
+cat > "$out/questions.jsonl" <<'JSON'
+{"goal":"forall t. t^4>=t","domain":"integer"}
+{"goal":"forall z. z^6>=z","domain":"integer"}
+{"goal":"forall x,y. x^4+y^6>=x+y","domain":"integer"}
+JSON
+python3 -B -m descent.qpractice "$out/questions.jsonl" --out "$out/run"
+python3 -B -m descent.qexperience "$out/run/records.jsonl" --out "$out/model.json"
+goal='forall x,y. x^4+y^6>=x+y'
+python3 -B -m descent prove "$goal" --domain integer --discover --experimental-lemmas \
+  --experience "$out/model.json" --proof "$out/proof.json" --lean "$out/result.lean"
+python3 -B -m descent verify "$goal" "$out/proof.json" --domain integer --discover
+```
+
+- [顺序练习](descent/qpractice.py)每行只读取 `goal`、`domain` 和可选的 `given`（前提列表或文本）。每题先保存 `before.json`，再搜索并保存 `search.json`。只有通过 Lean 的证明才作为成功轨迹学习。未解决的题只提供系数关系，不假定其成立。对已推翻的一元整数或自然数界，程序可尝试增加常数并全域重证。原结论仍为 `DISPROVED`。核验失败会保留审计文件并停止。
+- `experience.json` 为最后的搜索参数。继续练习时给 `descent.qpractice` 传入 `--history "$out/run/records.jsonl"` 并选择新的输出目录。新的记录文件会保留此前历史。固定测试应事先冻结参数，整批题用同一文件，避免把先看到的测试题作为训练。
+- [参数提炼](descent/qexperience.py)可单独读取练习记录或每行一份自然演绎证明或反例证书。它从证明中提取平方系数比，也从整数与自然数目标中提取同底幂的系数关系。每题对同一结构最多投一票。用反例点估计常数修正后，必须另外验证整个半轴上的非负性。每类保留至多 32 个结构，文件内没有目标题号、解答或授权标记。
+- [跨题组合](descent/qtransfer.py)在原搜索未解后，先尝试把已有参数用到新题的单项式及和差。用精确有理数联立求解非负组合，至多使用 6 个一元引理实例。每个用到的规律都从空前提重新证明，逐一实例化并与原前提、平方项合成原题。不成功时继续尝试普通一层引理，所有路径共享单题预算。该实验仅处理多项式弱不等式，尚不能学习任意证明程序。
+- 当组合器报告有某个单项式缺失时，会尝试补充能产生该项的平方。加上 `--experimental-poly-factor` 后，还可给一元规律寻找非负乘子，必须显式证明乘子的符号。每次组合最多保留 32 个一元实例和 64 个二项平方提示，两次求解共享 0.6 秒局部时限。顺序练习默认启用因子、乘积序和有限计数实验。
+- 查看 `search.json` 的 `stats.lemma_discovery.experience` 可区分使用了哪些系数和平方比例、组合是否成功。`--experience` 只在同时启用 `--discover`、`--experimental-lemmas` 的 `candidate` 和 `prove` 上可用。传给系统的参数不能授权任何结论。最后的 `verify` 无须训练数据或模型文件。
+
 ## 查看 Python 候选
 
 预设表示法（qrep、qspec）仅供候选实验，不接入 Lean。以下命令可单独保存搜索结果和运行 Python 精确预检，无须 Lean。两条命令的退出码 0 只表示相应步骤完成。

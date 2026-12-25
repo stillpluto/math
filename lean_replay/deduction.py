@@ -102,7 +102,7 @@ class Deduction:
                       ('factor_a', 'factor_b', 'square_u', 'square_v'))
         steps = [f'intro h{count}'] if node['assumed_goal'] else []
         source = f"h{node['source']}"
-        squares = [f"sq_nonneg {self.form.term(t['poly'])}"
+        squares = [f"sq_nonneg {self.form.square_base(t['poly'])}"
                    for t in node['positive'].get('terms', [])]
         mod = node['mod4']
         # 直接整除前提常已确定因子的模类，避免展开无关变量的笛卡尔积。
@@ -241,7 +241,7 @@ class Deduction:
             return residue_cases(node['vars'], node['enum_modulus'])
         if rule == 'atom':
             squares = node['evidence'].get('squares', [])
-            hints = [f"sq_nonneg {self.form.term(t['poly'])}" for t in squares]
+            hints = [f"sq_nonneg {self.form.square_base(t['poly'])}" for t in squares]
             if count:
                 alternatives = ' | '.join(f'(exfalso; apply h{i}; linarith)' for i in range(count))
                 return ['first | (' + close(hints) + ') | ' + alternatives]
@@ -258,7 +258,24 @@ class Deduction:
         if rule == 'poly_factor_order':
             from .polyfactor import poly_factor_steps
             return poly_factor_steps(self.form, node, count)
-        if rule in ('product_order', 'incompatible', 'predicate_value'):
+        if rule == 'product_order':
+            # X·Y = Z。按证书逐层重建符号，等式组合只引用指定前提。
+            from .polyfactor import sign_steps
+            refs = [f"h{t['ref']}" for t in node['product_terms']]
+            steps = []
+            try:
+                for key in ('y', 'z'):
+                    if key == 'y' and set(node[key]) == {''}:
+                        continue  # 常数乘子已由等式和目标中的数值确定。
+                    name = f'prod{count}_{key}'
+                    steps.extend(sign_steps(self.form, node[key + '_sign'], name))
+                    refs.append(name)
+            except Unsupported:
+                # 整数域有理因子无法逐项转写时，沿用原题的独立重放。
+                return [close()]
+            return ['first', '| (', *indent(steps),
+                    f'  nlinarith only [{", ".join(refs)}])', '| ' + close()]
+        if rule in ('incompatible', 'predicate_value'):
             return [close()]
         if rule == 'finite_collision':
             self.finite_count = True

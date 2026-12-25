@@ -2352,7 +2352,7 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
           qrep=False, qrep_budget=None,
           discovery=False, discovery_compose=True,
           discovery_omit=None, poly_factor=False, poly_order=False,
-          finite_count=False, lemma_discovery=False):
+          finite_count=False, lemma_discovery=False, experience=None):
     """量化搜索。exists_budget 是每个 Exists 节点独立的候选上限，
     quantifier_budget 是每个交替量词子树在 _tick 中累计的独立节点上限；
     两者默认（None）都是独立于全局预算的固定资源上限，用户拉高全局
@@ -2431,6 +2431,7 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
     qcheck 按原题重放（含双上界、不同原像、严格大小差 K>0 且 K<=U 的
     逐条绑定）才产出；关闭时行为与旧版逐项一致。
 
+    experience 只提供组合参数，要求开启 lemma_discovery，重放不依赖经验文件。
     lemma_discovery=True 要求启用 discovery。所有既有路线未决且仍有
     预算时，才尝试一条中间命题。仅在原目标的 cut 证书通过后返回候选。
 
@@ -2582,6 +2583,10 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
             raise ValueError('poly_order 应为 bool')
         if type(finite_count) is not bool:
             raise ValueError('finite_count 应为 bool')
+        if experience is not None:
+            from .qexperience import Experience
+            if not lemma_discovery or not isinstance(experience, Experience):
+                raise ValueError('经验模型须为 Experience，且要求开启引理发现')
         if type(lemma_discovery) is not bool or (lemma_discovery and not (discovery and discovery_compose)):
             raise ValueError('lemma_discovery 应为 bool 且开启时需要 discovery=True、discovery_compose=True')
         if discovery and qrep:
@@ -2983,7 +2988,7 @@ def prove(goal, given='', domain='integer', time_budget=_DEFAULT_SECONDS, *,
         info = stats['lemma_discovery'] = {'used': False}
         cap = prover.node_budget
         try:
-            node = qlemma.search(prover, gamma, params, wrapped, info)
+            node = qlemma.search(prover, gamma, params, wrapped, info, experience=experience)
             if node is not None:
                 candidate = dict(goal=goal, given=given, domain=domain,
                                  proof=dict(kind='proved', tree=node))
