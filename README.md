@@ -114,15 +114,14 @@ python3 -m descent candidate "$goal" --discover --proof "$out/candidate.json"
 python3 -m descent inspect "$goal" "$out/candidate.json" --discover
 ```
 
-`--discover` 开启自动发现，`candidate --experimental-qrep` 开启预设表示法。两者默认关闭、互斥。预设路线不计入自主发现。命令行默认用构造递降。候选实验可用 `--disable PY`、`--disable SQ` 对原有预置规则做消融。底层 Python API 的 `proved` 和 `disproved` 仅供候选搜索与实验统计。
+`--discover` 开启自动发现，`candidate --experimental-qrep` 开启预设表示法。两者默认关闭、互斥。预设路线不计入自主发现。命令行默认用构造递降。候选搜索一旦指定 `--disable PY` 或 `--disable SQ`，就改用旧规则集并排除指定项，不再使用构造递降的 `ROOTS`。可重复传入 `--disable` 排除两项。底层 Python API 的 `proved` 和 `disproved` 仅供候选搜索与实验统计。
 
 ## 验收和历史
 
 ```sh
 python3 -m unittest tests.test_frozen tests.test_discovery_cli tests.test_kernel_route
-python3 -m unittest discover -s lean_replay -t .
 ```
 
-验收 Lean 时请确认已运行真实编译测试。环境配置和批量变异核验见 [Lean 重放说明](lean_replay/README.md)。当前边界与历史实验索引见 [STATE.md](STATE.md)。
+三开关联用测试、Lean 编译和批量变异核验请按[环境与重放](lean_replay/README.md#环境与重放)执行。当前边界与历史实验索引见 [STATE.md](STATE.md)。
 
 清理前的完整版本保存在 [pre-lean4-cleanup-20261224](https://github.com/stillpluto/math/tree/pre-lean4-cleanup-20261224)。旧网页、旧版证书工具、历史报告与实验数据使用该标签复现。
