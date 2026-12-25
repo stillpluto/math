@@ -68,7 +68,7 @@ python3 -m descent verify "$goal" "$out/descent.json" --domain positive --lean "
 
 ## 实验动作开关（默认关）
 
-`prove` 与 `candidate` 支持三个实验开关，默认全部关闭，可独立或联用：
+`prove` 与 `candidate` 的三个代数与计数开关默认关闭，可独立或联用。另有[辅助引理搜索](#试用一条辅助引理)，需要同时开启 `--discover`。
 
 - `--experimental-poly-factor`（F）与 `--experimental-poly-order`（O）：F 对目标及派生多项式做通用分解/配凑，O 从可证前提构造乘积序组合；同时开启时共享候选与符号证据。只产出 `poly_factor_order` 叶（白名单 E1），目标须为单个严格或非严格原子序关系（`>` 或 `>=`），两个非平凡因子及目标/平方底为整数系数多项式。余项分解中，等式前提可用任意有理系数线性组合，序前提系数必须为正，平方项系数为正，常数偏移非负；弱界不能冒充严格界，等式目标不在此规则内。两开关透传量化入口和普通算术入口。
 - `--finite-count`：有限计数碰撞（`finite_collision`，白名单 E2）。仅自然数域量化目标；剥去全称与蕴含前缀后须为双存在闭包，合取体恰含双上界 `a<=U`、`b<=U`（同一外部参数整系数多项式上界）、不同性 `a!=b`、碰撞 `K|F(b)-F(a)`（可带 `0<=a`、`0<=b`），且前提可核出 `K>0` 与 `K<=U`（常量或多项式恒等特例在核验端重算）。映射 `F` 由差式分离并以整系数多项式核验；节点可出现在任意子目标深度。仅量化入口透传；非量化题仍走原路径，不强制切换量化入口。
@@ -102,6 +102,72 @@ python3 -m descent verify "$goal" --domain natural "$out/joint.json" \
 ```
 
 导出文件已内联所需重放引理及 `#print axioms checked_candidate`；在固定 Lean 4.22.0 + Mathlib 环境分别执行 `lean`，应退出码 0、无 `sorry`，公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+
+## 试用一条辅助引理
+
+`--experimental-lemmas` 只与 `--discover` 一起用于 `prove` 或 `candidate`，默认关闭。现有搜索结束仍未决且有剩余预算时，尝试在全称量词和蕴含前件的作用域内，给完整的多项式序目标补一条中间命题。暂不为存在构造、析取或整除目标生成引理。
+
+```sh
+out="$(mktemp -d)"
+goal='forall m,n. m^4-2*m^3+2*m^2-3*m+2+(3*m-5*n^2)^2>=0'
+python3 -m descent prove "$goal" --domain integer --discover --experimental-lemmas --proof "$out/goal.json"
+python3 -m descent verify "$goal" "$out/goal.json" --domain integer --discover
+```
+
+上例中，搜索器拿到的是展开式。[反推过程](descent/qlemma_gap.py)从交叉项与两个平方项的系数恢复 `(3m−5n²)²`，于是只需补证 `m⁴−2m³+2m²−3m+2 ≥ 0`。后一条只含一个整数变量，已有的一元多项式规则可独立证明它。这个例子用于开发检查。
+
+1. [分析未解目标](descent/qlemma.py)。查看原子搜索缓存里有没有同一目标的失败记录，保留全称变量的对应关系、严格性和仅凭变量域看不出非负的项。各项可以互相抵消，这份记录只供搜索使用。
+2. 从目标减去能识别的正权平方或已知界，把尚缺的部分作为候选。保留具体分解，供假设下试解。能交给已有一元整数非负规则的余项优先。其他新余项排在一元全称、双界合取、子多项式和幂界之后。不同来源给出同一条界时保留原有来源的优先级。
+3. 先找反例。有线性等式时，用有理数精确解方程来调整采样点，逐个复查定义域和全部前提。找到反例只淘汰对应引理。未找到反例的候选才进入试用。
+4. 暂时加入引理，须能解出完整原题。用 `0=0` 替换引理后，原证据还成立则放弃。只从原前提独立证明留下的引理，不递归发明引理。
+5. 用既有 `cut` 规则连接两份证据。在整数域，以 `cP²=(c/d²)(dP)²` 清除平方底式的分母，避免整数除法改变表达式。最终以 `prove` 或 `verify` 对完整原题的 Lean 重放为准。
+
+- 排除同一多项式的比例改写、已知等式的常数线性组合改写以及原前提直接蕴含的原子。展开后每项按一次系数和变量出现次数计，连接词与量词各计一。候选总计必须严格更小，次数不得升高。这是搜索难度的近似，不能识别全部数学等价形式。
+- 最多保留 32 条，试用至多 6 条。每次试用至多 128 节点及 1.2 秒，引理自证至多 48 节点及 0.6 秒。全部从单题原有总预算中扣除。调用 `qsearch.prove(..., discovery=True, lemma_discovery=True)` 时，若尝试此路线，可在 `stats['lemma_discovery']` 中查看候选名次、反例和失败阶段。Python 结果仅代表候选。
+- 在 `stats['lemma_discovery']` 内，`analysis.unresolved_terms` 给出待解释的项，`records` 按检查顺序记录名次、反例或分解。`reason` 区分原搜索已停止（`base_stopped`）、不支持的题形（`unsupported_shape`）、无候选（`no_candidates`）、全部被反例排除（`refuted_all`）、假设不足（`goal_open`）、引理未证（`lemma_open`）和证书已组合（`assembled`）。原路径直接成功时不会启动这一路线。
+- 可运行 `python3 -B -m unittest tests.test_qlemma tests.test_qlemma_gap tests.test_qlemma_proof` 检查过滤、预算、篡改和原题重放。正式 CLI 检查需要 Lean 与 Mathlib。
+
+### 怎样独立证明候选
+
+假设试用已经解出原题且证据依赖引理时，[自证搜索](descent/qlemma_proof.py)只拿原前提和候选本身。在已有原子搜索未找到证据时，尝试配方和利用等式的幂消去高次项。配方时可先解线性方程猜测系数，最后逐项核对平方和恒等式、权重和常数余量。
+
+开启 `--experimental-poly-order` 时还可以从变量的非负性和单变量上下界逐步推出乘积的界。开启 `--experimental-poly-factor` 时还可以试除两个已知符号的因子、提出一元多项式中的偶次因子，或在自然数域将单项式与平方和分开。这些步骤使用现有规则输出证据，仍受每次引理自证 48 节点和 0.6 秒的限制。成功的搜索路径可在相应候选的 `proof_method` 字段查看。
+
+例如在实数条件 `p+2q=9` 下，程序能从下式分出平方项，留下 `p²+2q²≥27`。减去前提的 6 倍，左侧与右侧的差就写成 `(p−3)²+2(q−3)²`。这条命令保留完整证书供独立重放。
+
+```sh
+out="$(mktemp -d)"
+goal='p^2+2*q^2+(4*r^2-7*p)^2>=27'
+python3 -m descent prove "$goal" --given 'p+2*q=9' --domain real --discover \
+  --experimental-lemmas --proof "$out/affine.json"
+python3 -m descent verify "$goal" "$out/affine.json" --given 'p+2*q=9' --domain real --discover
+```
+
+## 从解题记录中学习
+
+实验入口默认关闭。下面的练习先分别处理两个整数幂界，再让系统处理同时需要两条界的目标。须已配置 Lean 和 Mathlib。
+
+```sh
+out="$(mktemp -d)"
+cat > "$out/questions.jsonl" <<'JSON'
+{"goal":"forall t. t^4>=t","domain":"integer"}
+{"goal":"forall z. z^6>=z","domain":"integer"}
+{"goal":"forall x,y. x^4+y^6>=x+y","domain":"integer"}
+JSON
+python3 -B -m descent.qpractice "$out/questions.jsonl" --out "$out/run"
+python3 -B -m descent.qexperience "$out/run/records.jsonl" --out "$out/model.json"
+goal='forall x,y. x^4+y^6>=x+y'
+python3 -B -m descent prove "$goal" --domain integer --discover --experimental-lemmas \
+  --experience "$out/model.json" --proof "$out/proof.json" --lean "$out/result.lean"
+python3 -B -m descent verify "$goal" "$out/proof.json" --domain integer --discover
+```
+
+- [顺序练习](descent/qpractice.py)每行只读取 `goal`、`domain` 和可选的 `given`（前提列表或文本）。每题先保存 `before.json`，再搜索并保存 `search.json`。只有通过 Lean 的证明才作为成功轨迹学习。未解决的题只提供系数关系，不假定其成立。对已推翻的一元整数或自然数界，程序可尝试增加常数并全域重证。原结论仍为 `DISPROVED`。核验失败会保留审计文件并停止。
+- `experience.json` 为最后的搜索参数。继续练习时给 `descent.qpractice` 传入 `--history "$out/run/records.jsonl"` 并选择新的输出目录。新的记录文件会保留此前历史。固定测试应事先冻结参数，整批题用同一文件，避免把先看到的测试题作为训练。
+- [参数提炼](descent/qexperience.py)可单独读取练习记录或每行一份自然演绎证明或反例证书。它从证明中提取平方系数比，也从整数与自然数目标中提取同底幂的系数关系。每题对同一结构最多投一票。用反例点估计常数修正后，必须另外验证整个半轴上的非负性。每类保留至多 32 个结构，文件内没有目标题号、解答或授权标记。
+- [跨题组合](descent/qtransfer.py)在原搜索未解后，先尝试把已有参数用到新题的单项式及和差。用精确有理数联立求解非负组合，至多使用 6 个一元引理实例。每个用到的规律都从空前提重新证明，逐一实例化并与原前提、平方项合成原题。不成功时继续尝试普通一层引理，所有路径共享单题预算。该实验仅处理多项式弱不等式，尚不能学习任意证明程序。
+- 当组合器报告有某个单项式缺失时，会尝试补充能产生该项的平方。加上 `--experimental-poly-factor` 后，还可给一元规律寻找非负乘子，必须显式证明乘子的符号。每次组合最多保留 32 个一元实例和 64 个二项平方提示，两次求解共享 0.6 秒局部时限。顺序练习默认启用因子、乘积序和有限计数实验。
+- 查看 `search.json` 的 `stats.lemma_discovery.experience` 可区分使用了哪些系数和平方比例、组合是否成功。`--experience` 只在同时启用 `--discover`、`--experimental-lemmas` 的 `candidate` 和 `prove` 上可用。传给系统的参数不能授权任何结论。最后的 `verify` 无须训练数据或模型文件。
 
 ## 查看 Python 候选
 

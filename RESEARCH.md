@@ -19,7 +19,9 @@ Codex 负责确定研究方向和优先级、设计实验、拆分任务、制�
 
 ### 执行模型配置
 
-- 常规 Worker 模型：OpenCode 的 `opencode-go/muse-ember-1.1`（推理档位 `max`），默认用于功能实现、调试和并行实验。
+- 常规 Worker 使用 OpenCode 的 Muse Ember 1.1，推理档位为 `max`，用于功能实现、调试和并行实验。
+- 每次新调度 Muse Ember 时，优先尝试 Free 端点 `opencode/muse-ember-1.1-free`。若端点缺失、限流、额度耗尽或服务不可用，当前任务回退到普通端点 `opencode-go/muse-ember-1.1`，保留原工作树和已有进度。下次新调度仍从 Free 开始。
+- 已在运行的任务保持原端点，不中断、不重复派发。调用超时且状态不明时，先查 Swarx 任务状态，确认未在运行再回退。代码错误或测试失败按任务本身处理。
 - 低成本模型：优先使用 OpenCode 的 `opencode/subq-savant-1.4-free`，不可用时改用 OpenCode 中其他明确标为 Free 的模型，用于规则明确、判断需求低的重复工作，如批量生成样例、整理日志和汇总数据。
 
 ### 调度与验收

@@ -100,9 +100,10 @@ def _collect(form, ev, refs, domains, squares, square_bases=None):
             elif 'domain1' in t:
                 domains.append(t['domain1'])
         for s in payload['squares']:
-            squares.append(_expr(form, s['poly']))
+            base = form.square_poly(s['poly'])
+            squares.append(form.poly(base))
             if square_bases is not None:
-                square_bases.append(q.poly_from_json(s['poly']))
+                square_bases.append(base)
     elif kind == 'product':
         _collect(form, payload['left'], refs, domains, squares, square_bases)
         _collect(form, payload['right'], refs, domains, squares, square_bases)
@@ -133,15 +134,15 @@ def _signed_expr(expr, positive_side):
     return f'({expr})' if positive_side else f'(-({expr}))'
 
 
-def _sign_steps(form, ev, name):
+def sign_steps(form, ev, name):
     """生成证明符号证据 ev 所称符号的具名 have；返回行列表。"""
     expr = _expr(form, ev['poly'])
     rel = _REL[ev['op']]
     payload = ev['evidence']
     if payload['kind'] == 'product':
         left, right = payload['left'], payload['right']
-        lines = _sign_steps(form, left, name + '_l')
-        lines += _sign_steps(form, right, name + '_r')
+        lines = sign_steps(form, left, name + '_l')
+        lines += sign_steps(form, right, name + '_r')
         strict = ev['op'] in ('>', '<')
         for tag, sub, subname in (('l', left, name + '_l'), ('r', right, name + '_r')):
             sexpr = _expr(form, sub['poly'])
@@ -203,8 +204,8 @@ def poly_factor_steps(form, node, count):
     rem_expr = _expr(form, node['remainder_poly'])
     goal_expr = _expr(form, node['goal_poly'])
     ev_a, ev_b = node['factor_signs']
-    lines = _sign_steps(form, ev_a, f'pf{count}_a')
-    lines += _sign_steps(form, ev_b, f'pf{count}_b')
+    lines = sign_steps(form, ev_a, f'pf{count}_a')
+    lines += sign_steps(form, ev_b, f'pf{count}_b')
 
     strict_prod = ev_a['op'] in ('>', '<') and ev_b['op'] in ('>', '<')
     for tag, ev, expr, subname in (('a', ev_a, a_expr, f'pf{count}_a'),
@@ -236,7 +237,7 @@ def poly_factor_steps(form, node, count):
     offset = Fraction(node['offset'])
     if rem_poly or node['remainder_terms'] or node['squares'] or offset:
         hints = [f"h{t['ref']}" for t in node['remainder_terms']]
-        hints += [f'sq_nonneg {_expr(form, s["poly"])}' for s in node['squares']]
+        hints += [f'sq_nonneg {form.square_base(s["poly"])}' for s in node['squares']]
         rel = '>' if node['remainder_strict'] else '≥'
         if hints:
             tactic = f'nlinarith only [{", ".join(hints)}]'
