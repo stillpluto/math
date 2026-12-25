@@ -357,7 +357,7 @@ def search(prover, gamma, params, goal, stats):
             continue
         record['result'] = 'lemma_open'
         start = prover.nodes
-        proof = prover.lemma_step(gamma, params, lemma, proving=True)
+        proof = prover.lemma_step(gamma, params, lemma, proving=True, report=record)
         record['proof_nodes'] = prover.nodes - start
         if proof is None:
             continue

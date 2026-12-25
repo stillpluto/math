@@ -2087,7 +2087,7 @@ class _Prover:
             finally:
                 self._pop_qt(token)
 
-    def lemma_step(self, gamma, params, goal, *, proving, plan=None):
+    def lemma_step(self, gamma, params, goal, *, proving, plan=None, report=None):
         """一次有界试解或自证。只收紧现有预算，不重开搜索器或进入引理发现。"""
         end, cap = self.deadline, self.node_budget
         now = time.monotonic()
@@ -2099,6 +2099,11 @@ class _Prover:
             node = None if proving else plan
             if node is None and isinstance(goal, Atom):
                 node = self.atom_proof(gamma, params, goal)
+            if node is None and proving and isinstance(goal, Atom):
+                from .qlemma_proof import propose
+                node, method = propose(self, gamma, goal)
+                if method and report is not None:
+                    report['proof_method'] = method
             if node is None:
                 path = self.search(gamma, params, goal)
                 try:

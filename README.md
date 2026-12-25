@@ -125,7 +125,23 @@ python3 -m descent verify "$goal" "$out/goal.json" --domain integer --discover
 - 排除同一多项式的比例改写、已知等式的常数线性组合改写以及原前提直接蕴含的原子。展开后每项按一次系数和变量出现次数计，连接词与量词各计一。候选总计必须严格更小，次数不得升高。这是搜索难度的近似，不能识别全部数学等价形式。
 - 最多保留 32 条，试用至多 6 条。每次试用至多 128 节点及 1.2 秒，引理自证至多 48 节点及 0.6 秒。全部从单题原有总预算中扣除。调用 `qsearch.prove(..., discovery=True, lemma_discovery=True)` 时，若尝试此路线，可在 `stats['lemma_discovery']` 中查看候选名次、反例和失败阶段。Python 结果仅代表候选。
 - 在 `stats['lemma_discovery']` 内，`analysis.unresolved_terms` 给出待解释的项，`records` 按检查顺序记录名次、反例或分解。`reason` 区分原搜索已停止（`base_stopped`）、不支持的题形（`unsupported_shape`）、无候选（`no_candidates`）、全部被反例排除（`refuted_all`）、假设不足（`goal_open`）、引理未证（`lemma_open`）和证书已组合（`assembled`）。原路径直接成功时不会启动这一路线。
-- 可运行 `python3 -B -m unittest tests.test_qlemma tests.test_qlemma_gap` 检查过滤、预算、篡改和原题重放。正式 CLI 检查需要 Lean 与 Mathlib。
+- 可运行 `python3 -B -m unittest tests.test_qlemma tests.test_qlemma_gap tests.test_qlemma_proof` 检查过滤、预算、篡改和原题重放。正式 CLI 检查需要 Lean 与 Mathlib。
+
+### 怎样独立证明候选
+
+假设试用已经解出原题且证据依赖引理时，[自证搜索](descent/qlemma_proof.py)只拿原前提和候选本身。在已有原子搜索未找到证据时，尝试配方和利用等式的幂消去高次项。配方时可先解线性方程猜测系数，最后逐项核对平方和恒等式、权重和常数余量。
+
+开启 `--experimental-poly-order` 时还可以从变量的非负性和单变量上下界逐步推出乘积的界。开启 `--experimental-poly-factor` 时还可以试除两个已知符号的因子、提出一元多项式中的偶次因子，或在自然数域将单项式与平方和分开。这些步骤使用现有规则输出证据，仍受每次引理自证 48 节点和 0.6 秒的限制。成功的搜索路径可在相应候选的 `proof_method` 字段查看。
+
+例如在实数条件 `p+2q=9` 下，程序能从下式分出平方项，留下 `p²+2q²≥27`。减去前提的 6 倍，左侧与右侧的差就写成 `(p−3)²+2(q−3)²`。这条命令保留完整证书供独立重放。
+
+```sh
+out="$(mktemp -d)"
+goal='p^2+2*q^2+(4*r^2-7*p)^2>=27'
+python3 -m descent prove "$goal" --given 'p+2*q=9' --domain real --discover \
+  --experimental-lemmas --proof "$out/affine.json"
+python3 -m descent verify "$goal" "$out/affine.json" --given 'p+2*q=9' --domain real --discover
+```
 
 ## 查看 Python 候选
 
